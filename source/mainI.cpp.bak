@@ -1,0 +1,257 @@
+
+#include "mbed.h"
+#include "PinNames.h"
+
+//#include "wifi_helper.h"
+//#include "mbed-trace/mbed_trace.h"
+/*
+#if MBED_CONF_APP_USE_TLS_SOCKET
+#include "root_ca_cert.h"
+
+#ifndef DEVICE_TRNG
+#error "mbed-os-example-tls-socket requires a device which supports TRNG"
+#endif
+#endif // MBED_CONF_APP_USE_TLS_SOCKET
+*/
+using namespace mbed;
+
+class SocketDemo {
+    static constexpr size_t REMOTE_PORT = 5060; // puerto destino
+    //static constexpr AnalogIn analog_value_a(PinName(PTB2));          // A0 = Signo
+    static constexpr AnalogIn analog_value_a(PinName(PTB2));          // A0 = Signo
+    static constexpr AnalogIn analog_value_b(PinName(PTB3));          // A1 = Campo standard  
+    static constexpr AnalogIn analog_value_c(PinName(PTB10));         // A2 = Campo tiempo bueno
+    static constexpr AnalogIn analog_value_d(PinName(PTB11));         // A3 = Descarga
+    static constexpr AnalogIn analog_value_e(PinName(PTC11));         // A4 = Senial Paleta
+
+    static constexpr DigitalOut led(PinName(PinName(LED1)));          // LED rojo
+
+    static constexpr DigitalOut pinDescarga(PinName(PTB23));          // Para descargar el RC del canal de descarga. 
+    // TODO: Agregar ",0" para inicializar en cero el PTB23!
+
+public:
+    SocketDemo() : _net(NetworkInterface::get_default_instance())
+    {
+    }
+
+    ~SocketDemo()
+    {
+        if (_net) {
+            _net->disconnect();
+        }
+    }
+
+    void run()
+    {
+        if (!_net) {
+            printf("Error! No network interface found.\r\n");
+            return;
+        }
+
+        /* connect will perform the action appropriate to the interface type to connect to the network */
+
+        printf("Connecting to the network...\r\n");
+
+        nsapi_size_or_error_t result = _net->connect();
+        if (result != 0) {
+            printf("Error! _net->connect() returned: %d\r\n", result);
+            return;
+        }
+
+        print_network_info();
+
+        /* opening the socket only allocates resources */
+        result = _socket.open(_net);
+        if (result != 0) {
+            printf("Error! _socket.open() returned: %d\r\n", result);
+            return;
+        }
+        
+        SocketAddress address;
+
+        if (!resolve_hostname(address)) {
+            return;
+        }
+
+        address.set_port(REMOTE_PORT);
+
+        /* we are connected to the network but since we're using a connection oriented
+         * protocol we still need to open a connection on the socket */
+
+        printf("Opening connection to remote port %d\r\n", REMOTE_PORT);
+
+        result = _socket.connect(address);
+        if (result != 0) {
+            printf("Error! _socket.connect() returned: %d\r\n", result);
+            return;
+        }
+        
+        
+        
+        float dataADC[5];
+        //Serial pc(USBTX,USBRX);
+        //led = 1;
+        printf("ADQUISICION: \r\n");
+        
+        while (true) {
+        
+            dataADC[0] = analog_value_a.read()*3300;
+            dataADC[1] = analog_value_b.read()*3300;
+            dataADC[2] = analog_value_c.read()*3300;
+            dataADC[3] = analog_value_d.read()*3300;
+            dataADC[4] = analog_value_e.read()*3300;
+            //sock.sendTo(broadcast, out_buffer, sizeof(out_buffer));
+            char *p = reinterpret_cast<char *>(dataADC);
+            int aux = _socket.sendTo(broadcast, p, sizeof(dataADC));
+            
+            if(aux == -1)
+            {
+                Thread::wait(1000);
+                sock.close();
+                sock.init();
+                sock.set_broadcasting();
+                
+            }
+            printf("Enviados: %d\r\n", aux);
+            printf("CH1: %f mV - CH2: %f mV - CH3: %f mV - CH4: %f mV - SenialPaleta: %f \r\n", dataADC[0],dataADC[1],dataADC[2],dataADC[3],dataADC[4]);    
+            printf("-----------------------------------------------------------------------\r\n");
+            //if (dataADC[0] > 2200||dataADC[1] > 2200) 
+            //    led = 0; 
+            
+            if(dataADC[3]>500)
+            {
+                pinDescarga = 1;
+            }
+                    
+            Thread::wait(500);
+            pinDescarga = 0;
+            led = 1;
+            
+            //sock.sendTo(broadcast, (char*)value, sizeof(uint16_t));
+        }
+
+/*
+#if MBED_CONF_APP_USE_TLS_SOCKET
+        result = _socket.set_root_ca_cert(root_ca_cert);
+        if (result != NSAPI_ERROR_OK) {
+            printf("Error: _socket.set_root_ca_cert() returned %d\n", result);
+            return;
+        }
+        _socket.set_hostname(MBED_CONF_APP_HOSTNAME);
+#endif // MBED_CONF_APP_USE_TLS_SOCKET
+*/
+
+        
+        printf("Demo concluded successfully \r\n");
+    }
+
+private:
+    bool resolve_hostname(SocketAddress &address)
+    {
+        const char hostname[] = MBED_CONF_APP_HOSTNAME;
+
+        /* get the host address */
+        printf("\nResolve hostname %s\r\n", hostname);
+        nsapi_size_or_error_t result = _net->gethostbyname(hostname, &address);
+        if (result != 0) {
+            printf("Error! gethostbyname(%s) returned: %d\r\n", hostname, result);
+            return false;
+        }
+
+        printf("%s address is %s\r\n", hostname, (address.get_ip_address() ? address.get_ip_address() : "None") );
+
+        return true;
+    }
+
+    bool send_http_request()
+    {
+        /* loop until whole request sent */
+        const char buffer[] = "GET / HTTP/1.1\r\n"
+                              "Host: ifconfig.io\r\n"
+                              "Connection: close\r\n"
+                              "\r\n";
+
+        nsapi_size_t bytes_to_send = strlen(buffer);
+        nsapi_size_or_error_t bytes_sent = 0;
+
+        printf("\r\nSending message: \r\n%s", buffer);
+
+        while (bytes_to_send) {
+            bytes_sent = _socket.send(buffer + bytes_sent, bytes_to_send);
+            if (bytes_sent < 0) {
+                printf("Error! _socket.send() returned: %d\r\n", bytes_sent);
+                return false;
+            } else {
+                printf("sent %d bytes\r\n", bytes_sent);
+            }
+
+            bytes_to_send -= bytes_sent;
+        }
+
+        printf("Complete message sent\r\n");
+
+        return true;
+    }
+
+    bool receive_http_response()
+    {
+        char buffer[MAX_MESSAGE_RECEIVED_LENGTH];
+        int remaining_bytes = MAX_MESSAGE_RECEIVED_LENGTH;
+        int received_bytes = 0;
+
+        /* loop until there is nothing received or we've ran out of buffer space */
+        nsapi_size_or_error_t result = remaining_bytes;
+        while (result > 0 && remaining_bytes > 0) {
+            result = _socket.recv(buffer + received_bytes, remaining_bytes);
+            if (result < 0) {
+                printf("Error! _socket.recv() returned: %d\r\n", result);
+                return false;
+            }
+
+            received_bytes += result;
+            remaining_bytes -= result;
+        }
+
+        /* the message is likely larger but we only want the HTTP response code */
+
+        printf("received %d bytes:\r\n%.*s\r\n\r\n", received_bytes, strstr(buffer, "\n") - buffer, buffer);
+
+        return true;
+    }
+   
+    void print_network_info()
+    {
+        /* print the network info */
+        SocketAddress a;
+        _net->get_ip_address(&a);
+        printf("IP address: %s\r\n", a.get_ip_address() ? a.get_ip_address() : "None");
+        _net->get_netmask(&a);
+        printf("Netmask: %s\r\n", a.get_ip_address() ? a.get_ip_address() : "None");
+        _net->get_gateway(&a);
+        printf("Gateway: %s\r\n", a.get_ip_address() ? a.get_ip_address() : "None");
+    }
+
+private:
+    NetworkInterface *_net;
+/*
+#if MBED_CONF_APP_USE_TLS_SOCKET
+    TLSSocket _socket;
+#else
+    TCPSocket _socket;
+#endif // MBED_CONF_APP_USE_TLS_SOCKET
+*/
+};
+
+int main() {
+    printf("\r\nStarting socket demo\r\n\r\n");
+
+#ifdef MBED_CONF_MBED_TRACE_ENABLE
+    mbed_trace_init();
+#endif
+
+    SocketDemo *example = new SocketDemo();
+    MBED_ASSERT(example);
+    example->run();
+
+    return 0;
+}

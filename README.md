@@ -1,92 +1,171 @@
-# sensorE
+![](./resources/official_armmbed_example_badge.png)
+# Socket Example
 
+This example shows usage of [network-socket API](https://os.mbed.com/docs/mbed-os/latest/apis/network-socket.html).
 
+The program brings up an underlying network interface and if it's Wifi also scans for access points.
+It creates a TCPSocket and performs an HTTP transaction targeting the website in the `mbed_app.json` config.
 
-## Getting started
+The example can be configured to use a TLSSocket. This works only on devices that support TRNG.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Selecting the network interface
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+This application is able to use any network interface it finds.
 
-## Add your files
+The interface selections is done through weak functions that are overridden by your selected target or any additional
+component that provides a network interface.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+If more than one interface is provided the target configuration `target.network-default-interface-type`
+selects the type provided as the default one. This is usually the Ethernet so building on Ethernet enabled boards,
+you do not need any further configuration.
+
+### Configuring mbedtls
+
+By default the examples uses a TCP socket. To enable TLS edit the mbed_app.json to turn on the `use-tls-socket` option:
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/lrsr_famaf/sensore.git
-git branch -M main
-git push -uf origin main
+        "use-tls-socket": {
+            "value": true
+        }
 ```
 
-## Integrate with your tools
+It might be necessary to configure the mbedtls library with appropriate macros in mbed_app.json file. Some boards
+(like UBLOX_EVK_ODIN_W2) will work fine without any additional configuration and some of them might require some minimal
+adjustment. For example K64F requires at least the following macro added:
 
-- [ ] [Set up project integrations](https://gitlab.com/lrsr_famaf/sensore/-/settings/integrations)
 
-## Collaborate with your team
+```
+        "K64F": {
+            "target.macros_add" : ["MBEDTLS_SHA1_C"]
+        }
+```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+See
+[mbedtls configuration guidelines](https://github.com/ARMmbed/mbed-os/tree/master/connectivity/mbedtls#configuring-mbed-tls-features)
+for more details.
 
-## Test and Deploy
+Also see the API Documentation [TLSSocket](https://os.mbed.com/docs/mbed-os/latest/apis/tlssocket.html).
 
-Use the built-in continuous integration in GitLab.
+### WiFi
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+If you want to use WiFi you need to provide SSID, password and security settings in `mbed_app.json`.
 
-***
+If your board doesn't provide WiFi as the default interface because it has multiple interfaces you need to specify that
+you want WiFi in `mbed_app.json`.
 
-# Editing this README
+```
+{
+    "target_overrides": {
+        "*": {
+            "target.network-default-interface-type": "WIFI",
+        }
+    }
+}
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
+For more information about Wi-Fi APIs, please visit the
+[Mbed OS Wi-Fi](https://os.mbed.com/docs/mbed-os/latest/apis/wi-fi.html)
+documentation.
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### Supported WiFi hardware
 
-## Name
-Choose a self-explaining name for your project.
+* All Mbed OS boards with build-in Wi-Fi module such as:
+    * [ST DISCO IOT board](https://os.mbed.com/platforms/ST-Discovery-L475E-IOT01A/) with integrated
+      [ISM43362 WiFi Inventek module](https://github.com/ARMmbed/wifi-ism43362).
+    * [ST DISCO_F413ZH board](https://os.mbed.com/platforms/ST-Discovery-F413H/) with integrated
+      [ISM43362 WiFi Inventek module](https://github.com/ARMmbed/wifi-ism43362).
+* Boards with external WiFi shields such as:
+    * [NUCLEO-F429ZI](https://os.mbed.com/platforms/ST-Nucleo-F429ZI/) with ESP8266-01
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Building and flashing the example
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Mbed OS build tools
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+#### Mbed CLI 2
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Starting with version 6.5, Mbed OS uses Mbed CLI 2. It uses Ninja as a build system, and CMake to generate the build environment and manage the build process in a compiler-independent manner. If you are working with Mbed OS version prior to 6.5 then check the section [Mbed CLI 1](#mbed-cli-1).
+1. [Install Mbed CLI 2](https://os.mbed.com/docs/mbed-os/latest/build-tools/install-or-upgrade.html).
+1. From the command-line, import the example: `mbed-tools import mbed-os-example-sockets`
+1. Change the current directory to where the project was imported.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+#### Mbed CLI 1
+1. [Install Mbed CLI 1](https://os.mbed.com/docs/mbed-os/latest/quick-start/offline-with-mbed-cli.html).
+1. From the command-line, import the example: `mbed import mbed-os-example-sockets`
+1. Change the current directory to where the project was imported.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### To build the example
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+1. Connect a USB cable between the USB port on the board and the host computer.
+1. Run the following command to build the example project and program the microcontroller flash memory:
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+    * Mbed CLI 2
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+    ```bash
+    $ mbed-tools compile -m <TARGET> -t <TOOLCHAIN> --flash --sterm
+    ```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+    * Mbed CLI 1
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+    ```bash
+    $ mbed compile -m <TARGET> -t <TOOLCHAIN> --flash --sterm
+    ```
 
-## License
-For open source projects, say how it is licensed.
+Your PC may take a few minutes to compile your code.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+The binary is located at:
+* **Mbed CLI 2** - `./cmake_build/<TARGET>/<PROFILE>/<TOOLCHAIN>/mbed-os-example-sockets.bin`</br>
+* **Mbed CLI 1** - `./BUILD/<TARGET>/<TOOLCHAIN>/mbed-os-example-sockets.bin`
+
+Alternatively, you can manually copy the binary to the board, which you mount on the host computer over USB.
+
+You can also open a serial terminal separately, rather than using the `--sterm` option, with the following command:
+
+* Mbed CLI 2
+
+```bash
+$ mbed-tools sterm
+```
+
+* Mbed CLI 1
+
+```bash
+$ mbed sterm
+```
+
+### Expected output
+
+(Assuming you are using a wifi interface, otherwise the scanning will be skipped)
+
+```
+Starting socket demo
+
+2 networks available:
+Network: Virgin Media secured: Unknown BSSID: 2A:35:D1:ba:c7:41 RSSI: -79 Ch: 6
+Network: VM4392164 secured: WPA2 BSSID: 18:35:D1:ba:c7:41 RSSI: -79 Ch: 6
+
+Connecting to the network...
+IP address: 192.168.0.27
+Netmask: 255.255.255.0
+Gateway: 192.168.0.1
+
+Resolve hostname ifconfig.io
+ifconfig.io address is 104.24.122.146
+
+sent 52 bytes: 
+GET / HTTP/1.1
+Host: ifconfig.io
+Connection: close
+
+received 256 bytes:
+HTTP/1.1 200 OK
+
+Demo concluded successfully 
+```
+
+## License and contributions
+
+The software is provided under Apache-2.0 license. Contributions to this project are accepted under the same license.
+Please see [contributing.md](CONTRIBUTING.md) for more info.
+
+This project contains code from other projects. The original license text is included in those source files.
+They must comply with our license guide
