@@ -1,0 +1,3 @@
+/home/ltra2/Documentos/Andres/Proyectos/Medidor Campo/Programacion/Prueba/SDK_2.0_FRDM-K64F/SDK_2.0_FRDM-K64F/boards/frdmk64f/demo_apps/dac_adc/armgcc/CMakeFiles/rebuild_cache.dir
+/home/ltra2/Documentos/Andres/Proyectos/Medidor Campo/Programacion/Prueba/SDK_2.0_FRDM-K64F/SDK_2.0_FRDM-K64F/boards/frdmk64f/demo_apps/dac_adc/armgcc/CMakeFiles/edit_cache.dir
+/home/ltra2/Documentos/Andres/Proyectos/Medidor Campo/Programacion/Prueba/SDK_2.0_FRDM-K64F/SDK_2.0_FRDM-K64F/boards/frdmk64f/demo_apps/dac_adc/armgcc/CMakeFiles/dac_adc.elf.dir
