@@ -1,5 +1,5 @@
-#Ignoro librerias de Mbed para que no pese a la hora de subir el codigo
-mbed-os*
+#Ignoro carpetas que contiene librerias de Mbed para que no pese a la hora de subir el codigo
+mbed-os
 
 #Ignoro las carpetas build que generan los proyectos de Mbed
 BUILD
