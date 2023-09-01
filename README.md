@@ -25,6 +25,10 @@ En este branch se esta desarrollando la parte del codigo que corresponde a la ad
 
 [Documentacion FRDM-K64](https://os.mbed.com/platforms/FRDM-K64F/)
 
+[Github Firmware FRDM-K64F](https://github.com/ARMmbed/DAPLink)
+
+[Instrucciones de Actulizacion de Firmware FRDM-K64](https://daplink.io/?board=FRDM-K64F)
+
 ## Licencia
 
 ## Estado del proyecto
