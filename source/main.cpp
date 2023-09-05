@@ -77,8 +77,13 @@ Ticker Tick_Contador;           // Interrupciones
 InterruptIn Sensor(PTC2);       // Interrupcion externa
 
 //--Funciones--
-void Contar_Vueltas(void);
-void Int_Contar(void);
+void Contar_Vueltas();
+void Int_Contar();
+void realimentacionMotor();
+void cambioSigno();
+void tomarMuestras();
+void acondicionamientoDatos();
+void descargaRc();
 int sendData(TCPSocket* );
 int connectToServer(TCPSocket*, EthernetInterface*);
 
@@ -191,82 +196,11 @@ int main()
             ON_motor=false;   
         }
 
-        //--Relimentación para control de motor--
-        es=1650; //velocidad de giro 1500 RPM
-        e=(es-ef)/3042;
-        pw=e;   
-        out.write(pw);   
-        ef=NRPM*1.6-2400;
-
-        //--Algoritmo de cambio de signo--
-        paleta=signo2=conta2=0;             //Pongo en cero a estas variables antes de comenzar cada cilco nuevamente 
-        //Espero el paso de un ciclo completo para lograr la sincronizacion
-        while((inAdc_5.read())>0.4);                         
-        while((inAdc_5.read())<0.4);
-        pinDescarga=0;  
-        pinGenerador=1;  //Pongo en "1" el pin PTB9, de esta forma genero una señal auxiliar para sincronizar la toma de muestras
-
-        //--Tomo muestras--
-        float aux_descarga = 0;
-        for(i=0;i<n_muestras;i++){                      //En este ciclo for,se utilizo un contador hasta 45 veces porque de esta forma se obtiene el ancho dle pulso que es = al ancho del pulso de la señal de paleta, y luego en este tiempo se toma las muestras de la señales signo y paleta
-            aux_descarga = inAdc_4.read();       // Señal de descarga
-            if(aux_descarga>dataADC[3]){dataADC[3] = aux_descarga;}  
-            dataADC[0] += inAdc_2.read();        // Campo_Bueno;     
-            dataADC[1] += inAdc_3.read();        // Campo_Tormenta;      
-            dataADC[2] += inAdc_6.read()*330;       // Valor*100/65536  
-            signo2 = signo2+inAdc_1.read();      // Realizo la lectura del ADC de cada parametro, en este caso la del signo y paleta, y las acumulo en sus respectivos acumuladores, que luego se va a dividir por la variable conta2, para obtener el promedio
-            paleta = paleta+inAdc_5.read();  
-        }                  
-        
-        //--Saco Promedios--
-        pinGenerador=0;                 // Pongo en "0" el  pin PTB9, de esta forma se pone en "0" logico la señal generada de forma auxiliar 
-        signo2 = signo2/n_muestras;     // Saco el promedio de la señal del signo ṕara luego hacer la verificacion del cambio de signo
-        paleta = paleta/n_muestras;     // Saco el promedio de la señal de la paleta para luego hacer la comparación del cambio de signo
-                
-        //--Determino Signo--
-        if(signo2>0.6) {signo=-1;}
-        if(signo2<0.3) {signo=1;}                  /*    En esta parte del codigo se obtiene si las señales estan en fase el resultado seria un "0" y 
-                                                    *   si por algun motivo cambia las condiciones de campo electrico, demuestra el cambio de fase de las    
-                                                    *   señales, que la señal de signo cambia 180 grados con referencia a la señal generada por la paleta de 
-                                                    *   molino.
-                                                    *
-                                                    *    Como la señal de salida va  en un rango de 0 a 1, donde cero es el nivel 0 logico y 1 es el fondo de escala. 
-                                                    *   Cuando el codigo llega a este punto del proceso, se compara la señal promediada del signo, y pregunta si es mayor
-                                                    *   o menor a una cierta cota que en un caso es 0.3 (en este caso deberia ser 0,3333 de forma teorica) y 0.6 (en este caso deberia ser 0,6666 de forma teorica).
-                                                    *   Esta parte del codigo se genera el  una pregunta en función de la tabla logica de una compuerta XOR
-                                                    *   
-                                                    *   Input    Ouput
-                                                    *   0 0      0
-                                                    *   0 1      1     Compuerta XOR
-                                                    *   1 0      1
-                                                    *   0 0      0
-                                                    */
-        //--Saco Promedios y Guardo--
-        dataADC[0] = dataADC[0]*signo*3300/n_muestras;
-        dataADC[1] = dataADC[1]*signo*3300/n_muestras;
-        dataADC[2] = dataADC[2]/n_muestras;
-        dataADC[3] = dataADC[3]*3300;                //antes 1000
-
-        //--Estado de la bateria--
-        valor1 = inAdc_8.read()*3300;        // referencia 1 de la fuente;      
-        valor2 = inAdc_7.read()*3300;        // referencia 2 de la fuente;    
-    
-        /*k=8.02 proporción que de la el valor de voltaje
-         ejemplo (ad1-ad2)*K=(2.96-1.47)*8.04*/
-        dataADC[5] = (valor2-valor1)*8.207; //Guardo valor del voltage de bateria
-
-        //--Leo la velocidad actual del motor guardada en NRPM--
-        dataADC[6] = NRPM;  // RPM  
-        dataADC[7] =pw*100; // Porcentaje velocidad motor
-
-        //--Descarga del circuito RC--
-        if(dataADC[3]>=10){
-            pinDescarga = 1;
-            led = 0;
-            wait(0.3);
-            led = 1; 
-            pinDescarga = 0;
-        }
+        realimentacionMotor();      // Relimentación para control de motor     
+        cambioSigno();              // Algoritmo de cambio de signo
+        tomarMuestras();            // Tomo muestras   
+        acondicionamientoDatos();   // Acondiciono datos de las muestras tomadas
+        descargaRc();               // Descarga del circuito RC
 
         //--Envio de Datos--
         //--Opcion 1--
@@ -287,7 +221,7 @@ int main()
 }
 
 /**
-*Metodo que arranca de manera suave al motor
+*   Metodo que arranca de manera suave al motor
 */
 void arrancarSuaveMotor(){
     for(z=0;z<21;z++)
@@ -307,12 +241,12 @@ void arrancarSuaveMotor(){
 }
 
 /**(TODAVIA NO LO PROBE POR AHORA USO EL METODO LLAMADO "arranqueSuaveMotor")
-Metodo para acelerar o desacelerar el motor de manera lineal
-Parametros:
-    bool asDes: Indico si quiero acelerar(true) o frenar(false)
-    float inicio: velocidad inicial, no debe ser mayor a 20, debe ser mayor a "fin" si quiere acelerar y viceversa si quiere desacelerar
-    int fin: velocidad final,  no debe ser mayor a 20, debe ser menor a "inicio" si quiere acelerar y viceversa si quiere desacelerar
-    int tiempo: tiempo minimo de espera entre cada incremento del pwm para acelerar/desacelerar
+*   Metodo para acelerar o desacelerar el motor de manera lineal
+*   Parametros:
+*       bool asDes: Indico si quiero acelerar(true) o frenar(false)
+*       float inicio: velocidad inicial, no debe ser mayor a 20, debe ser mayor a "fin" si quiere acelerar y viceversa si quiere desacelerar
+*       int fin: velocidad final,  no debe ser mayor a 20, debe ser menor a "inicio" si quiere acelerar y viceversa si quiere desacelerar
+*       int tiempo: tiempo minimo de espera entre cada incremento del pwm para acelerar/desacelerar
 */
 void cambioVelocidadMotor(bool ascDes,float inicio,int fin,int escala,int tiempo){
 
@@ -326,6 +260,106 @@ void cambioVelocidadMotor(bool ascDes,float inicio,int fin,int escala,int tiempo
         }
         out.write(pw);  
         wait(tiempo);
+    }
+}
+
+/*
+*   Metodo para manejar el motor mediante su realimentacion(ecuacion de motores)
+*/
+void realimentacionMotor(){
+    es=1650; //velocidad de giro 1500 RPM
+    e=(es-ef)/3042;
+    pw=e;   
+    out.write(pw);   
+    ef=NRPM*1.6-2400;
+}
+
+/*
+* Metodo para cambio de signo
+*/
+void cambioSigno(){
+    paleta=signo2=conta2=0;     //Pongo en cero a estas variables antes de comenzar cada cilco nuevamente 
+    
+    //--Espero el paso de un ciclo completo para lograr la sincronizacion--
+    while((inAdc_5.read())>0.4);                         
+    while((inAdc_5.read())<0.4);
+    pinDescarga=0;  
+    pinGenerador=1;             //Pongo en "1" el pin PTB9, de esta forma genero una señal auxiliar para sincronizar la toma de muestras
+}
+
+
+/*
+*   Metodo para tomar n muestras de los canales del adc, dicha cantidad de muestras estan 
+*   seteadas en la variable global "n_muestras"
+*/
+void tomarMuestras(){
+    float aux_descarga = 0;
+    for(i=0;i<n_muestras;i++){                      //En este ciclo for,se utilizo un contador hasta 45 veces porque de esta forma se obtiene el ancho dle pulso que es = al ancho del pulso de la señal de paleta, y luego en este tiempo se toma las muestras de la señales signo y paleta
+        aux_descarga = inAdc_4.read();       // Señal de descarga
+        if(aux_descarga>dataADC[3]){dataADC[3] = aux_descarga;}  
+        dataADC[0] += inAdc_2.read();        // Campo_Bueno;     
+        dataADC[1] += inAdc_3.read();        // Campo_Tormenta;      
+        dataADC[2] += inAdc_6.read()*330;       // Valor*100/65536  
+        signo2 = signo2+inAdc_1.read();      // Realizo la lectura del ADC de cada parametro, en este caso la del signo y paleta, y las acumulo en sus respectivos acumuladores, que luego se va a dividir por la variable conta2, para obtener el promedio
+        paleta = paleta+inAdc_5.read();  
+    }       
+}
+
+/*
+*   Metodo que determina el signo, estado de la bateria, velocidad del motor, 
+*   saca promedios de las muestras tomadas guardando dichos promedios en "dataADC" 
+*   para luego ser enviados via web
+*/
+void acondicionamientoDatos(){
+    pinGenerador=0;                 // Pongo en "0" el  pin PTB9, de esta forma se pone en "0" logico la señal generada de forma auxiliar 
+    signo2 = signo2/n_muestras;     // Saco el promedio de la señal del signo ṕara luego hacer la verificacion del cambio de signo
+    paleta = paleta/n_muestras;     // Saco el promedio de la señal de la paleta para luego hacer la comparación del cambio de signo
+            
+    //--Determino Signo--
+    if(signo2>0.6) {signo=-1;}
+    if(signo2<0.3) {signo=1;}                  /*    En esta parte del codigo se obtiene si las señales estan en fase el resultado seria un "0" y 
+                                                *   si por algun motivo cambia las condiciones de campo electrico, demuestra el cambio de fase de las    
+                                                *   señales, que la señal de signo cambia 180 grados con referencia a la señal generada por la paleta de 
+                                                *   molino.
+                                                *
+                                                *    Como la señal de salida va  en un rango de 0 a 1, donde cero es el nivel 0 logico y 1 es el fondo de escala. 
+                                                *   Cuando el codigo llega a este punto del proceso, se compara la señal promediada del signo, y pregunta si es mayor
+                                                *   o menor a una cierta cota que en un caso es 0.3 (en este caso deberia ser 0,3333 de forma teorica) y 0.6 (en este caso deberia ser 0,6666 de forma teorica).
+                                                *   Esta parte del codigo se genera el  una pregunta en función de la tabla logica de una compuerta XOR
+                                                *   
+                                                *   Input    Ouput
+                                                *   0 0      0
+                                                *   0 1      1     Compuerta XOR
+                                                *   1 0      1
+                                                *   0 0      0
+                                                */
+    //--Saco Promedios y Guardo--
+    dataADC[0] = dataADC[0]*signo*3300/n_muestras;
+    dataADC[1] = dataADC[1]*signo*3300/n_muestras;
+    dataADC[2] = dataADC[2]/n_muestras;
+    dataADC[3] = dataADC[3]*3300;                //antes 1000
+    //--Estado de la bateria--
+    valor1 = inAdc_8.read()*3300;        // referencia 1 de la fuente;      
+    valor2 = inAdc_7.read()*3300;        // referencia 2 de la fuente;    
+
+    /*k=8.02 proporción que de la el valor de voltaje
+     ejemplo (ad1-ad2)*K=(2.96-1.47)*8.04*/
+    dataADC[5] = (valor2-valor1)*8.207; //Guardo valor del voltage de bateria
+    //--Leo la velocidad actual del motor guardada en NRPM--
+    dataADC[6] = NRPM;  // RPM  
+    dataADC[7] =pw*100; // Porcentaje velocidad motor
+}
+
+/*
+* Metodo para descargar circuito RC en caso de (averiguar bajo que caso se descargaba)
+*/
+void descargaRc(){
+    if(dataADC[3]>=10){
+        pinDescarga = 1;
+        led = 0;
+        wait(0.3);
+        led = 1; 
+        pinDescarga = 0;
     }
 }
 
