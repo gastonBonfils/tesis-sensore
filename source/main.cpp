@@ -258,3 +258,30 @@ void cambioVelocidadMotor(bool ascDes,float inicio,int fin,int escala,int tiempo
         wait(tiempo);
     }
 }
+
+/*
+*   Metodo para sacar la velocidad del motor en rpm
+*/
+void Contar_Vueltas (void)
+{
+    NRPM=Contador*60*(50.7/452); //50.7Hz valor obtenido de un tacometro externo al motor
+                                 //452Hz valor obtenido  de tacometro del motor
+                                 // se optiene un factor de conversion de frecuencia
+    Contador=0;
+    Sensor.rise(&Int_Contar); // cuenta cuantos pulso entraron en 1 segundo mediante una interrupcion de 1 segundo con una resolucion de 1 ms
+}
+
+/*
+*   Metodo para sacar las vueltas del motor en 1 segundo mediante una interrupcion que dura 1 segundo con una resolucion de 1 ms
+*/    
+void Int_Contar(void)
+{
+    if (Contador < 1000)
+    {
+        Contador ++;
+        }
+    else 
+    {
+        Contador = 0;
+        }    
+}  
