@@ -42,15 +42,15 @@ float NRPM=0;           // Rpm del motor
 float ef=0,e=0,es=0;    // Control realimentado de motor
 
 //--Network--
+//Cliente
 EthernetInterface eth;
-const uint16_t BROADCAST_PORT = 58001;  // Puerto para molino viejo
-const char staticIp[] = "10.0.1.53";  // Static IP
-const char netMask[] = "255.255.255.0"; // NetMask 
-const char gateway[] = "10.0.1.1";  // Gateway
-const char destinoIp[] = "";
-//-Del programa de Nacho-
-const char ipServer[] = "200.16.17.162";
-const int portServer = 45000;  
+const char staticIp[] = "10.0.1.53";  // Static IP del cliente(el molino en este caso)
+const char netMask[] = "255.255.255.0"; // NetMask del cliente
+const char gateway[] = "10.0.1.1";  // Gateway del cliente
+//Servidor
+TCPSocket socket;
+const char ipServer[] = "200.16.17.162"; //Ip del Servidor
+const int portServer = 45000;  //Puerto del Servidor, usar 58001 para molino viejo
 
 //--ADC--
 AnalogIn inAdc_1(A0);   // A0   = Signo
@@ -97,9 +97,6 @@ void cambioVelocidadMotor(bool ,float ,int ,int ,int );
 int main()
 {
     int resp;
-    int err, err2;
-    int contador = 0;
-    TCPSocket socket;
     
     //--Configuracion y Configuracion del cliente(molino) mediante EthernetInterface --
     printf("######### Cliente TCP iniciado ##########\n\r");
@@ -373,7 +370,8 @@ int sendData(TCPSocket* socket)
     //--Opcion 1 Mensaje--
     /*if(resp>0){printf("Bytes enviados: %d\r\n", resp);}    
     else{printf("El servidor parece haberse desconectado (%d)\r\n",resp);}*/
-    //--Opcion 2 mensaje
+
+    //--Opcion 2 Mensaje
     printf("%s%d\n",(resp>0 ? ("Bytes enviados:"):"El servidor parece haberse desconectado:\r\n"),resp);
     return resp;
 }
