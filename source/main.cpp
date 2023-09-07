@@ -15,9 +15,6 @@
 
 using namespace std;
 
-const char ipServer[] = "200.16.17.162";
-const int portServer = 45000;
-
 //**********Constantes**********
 #define NUM_SAMPLES 1024
 
@@ -45,14 +42,17 @@ float NRPM=0;           // Rpm del motor
 float ef=0,e=0,es=0;    // Control realimentado de motor
 
 //--Network--
-EthernetInterface net;
-const uint16_t BROADCAST_PORT = 58001;       // Puerto para molino viejo
-const char staticIp[] = "172.18.7.32";  // Static IP
-const char netMask[] = "255.255.248.0"; // NetMask 
-const char gateway[] = "172.18.3.254";  // Gateway
-const char destinoIp[] = "";  
+EthernetInterface eth;
+const uint16_t BROADCAST_PORT = 58001;  // Puerto para molino viejo
+const char staticIp[] = "10.0.1.53";  // Static IP
+const char netMask[] = "255.255.255.0"; // NetMask 
+const char gateway[] = "10.0.1.1";  // Gateway
+const char destinoIp[] = "";
+//-Del programa de Nacho-
+const char ipServer[] = "200.16.17.162";
+const int portServer = 45000;  
 
-//--ADC--(Cambiar nombres por "inAdc_n" cuando tenga todo copiado)
+//--ADC--
 AnalogIn inAdc_1(A0);   // A0   = Signo
 AnalogIn inAdc_2(A1);   // A2   = Campo standard
 AnalogIn inAdc_3(A2);   // A1   = Campo tiempo bueno
@@ -99,72 +99,27 @@ int main()
     int resp;
     int err, err2;
     int contador = 0;
-    int input = 0;
     TCPSocket socket;
-
-    led.write(1);
+    
+    //--Configuracion y Configuracion del cliente(molino) mediante EthernetInterface --
     printf("######### Cliente TCP iniciado ##########\n\r");
-    EthernetInterface eth;
-    // La línea de abajo es por si hay que configurar el IP del molino a manopla
-    //eth.set_network("10.0.1.53","255.255.255.0","10.0.1.1");
-    eth.connect();
+    //La linea de abajo es en caso de que haya que configurar el eth manualmente
+    //if( NSAPI_ERROR_OK != net.set_network(staticIp,netMask,gateway)){ printf("Static IP setting Error\n");}    
+    if(0 != eth.connect()){
+        printf("Error connecting\n");
+        return -1;
+    }
     printf("IP cliente: '%s'\n\r", eth.get_ip_address());
    
     socket.set_blocking(false);
-    
+    //--Conexion con servidor mediante TCP--
     if(connectToServer(&socket, &eth)!=NSAPI_ERROR_OK)
     {   
         printf("Error al conectarse al servidor!");
         exit(1);
     }
-    /*do{
-        //cout<<"Ingrese un número mayor a cero para una nueva lectura:"<<endl;
-        //cin>>input;
-        //resp = sendData(&socket);
-        if(resp>0)
-            printf("Bytes enviados: %d\r\n", resp);
-            
-        else
-        {
-            printf("El servidor parece haberse desconectado (%d). Reintentando en 5 segundos!\r\n",resp);
-            wait_ms(5000);
-            socket.close();
-            continue;
-        }
+   
     
-    }while(resp>0);*/
-            
-    /*if(input==0)
-    {
-        socket.close();
-        break;
-    }*/
-            
-
-    printf("****** Sesión finalizada! *******\r\n");
-    
-    eth.disconnect();
-    return 0;
-
-    //--Comprobacion de errores de ip y conexion--
-    /*if( NSAPI_ERROR_OK != net.set_network(staticIp,netMask,gateway)){ printf("Static IP setting Error\n");}    
-    if(0 != net.connect()){
-        printf("Error connecting\n");
-        return -1;
-    }
-
-    // Imprimir la direccion IP asignada
-    const char *ip = net.get_ip_address();
-
-    //--Configuracion del socket--  
-    TCPSocket socket;
-    socket.open(&net);
-    SocketAddress sockAddr;
-    
-    //--Mis modificaciones--
-    sockAddr.set_ip_address("172.18.7.255");
-    sockAddr.set_port(BROADCAST_PORT);*/
-
     while (true) {
         //--Limpio buffer de datos del ADC--
         for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0])) ;i++){ //sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
@@ -178,7 +133,7 @@ int main()
             //--Opcion 1--
             /*
             char *p = reinterpret_cast<char *>(dataADC);
-            //int aux = sock.sendto("172.18.7.255", BROADCAST_PORT, p, sizeof(dataADC));
+            //int aux = socket.sendto("172.18.7.255", BROADCAST_PORT, p, sizeof(dataADC));
             //int aux = socket.sendto(sockAddr, &dataADC,sizeof(dataADC)); //Probar
             resp = socket.send(p, sizeof(dataADC));*/
 
@@ -191,7 +146,8 @@ int main()
             
             //--Opcion 2 para arrancar suave el motor(TODAVIA NO FUE PROBADA ESTA OPCION)
             /*cambioVelocidadMotor(true,0,20,20,2); //Acelero
-            cambioVelocidadMotor(false,20,8,20,2); //Freno*/
+            cambioVelocidadMotor(false,20,8,20,2); //Freno
+            */
 
             ON_motor=false;   
         }
@@ -205,7 +161,7 @@ int main()
         //--Envio de Datos--
         //--Opcion 1--
         /*char *p = reinterpret_cast<char *>(dataADC);
-        //int aux = sock.sendto("172.18.7.255", BROADCAST_PORT, p, sizeof(dataADC));
+        //int aux = socket.sendto("172.18.7.255", BROADCAST_PORT, p, sizeof(dataADC));
         //int aux = socket.sendto(sockAddr, &dataADC,sizeof(dataADC));
         resp = socket.send(p, sizeof(dataADC));*/
 
@@ -218,6 +174,9 @@ int main()
         // if (dataADC[0] > 2200||dataADC[1] > 2200) 
         wait(0.5);
     }
+
+    eth.disconnect();
+    return 0;
 }
 
 /**
@@ -409,12 +368,37 @@ int connectToServer(TCPSocket* socket, EthernetInterface* eth)
 int sendData(TCPSocket* socket)
 {
     int resp;
-    /*dataADC[0] = inAdc_1.read()*3300;
-    dataADC[1] = inAdc_2.read()*3300;
-    dataADC[2] = inAdc_3.read()*3300;
-    dataADC[3] = inAdc_4.read()*3300;
-    dataADC[4] = inAdc_5.read()*3300;*/
     char *p = reinterpret_cast<char *>(dataADC);
     resp = socket->send(p, sizeof(dataADC));
+    //--Opcion 1 Mensaje--
+    /*if(resp>0){printf("Bytes enviados: %d\r\n", resp);}    
+    else{printf("El servidor parece haberse desconectado (%d)\r\n",resp);}*/
+    //--Opcion 2 mensaje
+    printf("%s%d\n",(resp>0 ? ("Bytes enviados:"):"El servidor parece haberse desconectado:\r\n"),resp);
     return resp;
 }
+
+/*
+*   Metodo para sacar la velocidad del motor en rpm
+*/
+void Contar_Vueltas ()
+{
+    NRPM=Contador*60*(50.7/452); // 50.7Hz valor obtenido de un tacometro externo al motor
+                                 // 452Hz valor obtenido  de tacometro del motor
+                                 // Se obtiene un factor de conversion de frecuencia
+    Contador=0;
+    Sensor.rise(&Int_Contar);    // Cuenta cuantos pulso entraron en 1 segundo mediante una interrupcion de 1 segundo con una resolucion de 1 ms
+}
+
+/*
+*   Metodo para sacar las vueltas del motor en 1 segundo mediante una interrupcion que dura 1 segundo con una resolucion de 1 ms
+*/    
+void Int_Contar()
+{
+    //--Opcion 1 para condicional--
+    /*if (Contador < 1000) {Contador ++};
+    else {Contador = 0}; */
+
+    //--Opcion 2 para condicional--
+    (Contador < 1000) ? Contador ++ : Contador=0;
+}  
