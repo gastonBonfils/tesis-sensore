@@ -9,6 +9,8 @@
 //#include "InterfaceDigitalOut.h"
 #include "mbed.h"
 #include "EthernetInterface.h"
+#include "mbed_wait_api.h"
+#include <cstdio>
 #include <stdio.h> 
 #include <string>
 #include <iostream>
@@ -26,7 +28,7 @@ int j=0;                 // agregado pablo
 int signo=-3;            // Guardar y indica el cambio de fase de las señales, pero si la misma no ingresa al ciclo correspondiente muestra el valor de -3 que indicaria un error en el dato, por problema de sofware
 int conta2=0;            // Contador que se utiliza para sacar el promedio de cambio de signo
 int n_muestras = 15;
-float z=0;
+int z=0;
 float valor1=0,valor2=0; // Variables para el calculo utilizado para ver el estado de la bateria.
 float pw;                // Para setear el pwm;  signal pulse width from 0 to 1 0% a 100%
 float dataADC[8]={0};    // Guardar lecturas de las entradas ADC
@@ -44,13 +46,13 @@ float ef=0,e=0,es=0;    // Control realimentado de motor
 //--Network--
 //Cliente
 EthernetInterface eth;
-const char staticIp[] = "10.0.1.53";  // Static IP del cliente(el molino en este caso)
+const char staticIp[] = "10.0.1.53";    // Static IP del cliente(el molino en este caso)
 const char netMask[] = "255.255.255.0"; // NetMask del cliente
-const char gateway[] = "10.0.1.1";  // Gateway del cliente
+const char gateway[] = "10.0.1.1";      // Gateway del cliente
 //Servidor
 TCPSocket socket;
 const char ipServer[] = "200.16.17.162"; //Ip del Servidor
-const int portServer = 45000;  //Puerto del Servidor, usar 58001 para molino viejo
+const int portServer = 45000;            //Puerto del Servidor, usar 58001 para molino viejo
 
 //--ADC--
 AnalogIn inAdc_1(A0);   // A0   = Signo
@@ -124,52 +126,25 @@ int main()
         }
 
         //--Arranque del motor--
-        while(ON_motor)
-        {
-            //--Envio Datos--
-            //--Opcion 1--
-            /*
-            char *p = reinterpret_cast<char *>(dataADC);
-            //int aux = socket.sendto("172.18.7.255", BROADCAST_PORT, p, sizeof(dataADC));
-            //int aux = socket.sendto(sockAddr, &dataADC,sizeof(dataADC)); //Probar
-            resp = socket.send(p, sizeof(dataADC));*/
-
-            //--Opcion 2--
-            resp=sendData(&socket);
-
-            //--Arranque suave del motor--
+        while(ON_motor==true){
+            //-Arranque suave del motor-
             //--Opcion 1--
             arrancarSuaveMotor();
             
             //--Opcion 2 para arrancar suave el motor(TODAVIA NO FUE PROBADA ESTA OPCION)
             /*cambioVelocidadMotor(true,0,20,20,2); //Acelero
-            cambioVelocidadMotor(false,20,8,20,2); //Freno
-            */
-
+            cambioVelocidadMotor(false,20,8,20,2); //Freno */
+            
             ON_motor=false;   
+            //resp=sendData(&socket);
         }
-
-        realimentacionMotor();      // Relimentación para control de motor     
+        realimentacionMotor();      // Relimentación para control de motor   
         cambioSigno();              // Algoritmo de cambio de signo
-        tomarMuestras();            // Tomo muestras   
+        tomarMuestras();            // Tomo muestras  
         acondicionamientoDatos();   // Acondiciono datos de las muestras tomadas
-        descargaRc();               // Descarga del circuito RC
-
-        //--Envio de Datos--
-        //--Opcion 1--
-        /*char *p = reinterpret_cast<char *>(dataADC);
-        //int aux = socket.sendto("172.18.7.255", BROADCAST_PORT, p, sizeof(dataADC));
-        //int aux = socket.sendto(sockAddr, &dataADC,sizeof(dataADC));
-        resp = socket.send(p, sizeof(dataADC));*/
-
-        //--Opcion 2--
-        resp=sendData(&socket);
-
-        /*printf("Enviados: %d\r\n", aux);
-        printf("S_singo: %f mV - S_paleta: %f mV - Pro_signo: %f mV - Pro_paleta4: %f mV - FASE:  %f \r\n",dataADC[2],dataADC[1],dataADC[0],dataADC[4],dataADC[3]);    
-        printf("-----------------------------------------------------------------------\r\n");*/
-        // if (dataADC[0] > 2200||dataADC[1] > 2200) 
-        wait(0.5);
+        descargaRc();               // Descarga del circuito RC  
+        resp=sendData(&socket);     // Envio de Datos
+        wait_ms(500);
     }
 
     eth.disconnect();
@@ -180,19 +155,17 @@ int main()
 *   Metodo que arranca de manera suave al motor
 */
 void arrancarSuaveMotor(){
-    for(z=0;z<21;z++)
-    {
-        pw=z/20; 
+    for(z=0;z<21;z++){
+        pw=static_cast<float>(z)/20; 
         out.write(pw);  
-        wait(2);
+        wait_ms(250);
     }
     
     
-    for(z=21;z>8;z--)
-    {
-        pw=z/20; 
+    for(z=21;z>8;z--){
+        pw=static_cast<float>(z)/20; 
         out.write(pw);  
-        wait(2);
+        wait_ms(250);
     }
 }
 
@@ -237,7 +210,7 @@ void cambioSigno(){
     paleta=signo2=conta2=0;     //Pongo en cero a estas variables antes de comenzar cada cilco nuevamente 
     
     //--Espero el paso de un ciclo completo para lograr la sincronizacion--
-    while((inAdc_5.read())>0.4);                         
+    while((inAdc_5.read())>0.4);                     
     while((inAdc_5.read())<0.4);
     pinDescarga=0;  
     pinGenerador=1;             //Pongo en "1" el pin PTB9, de esta forma genero una señal auxiliar para sincronizar la toma de muestras
@@ -367,11 +340,6 @@ int sendData(TCPSocket* socket)
     int resp;
     char *p = reinterpret_cast<char *>(dataADC);
     resp = socket->send(p, sizeof(dataADC));
-    //--Opcion 1 Mensaje--
-    /*if(resp>0){printf("Bytes enviados: %d\r\n", resp);}    
-    else{printf("El servidor parece haberse desconectado (%d)\r\n",resp);}*/
-
-    //--Opcion 2 Mensaje
     printf("%s%d\n",(resp>0 ? ("Bytes enviados:"):"El servidor parece haberse desconectado:\r\n"),resp);
     return resp;
 }
