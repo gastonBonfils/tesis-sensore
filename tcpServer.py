@@ -16,11 +16,14 @@ def startServer(args:dict):
     logger.writelines(datetime.datetime.today().isoformat()+': Logger iniciado\n')
     logger.writelines('*'*40+'\n')
     
+    n_muestras = 0
+
     if(args['c']) is not None:
         print('Modo calibración con número de muestras:', args['c'],'\n')
+        n_muestras = int(args['c'])
     else:
         print('Modo normal\n')
-
+    
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     host = socket.gethostname()
     port = 45000  
@@ -31,6 +34,7 @@ def startServer(args:dict):
     conn, address = s.accept()  
     print("Conexión desde: " + str(address))
 
+    it = n_muestras
     while True:
         try:
             aux = conn.recv(8*sys.getsizeof(float()))
@@ -38,6 +42,19 @@ def startServer(args:dict):
             if not data:
                 break
             print("Dato recibido:", data)
+
+            if it < 0:
+                print("modo normal")
+                os.wait(1)
+                continue
+            elif it == 0:
+                
+                input("Apriete una tecla para continuar")
+                it = n_muestras
+            else:
+                print("modo calibración, restan", it, "muestras")
+                it = it-1
+
         except Exception as e:
             print(str(e))
             conn.close()  # close the connection
