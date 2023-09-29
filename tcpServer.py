@@ -12,15 +12,17 @@ def startServer(args:dict):
     # Inicializamos el logging
     log_name = 'logServer.log'
     logger = open(os.getcwd() +'/'+ log_name,'a')
-    logger.writelines('*'*40+'\n')
+    logger.writelines('*'*44+'\n')
     logger.writelines(datetime.datetime.today().isoformat()+': Logger iniciado\n')
-    logger.writelines('*'*40+'\n')
+    logger.writelines('*'*44+'\n')
     
     n_muestras = 0
+    modo = 0
 
     if(args['c']) is not None:
         print('Modo calibración con número de muestras:', args['c'],'\n')
         n_muestras = int(args['c'])
+        modo = 1
     else:
         print('Modo normal\n')
     
@@ -34,27 +36,30 @@ def startServer(args:dict):
     conn, address = s.accept()  
     print("Conexión desde: " + str(address))
 
-    it = n_muestras
+    it = 0
     while True:
         try:
             aux = conn.recv(8*sys.getsizeof(float()))
-            data = struct.unpack('8f',aux)
-            if not data:
-                break
-            print("Dato recibido:", data)
-
-            if it < 0:
-                print("modo normal")
+            try:
+                data = struct.unpack('8f',aux)
+            except Exception as s:
+                print(str(s))
                 os.wait(1)
                 continue
-            elif it == 0:
-                
-                input("Apriete una tecla para continuar")
-                it = n_muestras
-            else:
-                print("modo calibración, restan", it, "muestras")
-                it = it-1
 
+            
+            # if aux < 0:
+            #     print("La llamada a receive devolvió:",aux)
+            #     continue 
+                        
+            if modo:
+                if it==n_muestras:           
+                    input("Apriete una tecla para continuar")
+                    it = 0
+                else:
+                    print("Modo calibración, restan", it, "muestras:", data)
+
+            it = it +1
         except Exception as e:
             print(str(e))
             conn.close()  # close the connection
