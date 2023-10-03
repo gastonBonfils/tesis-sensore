@@ -30,6 +30,6 @@ Rama principal de programa donde se integran todos los cambios
     versión 5.15
 
 ## Estado del proyecto
-    En desarrollo de la versión 1.0.0
+    Versión 1.0
 
 ## Licencia

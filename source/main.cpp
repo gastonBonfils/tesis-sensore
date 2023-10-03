@@ -23,6 +23,7 @@ using namespace std;
 
 //**********Variables**********
 //--Comunes--
+bool placaSola = true;   // Para hacer pruebas de la comunicación únicamente, sin necesidad de conectar el sensorE
 int bandera=0;
 int i=0;                 // Para usar en el ciclo for
 int j=0;                 // agregado pablo
@@ -52,7 +53,8 @@ const char netMask[] = "255.255.255.0"; // NetMask del cliente
 const char gateway[] = "10.0.1.1";      // Gateway del cliente
 //Servidor
 TCPSocket socket;
-const char ipServer[] = "200.16.17.162"; //Ip del Servidor
+//const char ipServer[] = "200.16.17.162"; //Ip del Servidor
+const char ipServer[] = "10.0.1.56"; //Ip del Servidor
 const int portServer = 45000;            //Puerto del Servidor, usar 58001 para molino viejo
 
 //--ADC--
@@ -97,8 +99,28 @@ int main()
 {
     int resp;
     bool flag_aux=false;
-    
-    
+        
+    if(placaSola){
+        int contador = 10;
+        while (contador>0) {
+
+            //--Inicio el cliente TCP--
+            if(flag_aux==false){
+                int bandera=conexionCliente();
+                flag_aux=true;
+                if (bandera==-1)return -1;  //si no conecta el eth
+                else if (bandera==-2)exit(1); //Si no conecta el socket
+            }
+
+            resp=sendData(&socket);     // Envio de Datos
+            wait_ms(500);
+            contador--;
+        }
+
+        eth.disconnect();
+        return 0;
+    }
+ 
     while (true) {
         //--Limpio buffer de datos del ADC--
         for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0])) ;i++){ //sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
