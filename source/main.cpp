@@ -11,6 +11,7 @@
 #include "EthernetInterface.h"
 #include "mbed_wait_api.h"
 #include <cstdio>
+#include <new>
 #include <stdio.h> 
 #include <string>
 #include <iostream>
@@ -78,28 +79,61 @@ DigitalIn toggle(PTC2);
 Ticker Tick_Contador;           // Interrupciones 
 InterruptIn Sensor(PTC2);       // Interrupcion externa
 
-//--Funciones--
-void Contar_Vueltas();
-void Int_Contar();
-void realimentacionMotor();
-void cambioSigno();
+//****Funciones Predeclaradas****
+//*******************************
+void detectarPulsoPaleta();
 void tomarMuestras();
 void acondicionamientoDatos();
 void descargaRc();
+int conexionCliente();
 int sendData(TCPSocket* );
 int connectToServer(TCPSocket*, EthernetInterface*);
-
-//-Opcion 1
+void Contar_Vueltas();
+void Int_Contar();
+void realimentacionMotor();
 void arrancarSuaveMotor();
-//-Opcion 2 A PROBAR para reemplazar a "arranqueSuaveMotor()"
-void cambioVelocidadMotor(bool ,float ,int ,int ,int );
-
-
 
 int main()
 {
     int resp;
+    bool flag_aux=false;
     
+    
+    while (true) {
+        //--Limpio buffer de datos del ADC--
+        for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0])) ;i++){ //sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
+            dataADC[i]=0;
+        }
+        //-Arranque suave del motor-
+        while(ON_motor==true){
+            arrancarSuaveMotor();   
+            ON_motor=false;   
+        }
+
+        //--Inicio el cliente TCP--
+        if(flag_aux==false){
+            int bandera=conexionCliente();
+            flag_aux=true;
+            if (bandera==-1)return -1;  //si no conecta el eth
+            else if (bandera==-2)exit(1); //Si no conecta el socket
+        }
+
+        realimentacionMotor();      // Relimentación para control de motor   
+        detectarPulsoPaleta();      // Algoritmo de cambio de signo
+        tomarMuestras();            // Tomo muestras  
+        acondicionamientoDatos();   // Acondiciono datos de las muestras tomadas
+        descargaRc();               // Descarga del circuito RC  
+        resp=sendData(&socket);     // Envio de Datos
+        wait_ms(500);
+    }
+
+    eth.disconnect();
+    return 0;
+}
+/**
+*   Metodo para que conecta al etc mas la conexion del socket completando asi toda la conexion al cliente tcp
+*/
+int conexionCliente(){
     //--Configuracion y Configuracion del cliente(molino) mediante EthernetInterface --
     printf("######### Cliente TCP iniciado ##########\n\r");
     //La linea de abajo es en caso de que haya que configurar el eth manualmente
@@ -109,45 +143,14 @@ int main()
         return -1;
     }
     printf("IP cliente: '%s'\n\r", eth.get_ip_address());
-   
-    socket.set_blocking(false);
+
+    //socket.set_blocking(false);
     //--Conexion con servidor mediante TCP--
     if(connectToServer(&socket, &eth)!=NSAPI_ERROR_OK)
     {   
         printf("Error al conectarse al servidor!");
-        exit(1);
+        return -2;
     }
-   
-    
-    while (true) {
-        //--Limpio buffer de datos del ADC--
-        for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0])) ;i++){ //sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
-            dataADC[i]=0;
-        }
-
-        //--Arranque del motor--
-        while(ON_motor==true){
-            //-Arranque suave del motor-
-            //--Opcion 1--
-            arrancarSuaveMotor();
-            
-            //--Opcion 2 para arrancar suave el motor(TODAVIA NO FUE PROBADA ESTA OPCION)
-            /*cambioVelocidadMotor(true,0,20,20,2); //Acelero
-            cambioVelocidadMotor(false,20,8,20,2); //Freno */
-            
-            ON_motor=false;   
-            //resp=sendData(&socket);
-        }
-        realimentacionMotor();      // Relimentación para control de motor   
-        cambioSigno();              // Algoritmo de cambio de signo
-        tomarMuestras();            // Tomo muestras  
-        acondicionamientoDatos();   // Acondiciono datos de las muestras tomadas
-        descargaRc();               // Descarga del circuito RC  
-        resp=sendData(&socket);     // Envio de Datos
-        wait_ms(500);
-    }
-
-    eth.disconnect();
     return 0;
 }
 
@@ -169,29 +172,6 @@ void arrancarSuaveMotor(){
     }
 }
 
-/**(TODAVIA NO LO PROBE POR AHORA USO EL METODO LLAMADO "arranqueSuaveMotor")
-*   Metodo para acelerar o desacelerar el motor de manera lineal
-*   Parametros:
-*       bool asDes: Indico si quiero acelerar(true) o frenar(false)
-*       float inicio: velocidad inicial, no debe ser mayor a 20, debe ser mayor a "fin" si quiere acelerar y viceversa si quiere desacelerar
-*       int fin: velocidad final,  no debe ser mayor a 20, debe ser menor a "inicio" si quiere acelerar y viceversa si quiere desacelerar
-*       int tiempo: tiempo minimo de espera entre cada incremento del pwm para acelerar/desacelerar
-*/
-void cambioVelocidadMotor(bool ascDes,float inicio,int fin,int escala,int tiempo){
-
-    for(float k=inicio;k<=fin;k++){
-        //--Determino el valor de salida del pwm y luego lo seteo a la salida--
-        if(ascDes==true && k<=fin){pw=k/20;}                //Acelera
-        else if(ascDes==false && k>=fin) {pw=(k-fin)/20;}   //Frena
-        else {
-            printf("Error en el seteo de alguna variable de entrada para la velocidad del motor");
-            break;
-        }
-        out.write(pw);  
-        wait(tiempo);
-    }
-}
-
 /*
 *   Metodo para manejar el motor mediante su realimentacion(ecuacion de motores)
 */
@@ -204,32 +184,33 @@ void realimentacionMotor(){
 }
 
 /*
-* Metodo para cambio de signo
+* Metodo para detectar correctamente el pulso de la paleta emitido por el optoacoplador acoplado al motor dado que este no emite un pulso cuadrado sino que mas bien el pulso tiene froma de M o forma de murcilago
+* por lo cual primero se detecta el primer pico mayor aproximadamente y luego el pico menor en ese momento se sabe que esta pasando un pulso. Para mas informacion ver informe(introducir pagina del informe y que version del informe)
 */
-void cambioSigno(){
-    paleta=signo2=conta2=0;     //Pongo en cero a estas variables antes de comenzar cada cilco nuevamente 
-    
-    //--Espero el paso de un ciclo completo para lograr la sincronizacion--
-    while((inAdc_5.read())>0.4);                     
+void detectarPulsoPaleta(){
+    paleta=signo2=conta2=0;     //Pongo en cero a estas variables antes de comenzar cada ciclo nuevamente 
+    //--Espero el paso de un ciclo completo para lograr la sincronizacion-- ????
+    while((inAdc_5.read())>0.4); 
     while((inAdc_5.read())<0.4);
     pinDescarga=0;  
     pinGenerador=1;             //Pongo en "1" el pin PTB9, de esta forma genero una señal auxiliar para sincronizar la toma de muestras
 }
 
-
 /*
 *   Metodo para tomar n muestras de los canales del adc, dicha cantidad de muestras estan 
-*   seteadas en la variable global "n_muestras"
+*   seteadas en la variable global "n_muestras", dicha cantidad de muestras es hasta 45 veces 
+*   porque de esta forma se obtiene el ancho del pulso que es = al ancho del pulso de la señal de paleta, 
+*   y luego en este tiempo se toma las muestras de la señales signo y paleta. Este metodo solo muestrea NO saca promedios
 */
 void tomarMuestras(){
     float aux_descarga = 0;
-    for(i=0;i<n_muestras;i++){                      //En este ciclo for,se utilizo un contador hasta 45 veces porque de esta forma se obtiene el ancho dle pulso que es = al ancho del pulso de la señal de paleta, y luego en este tiempo se toma las muestras de la señales signo y paleta
-        aux_descarga = inAdc_4.read();       // Señal de descarga
+    for(i=0;i<n_muestras;i++){ 
+        aux_descarga = inAdc_4.read();    
         if(aux_descarga>dataADC[3]){dataADC[3] = aux_descarga;}  
-        dataADC[0] += inAdc_2.read();        // Campo_Bueno;     
-        dataADC[1] += inAdc_3.read();        // Campo_Tormenta;      
-        dataADC[2] += inAdc_6.read()*330;       // Valor*100/65536  
-        signo2 = signo2+inAdc_1.read();      // Realizo la lectura del ADC de cada parametro, en este caso la del signo y paleta, y las acumulo en sus respectivos acumuladores, que luego se va a dividir por la variable conta2, para obtener el promedio
+        dataADC[0] += inAdc_2.read();         
+        dataADC[1] += inAdc_3.read();          
+        dataADC[2] += inAdc_6.read()*330;    // Valor*100/65536  
+        signo2 = signo2+inAdc_1.read();      
         paleta = paleta+inAdc_5.read();  
     }       
 }
@@ -267,16 +248,16 @@ void acondicionamientoDatos(){
     dataADC[1] = dataADC[1]*signo*3300/n_muestras;
     dataADC[2] = dataADC[2]/n_muestras;
     dataADC[3] = dataADC[3]*3300;                //antes 1000
+    
     //--Estado de la bateria--
     valor1 = inAdc_8.read()*3300;        // referencia 1 de la fuente;      
     valor2 = inAdc_7.read()*3300;        // referencia 2 de la fuente;    
 
     /*k=8.02 proporción que de la el valor de voltaje
-     ejemplo (ad1-ad2)*K=(2.96-1.47)*8.04*/
+      ejemplo (ad1-ad2)*K=(2.96-1.47)*8.04*/
     dataADC[5] = (valor2-valor1)*8.207; //Guardo valor del voltage de bateria
-    //--Leo la velocidad actual del motor guardada en NRPM--
-    dataADC[6] = NRPM;  // RPM  
-    dataADC[7] =pw*100; // Porcentaje velocidad motor
+    dataADC[6] = NRPM;                  // Guardo la velocidad del motor en RPM  
+    dataADC[7] = pw*100;                // Porcentaje velocidad motor
 }
 
 /*
@@ -340,7 +321,11 @@ int sendData(TCPSocket* socket)
     int resp;
     char *p = reinterpret_cast<char *>(dataADC);
     resp = socket->send(p, sizeof(dataADC));
-    printf("%s%d\n",(resp>0 ? ("Bytes enviados:"):"El servidor parece haberse desconectado:\r\n"),resp);
+
+    printf("Datos: ");
+    for(int i=0;i<8;i++) printf("%f - ",dataADC[i]);
+    printf("\n");
+
     return resp;
 }
 
@@ -361,10 +346,5 @@ void Contar_Vueltas ()
 */    
 void Int_Contar()
 {
-    //--Opcion 1 para condicional--
-    /*if (Contador < 1000) {Contador ++};
-    else {Contador = 0}; */
-
-    //--Opcion 2 para condicional--
-    (Contador < 1000) ? Contador ++ : Contador=0;
+    Contador = (Contador < 1000) ? Contador+1 : 0;
 }  

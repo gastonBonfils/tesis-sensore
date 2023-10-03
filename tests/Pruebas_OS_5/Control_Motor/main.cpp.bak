@@ -1,0 +1,35 @@
+
+#include "mbed.h"
+//PROGRAMA NO TERMINADO
+void cambioVelocidadMotor(bool ,float ,int ,int ,int );
+
+int main()
+{  
+    while (true) {
+        while(ON_motor==true){
+            arrancarSuaveMotor();   //-Arranque suave del motor-
+            ON_motor=false;   
+        }
+
+}
+/**(TODAVIA NO LO PROBE POR AHORA USO EL METODO LLAMADO "arranqueSuaveMotor")
+*   Metodo para acelerar o desacelerar el motor de manera lineal
+*   Parametros:
+*       float inicio: velocidad inicial, no debe ser mayor a 20, debe ser mayor a "fin" si quiere acelerar y viceversa si quiere desacelerar
+*       int fin: velocidad final,  no debe ser mayor a 20, debe ser menor a "inicio" si quiere acelerar y viceversa si quiere desacelerar
+*       int tiempo: tiempo en total en el quiere que sucede el cambio de aceleracion
+*/
+void cambioVelocidadMotor(float inicio,int fin,int tiempo){
+	int escala=20;
+    for(float k=inicio;k<=fin;k++){
+        //--Determino el valor de salida del pwm y luego lo seteo a la salida--
+        if(k<=fin){pw=k/escala;}              //Acelera
+        else if(k>=fin){pw=(k-fin)/escala;}   //Frena
+        else {
+            printf("Error en el seteo de alguna variable de entrada para la velocidad del motor");
+            break;
+        }
+        out.write(pw);  
+        wait(tiempo/escala);
+    }
+}
