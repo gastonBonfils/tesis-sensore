@@ -23,7 +23,6 @@ using namespace std;
 
 //**********Variables**********
 //--Comunes--
-bool placaSola = true;   // Para hacer pruebas de la comunicación únicamente, sin necesidad de conectar el sensorE
 int bandera=0;
 int i=0;                 // Para usar en el ciclo for
 int j=0;                 // agregado pablo
@@ -98,28 +97,7 @@ void arrancarSuaveMotor();
 int main()
 {
     int resp;
-    bool flag_aux=false;
-        
-    if(placaSola){
-        int contador = 10;
-        while (contador>0) {
-
-            //--Inicio el cliente TCP--
-            if(flag_aux==false){
-                int bandera=conexionCliente();
-                flag_aux=true;
-                if (bandera==-1)return -1;  //si no conecta el eth
-                else if (bandera==-2)exit(1); //Si no conecta el socket
-            }
-
-            resp=sendData(&socket);     // Envio de Datos
-            wait_ms(500);
-            contador--;
-        }
-
-        eth.disconnect();
-        return 0;
-    }
+    bool flag_aux=false;    
  
     while (true) {
         //--Limpio buffer de datos del ADC--
