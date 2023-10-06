@@ -29,7 +29,4 @@ Rama cliente del programa donde se integran todos los cambios en lo que respecta
 ## Versión de Librerias Mbed Utilizadas 
     versión 5.15
 
-## Estado del proyecto
-    Versión 1.0
-
 ## Licencia
