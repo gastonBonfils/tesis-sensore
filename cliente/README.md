@@ -1,5 +1,5 @@
 ## Introducción
-Rama principal de programa donde se integran todos los cambios 
+Rama cliente del programa donde se integran todos los cambios en lo que respecta al cliente(placa FRDM-K64)
 
 ## Puntos a tener en cuenta 
 - En este momento se esta utilizando la placa de desarrollo FRDM-K64

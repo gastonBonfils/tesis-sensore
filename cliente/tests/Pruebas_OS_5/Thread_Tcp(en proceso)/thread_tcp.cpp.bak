@@ -1,0 +1,160 @@
+/* mbed Microcontroller Library
+* Revisar como hacer saltos de linea para que los detecte mbed en los comentarios oficiales de la funcion
+ */
+
+
+#include "ThisThread.h"
+#include "mbed.h"
+#include "Callback.h"
+#include "Thread.h"
+#include "EthernetInterface.h"
+#include "BlockDevice.h"
+#include "LittleFileSystem.h"
+#include "mbed_wait_api.h"
+#include <cstdio>
+#include <stdio.h>
+
+//****Variables Globales****
+//**************************
+//--Thread--
+Thread thread;
+
+//--Network--
+//Cliente
+EthernetInterface eth;
+const char staticIp[] = "10.0.1.53";    // Static IP del cliente(el molino en este caso)
+const char netMask[] = "255.255.255.0"; // NetMask del cliente
+const char gateway[] = "10.0.1.1";      // Gateway del cliente
+//Servidor
+TCPSocket socket;
+const char ipServer[] = "200.16.17.162"; //Ip del Servidor
+const int portServer = 45000;            //Puerto del Servidor, usar 58001 para molino viejo
+
+//--Memoria SD--
+#define BUFFER_MAX_LEN 10 // Numero maximo de elementos en buffer
+#define FORCE_REFORMAT true
+BlockDevice *bd = BlockDevice::get_default_instance();
+LittleFileSystem fs("fs");
+FILE *f;
+
+//--Mutex--
+Mutex stdio_mutex;
+//****Funciones Predeclaradas****
+//*******************************
+//--Funciones Network--
+int clienteTCP();
+bool conexionEthernet();
+bool connectToServer(TCPSocket*, EthernetInterface*);
+int sendData(TCPSocket* );
+void conexionCliente(bool *);
+
+void prueba(){
+    //ThisThread::sleep_for(1000);
+    printf("Mi hilo\n");
+    while(true){
+        printf("Mi hilo\n");
+        ThisThread::sleep_for(1000);
+    }
+    //ThisThread::flags_wait_any_for(uint32_t flags, uint32_t millisec)
+}
+int main() {
+    //--Variables--
+    bool flag1=false; //Bandera utilizada para comunicarse con el hilo "thread"
+    int flag2;       //Bandera utilizada para obtener el estado del hilo
+    
+    //--Conexion Inicial--
+    //conexionCliente(&flag1);
+    //--Comprobacion de datos en la memoria sd--
+    
+    while(true){
+        if(flag1==true){    //Si la conexion esta bien
+            //-Si no hay datos de la sd-
+            //-Si hay datos de la sd-
+        }else{ //Si la conexion no esta bien inicio y dejo corriendo el hilo de conexion, no lo termino
+            flag2=thread.get_state(); //Obtengo estado del hilo
+            if(flag2==thread.Inactive || (flag2<=thread.Deleted && flag2>=thread.WaitingInterval)) thread.start(callback(conexionCliente,&flag1)); //Determino si el hilo esta corriendo o no, sino esta corriendo lo inicio. Las constantes que se usan para comparar son del tipo enum, estan en la documentacion en la parte de Thread
+        }
+    }
+}
+
+/* 
+*   @brief Metodo para conectar al servidor(pulir descripcion ya que falta indicarle si se esta siendo utilziado por un hilo o no)
+*   @param  bool: Puntero a una bandera booleana para indicar si se conecto todo exitosamente( true) o si hay un problema(false)
+*/
+void conexionCliente(bool *puntero){
+    bool flag1,flag2;
+    printf("****Iniciando Cliente TCP****\n");
+    while (true) {
+        //--Proceso para iniciar el cliente tcp--
+        stdio_mutex.lock();
+        if(flag1==false) flag1=conexionEthernet();
+        if(flag2==false && flag1==true) flag2=connectToServer(&socket,&eth);
+        *puntero = (flag2==true && flag1==true) ? true:false; //Si ethernet y el servidor se conectaron exitosamente se indica con un 1 al hilo principal
+        stdio_mutex.unlock();
+
+        //--Proceso para comprobar que la conexion esta bien o hay algo mal--
+        if (*puntero == true && flag2==true && flag1==true) ThisThread::sleep_for(60000); //Si todo esta bien duermo el hilo por 1 minuto
+        if (*puntero == false && flag2==true && flag1==true){ //Si hay un fallo en la conexion reinicio el proceso para reconectar
+            eth.disconnect();
+            flag1=false;
+            flag2=false;
+            printf("****Reiniciando Cliente TCP****\n");
+        }
+    }
+}
+
+/*
+*   @brief Metodo para iniciar la conexion y configuracion con la placa de network
+*   @returns Devuelve un valor booleano, true en caso de exito y false caso contrario
+*/
+bool conexionEthernet(){
+    //La linea de abajo es en caso de que haya que configurar el eth manualmente
+    //if( NSAPI_ERROR_OK != net.set_network(staticIp,netMask,gateway)){ printf("Static IP setting Error\n");}    
+    if(0 != eth.connect()){
+        printf("Error connecting\n");
+        return false;
+    }
+    printf("IP cliente: '%s'\n\r", eth.get_ip_address());
+    return true;
+}
+
+/*
+*   @brief Metodo para conectar la servidor
+*   
+*   @param TCPSocket*: Puntero a una variable tipo TCPSocket
+*   @param EthernetInterface*: Puntero a una variable tipo EthernetInterface
+*
+*   @returns Devuelve un valor booleano, true en caso de exito y false caso contrario
+*/
+bool connectToServer(TCPSocket* socket, EthernetInterface* eth){
+    int err = 0;
+    socket->set_blocking(false);
+    err = socket->open(eth);
+    printf("Intento de apertura de socket: %d\r\n", err);
+    if(err!=0) return false;
+    err = socket->connect(ipServer,portServer);
+    printf("Intento de conexión al servidor: %d\r\n", err);
+    if(err!=NSAPI_ERROR_OK){
+        socket->close();
+        printf("Error al conectarse al servidor!\n");
+        return false;
+    }  
+    return true;
+}
+
+/*
+*   @brief Metodo que envia datos atravez de la red
+*
+*   @param TCPSocket*: Puntero a un socket tipo TCP
+*   @param int: Dato tipo entero que quiero enviar
+* 
+*   @returns Valor tipo int que la respuesta del objeto TCPSocket
+*/
+int sendData(TCPSocket* socket,int dato)
+{
+    int resp;
+    char *p = reinterpret_cast<char *>(dato);
+    resp = socket->send(p, sizeof(dato));
+    printf("%s%d\n",(resp>0 ? ("Bytes enviados:"):"El servidor parece haberse desconectado:\r\n"),resp);
+    return resp;
+}
