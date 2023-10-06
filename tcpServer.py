@@ -44,7 +44,7 @@ def startServer(args:dict):
                 data = struct.unpack('8f',aux)
             except Exception as s:
                 print(str(s))
-                os.wait(1)
+                os.wait_ms(1000)
                 continue
 
             
