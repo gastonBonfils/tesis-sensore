@@ -34,7 +34,11 @@ def startServer(args:dict):
 
     if(args['c']) is not None:
         print('Modo calibración con número de muestras:', args['c'],'\n')
+<<<<<<< HEAD
         logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo calibración con '+args['c']+' muestras\n')
+=======
+        logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo calibración con', args['c'],'muestras\n')
+>>>>>>> bf6cb4c (Agregada estructura de directorios para Logging)
         n_muestras = int(args['c'])
         modo = 1
     else:
@@ -50,10 +54,16 @@ def startServer(args:dict):
     s.listen(1)
     conn, address = s.accept()  
     print("Conexión desde: " + str(address))
+<<<<<<< HEAD
     aceptar_datos = 0
     parar_datos = 1
     it = 1
     
+=======
+
+    it = 0
+
+>>>>>>> bf6cb4c (Agregada estructura de directorios para Logging)
     while True:
         try:
             aux = conn.recv(8*sys.getsizeof(float()))
@@ -74,6 +84,7 @@ def startServer(args:dict):
                     aux = struct.pack("=i",aceptar_datos)
                     conn.send(aux)
                 else:
+<<<<<<< HEAD
                     print("Restan", n_muestras-it, "muestras:", data)
                     logger.writelines(datetime.datetime.today().isoformat()+'| Calibración: '+str(data)+'\n')
                     aux = struct.pack("=i",aceptar_datos)
@@ -83,6 +94,13 @@ def startServer(args:dict):
                 logger.writelines(datetime.datetime.today().isoformat()+'| Normal: '+str(data)+'\n')
                 aux = struct.pack("=i",aceptar_datos)
                 conn.send(aux)
+=======
+                    print("Restan", it, "muestras:", data)
+                    logger.writelines(datetime.datetime.today().isoformat()+'| Calibración:',data,'\n')
+            else:
+                print("Recibido:",data)
+                logger.writelines(datetime.datetime.today().isoformat()+'| Normal:',data,'\n')
+>>>>>>> bf6cb4c (Agregada estructura de directorios para Logging)
 
             it = it +1
         except Exception as e:
