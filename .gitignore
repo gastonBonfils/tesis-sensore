@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 COMPONENT_ism43362*
 #Ignoro carpetas que contiene librerias de Mbed para que no pese a la hora de subir el codigo
 cliente/mbed-os
@@ -13,3 +14,6 @@ Libreria_Prueba
 #Ignoro la carpeta de servidor
 servidor
 >>>>>>> b37cfbb (Actualizacion Fecha a la actual y reemplazo de vector float de dataADC por struc de datos)
+=======
+servidor/Logs
+>>>>>>> f280dcd (Agregada estructura de directorios para Logging)
