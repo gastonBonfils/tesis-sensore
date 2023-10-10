@@ -1,0 +1,6 @@
+#include "mbed.h"
+
+void Contar_Vueltas();
+void Int_Contar();
+void realimentacionMotor();
+void arrancarSuaveMotor();

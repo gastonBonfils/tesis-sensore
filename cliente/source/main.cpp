@@ -15,6 +15,8 @@
 #include <stdio.h> 
 #include <string>
 #include <iostream>
+#include "Mis_Librerias/Manejo_Filesystem/Manejo_Filesystem.h"
+#include "Mis_Librerias/Cliente_TCP/Cliente_TCP.h"
 
 using namespace std;
 
@@ -86,10 +88,6 @@ void detectarPulsoPaleta();
 void tomarMuestras();
 void acondicionamientoDatos();
 void descargaRc();
-int conexionCliente();
-int sendData(TCPSocket* );
-int recvData(TCPSocket* );
-int connectToServer(TCPSocket*, EthernetInterface*);
 void Contar_Vueltas();
 void Int_Contar();
 void realimentacionMotor();
@@ -113,19 +111,19 @@ int main()
         }
 
         //--Inicio el cliente TCP--
-        if(flag_aux==false){
-            int bandera=conexionCliente();
+        /*if(flag_aux==false){
+            int bandera=conexionCliente(&socket,&eth,ipServer,portServer);
             flag_aux=true;
             if (bandera==-1)return -1;  //si no conecta el eth
             else if (bandera==-2)exit(1); //Si no conecta el socket
-        }
+        }*/
 
-        realimentacionMotor();          // Relimentación para control de motor   
-        detectarPulsoPaleta();          // Algoritmo de cambio de signo
-        tomarMuestras();                // Tomo muestras  
-        acondicionamientoDatos();       // Acondiciono datos de las muestras tomadas
-        descargaRc();                   // Descarga del circuito RC  
-        resp=sendData(&socket);         // Envio de Datos
+        realimentacionMotor();      // Relimentación para control de motor   
+        detectarPulsoPaleta();      // Algoritmo de cambio de signo
+        tomarMuestras();            // Tomo muestras  
+        acondicionamientoDatos();   // Acondiciono datos de las muestras tomadas
+        descargaRc();               // Descarga del circuito RC  
+        resp=sendData(&socket,dataADC);     // Envio de Datos
         wait_ms(500);
         
         do{
@@ -140,29 +138,6 @@ int main()
     }
 
     eth.disconnect();
-    return 0;
-}
-/**
-*   Metodo para que conecta al etc mas la conexion del socket completando asi toda la conexion al cliente tcp
-*/
-int conexionCliente(){
-    //--Configuracion y Configuracion del cliente(molino) mediante EthernetInterface --
-    printf("\n######### Cliente TCP iniciado ##########\n\r");
-    //La linea de abajo es en caso de que haya que configurar el eth manualmente
-    //if( NSAPI_ERROR_OK != net.set_network(staticIp,netMask,gateway)){ printf("Static IP setting Error\n");}    
-    if(0 != eth.connect()){
-        printf("Error connecting\n");
-        return -1;
-    }
-    printf("IP cliente: '%s'\n\r", eth.get_ip_address());
-
-    //socket.set_blocking(false);
-    //--Conexion con servidor mediante TCP--
-    if(connectToServer(&socket, &eth)!=NSAPI_ERROR_OK)
-    {   
-        printf("Error al conectarse al servidor!\n");
-        return -2;
-    }
     return 0;
 }
 
@@ -283,81 +258,6 @@ void descargaRc(){
         led = 1; 
         pinDescarga = 0;
     }
-}
-
-/*
-*   Metodo que ejecuta las operaciones correspondientes para llevar a cabo la conexion
-*   a un servidor, una vez invocado dicho metodo, el mismo 
-*   intentara conectar con el servidor un maximo de 5 veces
-*   Parametros:
-*       TCPSocket*: Puntero a un socket de tipo TCP
-*       EthernetInterface*: Puntero a la interfaz de ethernet 
-*   
-*   Devuelve:
-*       err: respuesta del objeto TCPSocket
-*/
-int connectToServer(TCPSocket* socket, EthernetInterface* eth)
-{
-    int err = 0;
-    int count = 0;
-    
-    do{
-        err = socket->open(eth);
-        printf("Intento de apertura de socket: %d\r\n", err);
-        if(err!=0)
-            return -1;
-
-        err = socket->connect(ipServer,portServer);
-        printf("Intento de conexión al servidor: %d\r\n", err);
-        if(err!=NSAPI_ERROR_OK)
-        {
-            socket->close();
-            wait_ms(5000);
-            count++;
-        }
-                   
-    }while(err!=NSAPI_ERROR_OK && count <4);
-
-    return err;
-}
-
-/*
-*   Metodo que envia datos atravez de la red
-*   Parametros:
-*       TCPSocket*: Puntero a un socket tipo TCP
-*   Devuelve:
-*       resp: respuesta del objeto TCPSocket
-*/
-int sendData(TCPSocket* socket)
-{
-    int resp;
-    char *p = reinterpret_cast<char *>(dataADC);
-    resp = socket->send(p, sizeof(dataADC));
-
-    printf("Datos: ");
-    for(int i=0;i<8;i++) printf("%f - ",dataADC[i]);
-    printf("\n");
-
-    return resp;
-}
-
-/*
-*   Metodo que recibe datos atravez de la red
-*   Parametros:
-*       TCPSocket*: Puntero a un socket tipo TCP
-*   Devuelve:
-*       resp: respuesta del objeto TCPSocket
-*/
-int recvData(TCPSocket* socket)
-{
-    int resp;
-    int err;
-    err = socket->recv(&resp, sizeof(int));
-
-    if (err<0)
-        printf("Error al recibir handshake del servidor!\n");
-
-    return resp;
 }
 
 /*

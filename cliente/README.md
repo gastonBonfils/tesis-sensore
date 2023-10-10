@@ -29,4 +29,10 @@ Rama cliente del programa donde se integran todos los cambios en lo que respecta
 ## Versión de Librerias Mbed Utilizadas 
     versión 5.15
 
+## Estado del Proyecto
+    Desarrollando la v1.1
+# Nuevas caracteristicas
+ - Refactorizacion del codigo principalmente para limpiar el main.cpp y reacomodar funcionalidades den librerias.cpp de las siguientes cosas
+    - Motor
+    - Conexion,cliente TCP y envio de datos 
 ## Licencia
