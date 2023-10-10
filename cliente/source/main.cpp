@@ -1,22 +1,15 @@
 //#include "PinNames.h"
 /*
-*Notas:
+*Notas:git add .
 *   Inclir Datos del programa luego segun estandar de doxygen
 *   Se utiliza la version 5.15 de mbed OS
 *   Seleccionar en target la placa sino no funciona el compilador
 */
 
-//#include "InterfaceDigitalOut.h"
 #include "mbed.h"
-#include "EthernetInterface.h"
-#include "mbed_wait_api.h"
-#include <cstdio>
-#include <new>
-#include <stdio.h> 
-#include <string>
-#include <iostream>
 #include "Mis_Librerias/Manejo_Filesystem/Manejo_Filesystem.h"
 #include "Mis_Librerias/Cliente_TCP/Cliente_TCP.h"
+#include "Mis_Librerias/Manejo_Motor/Manejo_Motor.h"
 
 using namespace std;
 
@@ -44,7 +37,7 @@ float Campo_Bueno;
 int Contador=0; 
 bool ON_motor = true;   // Arranque de motor
 float NRPM=0;           // Rpm del motor
-float ef=0,e=0,es=0;    // Control realimentado de motor
+float ef=0,e=0,es=1650;    // Control realimentado de motor: ef: - e: - es:Velocidad de giro del motor en RPM
 
 //--Network--
 //Cliente
@@ -88,10 +81,6 @@ void detectarPulsoPaleta();
 void tomarMuestras();
 void acondicionamientoDatos();
 void descargaRc();
-void Contar_Vueltas();
-void Int_Contar();
-void realimentacionMotor();
-void arrancarSuaveMotor();
 
 int main()
 {
@@ -101,12 +90,11 @@ int main()
  
     while (true) {
         //--Limpio buffer de datos del ADC--
-        for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0])) ;i++){ //sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
-            dataADC[i]=0;
-        }
+        for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0])) ;i++) dataADC[i]=0;  // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
+        
         //-Arranque suave del motor-
         while(ON_motor==true){
-            arrancarSuaveMotor();   
+            arrancarSuaveMotor(&out,&pw);   
             ON_motor=false;   
         }
 
@@ -118,8 +106,8 @@ int main()
             else if (bandera==-2)exit(1); //Si no conecta el socket
         }*/
 
-        realimentacionMotor();      // Relimentación para control de motor   
-        detectarPulsoPaleta();      // Algoritmo de cambio de signo
+        realimentacionMotor(&out,&ef,1650,NRPM,&pw);      // Relimentación para control de motor   
+        detectarPulsoPaleta();      // Detecto cuando estoy dentro del pulso ya que no es una onda cuadrada perfecta
         tomarMuestras();            // Tomo muestras  
         acondicionamientoDatos();   // Acondiciono datos de las muestras tomadas
         descargaRc();               // Descarga del circuito RC  
@@ -160,18 +148,7 @@ void arrancarSuaveMotor(){
 }
 
 /*
-*   Metodo para manejar el motor mediante su realimentacion(ecuacion de motores)
-*/
-void realimentacionMotor(){
-    es=1650; //velocidad de giro 1500 RPM
-    e=(es-ef)/3042;
-    pw=e;   
-    out.write(pw);   
-    ef=NRPM*1.6-2400;
-}
-
-/*
-* Metodo para detectar correctamente el pulso de la paleta emitido por el optoacoplador acoplado al motor dado que este no emite un pulso cuadrado sino que mas bien el pulso tiene froma de M o forma de murcilago
+* @brief Metodo para detectar correctamente el pulso de la paleta emitido por el optoacoplador acoplado al motor dado que este no emite un pulso cuadrado sino que mas bien el pulso tiene froma de M o forma de murcilago
 * por lo cual primero se detecta el primer pico mayor aproximadamente y luego el pico menor en ese momento se sabe que esta pasando un pulso. Para mas informacion ver informe(introducir pagina del informe y que version del informe)
 */
 void detectarPulsoPaleta(){
@@ -259,23 +236,3 @@ void descargaRc(){
         pinDescarga = 0;
     }
 }
-
-/*
-*   Metodo para sacar la velocidad del motor en rpm
-*/
-void Contar_Vueltas ()
-{
-    NRPM=Contador*60*(50.7/452); // 50.7Hz valor obtenido de un tacometro externo al motor
-                                 // 452Hz valor obtenido  de tacometro del motor
-                                 // Se obtiene un factor de conversion de frecuencia
-    Contador=0;
-    Sensor.rise(&Int_Contar);    // Cuenta cuantos pulso entraron en 1 segundo mediante una interrupcion de 1 segundo con una resolucion de 1 ms
-}
-
-/*
-*   Metodo para sacar las vueltas del motor en 1 segundo mediante una interrupcion que dura 1 segundo con una resolucion de 1 ms
-*/    
-void Int_Contar()
-{
-    Contador = (Contador < 1000) ? Contador+1 : 0;
-}  

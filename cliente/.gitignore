@@ -8,3 +8,6 @@ BUILD
 #Ignoro Libreria_Prueba dado que es una carpeta con la libreria de MBED para pruebas y no tener que generar un nuevo proyecto cada vez que quiero probar algo
 Libreria_Prueba
 
+#Ignoro los log del server aunque nose si esto va aca
+logServer.log
+
