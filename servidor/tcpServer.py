@@ -35,10 +35,14 @@ def startServer(args:dict):
     if(args['c']) is not None:
         print('Modo calibración con número de muestras:', args['c'],'\n')
 <<<<<<< HEAD
+<<<<<<< HEAD
         logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo calibración con '+args['c']+' muestras\n')
 =======
         logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo calibración con', args['c'],'muestras\n')
 >>>>>>> bf6cb4c (Agregada estructura de directorios para Logging)
+=======
+        logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo calibración con '+args['c']+' muestras\n')
+>>>>>>> a2d7faa (Arreglados algunos bugs)
         n_muestras = int(args['c'])
         modo = 1
     else:
@@ -69,8 +73,13 @@ def startServer(args:dict):
             aux = conn.recv(8*sys.getsizeof(float()))
             try:
                 data = struct.unpack('8f',aux)
+<<<<<<< HEAD
             except Exception as e:
                 print(str(e))
+=======
+            except Exception as s:
+                print(str(s))
+>>>>>>> a2d7faa (Arreglados algunos bugs)
                 time.sleep(1)
                 continue
                         
@@ -96,11 +105,15 @@ def startServer(args:dict):
                 conn.send(aux)
 =======
                     print("Restan", it, "muestras:", data)
-                    logger.writelines(datetime.datetime.today().isoformat()+'| Calibración:',data,'\n')
+                    logger.writelines(datetime.datetime.today().isoformat()+'| Calibración: '+str(data)+'\n')
             else:
                 print("Recibido:",data)
+<<<<<<< HEAD
                 logger.writelines(datetime.datetime.today().isoformat()+'| Normal:',data,'\n')
 >>>>>>> bf6cb4c (Agregada estructura de directorios para Logging)
+=======
+                logger.writelines(datetime.datetime.today().isoformat()+'| Normal: '+str(data)+'\n')
+>>>>>>> a2d7faa (Arreglados algunos bugs)
 
             it = it +1
         except Exception as e:
