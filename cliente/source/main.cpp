@@ -7,9 +7,15 @@
 */
 
 #include "mbed.h"
+#include <fstream> 
+
+//--Mis Librerias--
+#include "Mis_Librerias/Manejo_Archivos/Manejo_Archivos.h"
+#include "Mis_Librerias/Manejo_Datos/Manejo_Datos_Sd.h"
 #include "Mis_Librerias/Manejo_Filesystem/Manejo_Filesystem.h"
 #include "Mis_Librerias/Cliente_TCP/Cliente_TCP.h"
 #include "Mis_Librerias/Manejo_Motor/Manejo_Motor.h"
+
 
 using namespace std;
 
@@ -19,61 +25,61 @@ using namespace std;
 //**********Variables**********
 //--Comunes--
 int bandera=0;
-int i=0;                 // Para usar en el ciclo for
-int j=0;                 // agregado pablo
-int signo=-3;            // Guardar y indica el cambio de fase de las señales, pero si la misma no ingresa al ciclo correspondiente muestra el valor de -3 que indicaria un error en el dato, por problema de sofware
-int conta2=0;            // Contador que se utiliza para sacar el promedio de cambio de signo
+int signo=-3;            //! Guardar y indica el cambio de fase de las señales, pero si la misma no ingresa al ciclo correspondiente muestra el valor de -3 que indicaria un error en el dato, por problema de sofware
+int conta2=0;            //! Contador que se utiliza para sacar el promedio de cambio de signo
 int n_muestras = 15;
-int z=0;
-float valor1=0,valor2=0; // Variables para el calculo utilizado para ver el estado de la bateria.
-float pw;                // Para setear el pwm;  signal pulse width from 0 to 1 0% a 100%
-float dataADC[8]={0};    // Guardar lecturas de las entradas ADC
-float paleta=0;          // Guardar el promedio de la señal de paleta
-float signo2=0;          // Guardar el promedio de la señal del signo
+float valor1=0,valor2=0; //! Variables para el calculo utilizado para ver el estado de la bateria.
+float pw;                //! Para setear el pwm;  signal pulse width from 0 to 1 0% a 100%
+float dataADC[8]={0};    //! Guardar lecturas de las entradas ADC
+float paleta=0;          //! Guardar el promedio de la señal de paleta
+float signo2=0;          //! Guardar el promedio de la señal del signo
 float Campo_Tormenta;
 float Campo_Bueno;   
 
 //--Motor--
 int Contador=0; 
-bool ON_motor = true;   // Arranque de motor
-float NRPM=0;           // Rpm del motor
-float ef=0,e=0,es=1650;    // Control realimentado de motor: ef: - e: - es:Velocidad de giro del motor en RPM
+bool ON_motor = true;   //! Arranque de motor
+float NRPM=0;           //! Rpm del motor
+float ef=0,e=0,es=1650; //! Control realimentado de motor: ef: - e: - es:Velocidad de giro del motor en RPM
 
 //--Network--
 //Cliente
 EthernetInterface eth;
-const char staticIp[] = "10.0.1.53";    // Static IP del cliente(el molino en este caso)
-const char netMask[] = "255.255.255.0"; // NetMask del cliente
-const char gateway[] = "10.0.1.1";      // Gateway del cliente
+const char staticIp[] = "10.0.1.53";    //! Static IP del cliente(el molino viejo en este caso)
+const char netMask[] = "255.255.255.0"; //! NetMask del cliente
+const char gateway[] = "10.0.1.1";      //! Gateway del cliente
 //Servidor
 TCPSocket socket;
-const char ipServer[] = "200.16.17.162"; //Ip del Servidor
-//const char ipServer[] = "10.0.1.56"; //Ip del Servidor
-const int portServer = 45000;            //Puerto del Servidor, usar 58001 para molino viejo
+const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
+const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
 //--ADC--
-AnalogIn inAdc_1(A0);   // A0   = Signo
-AnalogIn inAdc_2(A1);   // A2   = Campo standard
-AnalogIn inAdc_3(A2);   // A1   = Campo tiempo bueno
-AnalogIn inAdc_4(A3);   // A3   = Descarga
-AnalogIn inAdc_5(A4);   // A4   = Señal Paleta
-AnalogIn inAdc_6(A5);   // A5   = Temperatura interna del dispositivo
-AnalogIn inAdc_7(PTC8); // PTC8 = Referencia ad1 divisor resistivo 
-AnalogIn inAdc_8(PTC1); // PTC1 = Referencia ad2 divisor resistivo
-AnalogIn inAdc_9(PTC9); // PTC9 = Lectura de pote para ver variación de velocidad
+AnalogIn inAdc_1(A0);   //! A0   = Signo
+AnalogIn inAdc_2(A1);   //! A2   = Campo standard
+AnalogIn inAdc_3(A2);   //! A1   = Campo tiempo bueno
+AnalogIn inAdc_4(A3);   //! A3   = Descarga
+AnalogIn inAdc_5(A4);   //! A4   = Señal Paleta
+AnalogIn inAdc_6(A5);   //! A5   = Temperatura interna del dispositivo
+AnalogIn inAdc_7(PTC8); //! PTC8 = Referencia ad1 divisor resistivo 
+AnalogIn inAdc_8(PTC1); //! PTC1 = Referencia ad2 divisor resistivo
+AnalogIn inAdc_9(PTC9); //! PTC9 = Lectura de pote para ver variación de velocidad
 
 //--PWM--
 PwmOut out(PTC3);
 
 //--Digitales--
-DigitalOut led(LED1);                   // LED rojo
-DigitalOut pinDescarga(PTB23,0);        // Pin para descargar el RC del canal de descarga, por defecto a 0 v
-DigitalOut pinGenerador(PTB9,0);        // Pin para generar una onda cuandrada que ayuda a medir el tiempo, por defecto a 0 v
+DigitalOut led(LED1);                   //! LED rojo
+DigitalOut pinDescarga(PTB23,0);        //! Pin para descargar el RC del canal de descarga, por defecto a 0 v
+DigitalOut pinGenerador(PTB9,0);        //! Pin para generar una onda cuandrada que ayuda a medir el tiempo, por defecto a 0 v
 
 //--Velocidad de motor mediante interrupcion--
 DigitalIn toggle(PTC2);
-Ticker Tick_Contador;           // Interrupciones 
-InterruptIn Sensor(PTC2);       // Interrupcion externa
+Ticker Tick_Contador;           //! Interrupciones 
+InterruptIn Sensor(PTC2);       //! Interrupcion externa
+
+//--Memoria SD--
+BlockDevice *bd = BlockDevice::get_default_instance();
+LittleFileSystem fs("fs");
 
 //****Funciones Predeclaradas****
 //*******************************
@@ -82,15 +88,27 @@ void tomarMuestras();
 void acondicionamientoDatos();
 void descargaRc();
 
+//--Funciones para manejar archivos y datos--
+
+
+//--Funciones a borrar--
+InterruptIn irq(BUTTON1);
+void erase1();
+
 int main()
 {
+    //irq.fall(mbed_event_queue()->event(erase1));
     int resp;
-    int handshake = 0;
+    const char *nombreArchivoOriginal="fs/original.dat",*nombreArchivoCopia="fs/copia.dat";
     bool flag_aux=false;    
- 
+    erase(bd);
+    //erase1();
+    montarFileSystem(&fs, &bd);
+    borrarArchivo(nombreArchivoOriginal); //Este tira error al querer eliminarlo pero esta bien porq tecnicamente al empezar la memoria se borra
+    borrarArchivo(nombreArchivoCopia);
     while (true) {
         //--Limpio buffer de datos del ADC--
-        for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0])) ;i++) dataADC[i]=0;  // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
+        for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0]));i++) dataADC[i]=0;  // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
         
         //-Arranque suave del motor-
         while(ON_motor==true){
@@ -100,18 +118,32 @@ int main()
 
         //--Inicio el cliente TCP--
         /*if(flag_aux==false){
-            int bandera=conexionCliente(&socket,&eth,ipServer,portServer);
+            resp=conexionCliente(&socket,&eth,ipServer,portServer);
             flag_aux=true;
-            if (bandera==-1)return -1;  //si no conecta el eth
-            else if (bandera==-2)exit(1); //Si no conecta el socket
+            //if (resp==-1)return -1;  //si no conecta el eth
+            //else if (resp==-2)exit(1); //Si no conecta el socket
         }*/
 
-        realimentacionMotor(&out,&ef,1650,NRPM,&pw);      // Relimentación para control de motor   
-        detectarPulsoPaleta();      // Detecto cuando estoy dentro del pulso ya que no es una onda cuadrada perfecta
-        tomarMuestras();            // Tomo muestras  
-        acondicionamientoDatos();   // Acondiciono datos de las muestras tomadas
-        descargaRc();               // Descarga del circuito RC  
-        resp=sendData(&socket,dataADC);     // Envio de Datos
+        /*realimentacionMotor(&out,&ef,1650,NRPM,&pw);    // Relimentación para control de motor   
+        //detectarPulsoPaleta();                          // Detecto cuando estoy dentro del pulso ya que no es una onda cuadrada perfecta
+        tomarMuestras();                                // Tomo muestras  
+        acondicionamientoDatos();                       // Acondiciono datos de las muestras tomadas
+        if(dataADC[3]>=10) descargaRc();                // Descarga del circuito RC en caso de(averiguar caso)*/
+        resp=sendData(&socket,dataADC);                 // Envio de Datos
+        if(resp<0) protocoloMemoriaSd(nombreArchivoOriginal,nombreArchivoCopia,5); // Caso 1: Corte de internet
+        //else if (resp>0) {//--Caso 2: Vuelve el internet y tengo datos en la sd--
+            /*
+            *   1 Compruebo que exista el archivo sino sigo de largo
+            *   2 Me paro al inicio del archivo
+            *   3 Copio una linea de dato
+            *   4 Limpio el /n del dato y lo envio(y nosre si lo separo en sus posciones de vectores)
+            *   5A Similar al paso 5A del caso 1
+            *   5B Similar al paso 5B del caso 1
+            */
+        /*}
+        else {
+            printf("Otro Error\n");
+        }*/
         wait_ms(500);
         
         do{
@@ -126,6 +158,7 @@ int main()
     }
 
     eth.disconnect();
+    desmontarFileSystem(&fs);
     return 0;
 }
 
@@ -151,7 +184,7 @@ void arrancarSuaveMotor(){
 * @brief Metodo para detectar correctamente el pulso de la paleta emitido por el optoacoplador acoplado al motor dado que este no emite un pulso cuadrado sino que mas bien el pulso tiene froma de M o forma de murcilago
 * por lo cual primero se detecta el primer pico mayor aproximadamente y luego el pico menor en ese momento se sabe que esta pasando un pulso. Para mas informacion ver informe(introducir pagina del informe y que version del informe)
 */
-void detectarPulsoPaleta(){
+void detectarPulsoPaleta(){// REVISAR PUNTO CRITICO del programa
     paleta=signo2=conta2=0;     //Pongo en cero a estas variables antes de comenzar cada ciclo nuevamente 
     //--Espero el paso de un ciclo completo para lograr la sincronizacion-- ????
     while((inAdc_5.read())>0.4) wait_ms(1); 
@@ -168,7 +201,7 @@ void detectarPulsoPaleta(){
 */
 void tomarMuestras(){
     float aux_descarga = 0;
-    for(i=0;i<n_muestras;i++){ 
+    for(int i=0;i<n_muestras;i++){ 
         aux_descarga = inAdc_4.read();    
         if(aux_descarga>dataADC[3]){dataADC[3] = aux_descarga;}  
         dataADC[0] += inAdc_2.read();         
@@ -180,7 +213,7 @@ void tomarMuestras(){
 }
 
 /*
-*   Metodo que determina el signo, estado de la bateria, velocidad del motor, 
+*   @brief Metodo que determina el signo, estado de la bateria, velocidad del motor, 
 *   saca promedios de las muestras tomadas guardando dichos promedios en "dataADC" 
 *   para luego ser enviados via web
 */
@@ -225,14 +258,12 @@ void acondicionamientoDatos(){
 }
 
 /*
-* Metodo para descargar circuito RC en caso de (averiguar bajo que caso se descargaba)
+*   @brief Metodo para descargar circuito RC
 */
 void descargaRc(){
-    if(dataADC[3]>=10){
-        pinDescarga = 1;
-        led = 0;
-        wait(0.3);
-        led = 1; 
-        pinDescarga = 0;
-    }
+    pinDescarga = 1;
+    led = 0;
+    wait(0.3);
+    led = 1; 
+    pinDescarga = 0;
 }

@@ -80,9 +80,9 @@ int sendData(TCPSocket* socket,float dataADC[]) //Ver como pasar la direccion de
     char *p = reinterpret_cast<char *>(dataADC);
     resp = socket->send(p, sizeof(dataADC));
 
-    printf("Datos: ");
+    /*printf("Datos: ");
     for(int i=0;i<8;i++) printf("%f - ",dataADC[i]);
-    printf("\n");
-
+    printf("\n");*/
+    
     return resp;
 }
