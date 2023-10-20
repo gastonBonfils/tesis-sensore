@@ -7,7 +7,9 @@
 */
 
 #include "mbed.h"
+#include <clocale>
 #include <fstream> 
+#include <string>
 
 //--Mis Librerias--
 #include "Mis_Librerias/Manejo_Archivos/Manejo_Archivos.h"
@@ -99,8 +101,8 @@ int main()
 {
     //irq.fall(mbed_event_queue()->event(erase1));
     int resp;
-    const char *nombreArchivoOriginal="fs/original.dat",*nombreArchivoCopia="fs/copia.dat";
-    bool flag_aux=false;    
+    const char *nombreArchivoOriginal="fs/original.txt",*nombreArchivoCopia="fs/copia.txt";
+    bool flag_aux=false,state=NULL; //ES IMPORTANTE que state este en null    
     erase(bd);
     //erase1();
     montarFileSystem(&fs, &bd);
@@ -130,20 +132,22 @@ int main()
         acondicionamientoDatos();                       // Acondiciono datos de las muestras tomadas
         if(dataADC[3]>=10) descargaRc();                // Descarga del circuito RC en caso de(averiguar caso)*/
         resp=sendData(&socket,dataADC);                 // Envio de Datos
-        if(resp<0) protocoloMemoriaSd(nombreArchivoOriginal,nombreArchivoCopia,5); // Caso 1: Corte de internet
-        //else if (resp>0) {//--Caso 2: Vuelve el internet y tengo datos en la sd--
-            /*
-            *   1 Compruebo que exista el archivo sino sigo de largo
-            *   2 Me paro al inicio del archivo
-            *   3 Copio una linea de dato
-            *   4 Limpio el /n del dato y lo envio(y nosre si lo separo en sus posciones de vectores)
-            *   5A Similar al paso 5A del caso 1
-            *   5B Similar al paso 5B del caso 1
-            */
-        /*}
+        
+        //--Deberia implementar en la condicion del if el cont de la cantidad de datos cada cuanto quiero guardarlos de la copia y el orginal asi siempre tengo una copia identico al original o por lo menos me aseguro de que no se pierdan datos en la lectura
+        if(resp<0){
+            guardarDatosMemoriaSd(nombreArchivoOriginal,nombreArchivoCopia,5); // Caso 1: Corte de internet
+            //EN TEORIA  NO HARIA FALTA esto porque yo se que la copia va a estar actaulizada a lo ultimo pq siempre trabajo con la copia por lo cual simpre la a estar actualizada
+            if (state==false) {} //Si state vale false significa que antes habia internet y posiblemente el archivo original y copia sean distintos dado que la copia reeemplaza al original cada cierta cantidad de datos enviados por lo cual puede haber una tanda de datos que ya se hayan enviado pero sigan en el archivo orignal y para no repetir actualizo el archivo aca
+            state=true; //Tambien puedo incluir la state en la funcion pero nose que tan inflexifle la vuelve
+        }
+        else if (resp>0) {//--Caso 2: Vuelve el internet y tengo datos en la sd--
+            //EN TEORIA  NO HARIA FALTA esto porque yo se que la copia va a estar actaulizada a lo ultimo pq siempre trabajo con la copia por lo cual simpre la a estar actualizada
+            if (state==true) {} //State me indica que en el bucle anterior no habia internet y posiblemente el archivo original no se guardo con todos los datos del archivo copia por lo cual hago una copia aca 
+            state=false;
+        }
         else {
             printf("Otro Error\n");
-        }*/
+        }
         wait_ms(500);
         
         do{
@@ -194,7 +198,7 @@ void detectarPulsoPaleta(){// REVISAR PUNTO CRITICO del programa
 }
 
 /*
-*   Metodo para tomar n muestras de los canales del adc, dicha cantidad de muestras estan 
+*   @brief Metodo para tomar n muestras de los canales del adc, dicha cantidad de muestras estan 
 *   seteadas en la variable global "n_muestras", dicha cantidad de muestras es hasta 45 veces 
 *   porque de esta forma se obtiene el ancho del pulso que es = al ancho del pulso de la señal de paleta, 
 *   y luego en este tiempo se toma las muestras de la señales signo y paleta. Este metodo solo muestrea NO saca promedios

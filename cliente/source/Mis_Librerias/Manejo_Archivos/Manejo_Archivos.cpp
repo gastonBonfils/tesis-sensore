@@ -1,6 +1,6 @@
 #include "Manejo_Archivos.h"
 
-/*
+/**
 *   @brief Metodo que renombra un archivo, dicho archivo debe estar cerrado para que la eliminacion sea exitosa
 *
 *   @param oldFilename: Cadena de caracteres que contiene la ruta con el nombre del archivo que se quiere renombrar, ejemplo: "fs/miArchivoARenombrar.txt"
@@ -12,7 +12,7 @@ void renombrarArchivo(const char *oldFilename,const char *newFilename){
     fflush(stdout);
 }
 
-/*
+/**
 *   @brief Metodo que elimina un archivo, dicho archivo debe estar cerrado para que la eliminacion sea exitosa
 *
 *   @param nombre: Cadena de caracteres que contiene la ruta con el nombre del archivo a eliminar, ejemplo: "fs/miArchivo.txt"
@@ -23,7 +23,7 @@ void borrarArchivo(const char *nombre){
     fflush(stdout);
 }
 
-/*
+/**
 *   @brief: Metodo que determina el tamaño de un archivo
 *   
 *   @param *fich:Puntero al objeto de tipo fstream que contiene el archivo que se quiere determinar el tamaño
@@ -38,7 +38,7 @@ int tamArchivo(fstream *fich){
     return length;
 }
 
-/*
+/**
 *   @brief: Metodo que copia el contenido de un archivo en otro
 *
 *   @param *original: Puntero al objeto fstream que contiene el archivo que quiero copiar
@@ -53,7 +53,7 @@ void copiaArchivo(fstream *original,fstream *copia){
     delete[] buffer; 
 }
 
-/*
+/**
 *   @brief: Metodo que abre un archivo en modo lectura/escritura,en caso de que no exista lo crea y luego lo abre en modo lectura/escritura
 *
 *   @param fileName: Vector de caracteres que contiene la ruta con el nombre del archivo que quiero abrir, ejemplo: "fs/miArchivo.txt"

@@ -1,6 +1,11 @@
 
 #include "Manejo_Filesystem.h"
 
+/**
+*   @brief Metodo para borrar todo el contenido de la sd(en teoria)
+*
+*   @param **bd:puntero a objeto BlockDevice
+*/
 void erase(BlockDevice *bd) {
     printf("Initializing the block device... ");
     fflush(stdout);
@@ -27,6 +32,13 @@ void erase(BlockDevice *bd) {
     }
 }
 
+
+/**
+*   @brief Metodo para montar el filesystem de la memoria sd
+*
+*   @param *fs: Puntero a objeto LittleFileSystem
+*   @param **bd:puntero a objeto BlockDevice *bd
+*/
 void montarFileSystem(LittleFileSystem *fs,BlockDevice **bd){
     printf("Montando el filesystem...");
     fflush(stdout);
@@ -41,6 +53,11 @@ void montarFileSystem(LittleFileSystem *fs,BlockDevice **bd){
     }
 }
 
+/**
+*   @brief Metodo para desmontar el filesystem de la memoria sd
+*
+*   @param *fs: Puntero a objeto LittleFileSystem
+*/
 void desmontarFileSystem(LittleFileSystem *fs){
     printf("Desmontando... ");
     fflush(stdout);

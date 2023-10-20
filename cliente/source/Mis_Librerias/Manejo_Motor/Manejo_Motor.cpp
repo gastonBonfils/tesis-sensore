@@ -2,16 +2,19 @@
 #include "Manejo_Motor.h"
 #include "Callback.h"
 
-/*
+/**
 *   @brief Metodo para sacar las vueltas del motor en 1 segundo mediante una interrupcion que dura 1 segundo con una resolucion de 1 ms
-*   @param [int *] Contador: Puntero a la variable contador que almacena la cantidad de vueltas en un segundo 
+*   @param *Contador: Puntero a la variable contador que almacena la cantidad de vueltas en un segundo 
 */    
 void Int_Contar(int *Contador){
     *Contador = (*Contador < 1000) ? *Contador+1 : 0;
 }  
 
-/*
+/**
 *   @brief Metodo para sacar la velocidad del motor en rpm
+*
+*   @param NRPM Puntero a variable NRPM que guarda velocidad del motor
+*   @param InterruptIn Interrupcion que se va a ejecutar
 */
 void Contar_Vueltas (float *NRPM,InterruptIn *Sensor){
     static int Contador=0;
@@ -42,14 +45,14 @@ void arrancarSuaveMotor(PwmOut *out,float *pw){
     }
 }
 
-/*
+/**
 *   @brief Metodo para manejar el motor mediante su realimentacion(ecuacion de motores)
 *
-*   @param [PwmOut *] out: Puntero a una salida pwm
-*   @param [float *]   ef: Puntero a una variable que NO TENGO IDEA DE QUE HACE
-*   @param [float ]   es: Velocidad de sincronismo del motor en RPM
-*   @param [float ] NRPM: Velocidad de giro actual del motor
-*   @param [float *]   pw: Puntero a variable que contiene la salida del pwm entre 0 a 1
+*   @param out: Puntero a una salida pwm
+*   @param ef: Puntero a una variable que NO TENGO IDEA DE QUE HACE
+*   @param es: Velocidad de sincronismo del motor en RPM
+*   @param NRPM: Velocidad de giro actual del motor
+*   @param pw: Puntero a variable que contiene la salida del pwm entre 0 a 1
 */
 void realimentacionMotor(PwmOut *out,float *ef,float es,float NRPM,float *pw){
     //es=1650; //velocidad de giro 1500 RPM

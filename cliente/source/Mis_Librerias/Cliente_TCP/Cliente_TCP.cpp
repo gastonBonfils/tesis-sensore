@@ -1,19 +1,19 @@
 #include "Cliente_TCP.h"
 #include <cstdio>
 
-/*
-*   Metodo que ejecuta las operaciones correspondientes para llevar a cabo la conexion
+/**
+*   @brief Metodo que ejecuta las operaciones correspondientes para llevar a cabo la conexion
 *   a un servidor, una vez invocado dicho metodo, el mismo 
 *   intentara conectar con el servidor un maximo de 5 veces
-*   Parametros:
-*       TCPSocket*: Puntero a un socket de tipo TCP
-*       EthernetInterface*: Puntero a la interfaz de ethernet 
-*       Char *: Ip del server al cual se quiere conectar
-*       int: Puerto en el que esta escuchando el server
-*   Devuelve:
-*       err: respuesta del objeto TCPSocket
+*   
+*   @param socket: Puntero a un socket de tipo TCP
+*   @param eth: Puntero a la interfaz de ethernet 
+*   @param ipServer: Ip del server al cual se quiere conectar
+*   @param portServer: Puerto en el que esta escuchando el server
+*
+*   @return err: respuesta del objeto TCPSocket
 */
-int connectToServer(TCPSocket* socket, EthernetInterface* eth,const char *ipServer,int portServer)
+int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServer,int portServer)
 {
     int err = 0;
     int count = 0; 
@@ -37,14 +37,14 @@ int connectToServer(TCPSocket* socket, EthernetInterface* eth,const char *ipServ
 
 
 /**
-*   Metodo para que conecta al etc mas la conexion del socket completando asi toda la conexion al cliente tcp
-*   Parametros:
-*       TCPSocket*: Puntero a un socket de tipo TCP
-*       EthernetInterface*: Puntero a la interfaz de ethernet 
-*       Char *: Ip del server al cual se quiere conectar
-*       int: Puerto en el que esta escuchando el server
-*   Devuelve:
-*       err: respuesta del objeto TCPSocket
+*   @brief Metodo para que conecta al etc mas la conexion del socket completando asi toda la conexion al cliente tcp
+*
+*   @param socket: Puntero a un socket de tipo TCP
+*   @param eth: Puntero a la interfaz de ethernet 
+*   @param ipServer: Ip del server al cual se quiere conectar
+*   @param portServer: Puerto en el que esta escuchando el server
+*
+*   @return Respuesta del objeto TCPSocket
 */
 int conexionCliente(TCPSocket* socket, EthernetInterface* eth,const char *ipServer,int portServer){
     //--Configuracion y Configuracion del cliente(molino) mediante EthernetInterface --
@@ -66,15 +66,15 @@ int conexionCliente(TCPSocket* socket, EthernetInterface* eth,const char *ipServ
     return 0;
 }
 
-/*
-*   Metodo que envia datos atravez de la red
-*   Parametros:
-*       TCPSocket*: Puntero a un socket tipo TCP
-*       float: vector con los datos a enviar
-*   Devuelve:
-*       resp: respuesta del objeto TCPSocket
+/**
+*   @brief Metodo que envia datos atravez de la red
+*
+*   @param socket: Puntero a un socket tipo TCP
+*   @param dataADC: vector con los datos a enviar
+*
+*   @return Respuesta del objeto TCPSocket
 */
-int sendData(TCPSocket* socket,float dataADC[]) //Ver como pasar la direccion de memoria y no una copia
+int sendData(TCPSocket *socket,float dataADC[]) //Ver como pasar la direccion de memoria y no una copia
 {
     int resp;
     char *p = reinterpret_cast<char *>(dataADC);

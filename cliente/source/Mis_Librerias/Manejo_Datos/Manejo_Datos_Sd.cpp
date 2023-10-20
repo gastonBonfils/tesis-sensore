@@ -8,7 +8,7 @@
 *                              de datos este archivo va a reemplazar al original para mantener los datos que se vayan recogiendo, ejemplo: "fs/miArchivoCopia.txt"
 *   @param nDatosGuardados: Nro entero que indica cada cuantos datos quiero que el archivo copia reemplace al original
 */
-void protocoloMemoriaSd(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,const int nDatosGuardados){
+void guardarDatosMemoriaSd(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,const int nDatosGuardados){
     //--Variables--
     static int cont=-1; //Siempre dejar en un valor menor a cero esto es para que cree una copia al inicio del programa
     fstream  fich1,fich2;
@@ -19,12 +19,11 @@ void protocoloMemoriaSd(const char *nombreArchivoOriginal,const char *nombreArch
 
     //--Este If representa el PROTOCOLO a seguir para copiar los datos de un archivo a otro correctamente
     if(cont>=nDatosGuardados || cont<0){ //Si entro por primera vez a la funcion(cont<0) o ya llevo escribiendo mas de 10 datos(cont>=10)
+        //agregar verificacion de try catch y que hacer en caso de error
         fich1.close();
         fich2.close();
-        if(cont>0){ //La primera vez puede que los archivos no esten creados por lo cual estaria intentando borrar y renombrar archivos que no existe 
-            borrarArchivo(nombreArchivoOriginal);
-            renombrarArchivo(nombreArchivoCopia,nombreArchivoOriginal);
-        }
+        borrarArchivo(nombreArchivoOriginal);
+        renombrarArchivo(nombreArchivoCopia,nombreArchivoOriginal);
         fich1=abrirArchivo(nombreArchivoOriginal);
         fich2=abrirArchivo(nombreArchivoCopia); 
         copiaArchivo(&fich1, &fich2);
