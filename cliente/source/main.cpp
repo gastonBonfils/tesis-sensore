@@ -190,8 +190,8 @@ void realimentacionMotor(){
 void detectarPulsoPaleta(){
     paleta=signo2=conta2=0;     //Pongo en cero a estas variables antes de comenzar cada ciclo nuevamente 
     //--Espero el paso de un ciclo completo para lograr la sincronizacion-- ????
-    while((inAdc_5.read())>0.4); 
-    while((inAdc_5.read())<0.4);
+    while((inAdc_5.read())>0.4) wait_ms(1); 
+    while((inAdc_5.read())<0.4) wait_ms(1);
     pinDescarga=0;  
     pinGenerador=1;             //Pongo en "1" el pin PTB9, de esta forma genero una señal auxiliar para sincronizar la toma de muestras
 }
