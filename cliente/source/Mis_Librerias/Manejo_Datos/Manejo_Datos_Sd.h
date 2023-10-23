@@ -3,3 +3,4 @@
 #include <fstream>
 
 void guardarDatosMemoriaSd(const char *,const char *,const int);
+void extraigoDatoMemoriaSd(const char *,const char *,const int,string *);

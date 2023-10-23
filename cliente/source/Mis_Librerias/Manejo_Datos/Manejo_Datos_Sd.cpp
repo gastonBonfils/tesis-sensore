@@ -1,6 +1,6 @@
 #include "Manejo_Datos_Sd.h"
 
-/*
+/**
 *   @brief: Metodo que implementa un protocolo para guardar datos en un sd, dicho protocolo se usa en general cuando hay un corte de internet
 *
 *   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos originales, ejemplo: "fs/miArchivo.txt"
@@ -20,25 +20,8 @@ void guardarDatosMemoriaSd(const char *nombreArchivoOriginal,const char *nombreA
     //--Este If representa el PROTOCOLO a seguir para copiar los datos de un archivo a otro correctamente
     if(cont>=nDatosGuardados || cont<0){ //Si entro por primera vez a la funcion(cont<0) o ya llevo escribiendo mas de 10 datos(cont>=10)
         //agregar verificacion de try catch y que hacer en caso de error
-        fich1.close();
-        fich2.close();
-        borrarArchivo(nombreArchivoOriginal);
-        renombrarArchivo(nombreArchivoCopia,nombreArchivoOriginal);
-        fich1=abrirArchivo(nombreArchivoOriginal);
-        fich2=abrirArchivo(nombreArchivoCopia); 
-        copiaArchivo(&fich1, &fich2);
-        fflush(stdout);
-        cont=0;   
-        
-        //--BORRAR, SOLO PARA VER DATOS-- 
-        /*int length=tamArchivo(&fich2);
-        char * buffer = new char [length];
-        fich2.seekg(0,fich2.beg);
-        fich2.read(buffer,length);
-        cout<<buffer;
-        delete[] buffer;
-        fflush(stdout);*/
-        //--------------------------------
+        protocoloCopiarArchivo(nombreArchivoOriginal,nombreArchivoCopia,&fich1,&fich2);
+        cont=0;
     }
     fich2.seekg(0,fich2.end);                       
     fich2<< "Aqui va el dato"<<'\n'; //El "\n" es mucho muy importante es para diferenciar un dato de otro con un salto de linea
@@ -47,4 +30,51 @@ void guardarDatosMemoriaSd(const char *nombreArchivoOriginal,const char *nombreA
     //--Tecnicamente no hace falta porque se llama a los destructores automaticamente pero por las dudas--
     fich1.close();
     fich2.close(); 
+}
+
+
+/**
+*   @brief: Metodo que implementa un protocolo para extraer un datos de una sd
+*
+*   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos originales, ejemplo: "fs/miArchivo.txt"
+*   @param nombreArchivoCopia: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos copiados a partir del original y cada cierta cantidad
+*                              de datos este archivo va a reemplazar al original para mantener los datos que se vayan recogiendo, ejemplo: "fs/miArchivoCopia.txt"
+*   @param nDatosGuardados: Nro entero que indica cada cuantos datos extraidos quiero que el archivo copia reemplace al original
+*   @param *linea: Puntero a string que va a contener el dato extraido 
+*/
+void extraigoDatoMemoriaSd(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,const int contDatos,string *linea){
+    //--Variables--
+    static int cont=-1;
+    fstream f1,f2,f3;
+
+    //--Se abren los archivos y en caso de que no existan se crean
+    f1=abrirArchivo(nombreArchivoOriginal); 
+    f2=abrirArchivo(nombreArchivoCopia);
+    f3=abrirArchivo("fs/Copia2.txt");
+
+    if(tamArchivo(&f1)<2 && tamArchivo(&f2)<2) return; //Esto me indica que en realidad no hay datos para enviar
+    if(cont>contDatos || cont<0){ //cont<0:Es para cuando entro por primera vez a la funcion
+        protocoloCopiarArchivo(nombreArchivoOriginal,nombreArchivoCopia,&f1,&f2);
+        cont=0;   
+    }
+    cont++;
+    getline(f2,*linea); //Obtengo dato
+    
+    //--Elimino linea previamente copiada(podria ponerlo en una funcion parametrisada con posicion Inicial y Final)--
+    int posInicial=0,posFinal=0,length=0;
+    posInicial=f2.tellg();
+    f2.seekg (0, f2.end);
+    posFinal=f2.tellg();
+    length = posFinal-posInicial;
+    f2.seekg (posInicial, f2.beg);
+    char * buffer = new char [length]; 
+    f2.read(buffer,length);
+    f3<<buffer;//Copio datos nuevos en otro archivo
+
+    //--Cierro Archivos(Tecnicamente no hace faltan los destructores pero por las dudas)--
+    f1.close();
+    f2.close();
+    f3.close();
+    borrarArchivo(nombreArchivoCopia);
+    renombrarArchivo("fs/Copia2.txt",nombreArchivoCopia);
 }

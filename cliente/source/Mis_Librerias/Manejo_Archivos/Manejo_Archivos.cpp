@@ -8,7 +8,7 @@
 */
 void renombrarArchivo(const char *oldFilename,const char *newFilename){
     int err=rename(oldFilename,newFilename);
-    printf("%s\n", (err<0 ? "Fallo al cambiar el nombre del archivo" : "Cambio de nombre exitoso"));
+    printf("\n%s\n", (err<0 ? "Fallo al cambiar el nombre del archivo" : "Cambio de nombre exitoso"));
     fflush(stdout);
 }
 
@@ -19,7 +19,7 @@ void renombrarArchivo(const char *oldFilename,const char *newFilename){
 */
 void borrarArchivo(const char *nombre){
     int err=remove(nombre);
-    printf("%s\n", (err<0 ? "Error al eliminar el archivo" : "Eliminacion Exitosa"));
+    printf("\n%s\n", (err<0 ? "Error al eliminar el archivo" : "Eliminacion Exitosa"));
     fflush(stdout);
 }
 
@@ -39,17 +39,18 @@ int tamArchivo(fstream *fich){
 }
 
 /**
-*   @brief: Metodo que copia el contenido de un archivo en otro
+*   @brief: Metodo que copia el contenido de un archivo en otro, este metodo no es lo mismo  ni reemplaza al metodo"protocoloCopiar archivo"
 *
 *   @param *original: Puntero al objeto fstream que contiene el archivo que quiero copiar
 *   @param *copia: Puntero al objeto fstream que contiene el archivo que va a contener los datos copiados
 */
 void copiaArchivo(fstream *original,fstream *copia){  
     int length=tamArchivo(original);
-    original->seekg(0,original->beg);  
     char * buffer = new char [length];
+    original->seekg(0,original->beg); 
     original->read(buffer,length);
     *copia << buffer;
+    copia->seekg(0,original->beg);
     delete[] buffer; 
 }
 
@@ -61,7 +62,7 @@ void copiaArchivo(fstream *original,fstream *copia){
 *   @return Devuelve un objeto de tipo fstream ya con el archivo abierto en modo lectura/escritura
 */
 fstream abrirArchivo(const char *fileName){
-    printf("\nNombre del Archivo en comprobacion de archivo: %s\n",fileName);
+    printf("\nNombre del Archivo: %s\n",fileName);
     fstream fich(fileName,fstream::in | fstream::out);
     if(fich.good() && fich.is_open()) printf("Archivo abierto\n"); //Si esta abierto y existe
     else if(fich.good() && !fich.is_open()){ //Si existe y no esta abierto
@@ -79,4 +80,26 @@ fstream abrirArchivo(const char *fileName){
     else printf("Error Desconocido al intentar abrir el archivo\n"); 
     fflush(stdout);
     return fich;
+}
+
+/**
+*   @brief Metodo que implementa un conjunto de reglas o pasos para copiar un archivo de forma segura
+*   este metodo NO ES un sustituto del metodo "copiarArchivo" sino que lo usa para hacer la operacion de copiar un archivo a otro.
+*   Luego de copiar un archivo en otro vuelve a dejar abiertos los abiertos.
+*
+*   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que contiene los datos originales, ejemplo: "fs/miArchivo.txt"
+*   @param nombreArchivoCopia: Vector de caracteres que contiene la ruta con el nombre del archivo que contiene los datos copiados a partir del original y cada cierta cantidad
+*                              de datos este archivo va a reemplazar al original para mantener los datos que se vayan recogiendo, ejemplo: "fs/miArchivoCopia.txt"
+*   @param fich1: Puntero a fichero fstream abierto que contiene el archivo original
+*   @param fich2: Puntero a fichero fstream abierto que contiene el archivo copia
+*/
+void protocoloCopiarArchivo(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,fstream *fich1,fstream *fich2){
+    fich1->close();
+    fich2->close();
+    borrarArchivo(nombreArchivoOriginal);
+    renombrarArchivo(nombreArchivoCopia,nombreArchivoOriginal);
+    *fich1=abrirArchivo(nombreArchivoOriginal);
+    *fich2=abrirArchivo(nombreArchivoCopia); 
+    copiaArchivo(fich1, fich2);
+    fflush(stdout);
 }

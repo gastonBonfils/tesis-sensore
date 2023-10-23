@@ -2,9 +2,7 @@
 #include <cstdio>
 
 /**
-*   @brief Metodo que ejecuta las operaciones correspondientes para llevar a cabo la conexion
-*   a un servidor, una vez invocado dicho metodo, el mismo 
-*   intentara conectar con el servidor un maximo de 5 veces
+*   @brief Metodo que implementa conexion por socket hasta nveces(nveces se modifica directamente en este metodo, detalle a corregir)
 *   
 *   @param socket: Puntero a un socket de tipo TCP
 *   @param eth: Puntero a la interfaz de ethernet 
@@ -30,14 +28,14 @@ int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServ
             wait_ms(5000);
             count++;
         }             
-    }while(err!=NSAPI_ERROR_OK && count <4);
+    }while(err!=NSAPI_ERROR_OK && count <2);
 
     return err;
 }
 
 
 /**
-*   @brief Metodo para que conecta al etc mas la conexion del socket completando asi toda la conexion al cliente tcp
+*   @brief Metodo que implementa la conexion cliente tcp(eth+socket)
 *
 *   @param socket: Puntero a un socket de tipo TCP
 *   @param eth: Puntero a la interfaz de ethernet 

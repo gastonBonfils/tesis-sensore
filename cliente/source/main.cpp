@@ -8,6 +8,7 @@
 
 #include "mbed.h"
 #include <clocale>
+#include <cstdio>
 #include <fstream> 
 #include <string>
 
@@ -101,14 +102,16 @@ int main()
 {
     //irq.fall(mbed_event_queue()->event(erase1));
     int resp;
-    const char *nombreArchivoOriginal="fs/original.txt",*nombreArchivoCopia="fs/copia.txt";
-    bool flag_aux=false,state=NULL; //ES IMPORTANTE que state este en null    
+    const char *bufferOriginal="fs/original.txt",*bufferCopia="fs/copia.txt",*nameBBDD="fs/bbdd/bbdd.txt",*nameBBDDCopia="fs/bbdd/bbddCopia.txt";
+    bool flag_aux=false;  
     erase(bd);
     //erase1();
     montarFileSystem(&fs, &bd);
-    borrarArchivo(nombreArchivoOriginal); //Este tira error al querer eliminarlo pero esta bien porq tecnicamente al empezar la memoria se borra
-    borrarArchivo(nombreArchivoCopia);
+    borrarArchivo(bufferOriginal); //Este tira error al querer eliminarlo pero esta bien porq tecnicamente al empezar la memoria se borra
+    borrarArchivo(bufferCopia);
     while (true) {
+        //--Variables que para un solo bucle de vuelta
+        string linea="";
         //--Limpio buffer de datos del ADC--
         for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0]));i++) dataADC[i]=0;  // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
         
@@ -119,12 +122,13 @@ int main()
         }
 
         //--Inicio el cliente TCP--
-        /*if(flag_aux==false){
+        if(flag_aux==false){
             resp=conexionCliente(&socket,&eth,ipServer,portServer);
-            flag_aux=true;
+            //flag_aux=true;
             //if (resp==-1)return -1;  //si no conecta el eth
+            if (resp==-1)eth.disconnect(); 
             //else if (resp==-2)exit(1); //Si no conecta el socket
-        }*/
+        }
 
         /*realimentacionMotor(&out,&ef,1650,NRPM,&pw);    // Relimentación para control de motor   
         //detectarPulsoPaleta();                          // Detecto cuando estoy dentro del pulso ya que no es una onda cuadrada perfecta
@@ -132,14 +136,16 @@ int main()
         acondicionamientoDatos();                       // Acondiciono datos de las muestras tomadas
         if(dataADC[3]>=10) descargaRc();                // Descarga del circuito RC en caso de(averiguar caso)*/
         resp=sendData(&socket,dataADC);                 // Envio de Datos
-        
+        //guardarDatosMemoriaSd(const char *, const char *, const int);//Base de datos
         //--Deberia implementar en la condicion del if el cont de la cantidad de datos cada cuanto quiero guardarlos de la copia y el orginal asi siempre tengo una copia identico al original o por lo menos me aseguro de que no se pierdan datos en la lectura
-        if(resp<0){
-            guardarDatosMemoriaSd(nombreArchivoOriginal,nombreArchivoCopia,5); // Caso 1: Corte de internet
-            //EN TEORIA  NO HARIA FALTA esto porque yo se que la copia va a estar actaulizada a lo ultimo pq siempre trabajo con la copia por lo cual simpre la a estar actualizada
-            if (state==false) {} //Si state vale false significa que antes habia internet y posiblemente el archivo original y copia sean distintos dado que la copia reeemplaza al original cada cierta cantidad de datos enviados por lo cual puede haber una tanda de datos que ya se hayan enviado pero sigan en el archivo orignal y para no repetir actualizo el archivo aca
-            state=true; //Tambien puedo incluir la state en la funcion pero nose que tan inflexifle la vuelve
+        if(resp<0) guardarDatosMemoriaSd(bufferOriginal,bufferCopia,5); // Caso 1: Corte de internet
+        else if (resp>0){ // Caso 2: Vuelve el internet y tengo datos en la sd
+            extraigoDatoMemoriaSd(bufferOriginal,bufferCopia,5,&linea); 
+            printf("Simulacion de dato enviado\n");
+            fflush(stdout); 
+            //if(linea!="")//resp=sendData(&socket,linea); //Castear el string o en sendata cambiar argumento de entrada
         }
+<<<<<<< HEAD
         else if (resp>0) {//--Caso 2: Vuelve el internet y tengo datos en la sd--
             //EN TEORIA  NO HARIA FALTA esto porque yo se que la copia va a estar actaulizada a lo ultimo pq siempre trabajo con la copia por lo cual simpre la a estar actualizada
             if (state==true) {} //State me indica que en el bucle anterior no habia internet y posiblemente el archivo original no se guardo con todos los datos del archivo copia por lo cual hago una copia aca 
@@ -159,6 +165,11 @@ int main()
         
             
             
+=======
+        else printf("Otro Error\n");
+        
+        wait_ms(1000);
+>>>>>>> a1189ce (extraccion de dato de una sd y eliminar dato extraido del archivo)
     }
 
     eth.disconnect();
@@ -166,6 +177,7 @@ int main()
     return 0;
 }
 
+<<<<<<< HEAD
 /**
 *   Metodo que arranca de manera suave al motor
 */
@@ -174,6 +186,17 @@ void arrancarSuaveMotor(){
         pw=static_cast<float>(z)/20; 
         out.write(pw);  
         wait_ms(250);
+=======
+
+//Funcion a borrar
+void erase1() {
+    printf("Initializing the block device... ");
+    fflush(stdout);
+    int err = bd->init();
+    printf("%s\n", (err ? "Fail :(" : "OK"));
+    if (err) {
+        error("error: %s (%d)\n", strerror(-err), err);
+>>>>>>> a1189ce (extraccion de dato de una sd y eliminar dato extraido del archivo)
     }
     
     
@@ -184,7 +207,7 @@ void arrancarSuaveMotor(){
     }
 }
 
-/*
+/**
 * @brief Metodo para detectar correctamente el pulso de la paleta emitido por el optoacoplador acoplado al motor dado que este no emite un pulso cuadrado sino que mas bien el pulso tiene froma de M o forma de murcilago
 * por lo cual primero se detecta el primer pico mayor aproximadamente y luego el pico menor en ese momento se sabe que esta pasando un pulso. Para mas informacion ver informe(introducir pagina del informe y que version del informe)
 */
@@ -197,7 +220,7 @@ void detectarPulsoPaleta(){// REVISAR PUNTO CRITICO del programa
     pinGenerador=1;             //Pongo en "1" el pin PTB9, de esta forma genero una señal auxiliar para sincronizar la toma de muestras
 }
 
-/*
+/**
 *   @brief Metodo para tomar n muestras de los canales del adc, dicha cantidad de muestras estan 
 *   seteadas en la variable global "n_muestras", dicha cantidad de muestras es hasta 45 veces 
 *   porque de esta forma se obtiene el ancho del pulso que es = al ancho del pulso de la señal de paleta, 
@@ -216,7 +239,7 @@ void tomarMuestras(){
     }       
 }
 
-/*
+/**
 *   @brief Metodo que determina el signo, estado de la bateria, velocidad del motor, 
 *   saca promedios de las muestras tomadas guardando dichos promedios en "dataADC" 
 *   para luego ser enviados via web
@@ -261,7 +284,7 @@ void acondicionamientoDatos(){
     dataADC[7] = pw*100;                // Porcentaje velocidad motor
 }
 
-/*
+/**
 *   @brief Metodo para descargar circuito RC
 */
 void descargaRc(){
