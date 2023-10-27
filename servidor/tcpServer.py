@@ -34,15 +34,7 @@ def startServer(args:dict):
 
     if(args['c']) is not None:
         print('Modo calibración con número de muestras:', args['c'],'\n')
-<<<<<<< HEAD
-<<<<<<< HEAD
         logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo calibración con '+args['c']+' muestras\n')
-=======
-        logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo calibración con', args['c'],'muestras\n')
->>>>>>> f280dcd (Agregada estructura de directorios para Logging)
-=======
-        logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo calibración con '+args['c']+' muestras\n')
->>>>>>> b22ecc4 (Arreglados algunos bugs)
         n_muestras = int(args['c'])
         modo = 1
     else:
@@ -58,28 +50,17 @@ def startServer(args:dict):
     s.listen(1)
     conn, address = s.accept()  
     print("Conexión desde: " + str(address))
-<<<<<<< HEAD
     aceptar_datos = 0
     parar_datos = 1
     it = 1
     
-=======
-
-    it = 0
-
->>>>>>> f280dcd (Agregada estructura de directorios para Logging)
     while True:
         try:
             aux = conn.recv(8*sys.getsizeof(float()))
             try:
                 data = struct.unpack('8f',aux)
-<<<<<<< HEAD
             except Exception as e:
                 print(str(e))
-=======
-            except Exception as s:
-                print(str(s))
->>>>>>> b22ecc4 (Arreglados algunos bugs)
                 time.sleep(1)
                 continue
                         
@@ -93,7 +74,6 @@ def startServer(args:dict):
                     aux = struct.pack("=i",aceptar_datos)
                     conn.send(aux)
                 else:
-<<<<<<< HEAD
                     print("Restan", n_muestras-it, "muestras:", data)
                     logger.writelines(datetime.datetime.today().isoformat()+'| Calibración: '+str(data)+'\n')
                     aux = struct.pack("=i",aceptar_datos)
@@ -103,17 +83,6 @@ def startServer(args:dict):
                 logger.writelines(datetime.datetime.today().isoformat()+'| Normal: '+str(data)+'\n')
                 aux = struct.pack("=i",aceptar_datos)
                 conn.send(aux)
-=======
-                    print("Restan", it, "muestras:", data)
-                    logger.writelines(datetime.datetime.today().isoformat()+'| Calibración: '+str(data)+'\n')
-            else:
-                print("Recibido:",data)
-<<<<<<< HEAD
-                logger.writelines(datetime.datetime.today().isoformat()+'| Normal:',data,'\n')
->>>>>>> f280dcd (Agregada estructura de directorios para Logging)
-=======
-                logger.writelines(datetime.datetime.today().isoformat()+'| Normal: '+str(data)+'\n')
->>>>>>> b22ecc4 (Arreglados algunos bugs)
 
             it = it +1
         except Exception as e:

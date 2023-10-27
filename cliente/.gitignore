@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 COMPONENT_ism*
+=======
+COMPONENT_ism43362*
+>>>>>>> 238181b (Agregada lib ism43362 al .gitignore)
 #Ignoro carpetas que contiene librerias de Mbed para que no pese a la hora de subir el codigo
 mbed-os
 
