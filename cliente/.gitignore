@@ -1,4 +1,4 @@
-COMPONENT_ism43362
+COMPONENT_ism43362*
 #Ignoro carpetas que contiene librerias de Mbed para que no pese a la hora de subir el codigo
 mbed-os
 
