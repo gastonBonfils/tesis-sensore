@@ -35,13 +35,13 @@ void arrancarSuaveMotor(PwmOut *out,float *pw){
     for(int z=0;z<21;z++){ //Acelero
         *pw=static_cast<float>(z)/20; 
         out->write(*pw);  
-        wait_ms(250);
+        wait_us(250000);
     }
     
     for(int z=21;z>8;z--){ //Desacelero
         *pw=static_cast<float>(z)/20; 
         out->write(*pw);  
-        wait_ms(250);
+        wait_us(250000);
     }
 }
 

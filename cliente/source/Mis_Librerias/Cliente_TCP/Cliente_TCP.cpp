@@ -28,7 +28,7 @@ int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServ
             wait_ms(5000);
             count++;
         }             
-    }while(err!=NSAPI_ERROR_OK && count <2);
+    }while(err!=NSAPI_ERROR_OK && count <3);
 
     return err;
 }
@@ -45,23 +45,25 @@ int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServ
 *   @return Respuesta del objeto TCPSocket
 */
 int conexionCliente(TCPSocket* socket, EthernetInterface* eth,const char *ipServer,int portServer){
+    int flag=0;
     //--Configuracion y Configuracion del cliente(molino) mediante EthernetInterface --
-    printf("######### Cliente TCP iniciado ##########\n\r");
+    printf("\n######### Cliente TCP iniciado ##########\n\r");
     //La linea de abajo es en caso de que haya que configurar el eth manualmente
     //if( NSAPI_ERROR_OK != net.set_network(staticIp,netMask,gateway)){ printf("Static IP setting Error\n");}    
     if(0 != eth->connect()){
-        printf("Error connecting\n");
-        return -1;
+        printf("Error de conexion en la interfaz eth\n");
+        flag=-1;
     }
     printf("IP cliente: '%s'\n\r", eth->get_ip_address());
 
     //socket.set_blocking(false);
     //--Conexion con servidor mediante TCP--
     if(connectToServer(socket, eth,ipServer,portServer)!=NSAPI_ERROR_OK){   
-        printf("Error al conectarse al servidor!");
-        return -2;
+        printf("Error al conectarse al servidor!\n");
+        flag=-2;
     }
-    return 0;
+    if(flag<0) eth->disconnect();
+    return flag;
 }
 
 /**
@@ -77,10 +79,10 @@ int sendData(TCPSocket *socket,float dataADC[]) //Ver como pasar la direccion de
     int resp;
     char *p = reinterpret_cast<char *>(dataADC);
     resp = socket->send(p, sizeof(dataADC));
-
-    /*printf("Datos: ");
+    //resp = socket->send("0.0-0.0-0.0-0.0-0.0-0.0-0.0-0.0", sizeof(dataADC)); //prueba
+    printf("Datos: ");
     for(int i=0;i<8;i++) printf("%f - ",dataADC[i]);
-    printf("\n");*/
+    printf("\n");
     
     return resp;
 }

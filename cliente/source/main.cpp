@@ -145,31 +145,9 @@ int main()
             fflush(stdout); 
             //if(linea!="")//resp=sendData(&socket,linea); //Castear el string o en sendata cambiar argumento de entrada
         }
-<<<<<<< HEAD
-        else if (resp>0) {//--Caso 2: Vuelve el internet y tengo datos en la sd--
-            //EN TEORIA  NO HARIA FALTA esto porque yo se que la copia va a estar actaulizada a lo ultimo pq siempre trabajo con la copia por lo cual simpre la a estar actualizada
-            if (state==true) {} //State me indica que en el bucle anterior no habia internet y posiblemente el archivo original no se guardo con todos los datos del archivo copia por lo cual hago una copia aca 
-            state=false;
-        }
-        else {
-            printf("Otro Error\n");
-        }
-        wait_ms(500);
-        
-        do{
-            resp = recvData(&socket);
-            wait_ms(500);
-        }while(resp!=0);     // Espero el handshake
-        
-        
-        
-            
-            
-=======
         else printf("Otro Error\n");
         
         wait_ms(1000);
->>>>>>> a1189ce (extraccion de dato de una sd y eliminar dato extraido del archivo)
     }
 
     eth.disconnect();
@@ -177,7 +155,6 @@ int main()
     return 0;
 }
 
-<<<<<<< HEAD
 /**
 *   Metodo que arranca de manera suave al motor
 */
@@ -186,17 +163,6 @@ void arrancarSuaveMotor(){
         pw=static_cast<float>(z)/20; 
         out.write(pw);  
         wait_ms(250);
-=======
-
-//Funcion a borrar
-void erase1() {
-    printf("Initializing the block device... ");
-    fflush(stdout);
-    int err = bd->init();
-    printf("%s\n", (err ? "Fail :(" : "OK"));
-    if (err) {
-        error("error: %s (%d)\n", strerror(-err), err);
->>>>>>> a1189ce (extraccion de dato de una sd y eliminar dato extraido del archivo)
     }
     
     
