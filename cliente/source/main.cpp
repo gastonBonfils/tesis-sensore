@@ -8,7 +8,13 @@
 #include "mbed.h"
 #include "main.h"
 #include "Mis_Librerias/mis_librerias.h"
+#include <cmath>
 #include <cstdio>
+#include<math.h>
+#include <string>
+
+
+
 using namespace std;
 
 //**********Constantes**********
@@ -17,7 +23,7 @@ const int n_muestras = 15; //! Nro de muestras a tomar en los adc
 
 //**********Variables**********
 //--Comunes--
-float dataADC[8]={0};    //! Guardar lecturas de las entradas ADC [Campo standard, Campo Tiempo Bueno, Temp interna del disp, Descarga, NADA , Volt Bateria, Velocidad NRPM, Porcentaje Velocidad]
+float dataADC[8]={1,2,3,4,5,6,7,8};    //! Guardar lecturas de las entradas ADC [Campo standard, Campo Tiempo Bueno, Temp interna del disp, Descarga, NADA , Volt Bateria, Velocidad NRPM, Porcentaje Velocidad]
 int signo=-3;            //! Guardar y indica el cambio de fase de las señales, pero si la misma no ingresa al ciclo correspondiente muestra el valor de -3 que indicaria un error en el dato, por problema de sofware
 //int conta2=0;            //! Contador que se utiliza para sacar el promedio de cambio de signo
 float valor1=0,valor2=0; //! Variables para el calculo utilizado para ver el estado de la bateria.
@@ -83,6 +89,9 @@ void tomarMuestras();
 void acondicionamientoDatos();
 void descargaRc();
 
+//--Funsiones para Datos--
+void formatoDato(float *,char *,int,char *);
+
 //--Funciones de tiempo--
 void contMiliSeconds(); 
 
@@ -95,8 +104,9 @@ int main()
     int resp;
     const char *bufferOriginal="fs/original.txt",*bufferCopia="fs/copia.txt",*nameBBDD="fs/bbdd/bbdd.txt",*nameBBDDCopia="fs/bbdd/bbddCopia.txt";
     bool flag_aux=false;  
-    erase(bd);
-    //erase1();
+    
+
+    /*erase(bd);
     montarFileSystem(&fs, &bd);
     borrarArchivo(bufferOriginal); //RECORDAR ELIMINAR ESTA LINEA Y LA DE ABAJO CUANDO YA ESTE LISTA LA PROGRAMACION PARA NO BORRAR POR ERROR LOS DATOS
     borrarArchivo(bufferCopia);*/
@@ -110,6 +120,7 @@ int main()
     while(true){ //CAMBIAR a solo true el while asi arranca
         //--Variables para cada vuelta de bucle
         string linea,tmp;
+        char bufferDato[24]={""},bufferFecha[81]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
 
         //--Limpieza de arrays--
         /*for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0]));i++) dataADC[i]=0;  // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
@@ -136,15 +147,15 @@ int main()
 
         /*realimentacionMotor(&out,&ef,1650,NRPM,&pw);    // Relimentación para control de motor   
         //detectarPulsoPaleta();                          // Detecto cuando estoy dentro del pulso ya que no es una onda cuadrada perfecta
-        tomarMuestras();                                // Tomo muestras  
+        /*tomarMuestras();                                // Tomo muestras  
         acondicionamientoDatos();                       // Acondiciono datos de las muestras tomadas
         if(dataADC[3]>=10) descargaRc();                // Descarga del circuito RC en caso de(averiguar caso) */ 
-        
-        configurarFecha(buffer,ms);
-        //printf("Hora como una string con formato personalizado = %s\n", buffer);
+       
+        configurarFecha(bufferFecha,ms);
+        formatoDato(dataADC, bufferDato, sizeof(dataADC)/sizeof(float),bufferFecha);
+
         //--Envio de datos y manejo de la SD--
-        //resp=sendData(&socket,dataADC);                 // Envio de Datos
-        resp=sendData(&socket,buffer);                 // Envio de Datos
+        resp=sendData(&socket,bufferDato,81);                 // Envio de Datos
 
         //guardarDatosMemoriaSd(nameBBDD, nameBBDDCopia, 30);           //Base de datos de respaldo en la sd
         /*if(resp<0) guardarDatosMemoriaSd(bufferOriginal,bufferCopia,5); // Caso 1: Corte de internet
@@ -165,11 +176,35 @@ int main()
 }
 
 /**
+*   @brief Metodo que convierte un vector float a string
+*
+*   @param data: Puntero a vector float que contiene los datos a convertir
+*   @param buffer: Puntero a array de char que va a contener la conversion
+*   @param tamData: Numero entero que representa el tamaño del array float
+*   @param fecha: Puntero a array char que contiene la fecha
+*/
+void formatoDato(float *data,char *buffer,int tamData,char *fecha){
+    char cadena[16];
+    char *buff;
+    string tmp;
+    for(int i=0;i<tamData;i++){ //For para convertir float a string con dos decimales
+        snprintf(cadena,5,"%.2f",data[i]);
+        tmp+=cadena;
+        tmp+=" - ";
+    }
+    tmp+=fecha; //Agrego fecha al final del dato
+    strcat(buffer, tmp.c_str());
+    fflush(stdout);
+}
+
+
+
+/**
 *   @brief Metodo usado por una ticker de un 1ms para contar 1000 ms, este metodo se incia apenas hay un cambio de segundos en la hora
 *   para contar los milisegundos entre cada segundo que va pasando
 */
 void contMiliSeconds(){
-    ms=ms>=1000 ? ms=0:ms+1;
+    ms=ms>=988 ? ms=0:ms+19; //19ms * 52 interrupciones = 988ms
 }
 
 /**

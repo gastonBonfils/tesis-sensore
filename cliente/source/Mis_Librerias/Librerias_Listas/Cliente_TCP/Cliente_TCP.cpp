@@ -73,15 +73,16 @@ int conexionCliente(TCPSocket* socket, EthernetInterface* eth,const char *ipServ
 *   @brief Metodo que envia datos atravez de la red
 *
 *   @param socket: Puntero a un socket tipo TCP
-*   @param dataADC: vector con los datos a enviar
+*   @param data: Vector con los datos a enviar
+*   @param tamData: Tamaño en bytes del vector que se quiere enviar
 *
 *   @return Respuesta del objeto TCPSocket
 */
-int sendData(TCPSocket *socket,char *data) //Ver como pasar la direccion de memoria y no una copia
+int sendData(TCPSocket *socket,char *data,int tamData) //Ver como pasar la direccion de memoria y no una copia
 {
     int resp;
     //char *p = reinterpret_cast<char *>(dataADC);
-    resp = socket->send(data, 25); //VER como no hardcodear el 32, pasar tam por otro argumento de la funcion
+    resp = socket->send(data, tamData); //VER como no hardcodear el 32, pasar tam por otro argumento de la funcion
 
     //resp = socket->send(p, sizeof(dataADC)); //el sizeof me genera un 4 cuando deberia ser 32
     

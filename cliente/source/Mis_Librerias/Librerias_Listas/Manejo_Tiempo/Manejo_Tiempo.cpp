@@ -1,6 +1,7 @@
 #include "Manejo_Tiempo.h"
 #include "InterruptIn.h"
 #include "Ticker.h"
+#include <string>
 
 
 /**
@@ -22,7 +23,7 @@ void configInitTime(int refSeg,Ticker *contMs){
         seconds = time(NULL);//Vuelvo a leer los segundos para ver si cambiaron
         strftime(buffer, 32, "%S\n", localtime(&seconds));
         if(seg!=strtol(buffer,NULL,10)){
-            us_timestamp_t tUs=1000; //Tiempo cada cuanto se va a ejecutar la interrupcion;
+            us_timestamp_t tUs=19000; //Tiempo cada cuanto se va a ejecutar la interrupcion, VER de no hardcodear y hacer que se pase por parametro
             contMs->attach_us(&contMiliSeconds,tUs);
             printf("Interrupcion sincronizada con los segundos\n");
             flag_aux=true;
@@ -37,7 +38,7 @@ void configInitTime(int refSeg,Ticker *contMs){
 *   @param buffer: Array de char donde se va a almacenar el formato de fecha
 *   @param ms: entero que contiene milisegundos para agregar a la fecha, debe ser un valor entre 0 y 1000 dado que pasando los 1000 se incrementa los segundos
 */
-void configurarFecha(char* buffer,int ms){
+void configurarFecha(char *buffer,int ms){
     //--Variables--
     time_t seconds = time(NULL);
 
@@ -47,7 +48,7 @@ void configurarFecha(char* buffer,int ms){
 
     //--Agrego los digitos faltantes al string de milisegundos--
     if(tmp.size()==1) tmp.insert(0,"00"); 
-    else if(tmp.size()==2) tmp.insert(0,"0"); 
+    else if(tmp.size()==2) tmp.insert(0,"0");
     strcat(buffer, tmp.c_str());
 }
 

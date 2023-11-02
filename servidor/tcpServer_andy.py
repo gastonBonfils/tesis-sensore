@@ -42,7 +42,7 @@ def startServer(args:dict):
             aux = conn.recv(8*sys.getsizeof(float()))
             try:
                 #print(str(aux))
-                data = struct.unpack('25s',aux) #Problemas recibe bien pero desempaqueta mal
+                data = struct.unpack('81s',aux) #25s es para recibir una cadena string de 25 posiciones
                 print("data:"+str(data[0]))
 
             except Exception as s:
