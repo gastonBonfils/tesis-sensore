@@ -5,39 +5,31 @@
 *   Se utiliza la version 5.15 de mbed OS
 *   Seleccionar en target la placa sino no funciona el compilador
 */
-
 #include "mbed.h"
-#include <clocale>
+#include "main.h"
+#include "Mis_Librerias/mis_librerias.h"
 #include <cstdio>
-#include <fstream> 
-#include <string>
-
-//--Mis Librerias--
-#include "Mis_Librerias/Manejo_Archivos/Manejo_Archivos.h"
-#include "Mis_Librerias/Manejo_Datos/Manejo_Datos_Sd.h"
-#include "Mis_Librerias/Manejo_Filesystem/Manejo_Filesystem.h"
-#include "Mis_Librerias/Cliente_TCP/Cliente_TCP.h"
-#include "Mis_Librerias/Manejo_Motor/Manejo_Motor.h"
-
-
 using namespace std;
 
 //**********Constantes**********
 #define NUM_SAMPLES 1024
+const int n_muestras = 15; //! Nro de muestras a tomar en los adc
 
 //**********Variables**********
 //--Comunes--
-int bandera=0;
+float dataADC[8]={0};    //! Guardar lecturas de las entradas ADC [Campo standard, Campo Tiempo Bueno, Temp interna del disp, Descarga, NADA , Volt Bateria, Velocidad NRPM, Porcentaje Velocidad]
 int signo=-3;            //! Guardar y indica el cambio de fase de las señales, pero si la misma no ingresa al ciclo correspondiente muestra el valor de -3 que indicaria un error en el dato, por problema de sofware
-int conta2=0;            //! Contador que se utiliza para sacar el promedio de cambio de signo
-int n_muestras = 15;
+//int conta2=0;            //! Contador que se utiliza para sacar el promedio de cambio de signo
 float valor1=0,valor2=0; //! Variables para el calculo utilizado para ver el estado de la bateria.
 float pw;                //! Para setear el pwm;  signal pulse width from 0 to 1 0% a 100%
-float dataADC[8]={0};    //! Guardar lecturas de las entradas ADC
-float paleta=0;          //! Guardar el promedio de la señal de paleta
+float paleta=0;          //! Guardar el promedio de la señal de paleta, //CREO QUE NO SE USARIA MAS ESTA VARIABLE
 float signo2=0;          //! Guardar el promedio de la señal del signo
-float Campo_Tormenta;
-float Campo_Bueno;   
+//float Campo_Tormenta;
+//float Campo_Bueno;   
+
+//--Tiempo--
+Ticker contMs;  //! Interrupcion que se ejecuta cada 1ms y sirver para contar los milisegundos
+int ms=0;       //! Contador de milisegundos que se incrementa cada 1ms resetea al llegar a 1000 ms
 
 //--Motor--
 int Contador=0; 
@@ -61,7 +53,7 @@ AnalogIn inAdc_1(A0);   //! A0   = Signo
 AnalogIn inAdc_2(A1);   //! A2   = Campo standard
 AnalogIn inAdc_3(A2);   //! A1   = Campo tiempo bueno
 AnalogIn inAdc_4(A3);   //! A3   = Descarga
-AnalogIn inAdc_5(A4);   //! A4   = Señal Paleta
+AnalogIn inAdc_5(A4);   //! A4   = Señal Paleta //CREO QUE NO SE USARIA MAS ESTA VARIABLE
 AnalogIn inAdc_6(A5);   //! A5   = Temperatura interna del dispositivo
 AnalogIn inAdc_7(PTC8); //! PTC8 = Referencia ad1 divisor resistivo 
 AnalogIn inAdc_8(PTC1); //! PTC1 = Referencia ad2 divisor resistivo
@@ -91,12 +83,11 @@ void tomarMuestras();
 void acondicionamientoDatos();
 void descargaRc();
 
-//--Funciones para manejar archivos y datos--
-
+//--Funciones de tiempo--
+void contMiliSeconds(); 
 
 //--Funciones a borrar--
 InterruptIn irq(BUTTON1);
-void erase1();
 
 int main()
 {
@@ -107,38 +98,56 @@ int main()
     erase(bd);
     //erase1();
     montarFileSystem(&fs, &bd);
-    borrarArchivo(bufferOriginal); //Este tira error al querer eliminarlo pero esta bien porq tecnicamente al empezar la memoria se borra
-    borrarArchivo(bufferCopia);
-    while (true) {
-        //--Variables que para un solo bucle de vuelta
-        string linea="";
-        //--Limpio buffer de datos del ADC--
-        for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0]));i++) dataADC[i]=0;  // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
+    borrarArchivo(bufferOriginal); //RECORDAR ELIMINAR ESTA LINEA Y LA DE ABAJO CUANDO YA ESTE LISTA LA PROGRAMACION PARA NO BORRAR POR ERROR LOS DATOS
+    borrarArchivo(bufferCopia);*/
+     
+    configInitTime(1256729737,&contMs); //Deberia ejecutar esta funcion cuando ya tengo el numero de referencia sino, no deberia, en su lugar deberia ponerla en un bucle hasta que conecte el tcp y obtenga el dato
+    
+    //Ver si pase bien los argumentos
+    //Tick_Contador.attach(callback(Contar_Vueltas,(&NRPM,&Sensor)), 1.0); //Inicio una interrupcion cada 1 segundo para medir la velocidad del motor
+
+
+    while(true){ //CAMBIAR a solo true el while asi arranca
+        //--Variables para cada vuelta de bucle
+        string linea,tmp;
+
+        //--Limpieza de arrays--
+        /*for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0]));i++) dataADC[i]=0;  // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
+        for(int i=0;i<(sizeof(buffer)/sizeof(buffer[0]));i++) buffer[i]=0; 
         
         //-Arranque suave del motor-
         while(ON_motor==true){
             arrancarSuaveMotor(&out,&pw);   
             ON_motor=false;   
-        }
+        }*/
 
         //--Inicio el cliente TCP--
-        if(flag_aux==false){
+        if(resp<0 && (cont1>9 || cont1<0)){ //podria implementar un contador que cada ciertos ciclos conecte 
             resp=conexionCliente(&socket,&eth,ipServer,portServer);
             //flag_aux=true;
             //if (resp==-1)return -1;  //si no conecta el eth
             if (resp==-1)eth.disconnect(); 
             //else if (resp==-2)exit(1); //Si no conecta el socket
         }
+        else if(resp<0 && (cont1<10 || cont1<0)){
+            cont1++;
+        }
+        //printf("\nresp: %d\ncont1: %d\n",resp,cont1);
 
         /*realimentacionMotor(&out,&ef,1650,NRPM,&pw);    // Relimentación para control de motor   
         //detectarPulsoPaleta();                          // Detecto cuando estoy dentro del pulso ya que no es una onda cuadrada perfecta
         tomarMuestras();                                // Tomo muestras  
         acondicionamientoDatos();                       // Acondiciono datos de las muestras tomadas
-        if(dataADC[3]>=10) descargaRc();                // Descarga del circuito RC en caso de(averiguar caso)*/
-        resp=sendData(&socket,dataADC);                 // Envio de Datos
-        //guardarDatosMemoriaSd(const char *, const char *, const int);//Base de datos
-        //--Deberia implementar en la condicion del if el cont de la cantidad de datos cada cuanto quiero guardarlos de la copia y el orginal asi siempre tengo una copia identico al original o por lo menos me aseguro de que no se pierdan datos en la lectura
-        if(resp<0) guardarDatosMemoriaSd(bufferOriginal,bufferCopia,5); // Caso 1: Corte de internet
+        if(dataADC[3]>=10) descargaRc();                // Descarga del circuito RC en caso de(averiguar caso) */ 
+        
+        configurarFecha(buffer,ms);
+        //printf("Hora como una string con formato personalizado = %s\n", buffer);
+        //--Envio de datos y manejo de la SD--
+        //resp=sendData(&socket,dataADC);                 // Envio de Datos
+        resp=sendData(&socket,buffer);                 // Envio de Datos
+
+        //guardarDatosMemoriaSd(nameBBDD, nameBBDDCopia, 30);           //Base de datos de respaldo en la sd
+        /*if(resp<0) guardarDatosMemoriaSd(bufferOriginal,bufferCopia,5); // Caso 1: Corte de internet
         else if (resp>0){ // Caso 2: Vuelve el internet y tengo datos en la sd
             extraigoDatoMemoriaSd(bufferOriginal,bufferCopia,5,&linea); 
             printf("Simulacion de dato enviado\n");
@@ -155,32 +164,12 @@ int main()
     return 0;
 }
 
-
-//Funcion a borrar
-void erase1() {
-    printf("Initializing the block device... ");
-    fflush(stdout);
-    int err = bd->init();
-    printf("%s\n", (err ? "Fail :(" : "OK"));
-    if (err) {
-        error("error: %s (%d)\n", strerror(-err), err);
-    }
-
-    printf("Erasing the block device... ");
-    fflush(stdout);
-    err = bd->erase(0, bd->size());
-    printf("%s\n", (err ? "Fail :(" : "OK"));
-    if (err) {
-        error("error: %s (%d)\n", strerror(-err), err);
-    }
-
-    printf("Deinitializing the block device... ");
-    fflush(stdout);
-    err = bd->deinit();
-    printf("%s\n", (err ? "Fail :(" : "OK"));
-    if (err) {
-        error("error: %s (%d)\n", strerror(-err), err);
-    }
+/**
+*   @brief Metodo usado por una ticker de un 1ms para contar 1000 ms, este metodo se incia apenas hay un cambio de segundos en la hora
+*   para contar los milisegundos entre cada segundo que va pasando
+*/
+void contMiliSeconds(){
+    ms=ms>=1000 ? ms=0:ms+1;
 }
 
 /**
@@ -188,10 +177,10 @@ void erase1() {
 * por lo cual primero se detecta el primer pico mayor aproximadamente y luego el pico menor en ese momento se sabe que esta pasando un pulso. Para mas informacion ver informe(introducir pagina del informe y que version del informe)
 */
 void detectarPulsoPaleta(){// REVISAR PUNTO CRITICO del programa
-    paleta=signo2=conta2=0;     //Pongo en cero a estas variables antes de comenzar cada ciclo nuevamente 
-    //--Espero el paso de un ciclo completo para lograr la sincronizacion-- ????
-    while((inAdc_5.read())>0.4) wait_ms(1);
-    while((inAdc_5.read())<0.4) wait_ms(1);
+    paleta=signo2=0; //Pongo en cero a estas variables antes de comenzar cada ciclo nuevamente 
+    //--Espero el paso  de un ciclo completo para lograr la sincronizacion-- ????
+    while((inAdc_5.read())>0.4) wait_us(1000);
+    while((inAdc_5.read())<0.4) wait_us(1000);
     pinDescarga=0;  
     pinGenerador=1;             //Pongo en "1" el pin PTB9, de esta forma genero una señal auxiliar para sincronizar la toma de muestras
 }
@@ -226,8 +215,8 @@ void acondicionamientoDatos(){
     paleta = paleta/n_muestras;     // Saco el promedio de la señal de la paleta para luego hacer la comparación del cambio de signo
             
     //--Determino Signo--
-    if(signo2>0.6) {signo=-1;}
-    if(signo2<0.3) {signo=1;}                  /*    En esta parte del codigo se obtiene si las señales estan en fase el resultado seria un "0" y 
+    if(signo2>0.6) signo=-1;
+    if(signo2<0.3) signo=1;                    /*    En esta parte del codigo se obtiene si las señales estan en fase el resultado seria un "0" y 
                                                 *   si por algun motivo cambia las condiciones de campo electrico, demuestra el cambio de fase de las    
                                                 *   señales, que la señal de signo cambia 180 grados con referencia a la señal generada por la paleta de 
                                                 *   molino.

@@ -1,5 +1,7 @@
 
 #include "Manejo_Motor.h"
+#include "AnalogIn.h"
+#include "AnalogOut.h"
 #include "Callback.h"
 
 /**
@@ -60,4 +62,17 @@ void realimentacionMotor(PwmOut *out,float *ef,float es,float NRPM,float *pw){
     *pw=e;   
     out->write(*pw);   
     *ef=NRPM*1.6-2400;
+}
+
+/**
+* @brief Metodo para detectar correctamente el pulso de la paleta emitido por el optoacoplador acoplado al motor dado que este no emite un pulso cuadrado sino que mas bien el pulso tiene froma de M o forma de murcilago
+* por lo cual primero se detecta el primer pico mayor aproximadamente y luego el pico menor en ese momento se sabe que esta pasando un pulso. Para mas informacion ver informe(introducir pagina del informe y que version del informe)
+*/
+void detectarPulsoPaleta(AnalogIn *inAdc_5,float *paleta,float *signo2,AnalogOut *pinDescarga,AnalogOut *pinGenerador){// REVISAR PUNTO CRITICO del programa
+    *paleta=*signo2=0; //Pongo en cero a estas variables antes de comenzar cada ciclo nuevamente 
+    //--Espero el paso  de un ciclo completo para lograr la sincronizacion-- ????
+    while((inAdc_5->read())>0.4) wait_us(1000);
+    while((inAdc_5->read())<0.4) wait_us(1000);
+    *pinDescarga=0;  
+    *pinGenerador=1;             //Pongo en "1" el pin PTB9, de esta forma genero una señal auxiliar para sincronizar la toma de muestras
 }

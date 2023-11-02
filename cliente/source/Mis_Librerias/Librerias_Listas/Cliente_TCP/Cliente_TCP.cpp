@@ -2,7 +2,7 @@
 #include <cstdio>
 
 /**
-*   @brief Metodo que implementa conexion por socket hasta nveces(nveces se modifica directamente en este metodo, detalle a corregir)
+*   @brief Metodo que implementa conexion por socket hasta n veces(n veces se modifica directamente en este metodo, detalle a corregir)
 *   
 *   @param socket: Puntero a un socket de tipo TCP
 *   @param eth: Puntero a la interfaz de ethernet 
@@ -20,7 +20,10 @@ int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServ
     do{
         err = socket->open(eth);
         printf("Intento de apertura de socket: %d\r\n", err);
-        if(err!=0) return -1;
+        if(err!=0){
+            socket->close();
+            return -1;
+        } 
         err = socket->connect(ipServer,portServer);
         printf("Intento de conexión al servidor: %d\r\n", err);
         if(err!=NSAPI_ERROR_OK){
@@ -74,15 +77,19 @@ int conexionCliente(TCPSocket* socket, EthernetInterface* eth,const char *ipServ
 *
 *   @return Respuesta del objeto TCPSocket
 */
-int sendData(TCPSocket *socket,float dataADC[]) //Ver como pasar la direccion de memoria y no una copia
+int sendData(TCPSocket *socket,char *data) //Ver como pasar la direccion de memoria y no una copia
 {
     int resp;
-    char *p = reinterpret_cast<char *>(dataADC);
-    resp = socket->send(p, sizeof(dataADC));
-    //resp = socket->send("0.0-0.0-0.0-0.0-0.0-0.0-0.0-0.0", sizeof(dataADC)); //prueba
-    printf("Datos: ");
+    //char *p = reinterpret_cast<char *>(dataADC);
+    resp = socket->send(data, 25); //VER como no hardcodear el 32, pasar tam por otro argumento de la funcion
+
+    //resp = socket->send(p, sizeof(dataADC)); //el sizeof me genera un 4 cuando deberia ser 32
+    
+    //printf("tam dataADC: %d\n",sizeof(dataADC));
+    printf("datos: %s\n",data);
+    /*printf("Datos: ");
     for(int i=0;i<8;i++) printf("%f - ",dataADC[i]);
-    printf("\n");
+    printf("\n");*/
     
     return resp;
 }

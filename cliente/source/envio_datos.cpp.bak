@@ -1,0 +1,76 @@
+//#include "PinNames.h"
+/*
+*Notas:
+*   Inclir Datos del programa luego segun estandar de doxygen
+*   Se utiliza la version 5.15 de mbed OS
+*   Seleccionar en target la placa sino no funciona el compilador
+*/
+#include "mbed.h"
+#include "main.h"
+#include "Mis_Librerias/mis_librerias.h"
+#include <cstdio>
+using namespace std;
+
+//**********Constantes**********
+
+//**********Variables**********
+//--Comunes--
+float dataADC[8]={0};   
+
+//--Tiempo--
+Ticker contMs;  //! Interrupcion que se ejecuta cada 1ms y sirver para contar los milisegundos
+int ms=0;       //! Contador de milisegundos que se incrementa cada 1ms resetea al llegar a 1000 ms
+
+//--Network--
+//Cliente
+EthernetInterface eth;
+const char staticIp[] = "10.0.1.53";    //! Static IP del cliente(el molino viejo en este caso)
+const char netMask[] = "255.255.255.0"; //! NetMask del cliente
+const char gateway[] = "10.0.1.1";      //! Gateway del cliente
+//Servidor
+TCPSocket socket;
+//const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
+const char ipServer[] = "172.18.4.143"; //! Ip de prueba de mi pc
+const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
+
+
+//****Funciones Predeclaradas****
+//*******************************
+
+//--Funciones de tiempo--
+void contMiliSeconds(); 
+
+//--Funciones a borrar--
+InterruptIn irq(BUTTON1);
+
+int main()
+{
+    //--Variables--
+    int resp=-4,cont1=-1; //Importante que resp=-4 y cont1 sean menor a 1
+
+    while(true){ //CAMBIAR a solo true el while asi arranca
+
+        //--Inicio el cliente TCP--
+        if(resp<0 && (cont1>9 || cont1<0)){ //podria implementar un contador que cada ciertos ciclos conecte 
+            resp=conexionCliente(&socket,&eth,ipServer,portServer);
+            if (resp==-1) printf("No conecta eth\n");  //si no conecta el eth
+            else if (resp<0) printf("No conecta al socket 1\n"); //Si no conecta el socket
+            cont1=0;
+        }
+        else if(resp<0 && (cont1<10 || cont1<0)) cont1++;
+    
+        printf("tam dataADC main: %d\n",sizeof(dataADC));
+        resp=sendData(&socket,dataADC); // Envio de Datos
+
+        wait_us(500000);
+    }
+    return 0;
+}
+
+/**
+*   @brief Metodo usado por una ticker de un 1ms para contar 1000 ms, este metodo se incia apenas hay un cambio de segundos en la hora
+*   para contar los milisegundos entre cada segundo que va pasando
+*/
+void contMiliSeconds(){
+    ms=ms>=1000 ? ms=0:ms+1;
+}
