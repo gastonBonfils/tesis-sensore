@@ -1,4 +1,5 @@
 #include "Manejo_Datos_Sd.h"
+#include <cstdio>
 
 /**
 *   @brief: Metodo que implementa un protocolo para guardar datos en un sd, dicho protocolo se usa en general cuando hay un corte de internet
@@ -7,24 +8,26 @@
 *   @param nombreArchivoCopia: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos copiados a partir del original y cada cierta cantidad
 *                              de datos este archivo va a reemplazar al original para mantener los datos que se vayan recogiendo, ejemplo: "fs/miArchivoCopia.txt"
 *   @param nDatosGuardados: Nro entero que indica cada cuantos datos quiero que el archivo copia reemplace al original
+*   @param dato: Vector char del dato que quiero guardar
 */
-void guardarDatosMemoriaSd(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,const int nDatosGuardados){
+void saveDataMemorySd(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,const int nDatosGuardados,char *dato,bool mostrarMsj){
     //--Variables--
     static int cont=-1; //Siempre dejar en un valor menor a cero esto es para que cree una copia al inicio del programa
     fstream  fich1,fich2;
     
     //--Abro los archivos--
-    fich1=abrirArchivo(nombreArchivoOriginal);
-    fich2=abrirArchivo(nombreArchivoCopia);
+    fich1=openFile(nombreArchivoOriginal,mostrarMsj); 
+    fich2=openFile(nombreArchivoCopia,mostrarMsj);
 
     //--Este If representa el PROTOCOLO a seguir para copiar los datos de un archivo a otro correctamente
     if(cont>=nDatosGuardados || cont<0){ //Si entro por primera vez a la funcion(cont<0) o ya llevo escribiendo mas de 10 datos(cont>=10)
         //agregar verificacion de try catch y que hacer en caso de error
-        protocoloCopiarArchivo(nombreArchivoOriginal,nombreArchivoCopia,&fich1,&fich2);
+        protocolCopyFile(nombreArchivoOriginal,nombreArchivoCopia,&fich1,&fich2,mostrarMsj);
         cont=0;
     }
     fich2.seekg(0,fich2.end);                       
-    fich2<< "Aqui va el dato"<<'\n'; //El "\n" es mucho muy importante es para diferenciar un dato de otro con un salto de linea
+    fich2<<dato<<'\n'; //El "\n" es mucho muy importante es para diferenciar un dato de otro con un salto de linea
+    //fich2<<dato; //El "\n" es mucho muy importante es para diferenciar un dato de otro con un salto de linea
     cont++;
 
     //--Tecnicamente no hace falta porque se llama a los destructores automaticamente pero por las dudas--
@@ -42,39 +45,65 @@ void guardarDatosMemoriaSd(const char *nombreArchivoOriginal,const char *nombreA
 *   @param nDatosGuardados: Nro entero que indica cada cuantos datos extraidos quiero que el archivo copia reemplace al original
 *   @param *linea: Puntero a string que va a contener el dato extraido 
 */
-void extraigoDatoMemoriaSd(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,const int contDatos,string *linea){
+void extractDataMemorySd(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,const int contDatos,string *linea,bool mostrarMsj){
     //--Variables--
     static int cont=-1;
     fstream f1,f2,f3;
 
     //--Se abren los archivos y en caso de que no existan se crean
-    f1=abrirArchivo(nombreArchivoOriginal); 
-    f2=abrirArchivo(nombreArchivoCopia);
-    f3=abrirArchivo("fs/Copia2.txt");
+    f1=openFile(nombreArchivoOriginal,mostrarMsj); 
+    f2=openFile(nombreArchivoCopia,mostrarMsj);
+    f3=openFile("fs/Copia2.txt",mostrarMsj);
 
-    if(tamArchivo(&f1)<2 && tamArchivo(&f2)<2) return; //Esto me indica que en realidad no hay datos para enviar
+    /*if(sizeFile(&f1)<2 && sizeFile(&f2)<2) return; //Esto me indica que en realidad no hay datos para enviar
     if(cont>contDatos || cont<0){ //cont<0:Es para cuando entro por primera vez a la funcion
-        protocoloCopiarArchivo(nombreArchivoOriginal,nombreArchivoCopia,&f1,&f2);
+        protocolCopyFile(nombreArchivoOriginal,nombreArchivoCopia,&f1,&f2,mostrarMsj);
         cont=0;   
     }
     cont++;
-    getline(f2,*linea); //Obtengo dato
-    
-    //--Elimino linea previamente copiada(podria ponerlo en una funcion parametrisada con posicion Inicial y Final)--
+    getline(f2,*linea); //Obtengo dato*/
+
+    //--Elimino linea previamente copiada(podria ponerlo en una funcion parametrizada con posicion Inicial y Final)--
     int posInicial=0,posFinal=0,length=0;
     posInicial=f2.tellg();
     f2.seekg (0, f2.end);
     posFinal=f2.tellg();
     length = posFinal-posInicial;
     f2.seekg (posInicial, f2.beg);
-    char * buffer = new char [length]; 
+    char * buffer = new char [length];
+    //char buffer[length]; 
     f2.read(buffer,length);
+    printf("buffer: \n%s\n",buffer);
+    fflush(stdout);
     f3<<buffer;//Copio datos nuevos en otro archivo
+    delete [] buffer;
 
     //--Cierro Archivos(Tecnicamente no hace faltan los destructores pero por las dudas)--
     f1.close();
     f2.close();
     f3.close();
-    borrarArchivo(nombreArchivoCopia);
-    renombrarArchivo("fs/Copia2.txt",nombreArchivoCopia);
+    /*deleteFile(nombreArchivoCopia,mostrarMsj);
+    renameFile("fs/Copia2.txt",nombreArchivoCopia,mostrarMsj);*/
+}
+
+/**
+*   @brief Metodo que convierte un vector float a string y añade la fecha que se pasa por argumento al final del string
+*
+*   @param data: Puntero a vector float que contiene los datos a convertir
+*   @param buffer: Puntero a array de char que va a contener la conversion
+*   @param tamData: Numero entero que representa el tamaño del array float
+*   @param fecha: Puntero a array char que contiene la fecha
+*/
+void dataFormat(float *data,char *buffer,int tamData,char *fecha){
+    char cadena[16];
+    char *buff;
+    string tmp;
+    for(int i=0;i<tamData;i++){ //For para convertir float a string con dos decimales
+        snprintf(cadena,5,"%.2f",data[i]);
+        tmp+=cadena;
+        tmp+=" - ";
+    }
+    tmp+=fecha; //Agrego fecha al final del dato
+    strcat(buffer, tmp.c_str());
+    fflush(stdout);
 }

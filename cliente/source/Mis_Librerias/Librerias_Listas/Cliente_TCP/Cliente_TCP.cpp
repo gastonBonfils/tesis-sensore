@@ -8,24 +8,24 @@
 *   @param eth: Puntero a la interfaz de ethernet 
 *   @param ipServer: Ip del server al cual se quiere conectar
 *   @param portServer: Puerto en el que esta escuchando el server
-*
+*   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
 *   @return err: respuesta del objeto TCPSocket
 */
-int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServer,int portServer)
-{
-    int err = 0;
-    int count = 0; 
-    printf("IpServer: %s\nPortServer:%d\n",ipServer,portServer);
+int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServer,int portServer,bool mostrarMsj){
+    //--Variables--
+    int err = 0,count = 0;
+
+    if(mostrarMsj==true) printf("IpServer: %s\nPortServer:%d\n",ipServer,portServer);
     fflush(stdout);
     do{
         err = socket->open(eth);
-        printf("Intento de apertura de socket: %d\r\n", err);
+        if(mostrarMsj==true) printf("Intento de apertura de socket: %d\r\n", err);
         if(err!=0){
             socket->close();
             return -1;
         } 
         err = socket->connect(ipServer,portServer);
-        printf("Intento de conexión al servidor: %d\r\n", err);
+        if(mostrarMsj==true) printf("Intento de conexión al servidor: %d\r\n", err);
         if(err!=NSAPI_ERROR_OK){
             socket->close();
             wait_ms(5000);
@@ -44,25 +44,26 @@ int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServ
 *   @param eth: Puntero a la interfaz de ethernet 
 *   @param ipServer: Ip del server al cual se quiere conectar
 *   @param portServer: Puerto en el que esta escuchando el server
+*   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
 *
 *   @return Respuesta del objeto TCPSocket
 */
-int conexionCliente(TCPSocket* socket, EthernetInterface* eth,const char *ipServer,int portServer){
+int connectionClient(TCPSocket* socket, EthernetInterface* eth,const char *ipServer,int portServer,bool mostrarMsj){
     int flag=0;
     //--Configuracion y Configuracion del cliente(molino) mediante EthernetInterface --
-    printf("\n######### Cliente TCP iniciado ##########\n\r");
+    if(mostrarMsj==true) printf("\n######### Cliente TCP iniciado ##########\n\r");
     //La linea de abajo es en caso de que haya que configurar el eth manualmente
     //if( NSAPI_ERROR_OK != net.set_network(staticIp,netMask,gateway)){ printf("Static IP setting Error\n");}    
     if(0 != eth->connect()){
-        printf("Error de conexion en la interfaz eth\n");
+        if(mostrarMsj==true) printf("Error de conexion en la interfaz eth\n");
         flag=-1;
     }
-    printf("IP cliente: '%s'\n\r", eth->get_ip_address());
+    if(mostrarMsj==true) printf("IP cliente: '%s'\n\r", eth->get_ip_address());
 
     //socket.set_blocking(false);
     //--Conexion con servidor mediante TCP--
-    if(connectToServer(socket, eth,ipServer,portServer)!=NSAPI_ERROR_OK){   
-        printf("Error al conectarse al servidor!\n");
+    if(connectToServer(socket, eth,ipServer,portServer,mostrarMsj)!=NSAPI_ERROR_OK){   
+        if(mostrarMsj==true) printf("Error al conectarse al servidor!\n");
         flag=-2;
     }
     if(flag<0) eth->disconnect();
@@ -78,19 +79,10 @@ int conexionCliente(TCPSocket* socket, EthernetInterface* eth,const char *ipServ
 *
 *   @return Respuesta del objeto TCPSocket
 */
-int sendData(TCPSocket *socket,char *data,int tamData) //Ver como pasar la direccion de memoria y no una copia
-{
+int sendData(TCPSocket *socket,char *data,int tamData){ //Ver como pasar la direccion de memoria y no una copia
     int resp;
-    //char *p = reinterpret_cast<char *>(dataADC);
-    resp = socket->send(data, tamData); //VER como no hardcodear el 32, pasar tam por otro argumento de la funcion
-
-    //resp = socket->send(p, sizeof(dataADC)); //el sizeof me genera un 4 cuando deberia ser 32
-    
-    //printf("tam dataADC: %d\n",sizeof(dataADC));
-    printf("datos: %s\n",data);
-    /*printf("Datos: ");
-    for(int i=0;i<8;i++) printf("%f - ",dataADC[i]);
-    printf("\n");*/
-    
+    //bool mostrarMsj=false;
+    resp = socket->send(data, tamData);
+    //if(mostrarMsj==true) printf("datos: %s\n",data);
     return resp;
 }

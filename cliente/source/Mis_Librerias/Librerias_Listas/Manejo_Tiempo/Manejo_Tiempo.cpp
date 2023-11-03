@@ -10,7 +10,7 @@
 *
 *   @param refSeg: Valor de referencia en segundos contando desde January 1, 1970 para setear la fecha y hora actuales o la que desee
 */
-void configInitTime(int refSeg,Ticker *contMs){
+void configInitDate(int refSeg,Ticker *contMs){
     bool flag_aux=false;
     time_t seconds;
     char buffer[32];
@@ -32,13 +32,13 @@ void configInitTime(int refSeg,Ticker *contMs){
 }
 
 /**
-*   @brief Metodo usado para configurar el formato de la fecha y agregarle los milisegundos calculados
+*   @brief Metodo usado para obtener y configurar el formato de la fecha y agregarle los milisegundos calculados
 *   un ejemplo de la configuracion resultante seria el siguiente: 2023-10-30 - 10:44:54.925
 *
 *   @param buffer: Array de char donde se va a almacenar el formato de fecha
 *   @param ms: entero que contiene milisegundos para agregar a la fecha, debe ser un valor entre 0 y 1000 dado que pasando los 1000 se incrementa los segundos
 */
-void configurarFecha(char *buffer,int ms){
+void getDate(char *buffer,int ms){
     //--Variables--
     time_t seconds = time(NULL);
 
@@ -52,7 +52,7 @@ void configurarFecha(char *buffer,int ms){
     strcat(buffer, tmp.c_str());
 }
 
-/**
+/*
 *   @brief Metodo usado por una ticker de un 1ms para contar 1000 ms, este metodo se incia apenas hay un cambio de segundos en la hora
 *   para contar los milisegundos entre cada segundo que va pasando
 */

@@ -1,9 +1,9 @@
 #include "mbed.h"
 #include <fstream>
 
-void renombrarArchivo(const char *,const char *);
-void borrarArchivo(const char *);
-int tamArchivo(fstream *);
-void copiaArchivo(fstream *,fstream *);
-fstream abrirArchivo(const char *);
-void protocoloCopiarArchivo(const char *,const char *,fstream *,fstream *);
+void renameFile(const char *,const char *,bool);
+void deleteFile(const char *,bool);
+int sizeFile(fstream *);
+void copyFile(fstream *,fstream *);
+fstream openFile(const char *,bool);
+void protocolCopyFile(const char *,const char *,fstream *,fstream *,bool);

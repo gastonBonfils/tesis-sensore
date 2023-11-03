@@ -2,5 +2,6 @@
 #include "Manejo_Archivos.h"
 #include <fstream>
 
-void guardarDatosMemoriaSd(const char *,const char *,const int);
-void extraigoDatoMemoriaSd(const char *,const char *,const int,string *);
+void saveDataMemorySd(const char *,const char *,const int,char *,bool);
+void extractDataMemorySd(const char *,const char *,const int,string *,bool);
+void dataFormat(float *,char *,int,char *);

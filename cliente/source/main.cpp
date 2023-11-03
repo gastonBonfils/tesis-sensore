@@ -10,6 +10,7 @@
 #include "Mis_Librerias/mis_librerias.h"
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include<math.h>
 #include <string>
 
@@ -89,9 +90,6 @@ void tomarMuestras();
 void acondicionamientoDatos();
 void descargaRc();
 
-//--Funsiones para Datos--
-void formatoDato(float *,char *,int,char *);
-
 //--Funciones de tiempo--
 void contMiliSeconds(); 
 
@@ -100,18 +98,24 @@ InterruptIn irq(BUTTON1);
 
 int main()
 {
-    //irq.fall(mbed_event_queue()->event(erase1));
-    int resp;
-    const char *bufferOriginal="fs/original.txt",*bufferCopia="fs/copia.txt",*nameBBDD="fs/bbdd/bbdd.txt",*nameBBDDCopia="fs/bbdd/bbddCopia.txt";
+    //Falta meter velocidad del motor con las funciones
+    //--Variables--
+    int resp=-4,cont1=-1,seg=0; //Importante que resp=-4 y cont1 sean menor a 1
+    //const char *bufferOriginal="fs/original.txt",*bufferCopia="fs/copia.txt",*nameBBDD="fs/bbdd/bbdd.txt",*nameBBDDCopia="fs/bbdd/bbddCopia.txt"; //fstream no crea carpetas por lo cual a y fs/bbdd tengo que crearla previamente, a fs no hace falta porque se crea cuando inicializo la sd
+    const char *bufferOriginal="fs/original.txt",*bufferCopia="fs/copia.txt",*nameBBDD="fs/bbdd.txt",*nameBBDDCopia="fs/bbddCopia.txt";
     bool flag_aux=false;  
     
 
-    /*erase(bd);
+    erase(bd);
     montarFileSystem(&fs, &bd);
-    borrarArchivo(bufferOriginal); //RECORDAR ELIMINAR ESTA LINEA Y LA DE ABAJO CUANDO YA ESTE LISTA LA PROGRAMACION PARA NO BORRAR POR ERROR LOS DATOS
-    borrarArchivo(bufferCopia);*/
-     
-    configInitTime(1256729737,&contMs); //Deberia ejecutar esta funcion cuando ya tengo el numero de referencia sino, no deberia, en su lugar deberia ponerla en un bucle hasta que conecte el tcp y obtenga el dato
+    
+    //RECORDAR ELIMINAR ESTAs LINEAS CUANDO YA ESTE LISTA LA PROGRAMACION PARA NO BORRAR POR ERROR LOS DATOS
+    deleteFile(bufferOriginal,false); 
+    deleteFile(bufferCopia,false);
+    deleteFile(nameBBDDCopia,false);
+    deleteFile(nameBBDD,false);
+
+    configInitDate(1256729737,&contMs); //Deberia ejecutar esta funcion cuando ya tengo el numero de referencia sino, no deberia, en su lugar deberia ponerla en un bucle hasta que conecte el tcp y obtenga el dato
     
     //Ver si pase bien los argumentos
     //Tick_Contador.attach(callback(Contar_Vueltas,(&NRPM,&Sensor)), 1.0); //Inicio una interrupcion cada 1 segundo para medir la velocidad del motor
@@ -119,13 +123,12 @@ int main()
 
     while(true){ //CAMBIAR a solo true el while asi arranca
         //--Variables para cada vuelta de bucle
-        string linea,tmp;
-        char bufferDato[24]={""},bufferFecha[81]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
+        string linea;
+        char bufferFecha[24]={""},bufferDato[81]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
 
         //--Limpieza de arrays--
         /*for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0]));i++) dataADC[i]=0;  // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
-        for(int i=0;i<(sizeof(buffer)/sizeof(buffer[0]));i++) buffer[i]=0; 
-        
+
         //-Arranque suave del motor-
         while(ON_motor==true){
             arrancarSuaveMotor(&out,&pw);   
@@ -133,71 +136,54 @@ int main()
         }*/
 
         //--Inicio el cliente TCP--
-        if(resp<0 && (cont1>9 || cont1<0)){ //podria implementar un contador que cada ciertos ciclos conecte 
-            resp=conexionCliente(&socket,&eth,ipServer,portServer);
-            //flag_aux=true;
-            //if (resp==-1)return -1;  //si no conecta el eth
-            if (resp==-1)eth.disconnect(); 
-            //else if (resp==-2)exit(1); //Si no conecta el socket
+        /*if(resp<0 && (cont1>9 || cont1<0)){ //podria implementar un contador que cada ciertos ciclos conecte 
+            resp=connectionClient(&socket,&eth,ipServer,portServer,true);
+            cont1=0;
         }
-        else if(resp<0 && (cont1<10 || cont1<0)){
-            cont1++;
-        }
-        //printf("\nresp: %d\ncont1: %d\n",resp,cont1);
-
-        /*realimentacionMotor(&out,&ef,1650,NRPM,&pw);    // Relimentación para control de motor   
+        else if(resp<0 && (cont1<10 || cont1<0)) cont1++;*/
+        
+        //realimentacionMotor(&out,&ef,1650,NRPM,&pw);    // Relimentación para control de motor   
         //detectarPulsoPaleta();                          // Detecto cuando estoy dentro del pulso ya que no es una onda cuadrada perfecta
-        /*tomarMuestras();                                // Tomo muestras  
-        acondicionamientoDatos();                       // Acondiciono datos de las muestras tomadas
-        if(dataADC[3]>=10) descargaRc();                // Descarga del circuito RC en caso de(averiguar caso) */ 
+        //tomarMuestras();                                // Tomo muestras  
+        getDate(bufferFecha,ms);
+        //acondicionamientoDatos();                       // Acondiciono datos de las muestras tomadas
+        //if(dataADC[3]>=10) descargaRc();                // Descarga del circuito RC en caso de(averiguar caso)
        
-        configurarFecha(bufferFecha,ms);
-        formatoDato(dataADC, bufferDato, sizeof(dataADC)/sizeof(float),bufferFecha);
-
         //--Envio de datos y manejo de la SD--
-        resp=sendData(&socket,bufferDato,81);                 // Envio de Datos
+        dataFormat(dataADC, bufferDato, sizeof(dataADC)/sizeof(float),bufferFecha);
+        resp=sendData(&socket,bufferDato,81);                                    
+        saveDataMemorySd(nameBBDD, nameBBDDCopia, 30,bufferDato,false);              // Base de datos de respaldo en la sd
+        //printf("resp: %d\n",resp);
 
-        //guardarDatosMemoriaSd(nameBBDD, nameBBDDCopia, 30);           //Base de datos de respaldo en la sd
-        /*if(resp<0) guardarDatosMemoriaSd(bufferOriginal,bufferCopia,5); // Caso 1: Corte de internet
-        else if (resp>0){ // Caso 2: Vuelve el internet y tengo datos en la sd
-            extraigoDatoMemoriaSd(bufferOriginal,bufferCopia,5,&linea); 
-            printf("Simulacion de dato enviado\n");
+        if(resp<0){ // Caso 1: Corte de internet
+            saveDataMemorySd(bufferOriginal,bufferCopia,5,bufferDato,false);  //ACA ME ESTA METIENDO EL RUIDO DEL DATO PERO PORQUE?
+            //printf("linea guardada: %s\n",bufferDato);
+            
+            //--Borrar es para pruebas
+            extractDataMemorySd(bufferOriginal,bufferCopia,5,&linea,false);
+            //printf("linea extraida: %s\n",linea.c_str());
+        } 
+        else if (resp>0){                                                           // Caso 2: Vuelve el internet y tengo datos en la sd
+            extractDataMemorySd(bufferOriginal,bufferCopia,5,&linea,false); 
+            if(linea!=""){ //Si tengo un dato para enviar
+                //for(int i=0;i<(sizeof(bufferDato)/sizeof(bufferDato[0]));i++) bufferDato[i]=0;
+                char buffAux[81];
+                strcat(buffAux, linea.c_str());
+                //printf("dato guardado a enviar: %s\n",linea.c_str());
+                sendData(&socket,buffAux,81); //mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
+            } 
+            else printf("Todos los datos de la sd fueron enviados\n");
             fflush(stdout); 
-            //if(linea!="")//resp=sendData(&socket,linea); //Castear el string o en sendata cambiar argumento de entrada
         }
         else printf("Otro Error\n");
-        
-        wait_ms(1000);
+
+        wait_us(500000); //Espero sin dormir EN TEORIA
     }
 
     eth.disconnect();
     desmontarFileSystem(&fs);
     return 0;
 }
-
-/**
-*   @brief Metodo que convierte un vector float a string
-*
-*   @param data: Puntero a vector float que contiene los datos a convertir
-*   @param buffer: Puntero a array de char que va a contener la conversion
-*   @param tamData: Numero entero que representa el tamaño del array float
-*   @param fecha: Puntero a array char que contiene la fecha
-*/
-void formatoDato(float *data,char *buffer,int tamData,char *fecha){
-    char cadena[16];
-    char *buff;
-    string tmp;
-    for(int i=0;i<tamData;i++){ //For para convertir float a string con dos decimales
-        snprintf(cadena,5,"%.2f",data[i]);
-        tmp+=cadena;
-        tmp+=" - ";
-    }
-    tmp+=fecha; //Agrego fecha al final del dato
-    strcat(buffer, tmp.c_str());
-    fflush(stdout);
-}
-
-
 
 /**
 *   @brief Metodo usado por una ticker de un 1ms para contar 1000 ms, este metodo se incia apenas hay un cambio de segundos en la hora

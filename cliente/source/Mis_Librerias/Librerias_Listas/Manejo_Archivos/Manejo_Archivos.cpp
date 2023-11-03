@@ -5,10 +5,11 @@
 *
 *   @param oldFilename: Cadena de caracteres que contiene la ruta con el nombre del archivo que se quiere renombrar, ejemplo: "fs/miArchivoARenombrar.txt"
 *   @param newFilename: Cadena de caracteres que contiene la ruta con el nuevo nombre del archivo, ejemplo: "fs/miArchivoRenombrado.txt"
+*   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
 */
-void renombrarArchivo(const char *oldFilename,const char *newFilename){
+void renameFile(const char *oldFilename,const char *newFilename,bool mostrarMsj){
     int err=rename(oldFilename,newFilename);
-    printf("\n%s\n", (err<0 ? "Fallo al cambiar el nombre del archivo" : "Cambio de nombre exitoso"));
+    if (mostrarMsj==true) printf("\n%s\n", (err<0 ? "Fallo al cambiar el nombre del archivo" : "Cambio de nombre exitoso"));
     fflush(stdout);
 }
 
@@ -16,10 +17,11 @@ void renombrarArchivo(const char *oldFilename,const char *newFilename){
 *   @brief Metodo que elimina un archivo, dicho archivo debe estar cerrado para que la eliminacion sea exitosa
 *
 *   @param nombre: Cadena de caracteres que contiene la ruta con el nombre del archivo a eliminar, ejemplo: "fs/miArchivo.txt"
+*   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
 */
-void borrarArchivo(const char *nombre){
+void deleteFile(const char *nombre,bool mostrarMsj){
     int err=remove(nombre);
-    printf("\n%s\n", (err<0 ? "Error al eliminar el archivo" : "Eliminacion Exitosa"));
+    if(mostrarMsj==true) printf("\n%s\n", (err<0 ? "Error al eliminar el archivo" : "Eliminacion Exitosa"));
     fflush(stdout);
 }
 
@@ -30,7 +32,7 @@ void borrarArchivo(const char *nombre){
 *
 *   @return: Numero entenero que contiene el tamaño del archivo
 */
-int tamArchivo(fstream *fich){
+int sizeFile(fstream *fich){
     int posInicial=fich->tellg();
     fich->seekg (0, fich->end);
     int length = fich->tellg();
@@ -44,8 +46,8 @@ int tamArchivo(fstream *fich){
 *   @param *original: Puntero al objeto fstream que contiene el archivo que quiero copiar
 *   @param *copia: Puntero al objeto fstream que contiene el archivo que va a contener los datos copiados
 */
-void copiaArchivo(fstream *original,fstream *copia){  
-    int length=tamArchivo(original);
+void copyFile(fstream *original,fstream *copia){  
+    int length=sizeFile(original);
     char * buffer = new char [length];
     original->seekg(0,original->beg); 
     original->read(buffer,length);
@@ -58,26 +60,27 @@ void copiaArchivo(fstream *original,fstream *copia){
 *   @brief: Metodo que abre un archivo en modo lectura/escritura,en caso de que no exista lo crea y luego lo abre en modo lectura/escritura
 *
 *   @param fileName: Vector de caracteres que contiene la ruta con el nombre del archivo que quiero abrir, ejemplo: "fs/miArchivo.txt"
+*   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
 *
 *   @return Devuelve un objeto de tipo fstream ya con el archivo abierto en modo lectura/escritura
 */
-fstream abrirArchivo(const char *fileName){
-    printf("\nNombre del Archivo: %s\n",fileName);
+fstream openFile(const char *fileName,bool mostrarMsj){
+    if(mostrarMsj==true) printf("\nNombre del Archivo: %s\n",fileName);
     fstream fich(fileName,fstream::in | fstream::out);
-    if(fich.good() && fich.is_open()) printf("Archivo abierto\n"); //Si esta abierto y existe
+    if(fich.good() && fich.is_open()){ if(mostrarMsj==true)printf("Archivo abierto\n"); } //Si esta abierto y existe
     else if(fich.good() && !fich.is_open()){ //Si existe y no esta abierto
-        printf("Intentando abrir archivo...\n");
+        if(mostrarMsj==true) printf("Intentando abrir archivo...\n");
         fich.open(fileName,fstream::in | fstream::out);
-        printf("%s\n",fich.is_open()? "Archivo Abierto Exitosamente":"Error en el intento de abrir el archivo\n");
+        if(mostrarMsj==true) printf("%s\n",fich.is_open()? "Archivo Abierto Exitosamente":"Error en el intento de abrir el archivo\n");
     }
     else if(!fich.good()){ //Si no existe
-        printf("El Archivo no existe\nCreando Archivo....\n");
+        if(mostrarMsj==true) printf("El Archivo no existe\nCreando Archivo....\n");
         fich.open(fileName,fstream::out); //Creo el archivo
         fich.close();
         fich.open(fileName,fstream::in | fstream::out);
-        printf("%s\n",fich.good()? "Archivo Creado y Abierto Exitosamente":"Error en el intento de crear y abrir el archivo\n");
+        if(mostrarMsj==true) printf("%s\n",fich.good()? "Archivo Creado y Abierto Exitosamente":"Error en el intento de crear y abrir el archivo\n");
     }
-    else printf("Error Desconocido al intentar abrir el archivo\n"); 
+    else{ if(mostrarMsj==true) printf("Error Desconocido al intentar abrir el archivo\n");} 
     fflush(stdout);
     return fich;
 }
@@ -92,14 +95,16 @@ fstream abrirArchivo(const char *fileName){
 *                              de datos este archivo va a reemplazar al original para mantener los datos que se vayan recogiendo, ejemplo: "fs/miArchivoCopia.txt"
 *   @param fich1: Puntero a fichero fstream abierto que contiene el archivo original
 *   @param fich2: Puntero a fichero fstream abierto que contiene el archivo copia
+*   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
+*
 */
-void protocoloCopiarArchivo(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,fstream *fich1,fstream *fich2){
+void protocolCopyFile(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,fstream *fich1,fstream *fich2,bool mostrarMsj){
     fich1->close();
     fich2->close();
-    borrarArchivo(nombreArchivoOriginal);
-    renombrarArchivo(nombreArchivoCopia,nombreArchivoOriginal);
-    *fich1=abrirArchivo(nombreArchivoOriginal);
-    *fich2=abrirArchivo(nombreArchivoCopia); 
-    copiaArchivo(fich1, fich2);
+    deleteFile(nombreArchivoOriginal,mostrarMsj);
+    renameFile(nombreArchivoCopia,nombreArchivoOriginal,mostrarMsj);
+    *fich1=openFile(nombreArchivoOriginal,mostrarMsj);
+    *fich2=openFile(nombreArchivoCopia,mostrarMsj); 
+    copyFile(fich1, fich2);
     fflush(stdout);
 }
