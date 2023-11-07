@@ -1,4 +1,5 @@
 #include "Manejo_Archivos.h"
+#include <cstdio>
 
 /**
 *   @brief Metodo que renombra un archivo, dicho archivo debe estar cerrado para que la eliminacion sea exitosa
@@ -47,13 +48,22 @@ int sizeFile(fstream *fich){
 *   @param *copia: Puntero al objeto fstream que contiene el archivo que va a contener los datos copiados
 */
 void copyFile(fstream *original,fstream *copia){  
-    int length=sizeFile(original);
-    char * buffer = new char [length];
-    original->seekg(0,original->beg); 
-    original->read(buffer,length);
-    *copia << buffer;
-    copia->seekg(0,original->beg);
-    delete[] buffer; 
+    original->seekg(0, original->beg);
+    
+    while (!original->eof()){
+        char buff[85];
+        original->getline(buff,85);
+        if (original->eof()) *copia << buff; //Si llego al final del archivo no le pongo el salto de linea
+        else *copia << buff <<"\n";
+    }
+    /*printf("\n");
+    copia->seekg(0, copia->beg);
+    while (!copia->eof()){
+        char buff[85];
+        copia->getline(buff,85);
+        int posInicial= copia->tellg();
+        if (!copia->eof())printf("dato copia: %s\n",buff);
+    }*/
 }
 
 /**

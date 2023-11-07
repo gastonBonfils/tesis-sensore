@@ -58,7 +58,7 @@ int connectionClient(TCPSocket* socket, EthernetInterface* eth,const char *ipSer
         if(mostrarMsj==true) printf("Error de conexion en la interfaz eth\n");
         flag=-1;
     }
-    if(mostrarMsj==true) printf("IP cliente: '%s'\n\r", eth->get_ip_address());
+    else if(mostrarMsj==true) printf("IP cliente: '%s'\n\r", eth->get_ip_address());
 
     //socket.set_blocking(false);
     //--Conexion con servidor mediante TCP--

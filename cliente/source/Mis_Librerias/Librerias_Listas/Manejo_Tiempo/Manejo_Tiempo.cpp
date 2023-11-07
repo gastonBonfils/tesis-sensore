@@ -23,7 +23,7 @@ void configInitDate(int refSeg,Ticker *contMs){
         seconds = time(NULL);//Vuelvo a leer los segundos para ver si cambiaron
         strftime(buffer, 32, "%S\n", localtime(&seconds));
         if(seg!=strtol(buffer,NULL,10)){
-            us_timestamp_t tUs=19000; //Tiempo cada cuanto se va a ejecutar la interrupcion, VER de no hardcodear y hacer que se pase por parametro
+            us_timestamp_t tUs=10000; //Tiempo cada cuanto se va a ejecutar la interrupcion, VER de no hardcodear y hacer que se pase por parametro
             contMs->attach_us(&contMiliSeconds,tUs);
             printf("Interrupcion sincronizada con los segundos\n");
             flag_aux=true;
@@ -49,6 +49,10 @@ void getDate(char *buffer,int ms){
     //--Agrego los digitos faltantes al string de milisegundos--
     if(tmp.size()==1) tmp.insert(0,"00"); 
     else if(tmp.size()==2) tmp.insert(0,"0");
+    else if(tmp.size()==4){
+        tmp.replace(0,1,"0"); //Reemplazo la primera poscion por un cero
+        tmp.pop_back(); //Elimino el ultimo digito para que queden tres digitos
+    }
     strcat(buffer, tmp.c_str());
 }
 

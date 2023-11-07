@@ -8,13 +8,14 @@
 #include "mbed.h"
 #include "main.h"
 #include "Mis_Librerias/mis_librerias.h"
-#include <cmath>
+#include "NTPClient.h"
+//--Lib que podria eliminar en teoria--
+/*#include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <fstream>
 #include<math.h>
-#include <string>
-
-
+#include <string>*/
 
 using namespace std;
 
@@ -124,56 +125,59 @@ int main()
     while(true){ //CAMBIAR a solo true el while asi arranca
         //--Variables para cada vuelta de bucle
         string linea;
-        char bufferFecha[24]={""},bufferDato[81]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
+        char bufferFecha[24]={""},bufferDato[85]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
 
         //--Limpieza de arrays--
-        /*for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0]));i++) dataADC[i]=0;  // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
+        //for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0]));i++) dataADC[i]=0;  // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
+        memset(dataADC, 0, sizeof(dataADC)/sizeof(dataADC[0])); // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
+        memset(bufferDato,0,sizeof(bufferDato)); //El tamaño de una poscion en un array char es un byte por lo cual el nuero de bytes es igual al numero de posiciones
+        memset(bufferFecha,0,sizeof(bufferFecha));
 
         //-Arranque suave del motor-
-        while(ON_motor==true){
+        /*while(ON_motor==true){
             arrancarSuaveMotor(&out,&pw);   
             ON_motor=false;   
         }*/
 
         //--Inicio el cliente TCP--
-        /*if(resp<0 && (cont1>9 || cont1<0)){ //podria implementar un contador que cada ciertos ciclos conecte 
+        if(resp<0 && (cont1>9 || cont1<0)){ //podria implementar un contador que cada ciertos ciclos conecte 
             resp=connectionClient(&socket,&eth,ipServer,portServer,true);
             cont1=0;
         }
-        else if(resp<0 && (cont1<10 || cont1<0)) cont1++;*/
-        
+        else if(resp<0 && (cont1<10 || cont1<0)) cont1++;
+
         //realimentacionMotor(&out,&ef,1650,NRPM,&pw);    // Relimentación para control de motor   
         //detectarPulsoPaleta();                          // Detecto cuando estoy dentro del pulso ya que no es una onda cuadrada perfecta
         //tomarMuestras();                                // Tomo muestras  
         getDate(bufferFecha,ms);
         //acondicionamientoDatos();                       // Acondiciono datos de las muestras tomadas
         //if(dataADC[3]>=10) descargaRc();                // Descarga del circuito RC en caso de(averiguar caso)
-       
+        
         //--Envio de datos y manejo de la SD--
         dataFormat(dataADC, bufferDato, sizeof(dataADC)/sizeof(float),bufferFecha);
         resp=sendData(&socket,bufferDato,81);                                    
-        saveDataMemorySd(nameBBDD, nameBBDDCopia, 30,bufferDato,false);              // Base de datos de respaldo en la sd
-        //printf("resp: %d\n",resp);
-
+        saveDataMemorySd(nameBBDD, nameBBDDCopia, 30,bufferDato,false);   // Base de datos de respaldo en la sd
+        //static int contAux=0;
         if(resp<0){ // Caso 1: Corte de internet
-            saveDataMemorySd(bufferOriginal,bufferCopia,5,bufferDato,false);  //ACA ME ESTA METIENDO EL RUIDO DEL DATO PERO PORQUE?
-            //printf("linea guardada: %s\n",bufferDato);
-            
-            //--Borrar es para pruebas
-            extractDataMemorySd(bufferOriginal,bufferCopia,5,&linea,false);
-            //printf("linea extraida: %s\n",linea.c_str());
+        //if(contAux<10){ // Caso 1: Corte de internet
+            saveDataMemorySd(bufferOriginal,bufferCopia,5,bufferDato,false);
+            printf("dato guardado: %s\n",bufferDato);
+            //contAux++;
         } 
-        else if (resp>0){                                                           // Caso 2: Vuelve el internet y tengo datos en la sd
-            extractDataMemorySd(bufferOriginal,bufferCopia,5,&linea,false); 
-            if(linea!=""){ //Si tengo un dato para enviar
+        else if (resp>0){    // Caso 2: Vuelve el internet y tengo datos en la sd
+        //else if (contAux>9){    // Caso 2: Vuelve el internet y tengo datos en la sd
+            //printf("dato enviado: %s\n",bufferDato);
+            extractDataMemorySd(bufferOriginal,bufferCopia,5,&linea,false);
+            if(linea.size()>2){ //Si tengo un dato para enviar
                 //for(int i=0;i<(sizeof(bufferDato)/sizeof(bufferDato[0]));i++) bufferDato[i]=0;
-                char buffAux[81];
+                char buffAux[85];
+                memset(buffAux, 0, 85);
                 strcat(buffAux, linea.c_str());
-                //printf("dato guardado a enviar: %s\n",linea.c_str());
+                //printf("dato guardado a enviar: %s\n",buffAux);
                 sendData(&socket,buffAux,81); //mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
             } 
             else printf("Todos los datos de la sd fueron enviados\n");
-            fflush(stdout); 
+            fflush(stdout);
         }
         else printf("Otro Error\n");
 
@@ -190,7 +194,7 @@ int main()
 *   para contar los milisegundos entre cada segundo que va pasando
 */
 void contMiliSeconds(){
-    ms=ms>=988 ? ms=0:ms+19; //19ms * 52 interrupciones = 988ms
+    ms=ms>=1000 ? ms=0:ms+10; //10ms * 100 interrupciones = 1000ms
 }
 
 /**

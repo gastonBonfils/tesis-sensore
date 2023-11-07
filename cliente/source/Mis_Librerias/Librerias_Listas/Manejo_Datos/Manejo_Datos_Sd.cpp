@@ -9,6 +9,7 @@
 *                              de datos este archivo va a reemplazar al original para mantener los datos que se vayan recogiendo, ejemplo: "fs/miArchivoCopia.txt"
 *   @param nDatosGuardados: Nro entero que indica cada cuantos datos quiero que el archivo copia reemplace al original
 *   @param dato: Vector char del dato que quiero guardar
+*   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
 */
 void saveDataMemorySd(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,const int nDatosGuardados,char *dato,bool mostrarMsj){
     //--Variables--
@@ -27,8 +28,9 @@ void saveDataMemorySd(const char *nombreArchivoOriginal,const char *nombreArchiv
     }
     fich2.seekg(0,fich2.end);                       
     fich2<<dato<<'\n'; //El "\n" es mucho muy importante es para diferenciar un dato de otro con un salto de linea
-    //fich2<<dato; //El "\n" es mucho muy importante es para diferenciar un dato de otro con un salto de linea
     cont++;
+
+    fich2.seekg(0,fich2.beg); 
 
     //--Tecnicamente no hace falta porque se llama a los destructores automaticamente pero por las dudas--
     fich1.close();
@@ -42,8 +44,9 @@ void saveDataMemorySd(const char *nombreArchivoOriginal,const char *nombreArchiv
 *   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos originales, ejemplo: "fs/miArchivo.txt"
 *   @param nombreArchivoCopia: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos copiados a partir del original y cada cierta cantidad
 *                              de datos este archivo va a reemplazar al original para mantener los datos que se vayan recogiendo, ejemplo: "fs/miArchivoCopia.txt"
-*   @param nDatosGuardados: Nro entero que indica cada cuantos datos extraidos quiero que el archivo copia reemplace al original
-*   @param *linea: Puntero a string que va a contener el dato extraido 
+*   @param contDatos: Nro entero que indica cada cuantos datos extraidos quiero que el archivo copia reemplace al original
+*   @param linea: Puntero a string que va a contener el dato extraido 
+*   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
 */
 void extractDataMemorySd(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,const int contDatos,string *linea,bool mostrarMsj){
     //--Variables--
@@ -55,35 +58,28 @@ void extractDataMemorySd(const char *nombreArchivoOriginal,const char *nombreArc
     f2=openFile(nombreArchivoCopia,mostrarMsj);
     f3=openFile("fs/Copia2.txt",mostrarMsj);
 
-    /*if(sizeFile(&f1)<2 && sizeFile(&f2)<2) return; //Esto me indica que en realidad no hay datos para enviar
+    if(sizeFile(&f1)<2 && sizeFile(&f2)<2) return; //Esto me indica que en realidad no hay datos para enviar
     if(cont>contDatos || cont<0){ //cont<0:Es para cuando entro por primera vez a la funcion
         protocolCopyFile(nombreArchivoOriginal,nombreArchivoCopia,&f1,&f2,mostrarMsj);
         cont=0;   
     }
     cont++;
-    getline(f2,*linea); //Obtengo dato*/
+    getline(f2,*linea); //Obtengo dato
 
-    //--Elimino linea previamente copiada(podria ponerlo en una funcion parametrizada con posicion Inicial y Final)--
-    int posInicial=0,posFinal=0,length=0;
-    posInicial=f2.tellg();
-    f2.seekg (0, f2.end);
-    posFinal=f2.tellg();
-    length = posFinal-posInicial;
-    f2.seekg (posInicial, f2.beg);
-    char * buffer = new char [length];
-    //char buffer[length]; 
-    f2.read(buffer,length);
-    printf("buffer: \n%s\n",buffer);
-    fflush(stdout);
-    f3<<buffer;//Copio datos nuevos en otro archivo
-    delete [] buffer;
+    //--Copio todos los datos en otro archivo copia menos la linea que acabo de extraer de esa manera elimino el dato que quiero enviar de los registros de buffer
+    while (f2.eof()!=true){
+        char buff[85];
+        f2.getline(buff,85); //NOTA: ES IMPORTANTE QUE SEA UN 85 EL TAMAÑO PQ SINO GENERA ERROR DEBIDO A QUE EL DATO ES MAYOR EN TAMAÑO A LA VARIABLE DONDE LO QUIERO
+        if (f2.eof()==true) f3 << buff; //Si llego al final del archivo no le pongo el salto de linea
+        else f3<< buff <<"\n"; 
+    }
 
     //--Cierro Archivos(Tecnicamente no hace faltan los destructores pero por las dudas)--
     f1.close();
     f2.close();
     f3.close();
-    /*deleteFile(nombreArchivoCopia,mostrarMsj);
-    renameFile("fs/Copia2.txt",nombreArchivoCopia,mostrarMsj);*/
+    deleteFile(nombreArchivoCopia,mostrarMsj);
+    renameFile("fs/Copia2.txt",nombreArchivoCopia,mostrarMsj);
 }
 
 /**
