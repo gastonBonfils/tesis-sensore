@@ -8,7 +8,7 @@
 #include "mbed.h"
 #include "main.h"
 #include "Mis_Librerias/mis_librerias.h"
-#include "NTPClient.h"
+
 //--Lib que podria eliminar en teoria--
 /*#include <cmath>
 #include <cstdio>
@@ -26,18 +26,27 @@ const int n_muestras = 15; //! Nro de muestras a tomar en los adc
 //**********Variables**********
 //--Comunes--
 float dataADC[8]={1,2,3,4,5,6,7,8};    //! Guardar lecturas de las entradas ADC [Campo standard, Campo Tiempo Bueno, Temp interna del disp, Descarga, NADA , Volt Bateria, Velocidad NRPM, Porcentaje Velocidad]
-int signo=-3;            //! Guardar y indica el cambio de fase de las señales, pero si la misma no ingresa al ciclo correspondiente muestra el valor de -3 que indicaria un error en el dato, por problema de sofware
-//int conta2=0;            //! Contador que se utiliza para sacar el promedio de cambio de signo
-float valor1=0,valor2=0; //! Variables para el calculo utilizado para ver el estado de la bateria.
-float pw;                //! Para setear el pwm;  signal pulse width from 0 to 1 0% a 100%
-float paleta=0;          //! Guardar el promedio de la señal de paleta, //CREO QUE NO SE USARIA MAS ESTA VARIABLE
-float signo2=0;          //! Guardar el promedio de la señal del signo
-//float Campo_Tormenta;
-//float Campo_Bueno;   
 
-//--Tiempo--
-Ticker contMs;  //! Interrupcion que se ejecuta cada 1ms y sirver para contar los milisegundos
-int ms=0;       //! Contador de milisegundos que se incrementa cada 1ms resetea al llegar a 1000 ms
+
+
+
+//--Structs--
+struct Dato{
+    float campoStandard=0,          //! Valor del campo tiempo standart
+          campoBueno=0,             //! Valor del campo tiempo bueno
+          tempInterna=0,            //!Temperatura interna del dispositivo
+          descaga=0,                //! Nose bien que es
+          nrpm=0,                   //! Velocidad del motor en nrpm
+          voltBat=0,                //! Voltaje de la bateria
+          porcentajeVelocidad=0,    //! Porcentaje de la velocidad del motor en el momento en que se tomo
+          pw,                       //! Para setear el pwm;  signal pulse width from 0 to 1 0% a 100%
+          signo=-3,                 //! Guardar y indica el cambio de fase de las señales, pero si la misma no ingresa al ciclo correspondiente muestra el valor de -3 que indicaria un error en el dato, por problema de sofware
+          signo2=0,                 //! Guardar el promedio de la señal del signo
+          paleta=0;
+    const char *id=ID_BBDD, //ID asignado al DISPOSITIVO
+               *nroSeriaPlaca=NroSeriePlaca; //Nro de serie de la placa k64f
+}MiDato;
+
 
 //--Motor--
 int Contador=0; 
@@ -101,11 +110,12 @@ int main()
 {
     //Falta meter velocidad del motor con las funciones
     //--Variables--
-    int resp=-4,cont1=-1,seg=0; //Importante que resp=-4 y cont1 sean menor a 1
+    int resp=-4,cont1=-1,cont2=0; //Importante que resp=-4 y cont1 sean menor a 1
     //const char *bufferOriginal="fs/original.txt",*bufferCopia="fs/copia.txt",*nameBBDD="fs/bbdd/bbdd.txt",*nameBBDDCopia="fs/bbdd/bbddCopia.txt"; //fstream no crea carpetas por lo cual a y fs/bbdd tengo que crearla previamente, a fs no hace falta porque se crea cuando inicializo la sd
     const char *bufferOriginal="fs/original.txt",*bufferCopia="fs/copia.txt",*nameBBDD="fs/bbdd.txt",*nameBBDDCopia="fs/bbddCopia.txt";
     bool flag_aux=false;  
     
+    configInitDate("ntp.ign.gob.ar",123,&eth); //Configuracion inicial de la fecha para el rtc
 
     erase(bd);
     montarFileSystem(&fs, &bd);
@@ -116,7 +126,6 @@ int main()
     deleteFile(nameBBDDCopia,false);
     deleteFile(nameBBDD,false);
 
-    configInitDate(1256729737,&contMs); //Deberia ejecutar esta funcion cuando ya tengo el numero de referencia sino, no deberia, en su lugar deberia ponerla en un bucle hasta que conecte el tcp y obtenga el dato
     
     //Ver si pase bien los argumentos
     //Tick_Contador.attach(callback(Contar_Vueltas,(&NRPM,&Sensor)), 1.0); //Inicio una interrupcion cada 1 segundo para medir la velocidad del motor
@@ -125,8 +134,17 @@ int main()
     while(true){ //CAMBIAR a solo true el while asi arranca
         //--Variables para cada vuelta de bucle
         string linea;
-        char bufferFecha[24]={""},bufferDato[85]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
-
+        char bufferFecha[22]={""},bufferDato[82]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
+        
+        //--Sincronizo la hora cada cierta cantidad de tiempo para eliminar el error de la hora del rtc--
+        if(cont2<20000000) cont2++; //Ver si dejar los 2000000 o poner mas
+        else{
+            cont2=0;
+            socket.close();
+            eth.disconnect();
+            configInitDate("ntp.ign.gob.ar",123,&eth); //Configuracion inicial de la fecha para el rtc
+        }
+        
         //--Limpieza de arrays--
         //for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0]));i++) dataADC[i]=0;  // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
         memset(dataADC, 0, sizeof(dataADC)/sizeof(dataADC[0])); // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
@@ -146,22 +164,23 @@ int main()
         }
         else if(resp<0 && (cont1<10 || cont1<0)) cont1++;
 
-        //realimentacionMotor(&out,&ef,1650,NRPM,&pw);    // Relimentación para control de motor   
-        //detectarPulsoPaleta();                          // Detecto cuando estoy dentro del pulso ya que no es una onda cuadrada perfecta
-        //tomarMuestras();                                // Tomo muestras  
-        getDate(bufferFecha,ms);
-        //acondicionamientoDatos();                       // Acondiciono datos de las muestras tomadas
-        //if(dataADC[3]>=10) descargaRc();                // Descarga del circuito RC en caso de(averiguar caso)
+        //realimentacionMotor(&out,&ef,1650,NRPM,&pw);   
+        //detectarPulsoPaleta();                        
+        //tomarMuestras();                               
+        getDate(bufferFecha);
+        printf("fecha: %s\n",bufferFecha);
+        //acondicionamientoDatos();                      
+        //if(dataADC[3]>=10) descargaRc();               
         
         //--Envio de datos y manejo de la SD--
         dataFormat(dataADC, bufferDato, sizeof(dataADC)/sizeof(float),bufferFecha);
-        resp=sendData(&socket,bufferDato,81);                                    
+        resp=sendData(&socket,bufferDato,77);                                    
         saveDataMemorySd(nameBBDD, nameBBDDCopia, 30,bufferDato,false);   // Base de datos de respaldo en la sd
         //static int contAux=0;
         if(resp<0){ // Caso 1: Corte de internet
         //if(contAux<10){ // Caso 1: Corte de internet
             saveDataMemorySd(bufferOriginal,bufferCopia,5,bufferDato,false);
-            printf("dato guardado: %s\n",bufferDato);
+            //printf("dato guardado: %s\n",bufferDato);
             //contAux++;
         } 
         else if (resp>0){    // Caso 2: Vuelve el internet y tengo datos en la sd
@@ -171,10 +190,10 @@ int main()
             if(linea.size()>2){ //Si tengo un dato para enviar
                 //for(int i=0;i<(sizeof(bufferDato)/sizeof(bufferDato[0]));i++) bufferDato[i]=0;
                 char buffAux[85];
-                memset(buffAux, 0, 85);
+                memset(buffAux, 0, 77);
                 strcat(buffAux, linea.c_str());
                 //printf("dato guardado a enviar: %s\n",buffAux);
-                sendData(&socket,buffAux,81); //mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
+                sendData(&socket,buffAux,77); //mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
             } 
             else printf("Todos los datos de la sd fueron enviados\n");
             fflush(stdout);
@@ -189,20 +208,13 @@ int main()
     return 0;
 }
 
-/**
-*   @brief Metodo usado por una ticker de un 1ms para contar 1000 ms, este metodo se incia apenas hay un cambio de segundos en la hora
-*   para contar los milisegundos entre cada segundo que va pasando
-*/
-void contMiliSeconds(){
-    ms=ms>=1000 ? ms=0:ms+10; //10ms * 100 interrupciones = 1000ms
-}
 
 /**
 * @brief Metodo para detectar correctamente el pulso de la paleta emitido por el optoacoplador acoplado al motor dado que este no emite un pulso cuadrado sino que mas bien el pulso tiene froma de M o forma de murcilago
 * por lo cual primero se detecta el primer pico mayor aproximadamente y luego el pico menor en ese momento se sabe que esta pasando un pulso. Para mas informacion ver informe(introducir pagina del informe y que version del informe)
 */
 void detectarPulsoPaleta(){// REVISAR PUNTO CRITICO del programa
-    paleta=signo2=0; //Pongo en cero a estas variables antes de comenzar cada ciclo nuevamente 
+    MiDato.paleta=MiDato.signo2=0; //Pongo en cero a estas variables antes de comenzar cada ciclo nuevamente 
     //--Espero el paso  de un ciclo completo para lograr la sincronizacion-- ????
     while((inAdc_5.read())>0.4) wait_us(1000);
     while((inAdc_5.read())<0.4) wait_us(1000);
@@ -221,12 +233,12 @@ void tomarMuestras(){
     for(int i=0;i<n_muestras;i++){ 
         aux_descarga = inAdc_4.read();    
         if(aux_descarga>dataADC[3]){dataADC[3] = aux_descarga;}  
-        dataADC[0] += inAdc_2.read();         
-        dataADC[1] += inAdc_3.read();          
-        dataADC[2] += inAdc_6.read()*330;    // Valor*100/65536  
-        signo2 = signo2+inAdc_1.read();      
-        paleta = paleta+inAdc_5.read();  
-    }       
+        MiDato.campoStandard += inAdc_2.read();         
+        MiDato.campoBueno += inAdc_3.read();          
+        MiDato.tempInterna += inAdc_6.read()*330;    // Valor*100/65536  
+        MiDato.signo2 += inAdc_1.read();      
+        MiDato.paleta += inAdc_5.read();  
+    }     
 }
 
 /**
@@ -236,12 +248,12 @@ void tomarMuestras(){
 */
 void acondicionamientoDatos(){
     pinGenerador=0;                 // Pongo en "0" el  pin PTB9, de esta forma se pone en "0" logico la señal generada de forma auxiliar 
-    signo2 = signo2/n_muestras;     // Saco el promedio de la señal del signo ṕara luego hacer la verificacion del cambio de signo
-    paleta = paleta/n_muestras;     // Saco el promedio de la señal de la paleta para luego hacer la comparación del cambio de signo
+    MiDato.signo2 = MiDato.signo2/n_muestras;     // Saco el promedio de la señal del signo ṕara luego hacer la verificacion del cambio de signo
+    MiDato.paleta = MiDato.paleta/n_muestras;     // Saco el promedio de la señal de la paleta para luego hacer la comparación del cambio de signo
             
     //--Determino Signo--
-    if(signo2>0.6) signo=-1;
-    if(signo2<0.3) signo=1;                    /*    En esta parte del codigo se obtiene si las señales estan en fase el resultado seria un "0" y 
+    if(MiDato.signo2>0.6) MiDato.signo=-1;
+    if(MiDato.signo2<0.3) MiDato.signo=1;                    /*    En esta parte del codigo se obtiene si las señales estan en fase el resultado seria un "0" y 
                                                 *   si por algun motivo cambia las condiciones de campo electrico, demuestra el cambio de fase de las    
                                                 *   señales, que la señal de signo cambia 180 grados con referencia a la señal generada por la paleta de 
                                                 *   molino.
@@ -258,20 +270,20 @@ void acondicionamientoDatos(){
                                                 *   0 0      0
                                                 */
     //--Saco Promedios y Guardo--
-    dataADC[0] = dataADC[0]*signo*3300/n_muestras;
-    dataADC[1] = dataADC[1]*signo*3300/n_muestras;
-    dataADC[2] = dataADC[2]/n_muestras;
-    dataADC[3] = dataADC[3]*3300;                //antes 1000
+    MiDato.campoStandard = MiDato.campoStandard*MiDato.signo*3300/n_muestras;
+    MiDato.campoBueno = MiDato.campoBueno*MiDato.signo*3300/n_muestras;
+    MiDato.tempInterna = MiDato.tempInterna/n_muestras;
+    MiDato.descaga = MiDato.descaga*3300;                //antes 1000
     
     //--Estado de la bateria--
-    valor1 = inAdc_8.read()*3300;        // referencia 1 de la fuente;      
-    valor2 = inAdc_7.read()*3300;        // referencia 2 de la fuente;    
+    int valor1 = inAdc_8.read()*3300;        // referencia 1 de la fuente;      
+    int valor2 = inAdc_7.read()*3300;        // referencia 2 de la fuente;    
 
     /*k=8.02 proporción que de la el valor de voltaje
       ejemplo (ad1-ad2)*K=(2.96-1.47)*8.04*/
-    dataADC[5] = (valor2-valor1)*8.207; //Guardo valor del voltage de bateria
-    dataADC[6] = NRPM;                  // Guardo la velocidad del motor en RPM  
-    dataADC[7] = pw*100;                // Porcentaje velocidad motor
+    MiDato.voltBat = (valor2-valor1)*8.207; //Guardo valor del voltage de bateria
+    MiDato.nrpm = NRPM;                     // Guardo la velocidad del motor en RPM  
+    MiDato.porcentajeVelocidad = MiDato.pw*100;    // Porcentaje velocidad motor
 }
 
 /**

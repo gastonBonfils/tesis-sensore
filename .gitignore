@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 COMPONENT_ism43362*
 #Ignoro carpetas que contiene librerias de Mbed para que no pese a la hora de subir el codigo
 cliente/mbed-os
@@ -8,3 +9,7 @@ cliente/BUILD
 #Ignoro Libreria_Prueba dado que es una carpeta con la libreria de MBED para pruebas y no tener que generar un nuevo proyecto cada vez que quiero probar algo
 Libreria_Prueba
 
+=======
+#Ignoro la carpeta de servidor
+servidor
+>>>>>>> b37cfbb (Actualizacion Fecha a la actual y reemplazo de vector float de dataADC por struc de datos)
