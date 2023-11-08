@@ -1,5 +1,6 @@
 #include "Manejo_Datos_Sd.h"
 #include <cstdio>
+#include <string>
 
 /**
 *   @brief: Metodo que implementa un protocolo para guardar datos en un sd, dicho protocolo se usa en general cuando hay un corte de internet
@@ -103,3 +104,50 @@ void dataFormat(float *data,char *buffer,int tamData,char *fecha){
     strcat(buffer, tmp.c_str());
     fflush(stdout);
 }
+
+/**
+*   @brief Metodo disponible solo dentro de esta biblioteca
+*/
+void addDataChain(string *tmp,float dato){
+    char cadena[16];
+    snprintf(cadena,5,"%.2f",dato);
+    *tmp+=cadena;
+    *tmp+=" - ";
+    memset(cadena,0,sizeof(cadena));
+}
+
+/**
+*   @brief Metodo que convierte un vector float a string y añade la fecha que se pasa por argumento al final del string
+*
+*   @param data: Puntero a vector float que contiene los datos a convertir
+*   @param buffer: Puntero a array de char que va a contener la conversion
+*   @param tamData: Numero entero que representa el tamaño del array float
+*   @param fecha: Puntero a array char que contiene la fecha
+*/
+void dataFormat(float *data){
+    char cadena[16];
+    char buffPrueba[100];
+    string tmp;
+
+        tmp+=MiDato.id;
+        tmp+=" - ";
+        tmp+=MiDato.nroSeriaPlaca;
+        tmp+=" - ";
+        addDataChain(&tmp,2.0);
+        addDataChain(&tmp,2.0);
+        addDataChain(&tmp,2.0);
+        addDataChain(&tmp,2.0);
+        addDataChain(&tmp,2.0);
+        addDataChain(&tmp,2.0);
+        addDataChain(&tmp,2.0);
+    tmp+=MiDato.fecha; //Agrego fecha al final del dato
+    fflush(stdout);
+    char buffEnviarPrueba[tmp.size()];
+    for(int i=0;i<(sizeof(buffEnviarPrueba));i++) buffEnviarPrueba[i]=0; //Limpieza del buffer previametne creado
+    strncat(buffEnviarPrueba, tmp.c_str(), tmp.size());
+    printf("Tam Dato: %d\nDato Formato: %s\n-------------------------------------\n",sizeof(buffEnviarPrueba),buffEnviarPrueba);
+    //printf("Tam Dato: %d\nDato Formato: %s\n-------------------------------------\n",tmp.size(),tmp.c_str());
+        
+        fflush(stdout);
+}
+
