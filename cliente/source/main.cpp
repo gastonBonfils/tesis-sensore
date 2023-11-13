@@ -5,53 +5,36 @@
 *   Se utiliza la version 5.15 de mbed OS
 *   Seleccionar en target la placa sino no funciona el compilador
 */
+#include "Manejo_Archivos.h"
+#include "Manejo_Datos_Sd.h"
 #include "mbed.h"
 #include "main.h"
 #include "Mis_Librerias/mis_librerias.h"
-
-//--Lib que podria eliminar en teoria--
-/*#include <cmath>
 #include <cstdio>
-#include <cstring>
-#include <fstream>
-#include<math.h>
-#include <string>*/
 
 using namespace std;
 
 //**********Constantes**********
-#define NUM_SAMPLES 1024
+//#define NUM_SAMPLES 1024
 const int n_muestras = 15; //! Nro de muestras a tomar en los adc
 
 //**********Variables**********
 //--Comunes--
-float dataADC[8]={1,2,3,4,5,6,7,8};    //! Guardar lecturas de las entradas ADC [Campo standard, Campo Tiempo Bueno, Temp interna del disp, Descarga, NADA , Volt Bateria, Velocidad NRPM, Porcentaje Velocidad]
 float pw,                       //! Para setear el pwm;  signal pulse width from 0 to 1 0% a 100%
       signo=-3,                 //! Guardar y indica el cambio de fase de las señales, pero si la misma no ingresa al ciclo correspondiente muestra el valor de -3 que indicaria un error en el dato, por problema de software
       signo2=0,                 //! Guardar el promedio de la señal del signo
-      paleta=0;
+      paleta=0;                 
 
-//--Struct del Dato a Enviar--
-struct Dato{
-    float campoStandard=1,          //! Valor del campo tiempo standart
-          campoBueno=2,             //! Valor del campo tiempo bueno
-          tempInterna=3,            //!Temperatura interna del dispositivo
-          descaga=4,                //! Nose bien que es
-          nrpm=5,                   //! Velocidad del motor en nrpm
-          voltBat=6,                //! Voltaje de la bateria
-          porcentajeVelocidad=7;    //! Porcentaje de la velocidad del motor en el momento en que se tomo
-          
-    const char *id=ID_BBDD,                     //! ID asignado al DISPOSITIVO
-               *nroSeriaPlaca=NroSeriePlaca;    //! Nro de serie de la placa k64f
-    char *fecha;                                //! Fecha en el que se genero el dato
-}MiDato;
+Dato MiDato;
 
 
 //--Motor--
-int Contador=0; 
-bool ON_motor = true;   //! Arranque de motor
-float NRPM=0;           //! Rpm del motor
-float ef=0,e=0,es=1650; //! Control realimentado de motor: ef: - e: - es:Velocidad de giro del motor en RPM
+bool ON_motor = true;       //! Arranque de motor
+float NRPM=0;               //! Rpm del motor
+float ef=0,e=0,es=1650;     //! Control realimentado de motor: ef: - e: - es:Velocidad de giro del motor en RPM
+Ticker Tick_Contador;       //! Interrupciones para medir velocidad del motor
+DigitalIn toggle(PTC2);     //! Configuracion del pin para leer velocidad del motor
+InterruptIn Sensor(PTC2);   //! Interrupcion externa
 
 //--Network--
 //Cliente
@@ -110,9 +93,7 @@ int main()
     //Falta meter velocidad del motor con las funciones
     //--Variables--
     int resp=-4,cont1=-1,cont2=0; //Importante que resp=-4 y cont1 sean menor a 1
-    //const char *bufferOriginal="fs/original.txt",*bufferCopia="fs/copia.txt",*nameBBDD="fs/bbdd/bbdd.txt",*nameBBDDCopia="fs/bbdd/bbddCopia.txt"; //fstream no crea carpetas por lo cual a y fs/bbdd tengo que crearla previamente, a fs no hace falta porque se crea cuando inicializo la sd
-    const char *bufferOriginal="fs/original.txt",*bufferCopia="fs/copia.txt",*nameBBDD="fs/bbdd.txt",*nameBBDDCopia="fs/bbddCopia.txt";
-    bool flag_aux=false;  
+    const char *bufferOriginal="fs/original.txt",*bufferCopia="fs/copia.txt",*nameBBDD="fs/bbdd.txt",*nameBBDDCopia="fs/bbddCopia.txt"; 
     
     configInitDate("ntp.ign.gob.ar",123,&eth); //Configuracion inicial de la fecha para el rtc
 
@@ -120,12 +101,11 @@ int main()
     montarFileSystem(&fs, &bd);
     
     //RECORDAR ELIMINAR ESTAs LINEAS CUANDO YA ESTE LISTA LA PROGRAMACION PARA NO BORRAR POR ERROR LOS DATOS
-    deleteFile(bufferOriginal,false); 
+    /*deleteFile(bufferOriginal,false); 
     deleteFile(bufferCopia,false);
     deleteFile(nameBBDDCopia,false);
-    deleteFile(nameBBDD,false);
+    deleteFile(nameBBDD,false);*/
 
-    
     //Ver si pase bien los argumentos
     //Tick_Contador.attach(callback(Contar_Vueltas,(&NRPM,&Sensor)), 1.0); //Inicio una interrupcion cada 1 segundo para medir la velocidad del motor
 
@@ -133,21 +113,19 @@ int main()
     while(true){ //CAMBIAR a solo true el while asi arranca
         //--Variables para cada vuelta de bucle
         string linea;
-        char bufferFecha[22]={""},bufferDato[82]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
+        char bufferFecha[22]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
         
-        //--Sincronizo la hora cada cierta cantidad de tiempo para eliminar el error de la hora del rtc--
+        //--Sincronizo la hora cada cierta cantidad de tiempo para eliminar el error de la hora del rtc y hago una copia de seguridad de la bbdd local de la sd--
         if(cont2<20000000) cont2++; //Ver si dejar los 2000000 o poner mas
         else{
             cont2=0;
             socket.close();
             eth.disconnect();
             configInitDate("ntp.ign.gob.ar",123,&eth); //Configuracion inicial de la fecha para el rtc
+            protocolCopyFile(nameBBDD, nameBBDDCopia, false);
         }
         
         //--Limpieza de arrays--
-        //for(int i=0;i<(sizeof(dataADC)/sizeof(dataADC[0]));i++) dataADC[i]=0;  // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
-        memset(dataADC, 0, sizeof(dataADC)/sizeof(dataADC[0])); // sizeof(dataADC)/sizeof(dataADC[0]): Longitud del vector
-        memset(bufferDato,0,sizeof(bufferDato)); //El tamaño de una poscion en un array char es un byte por lo cual el nuero de bytes es igual al numero de posiciones
         memset(bufferFecha,0,sizeof(bufferFecha));
 
         //-Arranque suave del motor-
@@ -165,102 +143,41 @@ int main()
 
         //realimentacionMotor(&out,&ef,1650,NRPM,&pw);   
         //detectarPulsoPaleta();                        
-        //tomarMuestras();                               
+        //tomarMuestras(); 
+        //if(dataADC[3]>=10) descargaRc();                                  
+        
+        //--Obtengo y asigno la fecha en la cual genere el dato--
         getDate(bufferFecha);
-        printf("fecha: %s\n",bufferFecha);
-        MiDato.fecha=bufferFecha;
-        printf("Tamaño MiDato:%d\n",sizeof(MiDato));
-        //acondicionamientoDatos();                      
-        //if(dataADC[3]>=10) descargaRc();               
-        
-        //--Prueba de Formateo de Dato--
-        //dataFormat(dataADC, bufferDato, sizeof(dataADC)/sizeof(float),bufferFecha);
-        char cadena[16];
-        char buffPrueba[100];
-        string tmp;
+        MiDato.fecha=bufferFecha; 
 
-        tmp+=MiDato.id;
-        tmp+=" - ";
-        tmp+=MiDato.nroSeriaPlaca;
-        tmp+=" - ";
-        memset(cadena,0,sizeof(cadena));
-
-        snprintf(cadena,5,"%.2f",MiDato.campoStandard);
-        tmp+=cadena;
-        tmp+=" - ";
-        memset(cadena,0,sizeof(cadena));
-        
-        snprintf(cadena,5,"%.2f",MiDato.campoBueno);
-        tmp+=cadena;
-        tmp+=" - ";
-        memset(cadena,0,sizeof(cadena));
-
-        snprintf(cadena,5,"%.2f",MiDato.tempInterna);
-        tmp+=cadena;
-        tmp+=" - ";
-        memset(cadena,0,sizeof(cadena));
-
-        snprintf(cadena,5,"%.2f",MiDato.descaga);
-        tmp+=cadena;
-        tmp+=" - ";
-        memset(cadena,0,sizeof(cadena));
-
-        snprintf(cadena,5,"%.2f",MiDato.voltBat);
-        tmp+=cadena;
-        tmp+=" - ";
-        memset(cadena,0,sizeof(cadena));
-
-        snprintf(cadena,5,"%.2f",MiDato.nrpm);
-        tmp+=cadena;
-        tmp+=" - ";
-        memset(cadena,0,sizeof(cadena));
-
-        snprintf(cadena,5,"%.2f",MiDato.porcentajeVelocidad);
-        tmp+=cadena;
-        tmp+=" - ";
-        memset(cadena,0,sizeof(cadena));
-
-
-        tmp+=MiDato.fecha; //Agrego fecha al final del dato
-        fflush(stdout);
-        char buffEnviarPrueba[tmp.size()];
-        for(int i=0;i<(sizeof(buffEnviarPrueba));i++) buffEnviarPrueba[i]=0; //Limpieza del buffer previametne creado
-        strncat(buffEnviarPrueba, tmp.c_str(), tmp.size());
-        printf("Tam Dato: %d\nDato Formato: %s\n-------------------------------------\n",sizeof(buffEnviarPrueba),buffEnviarPrueba);
-        //printf("Tam Dato: %d\nDato Formato: %s\n-------------------------------------\n",tmp.size(),tmp.c_str());
-        
-        fflush(stdout);
-        
-        resp=sendData(&socket,buffEnviarPrueba,tmp.size());
-
+        //--Acondiciono y Formateo el Dato para enviar
+        //acondicionamientoDatos();
+        dataFormat(&MiDato, &linea);
+        char bufferDato[linea.size()];
+        memset(bufferDato,0,sizeof(bufferDato));            //Limpieza del buffer previametne creado
+        strncat(bufferDato, linea.c_str(), linea.size());
+    
         //--Envio de datos y manejo de la SD--
-        /*resp=sendData(&socket,bufferDato,77);                                    
-        saveDataMemorySd(nameBBDD, nameBBDDCopia, 30,bufferDato,false);   // Base de datos de respaldo en la sd
-        //static int contAux=0;
-        if(resp<0){ // Caso 1: Corte de internet
-        //if(contAux<10){ // Caso 1: Corte de internet
-            saveDataMemorySd(bufferOriginal,bufferCopia,5,bufferDato,false);
-            //printf("dato guardado: %s\n",bufferDato);
-            //contAux++;
-        } 
-        else if (resp>0){    // Caso 2: Vuelve el internet y tengo datos en la sd
-        //else if (contAux>9){    // Caso 2: Vuelve el internet y tengo datos en la sd
-            //printf("dato enviado: %s\n",bufferDato);
-            extractDataMemorySd(bufferOriginal,bufferCopia,5,&linea,false);
-            if(linea.size()>2){ //Si tengo un dato para enviar
-                //for(int i=0;i<(sizeof(bufferDato)/sizeof(bufferDato[0]));i++) bufferDato[i]=0;
-                char buffAux[85];
-                memset(buffAux, 0, 77);
-                strcat(buffAux, linea.c_str());
-                //printf("dato guardado a enviar: %s\n",buffAux);
-                sendData(&socket,buffAux,77); //mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
+        resp=sendData(&socket,bufferDato,linea.size());  
+        saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
+
+        //--Caso 1: Corte de internet--
+        if(resp<0) saveDataMemorySd(bufferOriginal,bufferDato,false); 
+            
+        //--Caso 2: Vuelve el internet y tengo datos en la sd--
+        else if (resp>=0){    
+            linea.clear();
+            extractDataMemorySd(bufferOriginal,&linea,false);
+            if(linea.size()>10){ //Si tengo un dato para enviar
+                memset(bufferDato, 0, linea.size());
+                strncat(bufferDato, linea.c_str(), linea.size());
+                sendData(&socket,bufferDato,linea.size());  //mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
             } 
-            else printf("Todos los datos de la sd fueron enviados\n");
             fflush(stdout);
         }
-        else printf("Otro Error\n");*/
+        else printf("Otro Error resp: %d\n",resp);
 
-        wait_us(500000); //Espero sin dormir EN TEORIA
+        wait_us(1000000); //Espero sin dormir EN TEORIA
     }
 
     eth.disconnect();
@@ -292,7 +209,7 @@ void tomarMuestras(){
     float aux_descarga = 0;
     for(int i=0;i<n_muestras;i++){ 
         aux_descarga = inAdc_4.read();    
-        if(aux_descarga>dataADC[3]){dataADC[3] = aux_descarga;}  
+        if(aux_descarga> MiDato.descaga){ MiDato.descaga = aux_descarga;}  
         MiDato.campoStandard += inAdc_2.read();         
         MiDato.campoBueno += inAdc_3.read();          
         MiDato.tempInterna += inAdc_6.read()*330;    // Valor*100/65536  

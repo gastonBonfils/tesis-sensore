@@ -1,7 +1,14 @@
-#include "mbed.h"
-#include "Manejo_Archivos.h"
-#include <fstream>
+#ifndef MANEJO_DATOS_SD_H
+#define MANEJO_DATOS_SD_H
 
-void saveDataMemorySd(const char *,const char *,const int,char *,bool);
-void extractDataMemorySd(const char *,const char *,const int,string *,bool);
-void dataFormat(float *,char *,int,char *);
+#include "mbed.h"
+#include <fstream>
+#include <string>
+#include "Manejo_Archivos.h"
+#include "./main.h"
+
+void saveDataMemorySd(const char *,char *,bool);
+void extractDataMemorySd(const char *,string *,bool);
+void dataFormat(Dato *,string *);
+
+#endif

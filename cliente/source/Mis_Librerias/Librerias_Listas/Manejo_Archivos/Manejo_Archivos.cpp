@@ -1,5 +1,7 @@
 #include "Manejo_Archivos.h"
 #include <cstdio>
+#include <cstring>
+#include <string>
 
 /**
 *   @brief Metodo que renombra un archivo, dicho archivo debe estar cerrado para que la eliminacion sea exitosa
@@ -42,28 +44,19 @@ int sizeFile(fstream *fich){
 }
 
 /**
-*   @brief: Metodo que copia el contenido de un archivo en otro, este metodo no es lo mismo  ni reemplaza al metodo"protocoloCopiar archivo"
+*   @brief: Metodo que copia el contenido de un archivo en otro linea por linea, este metodo no es lo mismo  ni reemplaza al metodo"protocoloCopiar archivo"
 *
 *   @param *original: Puntero al objeto fstream que contiene el archivo que quiero copiar
 *   @param *copia: Puntero al objeto fstream que contiene el archivo que va a contener los datos copiados
 */
 void copyFile(fstream *original,fstream *copia){  
-    original->seekg(0, original->beg);
-    
-    while (!original->eof()){
-        char buff[85];
-        original->getline(buff,85);
-        if (original->eof()) *copia << buff; //Si llego al final del archivo no le pongo el salto de linea
-        else *copia << buff <<"\n";
-    }
-    /*printf("\n");
-    copia->seekg(0, copia->beg);
-    while (!copia->eof()){
-        char buff[85];
-        copia->getline(buff,85);
-        int posInicial= copia->tellg();
-        if (!copia->eof())printf("dato copia: %s\n",buff);
-    }*/
+    int length=sizeFile(original);
+    original->seekg(0,original->beg);  
+    char * buffer = new char [length];
+    memset(buffer,0,length);
+    original->read(buffer,length);
+    *copia << buffer;
+    delete[] buffer; 
 }
 
 /**
@@ -103,18 +96,23 @@ fstream openFile(const char *fileName,bool mostrarMsj){
 *   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que contiene los datos originales, ejemplo: "fs/miArchivo.txt"
 *   @param nombreArchivoCopia: Vector de caracteres que contiene la ruta con el nombre del archivo que contiene los datos copiados a partir del original y cada cierta cantidad
 *                              de datos este archivo va a reemplazar al original para mantener los datos que se vayan recogiendo, ejemplo: "fs/miArchivoCopia.txt"
-*   @param fich1: Puntero a fichero fstream abierto que contiene el archivo original
-*   @param fich2: Puntero a fichero fstream abierto que contiene el archivo copia
 *   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
-*
 */
-void protocolCopyFile(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,fstream *fich1,fstream *fich2,bool mostrarMsj){
-    fich1->close();
-    fich2->close();
-    deleteFile(nombreArchivoOriginal,mostrarMsj);
-    renameFile(nombreArchivoCopia,nombreArchivoOriginal,mostrarMsj);
-    *fich1=openFile(nombreArchivoOriginal,mostrarMsj);
-    *fich2=openFile(nombreArchivoCopia,mostrarMsj); 
-    copyFile(fich1, fich2);
+void protocolCopyFile(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,bool mostrarMsj){
+     //--Variables--
+    fstream  fich1,fich3;
+
+    fich1=openFile(nombreArchivoOriginal,mostrarMsj);
+    fich3=openFile("fs/protocolCopyTmp2.txt",mostrarMsj);
+    copyFile(&fich1,&fich3);
+
+    //Cierro ficheros por seguridad
+    fich3.close();
+    fich1.close();
+
+    //--Elimino la copia y renombro al archivo temporal con el nombre de la copia
+    deleteFile(nombreArchivoCopia,mostrarMsj);
+    rename("fs/protocolCopyTmp2.txt",nombreArchivoCopia);
+    
     fflush(stdout);
 }

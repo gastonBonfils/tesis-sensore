@@ -1,4 +1,5 @@
 #include "Manejo_Datos_Sd.h"
+#include "Manejo_Archivos.h"
 #include <cstdio>
 #include <string>
 
@@ -6,36 +7,20 @@
 *   @brief: Metodo que implementa un protocolo para guardar datos en un sd, dicho protocolo se usa en general cuando hay un corte de internet
 *
 *   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos originales, ejemplo: "fs/miArchivo.txt"
-*   @param nombreArchivoCopia: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos copiados a partir del original y cada cierta cantidad
-*                              de datos este archivo va a reemplazar al original para mantener los datos que se vayan recogiendo, ejemplo: "fs/miArchivoCopia.txt"
-*   @param nDatosGuardados: Nro entero que indica cada cuantos datos quiero que el archivo copia reemplace al original
 *   @param dato: Vector char del dato que quiero guardar
 *   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
 */
-void saveDataMemorySd(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,const int nDatosGuardados,char *dato,bool mostrarMsj){
+void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarMsj){
     //--Variables--
-    static int cont=-1; //Siempre dejar en un valor menor a cero esto es para que cree una copia al inicio del programa
     fstream  fich1,fich2;
     
     //--Abro los archivos--
-    fich1=openFile(nombreArchivoOriginal,mostrarMsj); 
-    fich2=openFile(nombreArchivoCopia,mostrarMsj);
-
-    //--Este If representa el PROTOCOLO a seguir para copiar los datos de un archivo a otro correctamente
-    if(cont>=nDatosGuardados || cont<0){ //Si entro por primera vez a la funcion(cont<0) o ya llevo escribiendo mas de 10 datos(cont>=10)
-        //agregar verificacion de try catch y que hacer en caso de error
-        protocolCopyFile(nombreArchivoOriginal,nombreArchivoCopia,&fich1,&fich2,mostrarMsj);
-        cont=0;
-    }
-    fich2.seekg(0,fich2.end);                       
-    fich2<<dato<<'\n'; //El "\n" es mucho muy importante es para diferenciar un dato de otro con un salto de linea
-    cont++;
-
-    fich2.seekg(0,fich2.beg); 
+    fich1=openFile(nombreArchivoOriginal,mostrarMsj);     
+    fich1.seekg(0,fich1.end);                       
+    fich1<<dato<<'\n'; //El "\n" es mucho muy importante es para diferenciar un dato de otro con un salto de linea
 
     //--Tecnicamente no hace falta porque se llama a los destructores automaticamente pero por las dudas--
     fich1.close();
-    fich2.close(); 
 }
 
 
@@ -43,70 +28,56 @@ void saveDataMemorySd(const char *nombreArchivoOriginal,const char *nombreArchiv
 *   @brief: Metodo que implementa un protocolo para extraer un datos de una sd
 *
 *   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos originales, ejemplo: "fs/miArchivo.txt"
-*   @param nombreArchivoCopia: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos copiados a partir del original y cada cierta cantidad
-*                              de datos este archivo va a reemplazar al original para mantener los datos que se vayan recogiendo, ejemplo: "fs/miArchivoCopia.txt"
-*   @param contDatos: Nro entero que indica cada cuantos datos extraidos quiero que el archivo copia reemplace al original
 *   @param linea: Puntero a string que va a contener el dato extraido 
 *   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
 */
-void extractDataMemorySd(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,const int contDatos,string *linea,bool mostrarMsj){
+void extractDataMemorySd(const char *nombreArchivoOriginal,string *linea,bool mostrarMsj){
     //--Variables--
     static int cont=-1;
-    fstream f1,f2,f3;
+    fstream f1,f2;
 
     //--Se abren los archivos y en caso de que no existan se crean
     f1=openFile(nombreArchivoOriginal,mostrarMsj); 
-    f2=openFile(nombreArchivoCopia,mostrarMsj);
-    f3=openFile("fs/Copia2.txt",mostrarMsj);
+    f2=openFile("fs/tmp1.txt",mostrarMsj); 
+    if(sizeFile(&f1)<2){
+        f1.close();
+        f2.close();
+        return; //Esto me indica que en realidad no hay datos para enviar
+    } 
+    
+    f1.seekg(0,f1.beg);
+    getline(f1,*linea); //Obtengo dato
 
-    if(sizeFile(&f1)<2 && sizeFile(&f2)<2) return; //Esto me indica que en realidad no hay datos para enviar
-    if(cont>contDatos || cont<0){ //cont<0:Es para cuando entro por primera vez a la funcion
-        protocolCopyFile(nombreArchivoOriginal,nombreArchivoCopia,&f1,&f2,mostrarMsj);
-        cont=0;   
-    }
-    cont++;
-    getline(f2,*linea); //Obtengo dato
-
+    //Guardo una copia del dato en un buff temporal para que no se pierda porque voy a seguir usando a "*linea" en la siguientes lineas
+    char bufferDato[linea->size()];
+    memset(bufferDato,0,sizeof(bufferDato));            //Limpieza del buffer previametne creado
+    strncat(bufferDato, linea->c_str(), linea->size());
+    
     //--Copio todos los datos en otro archivo copia menos la linea que acabo de extraer de esa manera elimino el dato que quiero enviar de los registros de buffer
-    while (f2.eof()!=true){
-        char buff[85];
-        f2.getline(buff,85); //NOTA: ES IMPORTANTE QUE SEA UN 85 EL TAMAÑO PQ SINO GENERA ERROR DEBIDO A QUE EL DATO ES MAYOR EN TAMAÑO A LA VARIABLE DONDE LO QUIERO
-        if (f2.eof()==true) f3 << buff; //Si llego al final del archivo no le pongo el salto de linea
-        else f3<< buff <<"\n"; 
+    while (f1.eof()!=true){ //Si no llego al final y el tamaño del archivo es distinto de cero(no tiene sentido copiar un archivo vacio)
+        //printf("vuelta\n");
+        linea->clear();
+        getline(f1,*linea); //Obtengo dato
+        if(f1.eof() && linea->size()>10) f2 << linea->c_str(); //Si llego al final del archivo y el dato es mayor a cierto tamaño no le pongo el salto de linea
+        else if(linea->size()>10) f2 << linea->c_str()<<"\n"; //Si NO llego al final del archivo y el dato es mayor a cierto tamaño, no le pongo el salto de linea
     }
 
     //--Cierro Archivos(Tecnicamente no hace faltan los destructores pero por las dudas)--
     f1.close();
     f2.close();
-    f3.close();
-    deleteFile(nombreArchivoCopia,mostrarMsj);
-    renameFile("fs/Copia2.txt",nombreArchivoCopia,mostrarMsj);
+    deleteFile(nombreArchivoOriginal,mostrarMsj);
+    renameFile("fs/tmp1.txt",nombreArchivoOriginal,mostrarMsj);
+    
+    linea->clear();
+    *linea=bufferDato; //Reasigno el dato extraido para que pueda ser usadao en el main por el puntero
 }
 
 /**
-*   @brief Metodo que convierte un vector float a string y añade la fecha que se pasa por argumento al final del string
+*   @brief Metodo disponible solo dentro de esta biblioteca. Basicamente esta funcion convierte un
+*          dato float a string con dos decimales y lo agrega a una variable string
 *
-*   @param data: Puntero a vector float que contiene los datos a convertir
-*   @param buffer: Puntero a array de char que va a contener la conversion
-*   @param tamData: Numero entero que representa el tamaño del array float
-*   @param fecha: Puntero a array char que contiene la fecha
-*/
-void dataFormat(float *data,char *buffer,int tamData,char *fecha){
-    char cadena[16];
-    char *buff;
-    string tmp;
-    for(int i=0;i<tamData;i++){ //For para convertir float a string con dos decimales
-        snprintf(cadena,5,"%.2f",data[i]);
-        tmp+=cadena;
-        tmp+=" - ";
-    }
-    tmp+=fecha; //Agrego fecha al final del dato
-    strcat(buffer, tmp.c_str());
-    fflush(stdout);
-}
-
-/**
-*   @brief Metodo disponible solo dentro de esta biblioteca
+*   @param tmp: Puntero a string que va conetener el dato float convertido con dos decimales
+*   @param dato: Dato tipo float que va a ser convertido a formato string con dos decimales
 */
 void addDataChain(string *tmp,float dato){
     char cadena[16];
@@ -117,37 +88,25 @@ void addDataChain(string *tmp,float dato){
 }
 
 /**
-*   @brief Metodo que convierte un vector float a string y añade la fecha que se pasa por argumento al final del string
+*   @brief Metodo que convierte un struct Dato a formato string
 *
-*   @param data: Puntero a vector float que contiene los datos a convertir
-*   @param buffer: Puntero a array de char que va a contener la conversion
-*   @param tamData: Numero entero que representa el tamaño del array float
-*   @param fecha: Puntero a array char que contiene la fecha
+*   @param MiDato: Puntero a struct que contiene el dato al cual le quiero dar formato string
+*   @param dataFormatted: Puntero a un string que va a contener el dato formateado
 */
-void dataFormat(float *data){
-    char cadena[16];
-    char buffPrueba[100];
-    string tmp;
-
-        tmp+=MiDato.id;
-        tmp+=" - ";
-        tmp+=MiDato.nroSeriaPlaca;
-        tmp+=" - ";
-        addDataChain(&tmp,2.0);
-        addDataChain(&tmp,2.0);
-        addDataChain(&tmp,2.0);
-        addDataChain(&tmp,2.0);
-        addDataChain(&tmp,2.0);
-        addDataChain(&tmp,2.0);
-        addDataChain(&tmp,2.0);
-    tmp+=MiDato.fecha; //Agrego fecha al final del dato
+void dataFormat(Dato *MiDato,string *dataFormatted){
+    //--Compongo el vector string
+    *dataFormatted+=MiDato->id;
+    *dataFormatted+=" - ";
+    *dataFormatted+=MiDato->nroSeriaPlaca;
+    *dataFormatted+=" - ";
+    addDataChain(dataFormatted,MiDato->campoStandard);
+    addDataChain(dataFormatted,MiDato->campoBueno);
+    addDataChain(dataFormatted,MiDato->tempInterna);
+    addDataChain(dataFormatted,MiDato->descaga);
+    addDataChain(dataFormatted,MiDato->porcentajeVelocidad);
+    addDataChain(dataFormatted,MiDato->nrpm);
+    addDataChain(dataFormatted,MiDato->porcentajeVelocidad);
+    *dataFormatted+=MiDato->fecha;
     fflush(stdout);
-    char buffEnviarPrueba[tmp.size()];
-    for(int i=0;i<(sizeof(buffEnviarPrueba));i++) buffEnviarPrueba[i]=0; //Limpieza del buffer previametne creado
-    strncat(buffEnviarPrueba, tmp.c_str(), tmp.size());
-    printf("Tam Dato: %d\nDato Formato: %s\n-------------------------------------\n",sizeof(buffEnviarPrueba),buffEnviarPrueba);
-    //printf("Tam Dato: %d\nDato Formato: %s\n-------------------------------------\n",tmp.size(),tmp.c_str());
-        
-        fflush(stdout);
 }
 
