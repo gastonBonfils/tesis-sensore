@@ -1,13 +1,11 @@
 #ifndef MAIN_H
 #define MAIN_H
-//#include "mbed.h"
-//#include "Mis_Librerias/mis_librerias.h"
 
 //--Constastes Dispositivo--
-#define ID_BBDD "1"
-#define NroSeriePlaca "2233221"
+#define IdDispositivo "01"
+#define NroSeriePlaca "0123456789"
 
-//--Constantes Pines ADC--
+//--Constantes Pines ADC--(Todavia no implementados)
 /*#define Signo                   A0
 #define Campo_standard          A1
 #define Campo_tiempo_bueno      A2
@@ -22,17 +20,17 @@
 
 //--Struct del Dato a Enviar--
 struct Dato{
-    float campoStandard=1,                  //! Valor del campo tiempo standart
-          campoBueno=2,                     //! Valor del campo tiempo bueno
-          tempInterna=3,                    //!Temperatura interna del dispositivo
-          descaga=4,                        //! Nose bien que es
-          nrpm=5,                           //! Velocidad del motor en nrpm
-          voltBat=6,                        //! Voltaje de la bateria
-          porcentajeVelocidad=7;            //! Porcentaje de la velocidad del motor en el momento en que se tomo
-          
-    const char *id=ID_BBDD,                     //! ID asignado al DISPOSITIVO
+    float campoStandard=0,                      //! Valor del campo tiempo standart (hasta 15000.00)
+          campoBueno=0,                         //! Valor del campo tiempo bueno (hasta 15000.00)
+          tempInterna=0,                        //! Temperatura interna del dispositivo (hasta 150.00)
+          descarga=0,                           //! Valor porporcional a la descarga de un rayo  (hasta 15000.00)                             
+          voltBat=0;                            //! Voltaje de la bateria (12.00) (No lo estoy enviando actualmente)
+          //busyMemoriSd=0;                      //! Memoria Ocupada en la SD en megabytes (Por ahora no uso este valor descomentar en la siguiente version)
+    const char *id=IdDispositivo,               //! ID asignado al DISPOSITIVO
                *nroSeriaPlaca=NroSeriePlaca;    //! Nro de serie de la placa k64f
-    char *fecha;                                //! Fecha en el que se genero el dato
+    char *fecha;                                //! Fecha en el que se genero el dato(22)
+    int nrpm=0,                                 //! Velocidad del motor en nrpm(pasar a int y 3000)
+        statusSd=0;                             //! Estado de la sd: 1:Ok - 0:Algun error
 };
 
 #endif

@@ -6,8 +6,10 @@
 
 #define FORCE_REFORMAT false //Evito que formatee la memoria
 
-void erase(BlockDevice *);
-void montarFileSystem(LittleFileSystem *,BlockDevice **);
-void desmontarFileSystem(LittleFileSystem *);
+int montarFileSystem(LittleFileSystem *,BlockDevice **);
+int desmontarFileSystem(LittleFileSystem *);
+int initBlockDevice(BlockDevice *);
+int desinitBlockDevice(BlockDevice *);
+int erase(BlockDevice *);
 
 #endif

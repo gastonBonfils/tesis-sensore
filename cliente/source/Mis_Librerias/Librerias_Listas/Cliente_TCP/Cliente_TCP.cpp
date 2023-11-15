@@ -16,23 +16,23 @@ int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServ
     int err = 0,count = 0;
 
     if(mostrarMsj==true) printf("IpServer: %s\nPortServer:%d\n",ipServer,portServer);
-    fflush(stdout);
     do{
         err = socket->open(eth);
-        if(mostrarMsj==true) printf("Intento de apertura de socket: %d\r\n", err);
+        if(mostrarMsj==true) printf("%s\r\n", (err==0 ? "Socket Abierto":"Error en la apertura del socket")); 
         if(err!=0){
             socket->close();
-            return -1;
+            fflush(stdout);
+            return err;
         } 
         err = socket->connect(ipServer,portServer);
-        if(mostrarMsj==true) printf("Intento de conexión al servidor: %d\r\n", err);
+        if(mostrarMsj==true) printf("Intento de conexión al servidor: %d\r\n",count+1);
         if(err!=NSAPI_ERROR_OK){
             socket->close();
-            wait_ms(5000);
+            wait_us(5000000);
             count++;
         }             
     }while(err!=NSAPI_ERROR_OK && count <3);
-
+    fflush(stdout);
     return err;
 }
 
@@ -74,15 +74,13 @@ int connectionClient(TCPSocket* socket, EthernetInterface* eth,const char *ipSer
 *   @brief Metodo que envia datos atravez de la red
 *
 *   @param socket: Puntero a un socket tipo TCP
-*   @param data: Vector con los datos a enviar
+*   @param data: Vector tipo char con los datos a enviar
 *   @param tamData: Tamaño en bytes del vector que se quiere enviar
 *
 *   @return Respuesta del objeto TCPSocket
 */
 int sendData(TCPSocket *socket,char *data,int tamData){ //Ver como pasar la direccion de memoria y no una copia
     int resp;
-    //bool mostrarMsj=false;
     resp = socket->send(data, tamData);
-    //if(mostrarMsj==true) printf("datos: %s\n",data);
     return resp;
 }

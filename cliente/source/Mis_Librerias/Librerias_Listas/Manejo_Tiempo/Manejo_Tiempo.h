@@ -6,7 +6,7 @@
 #include <fstream>
 #include "./NTPClient.h"
 
-void configInitDate(const char *,int,EthernetInterface *);
+int configInitDate(const char *,int,EthernetInterface *);
 void getDate(char *);
 
 #endif

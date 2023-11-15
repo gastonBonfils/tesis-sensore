@@ -67,24 +67,34 @@ void extractDataMemorySd(const char *nombreArchivoOriginal,string *linea,bool mo
     f2.close();
     deleteFile(nombreArchivoOriginal,mostrarMsj);
     renameFile("fs/tmp1.txt",nombreArchivoOriginal,mostrarMsj);
-    
+
     linea->clear();
     *linea=bufferDato; //Reasigno el dato extraido para que pueda ser usadao en el main por el puntero
 }
 
+void addZeros(int tamMax,string *tmp){
+    int nroCeros=tmp->size()-tamMax,cont=0;
+    while(cont<nroCeros){
+        cont++;
+
+    }
+}
+
 /**
 *   @brief Metodo disponible solo dentro de esta biblioteca. Basicamente esta funcion convierte un
-*          dato float a string con dos decimales y lo agrega a una variable string
+*          dato float a string con el nro de decimales desados y lo agrega a una variable string que se pasa por argumento de entrada
 *
-*   @param tmp: Puntero a string que va conetener el dato float convertido con dos decimales
-*   @param dato: Dato tipo float que va a ser convertido a formato string con dos decimales
+*   @param dateFormatted: Puntero a string que va conetener el dato float convertido a string
+*   @param dato: Dato tipo float que va a ser convertido a formato string y al argumento dateFormatted  de tipo string
+*   @param formato: incluir en un string en que formato quiero el dato del snprintf ej: %.2f significa que quiero dos decimales
+*   @param sizeBytes: Nro maximo de bytes que va a ocupar en formato char el dato
 */
-void addDataChain(string *tmp,float dato){
+void addDataChain(string *dateFormatted,float dato,const char *formato,int sizeBytes){
     char cadena[16];
-    snprintf(cadena,5,"%.2f",dato);
-    *tmp+=cadena;
-    *tmp+=" - ";
     memset(cadena,0,sizeof(cadena));
+    snprintf(cadena,sizeBytes,formato,dato);
+    *dateFormatted+=cadena;
+    *dateFormatted+=" | ";
 }
 
 /**
@@ -94,18 +104,19 @@ void addDataChain(string *tmp,float dato){
 *   @param dataFormatted: Puntero a un string que va a contener el dato formateado
 */
 void dataFormat(Dato *MiDato,string *dataFormatted){
-    //--Compongo el vector string
+    //string tmp;
+    //--Compongo el vector string--
     *dataFormatted+=MiDato->id;
-    *dataFormatted+=" - ";
+    *dataFormatted+=" | ";
     *dataFormatted+=MiDato->nroSeriaPlaca;
-    *dataFormatted+=" - ";
-    addDataChain(dataFormatted,MiDato->campoStandard);
-    addDataChain(dataFormatted,MiDato->campoBueno);
-    addDataChain(dataFormatted,MiDato->tempInterna);
-    addDataChain(dataFormatted,MiDato->descaga);
-    addDataChain(dataFormatted,MiDato->porcentajeVelocidad);
-    addDataChain(dataFormatted,MiDato->nrpm);
-    addDataChain(dataFormatted,MiDato->porcentajeVelocidad);
+    *dataFormatted+=" | ";
+    addDataChain(dataFormatted,MiDato->campoStandard,"%7.2f",9); //%7.2f: significa que va poner dos decimales y va a llenar hasta 7 espacios en blanco dependiendo de cuantos espacios ocupe el dato sin contar el .(eso creo)
+    addDataChain(dataFormatted,MiDato->campoBueno,"%7.2f",9);  
+    addDataChain(dataFormatted,MiDato->tempInterna,"%4.1f",6);
+    addDataChain(dataFormatted,MiDato->descarga,"%7.2f",9);
+    addDataChain(dataFormatted,(float)MiDato->nrpm,"%4.0f",6); 
+    addDataChain(dataFormatted,(float)MiDato->statusSd,"%1.0f",3);
+    //addDataChain(dataFormatted,MiDato->voltBat,"%1i",2);  //No lo estoy usando actualmente
     *dataFormatted+=MiDato->fecha;
     fflush(stdout);
 }

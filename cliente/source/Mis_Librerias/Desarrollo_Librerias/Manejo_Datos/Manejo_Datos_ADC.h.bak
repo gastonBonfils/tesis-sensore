@@ -1,5 +1,0 @@
-#include "mbed.h"
-#include "./main.h"
-
-//void acondicionamientoDatos(float *,DigitalOut ,int ,int ,int ,int ,int ,float,AnalogIn*,AnalogIn*);
-void tomarMuestras(float *,int,float *,float *);

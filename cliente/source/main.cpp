@@ -1,31 +1,26 @@
-//#include "PinNames.h"
 /*
 *Notas:
 *   Inclir Datos del programa luego segun estandar de doxygen
 *   Se utiliza la version 5.15 de mbed OS
 *   Seleccionar en target la placa sino no funciona el compilador
 */
-#include "Manejo_Archivos.h"
-#include "Manejo_Datos_Sd.h"
 #include "mbed.h"
 #include "main.h"
 #include "Mis_Librerias/mis_librerias.h"
-#include <cstdio>
 
 using namespace std;
 
 //**********Constantes**********
-//#define NUM_SAMPLES 1024
 const int n_muestras = 15; //! Nro de muestras a tomar en los adc
 
 //**********Variables**********
 //--Comunes--
-float pw,                       //! Para setear el pwm;  signal pulse width from 0 to 1 0% a 100%
-      signo=-3,                 //! Guardar y indica el cambio de fase de las señales, pero si la misma no ingresa al ciclo correspondiente muestra el valor de -3 que indicaria un error en el dato, por problema de software
-      signo2=0,                 //! Guardar el promedio de la señal del signo
+float pw,        //! Para setear el pwm;  signal pulse width from 0 to 1 0% a 100%
+      signo=-3,  //! Guardar y indica el cambio de fase de las señales, pero si la misma no ingresa al ciclo correspondiente muestra el valor de -3 que indicaria un error en el dato, por problema de software
+      signo2=0,  //! Guardar el promedio de la señal del signo
       paleta=0;                 
 
-Dato MiDato;
+Dato MiDato;    //! Estructura que contiene los datos a enviar por socket TCP
 
 
 //--Motor--
@@ -82,33 +77,31 @@ void tomarMuestras();
 void acondicionamientoDatos();
 void descargaRc();
 
+//--Funciones Motor--
+void Contar_Vueltas ();   
+void Int_Contar(int *);
+
 //--Funciones de tiempo--
-void contMiliSeconds(); 
+void contMiliSeconds();
+void conexionNtp(); 
 
 //--Funciones a borrar--
 InterruptIn irq(BUTTON1);
 
 int main()
 {
-    //Falta meter velocidad del motor con las funciones
     //--Variables--
-    int resp=-4,cont1=-1,cont2=0; //Importante que resp=-4 y cont1 sean menor a 1
-    const char *bufferOriginal="fs/original.txt",*bufferCopia="fs/copia.txt",*nameBBDD="fs/bbdd.txt",*nameBBDDCopia="fs/bbddCopia.txt"; 
+    int resp  = -4, // Variable para almacenar la respuesta del socket en caso de conexion exitosa o erronea, ES IMPORTANTE QUE INICIALMENTE SEA IGUAL A -4   
+        cont1 = -1, // Contador para que el fragmento decodigo que intenta reconectar al servidor sepa en que nro de vuelta esta, IMPORTANTE QUE INICIALMENTE SEA MENOR A CERO
+        cont2 =  0; // Contador para 
+    const int nroTcp=10,                    //Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
+              nroSinc=2592000;    // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd
+    const char *bufferOriginal="fs/bufferDatos.txt",*nameBBDD="fs/bbdd.txt",*nameBBDDCopia="fs/bbddCopia.txt"; 
     
-    configInitDate("ntp.ign.gob.ar",123,&eth); //Configuracion inicial de la fecha para el rtc
-
-    erase(bd);
-    montarFileSystem(&fs, &bd);
-    
-    //RECORDAR ELIMINAR ESTAs LINEAS CUANDO YA ESTE LISTA LA PROGRAMACION PARA NO BORRAR POR ERROR LOS DATOS
-    /*deleteFile(bufferOriginal,false); 
-    deleteFile(bufferCopia,false);
-    deleteFile(nameBBDDCopia,false);
-    deleteFile(nameBBDD,false);*/
-
-    //Ver si pase bien los argumentos
-    //Tick_Contador.attach(callback(Contar_Vueltas,(&NRPM,&Sensor)), 1.0); //Inicio una interrupcion cada 1 segundo para medir la velocidad del motor
-
+    conexionNtp();
+    initBlockDevice(bd); //Ver
+    MiDato.statusSd=montarFileSystem(&fs, &bd);
+    Tick_Contador.attach(&Contar_Vueltas,1.0); //--Interrupcion c/d 1 seg para medir la velocidad del motor--
 
     while(true){ //CAMBIAR a solo true el while asi arranca
         //--Variables para cada vuelta de bucle
@@ -116,47 +109,53 @@ int main()
         char bufferFecha[22]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
         
         //--Sincronizo la hora cada cierta cantidad de tiempo para eliminar el error de la hora del rtc y hago una copia de seguridad de la bbdd local de la sd--
-        if(cont2<20000000) cont2++; //Ver si dejar los 2000000 o poner mas
+        if(cont2<nroSinc) cont2++;
         else{
             cont2=0;
             socket.close();
             eth.disconnect();
-            configInitDate("ntp.ign.gob.ar",123,&eth); //Configuracion inicial de la fecha para el rtc
+            conexionNtp();
             protocolCopyFile(nameBBDD, nameBBDDCopia, false);
         }
         
-        //--Limpieza de arrays--
+        //--Limpieza de variables--
         memset(bufferFecha,0,sizeof(bufferFecha));
+        linea.clear();
+        MiDato.descarga=0;
+        MiDato.fecha={0};
+        MiDato.campoBueno=0;
+        MiDato.campoStandard=0;
+        MiDato.tempInterna=0;
 
         //-Arranque suave del motor-
-        /*while(ON_motor==true){
+        while(ON_motor==true){
             arrancarSuaveMotor(&out,&pw);   
             ON_motor=false;   
-        }*/
+        }
 
         //--Inicio el cliente TCP--
-        if(resp<0 && (cont1>9 || cont1<0)){ //podria implementar un contador que cada ciertos ciclos conecte 
+        if(resp<0 && (cont1>(nroTcp-1) || cont1<0)){
             resp=connectionClient(&socket,&eth,ipServer,portServer,true);
             cont1=0;
         }
-        else if(resp<0 && (cont1<10 || cont1<0)) cont1++;
+        else if(resp<0 && (cont1<nroTcp || cont1<0)) cont1++;
 
-        //realimentacionMotor(&out,&ef,1650,NRPM,&pw);   
-        //detectarPulsoPaleta();                        
-        //tomarMuestras(); 
-        //if(dataADC[3]>=10) descargaRc();                                  
+        realimentacionMotor(&out,&ef,1650,0,&pw); //De esta forma en lo llevo a una velocidad sin depender de NRPM, no es necesariamente  lo mejor porque no estaria siendo una realimentacion como tal pero funciona
+        detectarPulsoPaleta();                        
+        tomarMuestras(); 
+        if(MiDato.descarga>=10) descargaRc();                           
         
         //--Obtengo y asigno la fecha en la cual genere el dato--
         getDate(bufferFecha);
-        MiDato.fecha=bufferFecha; 
+        MiDato.fecha=bufferFecha;
 
         //--Acondiciono y Formateo el Dato para enviar
-        //acondicionamientoDatos();
+        acondicionamientoDatos();
         dataFormat(&MiDato, &linea);
         char bufferDato[linea.size()];
         memset(bufferDato,0,sizeof(bufferDato));            //Limpieza del buffer previametne creado
         strncat(bufferDato, linea.c_str(), linea.size());
-    
+        
         //--Envio de datos y manejo de la SD--
         resp=sendData(&socket,bufferDato,linea.size());  
         saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
@@ -176,21 +175,33 @@ int main()
             fflush(stdout);
         }
         else printf("Otro Error resp: %d\n",resp);
-
-        wait_us(1000000); //Espero sin dormir EN TEORIA
+        wait_us(500000); //Espero sin dormir EN TEORIA
     }
-
+    socket.close();
     eth.disconnect();
     desmontarFileSystem(&fs);
+    desinitBlockDevice(bd);
     return 0;
 }
 
+/**
+*   @brief metodo que implemente logica de reconexion a ntp para obtener la hora, mientras no se obtenga la hora no se va a salir de este metodo
+*   . El metodo cuenta con conexion a tres opciones de ntp en caso de que fallen dos de los ntp o uno
+*/
+void conexionNtp(){
+    bool flag1=false;
+    while(flag1==false){ //Conexion ntp con tres opciones en caso de que alguna no funcione
+        if(flag1==false)      flag1=(configInitDate("ntp.ign.gob.ar",123,&eth)   < 0) ? false : true; //NTP de Instituto Geográfico Nacional(IGN)
+        else if(flag1==false) flag1=(configInitDate("ntp.inti.gob.ar",123,&eth)  < 0) ? false : true; //NTP del Inti Argentina
+        else if(flag1==false) flag1=(configInitDate("time.windows.com",123,&eth) < 0) ? false : true; //NTP de Microsoft             
+    }
+}
 
 /**
 * @brief Metodo para detectar correctamente el pulso de la paleta emitido por el optoacoplador acoplado al motor dado que este no emite un pulso cuadrado sino que mas bien el pulso tiene froma de M o forma de murcilago
 * por lo cual primero se detecta el primer pico mayor aproximadamente y luego el pico menor en ese momento se sabe que esta pasando un pulso. Para mas informacion ver informe(introducir pagina del informe y que version del informe)
 */
-void detectarPulsoPaleta(){// REVISAR PUNTO CRITICO del programa
+void detectarPulsoPaleta(){ // REVISAR PUNTO CRITICO del programa
     paleta=signo2=0; //Pongo en cero a estas variables antes de comenzar cada ciclo nuevamente 
     //--Espero el paso  de un ciclo completo para lograr la sincronizacion-- ????
     while((inAdc_5.read())>0.4) wait_us(1000);
@@ -209,7 +220,7 @@ void tomarMuestras(){
     float aux_descarga = 0;
     for(int i=0;i<n_muestras;i++){ 
         aux_descarga = inAdc_4.read();    
-        if(aux_descarga> MiDato.descaga){ MiDato.descaga = aux_descarga;}  
+        if(aux_descarga> MiDato.descarga){ MiDato.descarga = aux_descarga;}  
         MiDato.campoStandard += inAdc_2.read();         
         MiDato.campoBueno += inAdc_3.read();          
         MiDato.tempInterna += inAdc_6.read()*330;    // Valor*100/65536  
@@ -250,7 +261,7 @@ void acondicionamientoDatos(){
     MiDato.campoStandard = MiDato.campoStandard*signo*3300/n_muestras;
     MiDato.campoBueno = MiDato.campoBueno*signo*3300/n_muestras;
     MiDato.tempInterna = MiDato.tempInterna/n_muestras;
-    MiDato.descaga = MiDato.descaga*3300;                //antes 1000
+    MiDato.descarga = MiDato.descarga*3300;                //antes 1000
     
     //--Estado de la bateria--
     int valor1 = inAdc_8.read()*3300;        // referencia 1 de la fuente;      
@@ -259,8 +270,13 @@ void acondicionamientoDatos(){
     /*k=8.02 proporción que de la el valor de voltaje
       ejemplo (ad1-ad2)*K=(2.96-1.47)*8.04*/
     MiDato.voltBat = (valor2-valor1)*8.207; //Guardo valor del voltage de bateria
-    MiDato.nrpm = NRPM;                     // Guardo la velocidad del motor en RPM  
-    MiDato.porcentajeVelocidad = pw*100;    // Porcentaje velocidad motor
+    MiDato.nrpm = NRPM;                     // Guardo la velocidad del motor en RPM
+
+    //--En caso de que el adc y/o las variables se vuevan locos dando valores muy grandes en los campos de MiDato, a los mismos se le van a asignar un valor grande negativo para indicar que algo anda mal
+    MiDato.campoStandard = MiDato.campoStandard > 99000 || MiDato.campoStandard < -99000? -90000:MiDato.campoStandard ;
+    MiDato.campoBueno = MiDato.campoBueno > 99000 || MiDato.campoBueno < -99000? -90000:MiDato.campoBueno ;
+    MiDato.tempInterna = MiDato.tempInterna > 999 || MiDato.tempInterna < -999 ?  -999:  MiDato.tempInterna;
+    MiDato.descarga = MiDato.descarga  > 99000 || MiDato.descarga  < -99000 ? -90000: MiDato.descarga;                //antes 1000     
 }
 
 /**
@@ -273,3 +289,24 @@ void descargaRc(){
     led = 1; 
     pinDescarga = 0;
 }
+
+/**
+*   @brief Metodo que cuenta las vueltas del motor durante un segundo mediante una interrupcion de entrada
+*   @param *Contador: Puntero a la variable contador que almacena la cantidad de vueltas en un segundo 
+*/ 
+void Int_Contar(int *Contador){
+    *Contador = (*Contador < 1000) ? *Contador+1 : 0;
+}  
+
+/**
+*   @brief Metodo para sacar la velocidad del motor en rpm por segundo
+*/
+void Contar_Vueltas (){
+    static int Contador=0;
+    NRPM=Contador*60*(50.7/452); // 50.7Hz valor obtenido de un tacometro externo al motor
+                                 // 452Hz valor obtenido  de tacometro del motor
+                                 // Se obtiene un factor de conversion de frecuencia
+    Contador=0;
+    Sensor.rise(callback(Int_Contar,&Contador));    // Cuenta cuantos pulso entraron en 1 segundo mediante una interrupcion de 1 segundo con una resolucion de 1 ms
+}
+

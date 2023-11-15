@@ -1,4 +1,5 @@
 #include "Manejo_Tiempo.h"
+#include <cstdio>
 
 
 /**
@@ -7,8 +8,10 @@
 *   @param ntpServidor: const char con el nombre al servidor ntp
 *   @param portServer: puerto del servidor, generalmente en los caso de configuracion de tiempo es el 123
 *   @param eth: Puntero a una variable de tipo EthernetInterface para la configuracion del eth
+*
+*   @return Retorna un valor menor a 0 si ocurrio algun error, sino retorna un cero
 */
-void configInitDate(const char *ntpServidor,int portServer,EthernetInterface *eth){
+int configInitDate(const char *ntpServidor,int portServer,EthernetInterface *eth){
     //--Variables--
     const time_t constCorrecion = (time_t)10800; //Correcion en ms para la fecha
     eth->connect();
@@ -17,6 +20,8 @@ void configInitDate(const char *ntpServidor,int portServer,EthernetInterface *et
     time_t timestamp = ntp.get_timestamp() - constCorrecion;
     set_time(timestamp);
     eth->disconnect();
+    timestamp=timestamp > 0 ? 0:-1; //0 si salio todo ok y -1 en caso de error
+    return timestamp;
 }
 
 /**
