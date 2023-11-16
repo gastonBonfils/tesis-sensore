@@ -11,5 +11,6 @@ int desmontarFileSystem(LittleFileSystem *);
 int initBlockDevice(BlockDevice *);
 int desinitBlockDevice(BlockDevice *);
 int erase(BlockDevice *);
+bool statusSD(BlockDevice *);
 
 #endif

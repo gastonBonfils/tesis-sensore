@@ -119,3 +119,23 @@ int erase(BlockDevice *bd) {
     return err;
 }
 
+/**
+*   @brief Metodo que comprueba si una sd podria o no estar conectada
+*
+*   @param bd: Puntero al BlockDevice utilizado
+*
+*   @return Booleano que si se detecto sd es un true(1) y sino un false(0)
+*/
+bool statusSD(BlockDevice *bd){
+    bool flag=false;
+    int count=0;
+    char buffer[bd->get_program_size()];
+    memset(buffer, 0, sizeof(buffer));
+    if(bd->size()==0) return false; //De esta manera si de entrada es cero no pasa por el for de 1000 vueltas
+    for(int i=0;i<1000;i++){
+        if(bd->read(buffer, i*10000, sizeof(buffer))>=0) count++; //i*10000: entre cada bloque que compruebo hay 10000 bloques de distancia
+        memset(buffer, 0, sizeof(buffer));
+    }
+    flag = count>1 ? true:false; //Con esto ya se que si hay una sd o por lo menos una alta probabilidad de que si hay una sd conectada
+    return flag;
+}

@@ -4,6 +4,8 @@
 *   Se utiliza la version 5.15 de mbed OS
 *   Seleccionar en target la placa sino no funciona el compilador
 */
+#include "Manejo_Filesystem.h"
+#include "SDBlockDevice.h"
 #include "mbed.h"
 #include "main.h"
 #include "Mis_Librerias/mis_librerias.h"
@@ -149,22 +151,23 @@ int main()
         getDate(bufferFecha);
         MiDato.fecha=bufferFecha;
 
-        //--Acondiciono y Formateo el Dato para enviar
+        //--Acondiciono y Formateo el Dato para enviar--
         acondicionamientoDatos();
+        MiDato.statusSd=statusSD(bd);
         dataFormat(&MiDato, &linea);
         char bufferDato[linea.size()];
-        memset(bufferDato,0,sizeof(bufferDato));            //Limpieza del buffer previametne creado
+        memset(bufferDato,0,sizeof(bufferDato));  //Limpieza del buffer previametne creado
         strncat(bufferDato, linea.c_str(), linea.size());
         
         //--Envio de datos y manejo de la SD--
         resp=sendData(&socket,bufferDato,linea.size());  
-        saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
+        if(MiDato.statusSd==1) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
 
         //--Caso 1: Corte de internet--
-        if(resp<0) saveDataMemorySd(bufferOriginal,bufferDato,false); 
+        if(resp<0 && MiDato.statusSd==1) saveDataMemorySd(bufferOriginal,bufferDato,false); 
             
         //--Caso 2: Vuelve el internet y tengo datos en la sd--
-        else if (resp>=0){    
+        else if (resp>=0 && MiDato.statusSd==1){    
             linea.clear();
             extractDataMemorySd(bufferOriginal,&linea,false);
             if(linea.size()>10){ //Si tengo un dato para enviar
@@ -175,6 +178,7 @@ int main()
             fflush(stdout);
         }
         else printf("Otro Error resp: %d\n",resp);
+        fflush(stdout);
         wait_us(500000); //Espero sin dormir EN TEORIA
     }
     socket.close();
