@@ -59,20 +59,27 @@ def startServer(args:dict):
     conn, address = s.accept()  
     print("Conexión desde: " + str(address))
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 6feeea1 (Actualizado tcpServer.py con los cambios recientes en main)
     aceptar_datos = 0
     parar_datos = 1
     it = 1
     
+<<<<<<< HEAD
 =======
 
     it = 0
 
 >>>>>>> bf6cb4c (Agregada estructura de directorios para Logging)
+=======
+>>>>>>> 6feeea1 (Actualizado tcpServer.py con los cambios recientes en main)
     while True:
         try:
             aux = conn.recv(8*sys.getsizeof(float()))
             try:
                 data = struct.unpack('8f',aux)
+<<<<<<< HEAD
 <<<<<<< HEAD
             except Exception as e:
                 print(str(e))
@@ -80,6 +87,10 @@ def startServer(args:dict):
             except Exception as s:
                 print(str(s))
 >>>>>>> a2d7faa (Arreglados algunos bugs)
+=======
+            except Exception as e:
+                print(str(e))
+>>>>>>> 6feeea1 (Actualizado tcpServer.py con los cambios recientes en main)
                 time.sleep(1)
                 continue
                         
@@ -94,6 +105,7 @@ def startServer(args:dict):
                     conn.send(aux)
                 else:
 <<<<<<< HEAD
+<<<<<<< HEAD
                     print("Restan", n_muestras-it, "muestras:", data)
                     logger.writelines(datetime.datetime.today().isoformat()+'| Calibración: '+str(data)+'\n')
                     aux = struct.pack("=i",aceptar_datos)
@@ -105,7 +117,12 @@ def startServer(args:dict):
                 conn.send(aux)
 =======
                     print("Restan", it, "muestras:", data)
+=======
+                    print("Restan", n_muestras-it, "muestras:", data)
+>>>>>>> 6feeea1 (Actualizado tcpServer.py con los cambios recientes en main)
                     logger.writelines(datetime.datetime.today().isoformat()+'| Calibración: '+str(data)+'\n')
+                    aux = struct.pack("=i",aceptar_datos)
+                    conn.send(aux)
             else:
                 print("Recibido:",data)
 <<<<<<< HEAD
@@ -113,7 +130,12 @@ def startServer(args:dict):
 >>>>>>> bf6cb4c (Agregada estructura de directorios para Logging)
 =======
                 logger.writelines(datetime.datetime.today().isoformat()+'| Normal: '+str(data)+'\n')
+<<<<<<< HEAD
 >>>>>>> a2d7faa (Arreglados algunos bugs)
+=======
+                aux = struct.pack("=i",aceptar_datos)
+                conn.send(aux)
+>>>>>>> 6feeea1 (Actualizado tcpServer.py con los cambios recientes en main)
 
             it = it +1
         except Exception as e:
