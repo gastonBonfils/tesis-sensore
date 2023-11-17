@@ -1,0 +1,73 @@
+/*
+*Notas:
+*   Inclir Datos del programa luego segun estandar de doxygen
+*   Se utiliza la version 5.15 de mbed OS
+*   Seleccionar en target la placa sino no funciona el compilador
+*/
+#include "BlockDevice.h"
+#include "FATFileSystem.h"
+#include "FileSystem.h"
+#include "Manejo_Datos_Sd.h"
+#include "mbed.h"
+#include "main.h"
+#include "Mis_Librerias/mis_librerias.h"
+#include <cstdio>
+#include <string>
+
+
+
+using namespace std;
+//--Memoria SD--
+BlockDevice *bd = BlockDevice::get_default_instance();
+//LittleFileSystem fs("fs");
+FATFileSystem fs("fs");
+
+int montarFileSystem1(FileSystem *fs,BlockDevice **bd);
+int desmontarFileSystem1(FileSystem  *fs);
+int main()
+{
+    const char *bufferOriginal="fs/bufferDatosPrueba.txt";
+    string dato;
+    int p;
+
+    initBlockDevice(bd); //Ver
+    montarFileSystem1(&fs, &bd);
+    deleteFile(bufferOriginal, false);
+    for(int i=0;i<150;i++){
+
+        saveDataMemorySd(bufferOriginal, "Mi Dato 12345", false);
+        //extractDataMemorySd(bufferOriginal,&dato, false);
+        /*printf("Dato: %s\n",dato.c_str());
+        dato.clear();*/
+        wait_us(50000);
+    }
+    desmontarFileSystem1(&fs);
+    desinitBlockDevice(bd);
+    return 0;
+}
+
+
+int montarFileSystem1(FileSystem *fs,BlockDevice **bd){
+    printf("\nMontando el filesystem...");
+    fflush(stdout);
+    int err = fs->mount(*bd);
+    printf("%s\n", (err ? "Fail :(" : "OK"));
+    if (err || FORCE_REFORMAT) { //Reformatear si no podemos montar el sistema de archivos o si esta en verdadero la macro FORCE_REFORMAT
+        printf("Formateando... ");
+        fflush(stdout);
+        err = fs->reformat(*bd);
+        printf("%s\n", (err ? "Fail :(" : "OK"));
+        //if (err) error("error: %s (%d)\n", strerror(-err), err); //este error me termina el programa
+    }
+    err= err<0? 0:1; //Tratamiento basico de error si err es menor a cero se pone en cero e indica que hubo un error caso contrario vale 1 y esta todo ok
+    return err;
+}
+
+int desmontarFileSystem1(FileSystem  *fs){
+    printf("Desmontando... ");
+    fflush(stdout);
+    int err = fs->unmount();
+    printf("%s\n", (err < 0 ? "Fail :(" : "OK"));
+    err= err<0? 0:1; //Tratamiento basico de error si err es menor a cero se pone en cero e indica que hubo un error caso contrario vale 1 y esta todo ok
+    return err;
+}

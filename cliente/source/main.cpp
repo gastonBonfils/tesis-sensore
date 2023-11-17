@@ -70,7 +70,8 @@ InterruptIn Sensor(PTC2);       //! Interrupcion externa
 
 //--Memoria SD--
 BlockDevice *bd = BlockDevice::get_default_instance();
-LittleFileSystem fs("fs");
+FATFileSystem fs("fs");
+
 
 //****Funciones Predeclaradas****
 //*******************************

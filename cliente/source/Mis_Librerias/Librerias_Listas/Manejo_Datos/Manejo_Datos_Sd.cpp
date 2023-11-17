@@ -72,14 +72,6 @@ void extractDataMemorySd(const char *nombreArchivoOriginal,string *linea,bool mo
     *linea=bufferDato; //Reasigno el dato extraido para que pueda ser usadao en el main por el puntero
 }
 
-void addZeros(int tamMax,string *tmp){
-    int nroCeros=tmp->size()-tamMax,cont=0;
-    while(cont<nroCeros){
-        cont++;
-
-    }
-}
-
 /**
 *   @brief Metodo disponible solo dentro de esta biblioteca. Basicamente esta funcion convierte un
 *          dato float a string con el nro de decimales desados y lo agrega a una variable string que se pasa por argumento de entrada

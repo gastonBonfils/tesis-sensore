@@ -1,5 +1,6 @@
 
 #include "Manejo_Filesystem.h"
+#include <cstdio>
 
 /**
 *   @brief Metodo para borrar todo el contenido de la sd(en teoria)
@@ -41,18 +42,18 @@
 *
 *   @return Retorna un 1 si esta todo bien caso contrario retorna un 0
 */
-int montarFileSystem(LittleFileSystem *fs,BlockDevice **bd){
-    printf("Montando el filesystem...");
+int montarFileSystem(FileSystem *fs,BlockDevice **bd){
+    printf("\nMontando el filesystem...");
     fflush(stdout);
     int err = fs->mount(*bd);
     printf("%s\n", (err ? "Fail :(" : "OK"));
-    /*if (err || FORCE_REFORMAT) { //Reformatear si no podemos montar el sistema de archivos o si esta en verdadero la macro FORCE_REFORMAT
+    if (err || FORCE_REFORMAT) { //Reformatear si no podemos montar el sistema de archivos o si esta en verdadero la macro FORCE_REFORMAT
         printf("Formateando... ");
         fflush(stdout);
         err = fs->reformat(*bd);
         printf("%s\n", (err ? "Fail :(" : "OK"));
         //if (err) error("error: %s (%d)\n", strerror(-err), err); //este error me termina el programa
-    }*/
+    }
     err= err<0? 0:1; //Tratamiento basico de error si err es menor a cero se pone en cero e indica que hubo un error caso contrario vale 1 y esta todo ok
     return err;
 }
@@ -64,7 +65,7 @@ int montarFileSystem(LittleFileSystem *fs,BlockDevice **bd){
 *
 *   @return Retorna un 1 si esta todo bien caso contrario retorna un 0
 */
-int desmontarFileSystem(LittleFileSystem *fs){
+int desmontarFileSystem(FileSystem *fs){
     printf("Desmontando... ");
     fflush(stdout);
     int err = fs->unmount();
@@ -80,7 +81,7 @@ int desmontarFileSystem(LittleFileSystem *fs){
 *   @param **bd:puntero a objeto BlockDevice
 */
 int initBlockDevice(BlockDevice *bd) {
-    printf("Initializing the block device... ");
+    printf("\nInitializing the block device... ");
     fflush(stdout);
     int err = bd->init();
     printf("%s\n", (err ? "Fail :(" : "OK"));
@@ -96,7 +97,7 @@ int initBlockDevice(BlockDevice *bd) {
 */
 int desinitBlockDevice(BlockDevice *bd) {
     int err;
-    printf("Deinitializing the block device... ");
+    printf("\nDeinitializing the block device... ");
     fflush(stdout);
     err = bd->deinit();
     printf("%s\n", (err ? "Fail :(" : "OK"));
