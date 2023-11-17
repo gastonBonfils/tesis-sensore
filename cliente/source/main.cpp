@@ -4,9 +4,8 @@
 *   Se utiliza la version 5.15 de mbed OS
 *   Seleccionar en target la placa sino no funciona el compilador
 */
-#include "Manejo_Filesystem.h"
-#include "SDBlockDevice.h"
 #include "mbed.h"
+#include "FATFileSystem.h"
 #include "main.h"
 #include "Mis_Librerias/mis_librerias.h"
 
