@@ -4,16 +4,29 @@ import socket
 import struct
 import sys
 import os
+import time
 import datetime
 import argparse
+
+def getLogger():
+    now = datetime.datetime.now()
+    year = now.strftime("%Y")
+    month = now.strftime("%m")
+    day = now.strftime("%d")
+
+    log_dir = os.path.join('Logs',year, month, day)
+    os.makedirs(log_dir, exist_ok=True)
+
+    log_file_path = os.path.join(log_dir, "logServer.log")
+
+    return open(log_file_path, "a")
 
 def startServer(args:dict):
     print("\n\n########### Servidor TCP iniciado ############\n\n")
     # Inicializamos el logging
-    log_name = 'logServer.log'
-    logger = open(os.getcwd() +'/'+ log_name,'a')
+    logger = getLogger()
     logger.writelines('*'*44+'\n')
-    logger.writelines(datetime.datetime.today().isoformat()+': Logger iniciado\n')
+    logger.writelines(datetime.datetime.today().isoformat()+'| Logger iniciado\n')
     logger.writelines('*'*44+'\n')
     
     n_muestras = 0
@@ -21,10 +34,12 @@ def startServer(args:dict):
 
     if(args['c']) is not None:
         print('Modo calibración con número de muestras:', args['c'],'\n')
+        logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo calibración con '+args['c']+' muestras\n')
         n_muestras = int(args['c'])
         modo = 1
     else:
         print('Modo normal\n')
+        logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo normal\n')
     
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     host = socket.gethostname()
@@ -35,35 +50,47 @@ def startServer(args:dict):
     s.listen(1)
     conn, address = s.accept()  
     print("Conexión desde: " + str(address))
-
-    it = 0
+    aceptar_datos = 0
+    parar_datos = 1
+    it = 1
+    
     while True:
         try:
             aux = conn.recv(8*sys.getsizeof(float()))
             try:
                 data = struct.unpack('8f',aux)
-            except Exception as s:
-                print(str(s))
-                os.wait_ms(1000)
+            except Exception as e:
+                print(str(e))
+                time.sleep(1)
                 continue
-
-            
-            # if aux < 0:
-            #     print("La llamada a receive devolvió:",aux)
-            #     continue 
                         
             if modo:
                 if it==n_muestras:           
+                    aux = struct.pack("=i",parar_datos)
+                    conn.send(aux)
+                    logger.writelines(datetime.datetime.today().isoformat()+'| Calibración pausada!\n')
                     input("Apriete una tecla para continuar")
                     it = 0
+                    aux = struct.pack("=i",aceptar_datos)
+                    conn.send(aux)
                 else:
-                    print("Modo calibración, restan", it, "muestras:", data)
+                    print("Restan", n_muestras-it, "muestras:", data)
+                    logger.writelines(datetime.datetime.today().isoformat()+'| Calibración: '+str(data)+'\n')
+                    aux = struct.pack("=i",aceptar_datos)
+                    conn.send(aux)
+            else:
+                print("Recibido:",data)
+                logger.writelines(datetime.datetime.today().isoformat()+'| Normal: '+str(data)+'\n')
+                aux = struct.pack("=i",aceptar_datos)
+                conn.send(aux)
 
             it = it +1
         except Exception as e:
             print(str(e))
+            logger.writelines(datetime.datetime.today().isoformat()+'| Excepcion: '+str(e)+'\n')
             conn.close()  # close the connection
             s.close()
+            logger.close()
             break
 
 def main():

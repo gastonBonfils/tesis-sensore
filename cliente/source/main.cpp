@@ -52,8 +52,8 @@ const char netMask[] = "255.255.255.0"; // NetMask del cliente
 const char gateway[] = "10.0.1.1";      // Gateway del cliente
 //Servidor
 TCPSocket socket;
-//const char ipServer[] = "200.16.17.162"; //Ip del Servidor
-const char ipServer[] = "10.0.1.56"; //Ip del Servidor
+const char ipServer[] = "200.16.17.162"; //Ip del Servidor
+//const char ipServer[] = "10.0.1.56"; //Ip del Servidor
 const int portServer = 45000;            //Puerto del Servidor, usar 58001 para molino viejo
 
 //--ADC--
@@ -88,6 +88,7 @@ void acondicionamientoDatos();
 void descargaRc();
 int conexionCliente();
 int sendData(TCPSocket* );
+int recvData(TCPSocket* );
 int connectToServer(TCPSocket*, EthernetInterface*);
 void Contar_Vueltas();
 void Int_Contar();
@@ -97,6 +98,7 @@ void arrancarSuaveMotor();
 int main()
 {
     int resp;
+    int handshake = 0;
     bool flag_aux=false;    
  
     while (true) {
@@ -118,13 +120,23 @@ int main()
             else if (bandera==-2)exit(1); //Si no conecta el socket
         }
 
-        realimentacionMotor();      // Relimentación para control de motor   
-        detectarPulsoPaleta();      // Algoritmo de cambio de signo
-        tomarMuestras();            // Tomo muestras  
-        acondicionamientoDatos();   // Acondiciono datos de las muestras tomadas
-        descargaRc();               // Descarga del circuito RC  
-        resp=sendData(&socket);     // Envio de Datos
+        realimentacionMotor();          // Relimentación para control de motor   
+        detectarPulsoPaleta();          // Algoritmo de cambio de signo
+        tomarMuestras();                // Tomo muestras  
+        acondicionamientoDatos();       // Acondiciono datos de las muestras tomadas
+        descargaRc();                   // Descarga del circuito RC  
+        resp=sendData(&socket);         // Envio de Datos
         wait_ms(500);
+        
+        do{
+            resp = recvData(&socket);
+            wait_ms(500);
+        }while(resp!=0);     // Espero el handshake
+        
+        
+        
+            
+            
     }
 
     eth.disconnect();
@@ -135,7 +147,7 @@ int main()
 */
 int conexionCliente(){
     //--Configuracion y Configuracion del cliente(molino) mediante EthernetInterface --
-    printf("######### Cliente TCP iniciado ##########\n\r");
+    printf("\n######### Cliente TCP iniciado ##########\n\r");
     //La linea de abajo es en caso de que haya que configurar el eth manualmente
     //if( NSAPI_ERROR_OK != net.set_network(staticIp,netMask,gateway)){ printf("Static IP setting Error\n");}    
     if(0 != eth.connect()){
@@ -148,7 +160,7 @@ int conexionCliente(){
     //--Conexion con servidor mediante TCP--
     if(connectToServer(&socket, &eth)!=NSAPI_ERROR_OK)
     {   
-        printf("Error al conectarse al servidor!");
+        printf("Error al conectarse al servidor!\n");
         return -2;
     }
     return 0;
@@ -325,6 +337,25 @@ int sendData(TCPSocket* socket)
     printf("Datos: ");
     for(int i=0;i<8;i++) printf("%f - ",dataADC[i]);
     printf("\n");
+
+    return resp;
+}
+
+/*
+*   Metodo que recibe datos atravez de la red
+*   Parametros:
+*       TCPSocket*: Puntero a un socket tipo TCP
+*   Devuelve:
+*       resp: respuesta del objeto TCPSocket
+*/
+int recvData(TCPSocket* socket)
+{
+    int resp;
+    int err;
+    err = socket->recv(&resp, sizeof(int));
+
+    if (err<0)
+        printf("Error al recibir handshake del servidor!\n");
 
     return resp;
 }
