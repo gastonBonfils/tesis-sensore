@@ -14,13 +14,15 @@
 int configInitDate(const char *ntpServidor,int portServer,EthernetInterface *eth){
     //--Variables--
     const time_t constCorrecion = (time_t)10800; //Correcion en ms para la fecha
-    eth->connect();
-    NTPClient ntp(eth);
-    ntp.set_server(ntpServidor,123);
-    time_t timestamp = ntp.get_timestamp() - constCorrecion;
-    set_time(timestamp);
+    time_t timestamp;
+    if(0 == eth->connect()){
+        NTPClient ntp(eth);
+        ntp.set_server(ntpServidor,123);
+        timestamp = ntp.get_timestamp() - constCorrecion;
+        set_time(timestamp);
+        timestamp=timestamp > 0 ? true:false; //0 si salio todo ok y -1 en caso de error
+    }else timestamp=false; //para mas redundancia por las dudas
     eth->disconnect();
-    timestamp=timestamp > 0 ? 0:-1; //0 si salio todo ok y -1 en caso de error
     return timestamp;
 }
 

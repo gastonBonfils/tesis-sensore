@@ -8,6 +8,7 @@
 #include "FATFileSystem.h"
 #include "main.h"
 #include "Mis_Librerias/mis_librerias.h"
+#include <cstdio>
 
 using namespace std;
 
@@ -149,6 +150,7 @@ int main()
         
         //--Obtengo y asigno la fecha en la cual genere el dato--
         getDate(bufferFecha);
+        printf("fecha: %s\n",bufferFecha);
         MiDato.fecha=bufferFecha;
 
         //--Acondiciono y Formateo el Dato para enviar--
@@ -194,10 +196,12 @@ int main()
 */
 void conexionNtp(){
     bool flag1=false;
+    printf("flag1: %d\n",flag1);
+    
     while(flag1==false){ //Conexion ntp con tres opciones en caso de que alguna no funcione
-        if(flag1==false)      flag1=(configInitDate("ntp.ign.gob.ar",123,&eth)   < 0) ? false : true; //NTP de Instituto Geográfico Nacional(IGN)
-        else if(flag1==false) flag1=(configInitDate("ntp.inti.gob.ar",123,&eth)  < 0) ? false : true; //NTP del Inti Argentina
-        else if(flag1==false) flag1=(configInitDate("time.windows.com",123,&eth) < 0) ? false : true; //NTP de Microsoft             
+        if(flag1==false)      flag1=(configInitDate("ntp.ign.gob.ar",123,&eth)   == false) ? false : true; //NTP de Instituto Geográfico Nacional(IGN)
+        else if(flag1==false) flag1=(configInitDate("ntp.inti.gob.ar",123,&eth)  == false) ? false : true; //NTP del Inti Argentina
+        else if(flag1==false) flag1=(configInitDate("time.windows.com",123,&eth) == false) ? false : true; //NTP de Microsoft             
     }
 }
 
