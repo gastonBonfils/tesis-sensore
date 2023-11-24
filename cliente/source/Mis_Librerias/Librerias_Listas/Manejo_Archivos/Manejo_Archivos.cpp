@@ -103,7 +103,7 @@ void protocolCopyFile(const char *nombreArchivoOriginal,const char *nombreArchiv
     fstream  fich1,fich3;
 
     fich1=openFile(nombreArchivoOriginal,mostrarMsj);
-    fich3=openFile("fs/protocolCopyTmp2.txt",mostrarMsj);
+    fich3=openFile("fat/protocolCopyTmp2.txt",mostrarMsj);
     copyFile(&fich1,&fich3);
 
     //Cierro ficheros por seguridad
@@ -112,7 +112,7 @@ void protocolCopyFile(const char *nombreArchivoOriginal,const char *nombreArchiv
 
     //--Elimino la copia y renombro al archivo temporal con el nombre de la copia
     deleteFile(nombreArchivoCopia,mostrarMsj);
-    rename("fs/protocolCopyTmp2.txt",nombreArchivoCopia);
+    rename("fat/protocolCopyTmp2.txt",nombreArchivoCopia);
     
     fflush(stdout);
 }

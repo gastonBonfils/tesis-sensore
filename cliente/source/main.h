@@ -1,11 +1,12 @@
 #ifndef MAIN_H
 #define MAIN_H
 
-//--Constastes Dispositivo--
+//--Constantes para Dispositivo--
 #define IdDispositivo "01"
 #define NroSeriePlaca "0123456789"
+#define voltApagado 12.30           //! Valor de voltaje para el la cual la placa debera "apagarse" si el voltaje cae por debajo de este valor
 
-//--Constantes Pines ADC--(Todavia no implementados)
+//Constantes Pines ADC(Todavia no implementados)
 /*#define Signo                   A0
 #define Campo_standard          A1
 #define Campo_tiempo_bueno      A2
@@ -15,8 +16,6 @@
 #define Ref_ad1_div_resistivo   PTC8
 #define Ref_ad2_div_resistivo   PTC1
 #define Pote_Variacion_Vel      PTC9    //No se esta usando actualmente*/
-
-//--Constantes Pines Entradas/Salidas--
 
 //--Struct del Dato a Enviar--
 struct Dato{

@@ -1,5 +1,4 @@
 #include "Cliente_TCP.h"
-#include <cstdio>
 
 /**
 *   @brief Metodo que implementa conexion por socket hasta n veces(n veces se modifica directamente en este metodo, detalle a corregir)
@@ -84,3 +83,10 @@ int sendData(TCPSocket *socket,char *data,int tamData){ //Ver como pasar la dire
     resp = socket->send(data, tamData);
     return resp;
 }
+
+/*int sendData(TCPSocket *socket,Dato data,int tamData){ //Ver como pasar la direccion de memoria y no una copia
+    int resp;
+    char *p = reinterpret_cast<char *>(&data);
+    resp = socket->send(p, tamData);
+    return resp;
+}*/

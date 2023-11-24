@@ -4,6 +4,10 @@
 *   Se utiliza la version 5.15 de mbed OS
 *   Seleccionar en target la placa sino no funciona el compilador
 */
+#include "LittleFileSystem.h"
+#include "MBRBlockDevice.h"
+#include "Manejo_Archivos.h"
+#include "Manejo_Filesystem.h"
 #include "mbed.h"
 #include "FATFileSystem.h"
 #include "main.h"
@@ -41,7 +45,8 @@ const char netMask[] = "255.255.255.0"; //! NetMask del cliente
 const char gateway[] = "10.0.1.1";      //! Gateway del cliente
 //Servidor
 TCPSocket socket;
-const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
+//const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
+const char ipServer[] = "172.18.4.143";  //! Ip de prueba de mi pc
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
 //--ADC--
@@ -70,7 +75,9 @@ InterruptIn Sensor(PTC2);       //! Interrupcion externa
 
 //--Memoria SD--
 BlockDevice *bd = BlockDevice::get_default_instance();
-FATFileSystem fs("fs");
+//Sistema de archivos
+LittleFileSystem fs1("lfs");
+FATFileSystem fs2("fat");
 
 
 //****Funciones Predeclaradas****
@@ -94,19 +101,30 @@ InterruptIn irq(BUTTON1);
 int main()
 {
     //--Variables--
-    int resp  = -4, // Variable para almacenar la respuesta del socket en caso de conexion exitosa o erronea, ES IMPORTANTE QUE INICIALMENTE SEA IGUAL A -4   
-        cont1 = -1, // Contador para que el fragmento decodigo que intenta reconectar al servidor sepa en que nro de vuelta esta, IMPORTANTE QUE INICIALMENTE SEA MENOR A CERO
-        cont2 =  0; // Contador para 
-    const int nroTcp=10,                    //Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
-              nroSinc=2592000;    // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd
-    const char *bufferOriginal="fs/bufferDatos.txt",*nameBBDD="fs/bbdd.txt",*nameBBDDCopia="fs/bbddCopia.txt"; 
+    int resp  = -4,                  // Variable para almacenar la respuesta del socket en caso de conexion exitosa o erronea, ES IMPORTANTE QUE INICIALMENTE SEA IGUAL A -4   
+        cont1 = -1,                  // Contador para que el fragmento decodigo que intenta reconectar al servidor sepa en que nro de vuelta esta, IMPORTANTE QUE INICIALMENTE SEA MENOR A CERO
+        cont2 =  0;                  // Contador para la sincronizacion del reloj y respaldo de bbdd cada cierto tiempo
+    //unsigned long storageMin =  0;   // Variable para calcular la minima cantidad de espacio que le voy a asignar a una particion en la sd
+    const int nroTcp  = 10,          // Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
+              nroSinc = 2592000;          // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd  2592000
+    const char *bufferOriginal="lfs/bufferDatos.txt",*nameBBDD="fat/bbdd.txt",*nameBBDDCopia="fat/bbddCopia.txt";  
+    MBRBlockDevice part1(bd,1),part2(bd,2); // Particiones
     
-    conexionNtp();
-    initBlockDevice(bd); //Ver
-    MiDato.statusSd=montarFileSystem(&fs, &bd);
-    Tick_Contador.attach(&Contar_Vueltas,1.0); //--Interrupcion c/d 1 seg para medir la velocidad del motor--
+    wait_us(1000000); //Espero un poco antes de seguir simplemente por si algo tiene que iniciar como la SD etc
+    conexionNtp(); //Configuro fecha y hora
 
-    while(true){ //CAMBIAR a solo true el while asi arranca
+    //--Inicio bloques de particiones y monto los filesystem--
+    /*Nota: La memoria Sd ya debe estar preconfigurada con sus particiones, yo solamente monto esas particiones existentes
+            Para hacer la preconfiguracion deje un programa llamado "particionar_correctamente.cpp" dentro de la 
+            misma carpeta source, conectar la sd a la placa y flashear ese programa en la placa, correrlo y listo la sd ya esta configurada*/
+    initBlockDevice(&part1);
+    initBlockDevice(&part2);
+    MiDato.statusSd=montarFileSystem(&fs1, &part1);
+    montarFileSystem(&fs2, &part2);
+
+    Tick_Contador.attach(&Contar_Vueltas,1.0); //--Interrupcion c/d 1 seg para medir la velocidad del motor--
+    MiDato.voltBat=12.9; //Hago esto para que entre por primera vez al while
+    while(MiDato.voltBat>voltApagado){ //CAMBIAR a solo true el while asi arranca
         //--Variables para cada vuelta de bucle
         string linea;
         char bufferFecha[22]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
@@ -150,7 +168,6 @@ int main()
         
         //--Obtengo y asigno la fecha en la cual genere el dato--
         getDate(bufferFecha);
-        printf("fecha: %s\n",bufferFecha);
         MiDato.fecha=bufferFecha;
 
         //--Acondiciono y Formateo el Dato para enviar--
@@ -160,9 +177,11 @@ int main()
         char bufferDato[linea.size()];
         memset(bufferDato,0,sizeof(bufferDato));  //Limpieza del buffer previametne creado
         strncat(bufferDato, linea.c_str(), linea.size());
-        
+
         //--Envio de datos y manejo de la SD--
         resp=sendData(&socket,bufferDato,linea.size());  
+        //resp=sendData(&socket,MiDato,sizeof(MiDato)); //Para la v3.0 esto va a reemplazar la linea de arriba  
+
         if(MiDato.statusSd==1) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
 
         //--Caso 1: Corte de internet--
@@ -173,7 +192,7 @@ int main()
             linea.clear();
             extractDataMemorySd(bufferOriginal,&linea,false);
             if(linea.size()>10){ //Si tengo un dato para enviar
-                memset(bufferDato, 0, linea.size());
+                memset(bufferDato, 0, sizeof(bufferDato));
                 strncat(bufferDato, linea.c_str(), linea.size());
                 sendData(&socket,bufferDato,linea.size());  //mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
             } 
@@ -181,12 +200,19 @@ int main()
         }
         else printf("Otro Error resp: %d\n",resp);
         fflush(stdout);
-        wait_us(500000); //Espero sin dormir EN TEORIA
+        wait_us(1000000); //Espero sin dormir EN TEORIA
     }
     socket.close();
     eth.disconnect();
-    desmontarFileSystem(&fs);
-    desinitBlockDevice(bd);
+
+    //--Desmonto las particiones--
+    desmontarFileSystem(&fs1);
+    desmontarFileSystem(&fs2);
+    desinitBlockDevice(&part1);
+    desinitBlockDevice(&part2);
+
+    out.write(0); //Apago motor
+    printf("Apagando...\n");
     return 0;
 }
 
@@ -196,8 +222,6 @@ int main()
 */
 void conexionNtp(){
     bool flag1=false;
-    printf("flag1: %d\n",flag1);
-    
     while(flag1==false){ //Conexion ntp con tres opciones en caso de que alguna no funcione
         if(flag1==false)      flag1=(configInitDate("ntp.ign.gob.ar",123,&eth)   == false) ? false : true; //NTP de Instituto Geográfico Nacional(IGN)
         else if(flag1==false) flag1=(configInitDate("ntp.inti.gob.ar",123,&eth)  == false) ? false : true; //NTP del Inti Argentina
@@ -274,17 +298,17 @@ void acondicionamientoDatos(){
     //--Estado de la bateria--
     int valor1 = inAdc_8.read()*3300;        // referencia 1 de la fuente;      
     int valor2 = inAdc_7.read()*3300;        // referencia 2 de la fuente;    
-
     /*k=8.02 proporción que de la el valor de voltaje
       ejemplo (ad1-ad2)*K=(2.96-1.47)*8.04*/
-    MiDato.voltBat = (valor2-valor1)*8.207; //Guardo valor del voltage de bateria
-    MiDato.nrpm = NRPM;                     // Guardo la velocidad del motor en RPM
+    MiDato.voltBat = (valor2-valor1)*(0.008399328); // Guardo valor del voltage de bateria
+    MiDato.nrpm = NRPM;                             // Guardo la velocidad del motor en RPM
 
     //--En caso de que el adc y/o las variables se vuevan locos dando valores muy grandes en los campos de MiDato, a los mismos se le van a asignar un valor grande negativo para indicar que algo anda mal
     MiDato.campoStandard = MiDato.campoStandard > 99000 || MiDato.campoStandard < -99000? -90000:MiDato.campoStandard ;
     MiDato.campoBueno = MiDato.campoBueno > 99000 || MiDato.campoBueno < -99000? -90000:MiDato.campoBueno ;
     MiDato.tempInterna = MiDato.tempInterna > 999 || MiDato.tempInterna < -999 ?  -999:  MiDato.tempInterna;
-    MiDato.descarga = MiDato.descarga  > 99000 || MiDato.descarga  < -99000 ? -90000: MiDato.descarga;                //antes 1000     
+    MiDato.descarga = MiDato.descarga  > 99000 || MiDato.descarga  < -99000 ? -90000: MiDato.descarga;                
+    MiDato.voltBat = MiDato.voltBat  > 99 || MiDato.voltBat  < -99 ? -99: MiDato.voltBat;                
 }
 
 /**

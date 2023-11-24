@@ -1,0 +1,37 @@
+/*
+ * Copyright (c) 2017-2020 Arm Limited and affiliates.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include "BlockDevice.h"
+#include "LittleFileSystem.h"
+#include "mbed.h"
+#include "SDBlockDevice.h"
+#include "MBRBlockDevice.h"
+#include "FATFileSystem.h"
+#include <cstdio>
+
+//--Memoria SD--
+BlockDevice *bd = BlockDevice::get_default_instance();
+LittleFileSystem fs1("lfs");
+FATFileSystem fs2("fat");
+
+
+int main(void)
+{
+    // Creo particiones
+    MBRBlockDevice part1(bd,1),part2(bd,2);
+
+    // Configuro espacio de particiones
+    part1.partition(bd, 1, 0x83, 0, 1024 * 1024);
+    part2.partition(bd, 2, 0x83, 1024 * 1024, 2*1024 * 1024);
+   
+    // Formateo particiones
+    fs1.format(&part1);
+    fs2.format(&part2);
+   
+    // Create the FAT filesystem instance, files can now be written to
+    // the FAT filesystem in partition 1
+    printf("Listo\n");
+   
+}

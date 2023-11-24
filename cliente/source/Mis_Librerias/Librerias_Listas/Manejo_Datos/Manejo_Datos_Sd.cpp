@@ -33,31 +33,33 @@ void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarM
 */
 void extractDataMemorySd(const char *nombreArchivoOriginal,string *linea,bool mostrarMsj){
     //--Variables--
-    static int cont=-1;
     fstream f1,f2;
 
     //--Se abren los archivos y en caso de que no existan se crean
     f1=openFile(nombreArchivoOriginal,mostrarMsj); 
-    f2=openFile("fs/tmp1.txt",mostrarMsj); 
-    if(sizeFile(&f1)<2){
+    f2=openFile("lfs/tmp1.txt",mostrarMsj); 
+    /*if(sizeFile(&f1)<2){
         f1.close();
         f2.close();
         return; //Esto me indica que en realidad no hay datos para enviar
-    } 
-    
+    } */
+    fflush(stdout);
     f1.seekg(0,f1.beg);
+    linea->clear();
     getline(f1,*linea); //Obtengo dato
+    //printf("Dato:%s\n",linea->c_str());
 
     //Guardo una copia del dato en un buff temporal para que no se pierda porque voy a seguir usando a "*linea" en la siguientes lineas
     char bufferDato[linea->size()];
-    memset(bufferDato,0,sizeof(bufferDato));            //Limpieza del buffer previametne creado
+    memset(bufferDato,0,sizeof(bufferDato));  //Limpieza del buffer previametne creado
     strncat(bufferDato, linea->c_str(), linea->size());
-    
+    //printf("\n");
+
     //--Copio todos los datos en otro archivo copia menos la linea que acabo de extraer de esa manera elimino el dato que quiero enviar de los registros de buffer
     while (f1.eof()!=true){ //Si no llego al final y el tamaño del archivo es distinto de cero(no tiene sentido copiar un archivo vacio)
-        //printf("vuelta\n");
         linea->clear();
         getline(f1,*linea); //Obtengo dato
+        //printf("%s\n",linea->c_str());
         if(f1.eof() && linea->size()>10) f2 << linea->c_str(); //Si llego al final del archivo y el dato es mayor a cierto tamaño no le pongo el salto de linea
         else if(linea->size()>10) f2 << linea->c_str()<<"\n"; //Si NO llego al final del archivo y el dato es mayor a cierto tamaño, no le pongo el salto de linea
     }
@@ -66,7 +68,7 @@ void extractDataMemorySd(const char *nombreArchivoOriginal,string *linea,bool mo
     f1.close();
     f2.close();
     deleteFile(nombreArchivoOriginal,mostrarMsj);
-    renameFile("fs/tmp1.txt",nombreArchivoOriginal,mostrarMsj);
+    renameFile("lfs/tmp1.txt",nombreArchivoOriginal,mostrarMsj);
 
     linea->clear();
     *linea=bufferDato; //Reasigno el dato extraido para que pueda ser usadao en el main por el puntero
@@ -108,7 +110,7 @@ void dataFormat(Dato *MiDato,string *dataFormatted){
     addDataChain(dataFormatted,MiDato->descarga,"%7.2f",9);
     addDataChain(dataFormatted,(float)MiDato->nrpm,"%4.0f",6); 
     addDataChain(dataFormatted,(float)MiDato->statusSd,"%1.0f",3);
-    //addDataChain(dataFormatted,MiDato->voltBat,"%1i",2);  //No lo estoy usando actualmente
+    addDataChain(dataFormatted,MiDato->voltBat,"%4.2f",6);  //No lo estoy usando actualmente
     *dataFormatted+=MiDato->fecha;
     fflush(stdout);
 }

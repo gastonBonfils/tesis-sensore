@@ -42,15 +42,15 @@
 *
 *   @return Retorna un 1 si esta todo bien caso contrario retorna un 0
 */
-int montarFileSystem(FileSystem *fs,BlockDevice **bd){
+int montarFileSystem(FileSystem *fs,BlockDevice *bd){
     printf("\nMontando el filesystem...");
     fflush(stdout);
-    int err = fs->mount(*bd);
+    int err = fs->mount(bd);
     printf("%s\n", (err ? "Fail :(" : "OK"));
     if (err || FORCE_REFORMAT) { //Reformatear si no podemos montar el sistema de archivos o si esta en verdadero la macro FORCE_REFORMAT
         printf("Formateando... ");
         fflush(stdout);
-        err = fs->reformat(*bd);
+        err = fs->reformat(bd);
         printf("%s\n", (err ? "Fail :(" : "OK"));
         //if (err) error("error: %s (%d)\n", strerror(-err), err); //este error me termina el programa
     }
