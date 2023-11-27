@@ -1,19 +1,23 @@
 #include "Cliente_TCP.h"
+#include <cstdio>
 
 /**
-*   @brief Metodo que implementa conexion por socket hasta n veces(n veces se modifica directamente en este metodo, detalle a corregir)
+*   @brief Metodo que implementa conexion por socket hasta n veces(n veces se modifica directamente en este metodo, detalle a corregir), ademas determino el modo bloqueanteo o no del socket
+*   en caso de ser bloqueante el socket se le va a setear un timeout de 30 segundos 
 *   
 *   @param socket: Puntero a un socket de tipo TCP
 *   @param eth: Puntero a la interfaz de ethernet 
 *   @param ipServer: Ip del server al cual se quiere conectar
 *   @param portServer: Puerto en el que esta escuchando el server
+*   @param bloqueo: Determino si quiero que el socket este en modo bloqueante(true) o no(false)
 *   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
 *   @return err: respuesta del objeto TCPSocket
 */
-int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServer,int portServer,bool mostrarMsj){
+int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServer,int portServer,bool bloqueo,bool mostrarMsj){
     //--Variables--
     int err = 0,count = 0;
-
+    socket->set_blocking(bloqueo);
+    if(bloqueo==false) socket->set_timeout(3000);
     if(mostrarMsj==true) printf("IpServer: %s\nPortServer:%d\n",ipServer,portServer);
     do{
         err = socket->open(eth);
@@ -25,6 +29,7 @@ int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServ
         } 
         err = socket->connect(ipServer,portServer);
         if(mostrarMsj==true) printf("Intento de conexión al servidor: %d\r\n",count+1);
+        if(mostrarMsj==true && count==2) printf("Error al conectar al servidor\n");
         if(err!=NSAPI_ERROR_OK){
             socket->close();
             wait_us(5000000);
@@ -40,7 +45,7 @@ int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServ
 *   @brief Metodo que implementa la conexion cliente tcp(eth+socket)
 *
 *   @param socket: Puntero a un socket de tipo TCP
-*   @param eth: Puntero a la interfaz de ethernet 
+*   @param eth: Puntero a la interfaz de ethernet de tipo EthernetInterface
 *   @param ipServer: Ip del server al cual se quiere conectar
 *   @param portServer: Puerto en el que esta escuchando el server
 *   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
@@ -48,25 +53,38 @@ int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServ
 *   @return Respuesta del objeto TCPSocket
 */
 int connectionClient(TCPSocket* socket, EthernetInterface* eth,const char *ipServer,int portServer,bool mostrarMsj){
-    int flag=0;
     //--Configuracion y Configuracion del cliente(molino) mediante EthernetInterface --
     if(mostrarMsj==true) printf("\n######### Cliente TCP iniciado ##########\n\r");
+    if(connectionEthernet(eth, mostrarMsj)!=0) return -1;
+    //--Conexion con servidor mediante TCP--
+    if(connectToServer(socket, eth,ipServer,portServer,false,mostrarMsj)!=NSAPI_ERROR_OK) return -2;
+    //if(flag<0) eth->disconnect();
+    return 0;
+}
+
+/**
+*   @brief Metodo que implementa la conexion del adaptador Ethernet
+*
+*   @param eth: Puntero a la interfaz de ethernet de tipo EthernetInterface
+*   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
+*
+*   @return 0 si todo esta ok, sino devuleve un -1
+*/
+int connectionEthernet(EthernetInterface *eth,bool mostrarMsj){
+    int statusEth;
     //La linea de abajo es en caso de que haya que configurar el eth manualmente
     //if( NSAPI_ERROR_OK != net.set_network(staticIp,netMask,gateway)){ printf("Static IP setting Error\n");}    
-    if(0 != eth->connect()){
-        if(mostrarMsj==true) printf("Error de conexion en la interfaz eth\n");
-        flag=-1;
+    if(eth->get_connection_status()==NSAPI_STATUS_DISCONNECTED){ //Si el adaptador ethernet esta desconectado
+        statusEth=eth->connect();
+        if(statusEth!=0){ // Si no tengo exito al conectar
+            if(mostrarMsj==true)printf("Error de conexion en la interfaz eth\n");
+            eth->disconnect();
+        } 
+        else if(statusEth==0 && mostrarMsj==true) printf("IP cliente: '%s'\n\r", eth->get_ip_address());
     }
-    else if(mostrarMsj==true) printf("IP cliente: '%s'\n\r", eth->get_ip_address());
-
-    //socket.set_blocking(false);
-    //--Conexion con servidor mediante TCP--
-    if(connectToServer(socket, eth,ipServer,portServer,mostrarMsj)!=NSAPI_ERROR_OK){   
-        if(mostrarMsj==true) printf("Error al conectarse al servidor!\n");
-        flag=-2;
-    }
-    if(flag<0) eth->disconnect();
-    return flag;
+    else if(eth->get_connection_status()==NSAPI_STATUS_GLOBAL_UP && mostrarMsj==true) printf("IP cliente: '%s'\n\r", eth->get_ip_address());
+    statusEth=statusEth==0 ? 0:-1;
+    return statusEth;
 }
 
 /**

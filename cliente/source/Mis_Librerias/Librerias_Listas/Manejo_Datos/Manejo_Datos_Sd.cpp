@@ -104,10 +104,10 @@ void dataFormat(Dato *MiDato,string *dataFormatted){
     *dataFormatted+=" | ";
     *dataFormatted+=MiDato->nroSeriaPlaca;
     *dataFormatted+=" | ";
-    addDataChain(dataFormatted,MiDato->campoStandard,"%7.2f",9); //%7.2f: significa que va poner dos decimales y va a llenar hasta 7 espacios en blanco dependiendo de cuantos espacios ocupe el dato sin contar el .(eso creo)
-    addDataChain(dataFormatted,MiDato->campoBueno,"%7.2f",9);  
+    addDataChain(dataFormatted,MiDato->campoStandard,"%9.2f",10); //%7.2f: significa que va poner dos decimales y va a llenar hasta 7 espacios en blanco dependiendo de cuantos espacios ocupe el dato sin contar el .(eso creo)
+    addDataChain(dataFormatted,MiDato->campoBueno,"%9.2f",10);  
     addDataChain(dataFormatted,MiDato->tempInterna,"%4.1f",6);
-    addDataChain(dataFormatted,MiDato->descarga,"%7.2f",9);
+    addDataChain(dataFormatted,MiDato->descarga,"%9.2f",10);
     addDataChain(dataFormatted,(float)MiDato->nrpm,"%4.0f",6); 
     addDataChain(dataFormatted,(float)MiDato->statusSd,"%1.0f",3);
     addDataChain(dataFormatted,MiDato->voltBat,"%4.2f",6);  //No lo estoy usando actualmente

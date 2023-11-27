@@ -1,6 +1,6 @@
 #include "Manejo_Tiempo.h"
 #include <cstdio>
-
+#include <iostream>
 
 /**
 *   @brief Metodo que configura la fecha actual del RTC del hardware conectandose a un ntp
@@ -15,14 +15,12 @@ int configInitDate(const char *ntpServidor,int portServer,EthernetInterface *eth
     //--Variables--
     const time_t constCorrecion = (time_t)10800; //Correcion en ms para la fecha
     time_t timestamp;
-    if(0 == eth->connect()){
-        NTPClient ntp(eth);
-        ntp.set_server(ntpServidor,123);
-        timestamp = ntp.get_timestamp() - constCorrecion;
-        set_time(timestamp);
-        timestamp=timestamp > 0 ? true:false; //0 si salio todo ok y -1 en caso de error
-    }else timestamp=false; //para mas redundancia por las dudas
-    eth->disconnect();
+    NTPClient ntp(eth);
+    ntp.set_server(ntpServidor,123);
+    timestamp = ntp.get_timestamp() - constCorrecion;
+    set_time(timestamp);
+    //En la linea de abajo casteo timesteam porque sino no me toma el signo de menos dado que inicialmente esta en fromato time_t
+    timestamp=(static_cast<int>(timestamp) > 0 )? true:false; //true si salio todo ok y false en caso de error
     return timestamp;
 }
 

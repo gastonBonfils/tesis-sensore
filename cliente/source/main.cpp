@@ -13,6 +13,10 @@
 #include "main.h"
 #include "Mis_Librerias/mis_librerias.h"
 #include <cstdio>
+#include <cstring>
+#include <iostream>
+#include <sstream>
+#include <iomanip>
 
 using namespace std;
 
@@ -96,6 +100,7 @@ void contMiliSeconds();
 void conexionNtp(); 
 
 //--Funciones a borrar--
+void getUidString(Dato *);
 InterruptIn irq(BUTTON1);
 
 int main()
@@ -104,13 +109,14 @@ int main()
     int resp  = -4,                  // Variable para almacenar la respuesta del socket en caso de conexion exitosa o erronea, ES IMPORTANTE QUE INICIALMENTE SEA IGUAL A -4   
         cont1 = -1,                  // Contador para que el fragmento decodigo que intenta reconectar al servidor sepa en que nro de vuelta esta, IMPORTANTE QUE INICIALMENTE SEA MENOR A CERO
         cont2 =  0;                  // Contador para la sincronizacion del reloj y respaldo de bbdd cada cierto tiempo
-    //unsigned long storageMin =  0;   // Variable para calcular la minima cantidad de espacio que le voy a asignar a una particion en la sd
     const int nroTcp  = 10,          // Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
               nroSinc = 2592000;          // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd  2592000
     const char *bufferOriginal="lfs/bufferDatos.txt",*nameBBDD="fat/bbdd.txt",*nameBBDDCopia="fat/bbddCopia.txt";  
     MBRBlockDevice part1(bd,1),part2(bd,2); // Particiones
     
     wait_us(1000000); //Espero un poco antes de seguir simplemente por si algo tiene que iniciar como la SD etc
+    getUidString(&MiDato);
+    while(connectionEthernet(&eth, true)!=0);
     conexionNtp(); //Configuro fecha y hora
 
     //--Inicio bloques de particiones y monto los filesystem--
@@ -122,9 +128,10 @@ int main()
     MiDato.statusSd=montarFileSystem(&fs1, &part1);
     montarFileSystem(&fs2, &part2);
 
-    Tick_Contador.attach(&Contar_Vueltas,1.0); //--Interrupcion c/d 1 seg para medir la velocidad del motor--
+    Tick_Contador.attach(&Contar_Vueltas,1.0); //Interrupcion c/d 1 seg para medir la velocidad del motor
     MiDato.voltBat=12.9; //Hago esto para que entre por primera vez al while
     while(MiDato.voltBat>voltApagado){ //CAMBIAR a solo true el while asi arranca
+        //printf("volts: %0.2f",MiDato.voltBat);
         //--Variables para cada vuelta de bucle
         string linea;
         char bufferFecha[22]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
@@ -133,8 +140,6 @@ int main()
         if(cont2<nroSinc) cont2++;
         else{
             cont2=0;
-            socket.close();
-            eth.disconnect();
             conexionNtp();
             protocolCopyFile(nameBBDD, nameBBDDCopia, false);
         }
@@ -155,11 +160,11 @@ int main()
         }
 
         //--Inicio el cliente TCP--
-        if(resp<0 && (cont1>(nroTcp-1) || cont1<0)){
+        if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (cont1>(nroTcp-1) || cont1<0)){ //NSAPI_ERROR_WOULD_BLOCK: error en caso de que se desconecto el cable de internet 
             resp=connectionClient(&socket,&eth,ipServer,portServer,true);
             cont1=0;
         }
-        else if(resp<0 && (cont1<nroTcp || cont1<0)) cont1++;
+        else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (cont1<nroTcp || cont1<0)) cont1++;                                           
 
         realimentacionMotor(&out,&ef,1650,0,&pw); //De esta forma en lo llevo a una velocidad sin depender de NRPM, no es necesariamente  lo mejor porque no estaria siendo una realimentacion como tal pero funciona
         detectarPulsoPaleta();                        
@@ -177,7 +182,7 @@ int main()
         char bufferDato[linea.size()];
         memset(bufferDato,0,sizeof(bufferDato));  //Limpieza del buffer previametne creado
         strncat(bufferDato, linea.c_str(), linea.size());
-
+        //printf("dato:%s\ntam: %d\n",linea.c_str(),linea.size());
         //--Envio de datos y manejo de la SD--
         resp=sendData(&socket,bufferDato,linea.size());  
         //resp=sendData(&socket,MiDato,sizeof(MiDato)); //Para la v3.0 esto va a reemplazar la linea de arriba  
@@ -191,7 +196,8 @@ int main()
         else if (resp>=0 && MiDato.statusSd==1){    
             linea.clear();
             extractDataMemorySd(bufferOriginal,&linea,false);
-            if(linea.size()>10){ //Si tengo un dato para enviar
+            if(linea.size()>80){ //Si tengo un dato para enviar
+                //printf("enviado: %s\n\n",linea.c_str());
                 memset(bufferDato, 0, sizeof(bufferDato));
                 strncat(bufferDato, linea.c_str(), linea.size());
                 sendData(&socket,bufferDato,linea.size());  //mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
@@ -227,6 +233,7 @@ void conexionNtp(){
         else if(flag1==false) flag1=(configInitDate("ntp.inti.gob.ar",123,&eth)  == false) ? false : true; //NTP del Inti Argentina
         else if(flag1==false) flag1=(configInitDate("time.windows.com",123,&eth) == false) ? false : true; //NTP de Microsoft             
     }
+    printf("Horario Sincronizado\n");
 }
 
 /**
@@ -342,3 +349,10 @@ void Contar_Vueltas (){
     Sensor.rise(callback(Int_Contar,&Contador));    // Cuenta cuantos pulso entraron en 1 segundo mediante una interrupcion de 1 segundo con una resolucion de 1 ms
 }
 
+void getUidString(Dato *MiDato){
+    stringstream stream;
+    string hex_string;
+    stream << setfill('0') << setw(8) << hex << UID[0] << UID[1]<< UID[2];
+    hex_string = stream.str();
+    strncpy(MiDato->nroSeriaPlaca, hex_string.c_str(),  sizeof(MiDato->nroSeriaPlaca));
+}
