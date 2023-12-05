@@ -3,38 +3,6 @@
 #include <cstdio>
 
 /**
-*   @brief Metodo para borrar todo el contenido de la sd(en teoria)
-*
-*   @param **bd:puntero a objeto BlockDevice
-*/
-/*void erase(BlockDevice *bd) {
-    printf("Initializing the block device... ");
-    fflush(stdout);
-    int err = bd->init();
-    printf("%s\n", (err ? "Fail :(" : "OK"));
-    if (err) {
-        error("error: %s (%d)\n", strerror(-err), err);
-    }
-
-    printf("Erasing the block device... ");
-    fflush(stdout);
-    err = bd->erase(0, bd->size());
-    printf("%s\n", (err ? "Fail :(" : "OK"));
-    if (err) {
-        error("error: %s (%d)\n", strerror(-err), err);
-    }
-
-    printf("Deinitializing the block device... ");
-    fflush(stdout);
-    err = bd->deinit();
-    printf("%s\n", (err ? "Fail :(" : "OK"));
-    if (err) {
-        error("error: %s (%d)\n", strerror(-err), err);
-    }
-}*/
-
-
-/**
 *   @brief Metodo para montar el filesystem de la memoria sd(no se reformatea la sd por las dudas)
 *
 *   @param *fs: Puntero a objeto LittleFileSystem
@@ -54,7 +22,7 @@ int montarFileSystem(FileSystem *fs,BlockDevice *bd){
         printf("%s\n", (err ? "Fail :(" : "OK"));
         //if (err) error("error: %s (%d)\n", strerror(-err), err); //este error me termina el programa
     }
-    err= err<0? 0:1; //Tratamiento basico de error si err es menor a cero se pone en cero e indica que hubo un error caso contrario vale 1 y esta todo ok
+    err= err<0? err:0; //Tratamiento basico de error, si err es menor a cero envio el mensaje de err sino lo pongo a cero indicando que todo esta bien
     return err;
 }
 
@@ -125,18 +93,18 @@ int erase(BlockDevice *bd) {
 *
 *   @param bd: Puntero al BlockDevice utilizado
 *
-*   @return Booleano que si se detecto sd es un true(1) y sino un false(0)
+*   @return devuelve un 0 en caso de exito y un 1 en caso de algun error
 */
 bool statusSD(BlockDevice *bd){
-    bool flag=false;
+    bool flag=true;
     int count=0;
     char buffer[bd->get_program_size()];
     memset(buffer, 0, sizeof(buffer));
-    if(bd->size()==0) return false; //De esta manera si de entrada es cero no pasa por el for de 1000 vueltas
+    if(bd->size()==0) return true; //De esta manera si de entrada es cero no pasa por el for de 1000 vueltas
     for(int i=0;i<1000;i++){
         if(bd->read(buffer, i*10000, sizeof(buffer))>=0) count++; //i*10000: entre cada bloque que compruebo hay 10000 bloques de distancia
         memset(buffer, 0, sizeof(buffer));
     }
-    flag = count>1 ? true:false; //Con esto ya se que si hay una sd o por lo menos una alta probabilidad de que si hay una sd conectada
+    flag = count>1 ? false:true; //Con esto ya se que si hay una sd o por lo menos una alta probabilidad de que si hay una sd conectada
     return flag;
 }

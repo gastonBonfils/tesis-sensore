@@ -31,6 +31,7 @@ int main(void)
     part2.partition(bd, 2, 0x83, bd->size()/4,bd->size());  //Particion que ocupa 3/4 del espacio total
     desinitBlockDevice(bd);
 
+    //--No estoy seguro de que esta seccion haga falta(es decir las 4 lineas de codigo siguiente)
     initBlockDevice(&part1);
     initBlockDevice(&part2);
     montarFileSystem(&fs1, &part1);

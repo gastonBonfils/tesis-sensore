@@ -11,6 +11,7 @@
 *   @param portServer: Puerto en el que esta escuchando el server
 *   @param bloqueo: Determino si quiero que el socket este en modo bloqueante(true) o no(false)
 *   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
+*
 *   @return err: respuesta del objeto TCPSocket
 */
 int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServer,int portServer,bool bloqueo,bool mostrarMsj){

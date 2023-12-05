@@ -8,5 +8,6 @@
 
 int configInitDate(const char *,int,EthernetInterface *);
 void getDate(char *);
+void conexionNtp(EthernetInterface *);
 
 #endif

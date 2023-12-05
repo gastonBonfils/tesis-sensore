@@ -32,7 +32,6 @@ float pw,        //! Para setear el pwm;  signal pulse width from 0 to 1 0% a 10
 
 Dato MiDato;    //! Estructura que contiene los datos a enviar por socket TCP
 
-
 //--Motor--
 bool ON_motor = true;       //! Arranque de motor
 float NRPM=0;               //! Rpm del motor
@@ -58,11 +57,11 @@ AnalogIn inAdc_1(A0);   //! A0   = Signo
 AnalogIn inAdc_2(A1);   //! A2   = Campo standard
 AnalogIn inAdc_3(A2);   //! A1   = Campo tiempo bueno
 AnalogIn inAdc_4(A3);   //! A3   = Descarga
-AnalogIn inAdc_5(A4);   //! A4   = Señal Paleta //CREO QUE NO SE USARIA MAS ESTA VARIABLE
+AnalogIn inAdc_5(A4);   //! A4   = Señal Paleta
 AnalogIn inAdc_6(A5);   //! A5   = Temperatura interna del dispositivo
-AnalogIn inAdc_7(PTC8); //! PTC8 = Referencia ad1 divisor resistivo 
-AnalogIn inAdc_8(PTC1); //! PTC1 = Referencia ad2 divisor resistivo
-AnalogIn inAdc_9(PTC9); //! PTC9 = Lectura de pote para ver variación de velocidad
+AnalogIn inAdc_7(PTC8); //! PTC8 = Referencia ad1 divisor resistivo para medicion de voltaje de bateria
+AnalogIn inAdc_8(PTC1); //! PTC1 = Referencia ad2 divisor resistivo para medicion de voltaje de bateria
+//AnalogIn inAdc_9(PTC9); //! PTC9 = Lectura de pote para ver variación de velocidad
 
 //--PWM--
 PwmOut out(PTC3);
@@ -97,7 +96,6 @@ void Int_Contar(int *);
 
 //--Funciones de tiempo--
 void contMiliSeconds();
-void conexionNtp(); 
 
 //--Funciones a borrar--
 void getUidString(Dato *);
@@ -117,21 +115,21 @@ int main()
     wait_us(1000000); //Espero un poco antes de seguir simplemente por si algo tiene que iniciar como la SD etc
     getUidString(&MiDato);
     while(connectionEthernet(&eth, true)!=0);
-    conexionNtp(); //Configuro fecha y hora
+    conexionNtp(&eth); //Configuro fecha y hora
 
     //--Inicio bloques de particiones y monto los filesystem--
-    /*Nota: La memoria Sd ya debe estar preconfigurada con sus particiones, yo solamente monto esas particiones existentes
+    /*Nota: La memoria Sd(preferentemente de 16 Gb) ya debe estar preconfigurada con sus particiones, yo solamente monto esas particiones existentes
             Para hacer la preconfiguracion deje un programa llamado "particionar_correctamente.cpp" dentro de la 
             misma carpeta source, conectar la sd a la placa y flashear ese programa en la placa, correrlo y listo la sd ya esta configurada*/
-    initBlockDevice(&part1);
-    initBlockDevice(&part2);
-    MiDato.statusSd=montarFileSystem(&fs1, &part1);
-    montarFileSystem(&fs2, &part2);
+    MiDato.statusSd=initBlockDevice(&part1);
+    MiDato.statusSd=MiDato.statusSd==0 ? initBlockDevice(&part2):1;
+    MiDato.statusSd=MiDato.statusSd==0 ? montarFileSystem(&fs1, &part1):1;
+    MiDato.statusSd=MiDato.statusSd==0 ? montarFileSystem(&fs2, &part2):1; //Probar y reemplazar por la linea de arriva en caso de que funcione
 
     Tick_Contador.attach(&Contar_Vueltas,1.0); //Interrupcion c/d 1 seg para medir la velocidad del motor
     MiDato.voltBat=12.9; //Hago esto para que entre por primera vez al while
     while(MiDato.voltBat>voltApagado){ //CAMBIAR a solo true el while asi arranca
-        //printf("volts: %0.2f",MiDato.voltBat);
+        
         //--Variables para cada vuelta de bucle
         string linea;
         char bufferFecha[22]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
@@ -140,10 +138,10 @@ int main()
         if(cont2<nroSinc) cont2++;
         else{
             cont2=0;
-            conexionNtp();
-            protocolCopyFile(nameBBDD, nameBBDDCopia, false);
+            conexionNtp(&eth);
+            //protocolCopyFile(nameBBDD, nameBBDDCopia, false); Quito la copia de bbdd porque es mucha carga para el mbed a medida que cresca la bbdd
         }
-        
+
         //--Limpieza de variables--
         memset(bufferFecha,0,sizeof(bufferFecha));
         linea.clear();
@@ -166,34 +164,34 @@ int main()
         }
         else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (cont1<nroTcp || cont1<0)) cont1++;                                           
 
+        //--Lectura y Escritura de los sensores/actuadores del dispositivo--
         realimentacionMotor(&out,&ef,1650,0,&pw); //De esta forma en lo llevo a una velocidad sin depender de NRPM, no es necesariamente  lo mejor porque no estaria siendo una realimentacion como tal pero funciona
         detectarPulsoPaleta();                        
         tomarMuestras(); 
-        if(MiDato.descarga>=10) descargaRc();                           
-        
+                    
         //--Obtengo y asigno la fecha en la cual genere el dato--
         getDate(bufferFecha);
         MiDato.fecha=bufferFecha;
 
         //--Acondiciono y Formateo el Dato para enviar--
         acondicionamientoDatos();
+        if(MiDato.descarga>=10) descargaRc(); // Lo pongo aca por el tema del escalado en la funcion acondicionamientoDatos
         MiDato.statusSd=statusSD(bd);
         dataFormat(&MiDato, &linea);
         char bufferDato[linea.size()];
         memset(bufferDato,0,sizeof(bufferDato));  //Limpieza del buffer previametne creado
         strncat(bufferDato, linea.c_str(), linea.size());
         //printf("dato:%s\ntam: %d\n",linea.c_str(),linea.size());
+        printf("Mi Dato: %f | %f\n",MiDato.campoStandard,MiDato.campoBueno);
         //--Envio de datos y manejo de la SD--
-        resp=sendData(&socket,bufferDato,linea.size());  
-        //resp=sendData(&socket,MiDato,sizeof(MiDato)); //Para la v3.0 esto va a reemplazar la linea de arriba  
-
-        if(MiDato.statusSd==1) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
+        resp=sendData(&socket,bufferDato,linea.size());   
+        if(MiDato.statusSd==0) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
 
         //--Caso 1: Corte de internet--
-        if(resp<0 && MiDato.statusSd==1) saveDataMemorySd(bufferOriginal,bufferDato,false); 
+        if(resp<0 && MiDato.statusSd==0) saveDataMemorySd(bufferOriginal,bufferDato,false); 
             
         //--Caso 2: Vuelve el internet y tengo datos en la sd--
-        else if (resp>=0 && MiDato.statusSd==1){    
+        else if (resp>=0 && MiDato.statusSd==0){    
             linea.clear();
             extractDataMemorySd(bufferOriginal,&linea,false);
             if(linea.size()>80){ //Si tengo un dato para enviar
@@ -204,9 +202,10 @@ int main()
             } 
             fflush(stdout);
         }
-        else printf("Otro Error resp: %d\n",resp);
+        else printf("Posible error de la memoria Sd u otro error\n");
         fflush(stdout);
-        wait_us(1000000); //Espero sin dormir EN TEORIA
+        wait_us(800000); //Espero sin dormir EN TEORIA
+        printf("volts: %0.2f\n",MiDato.voltBat);
     }
     socket.close();
     eth.disconnect();
@@ -223,24 +222,10 @@ int main()
 }
 
 /**
-*   @brief metodo que implemente logica de reconexion a ntp para obtener la hora, mientras no se obtenga la hora no se va a salir de este metodo
-*   . El metodo cuenta con conexion a tres opciones de ntp en caso de que fallen dos de los ntp o uno
-*/
-void conexionNtp(){
-    bool flag1=false;
-    while(flag1==false){ //Conexion ntp con tres opciones en caso de que alguna no funcione
-        if(flag1==false)      flag1=(configInitDate("ntp.ign.gob.ar",123,&eth)   == false) ? false : true; //NTP de Instituto Geográfico Nacional(IGN)
-        else if(flag1==false) flag1=(configInitDate("ntp.inti.gob.ar",123,&eth)  == false) ? false : true; //NTP del Inti Argentina
-        else if(flag1==false) flag1=(configInitDate("time.windows.com",123,&eth) == false) ? false : true; //NTP de Microsoft             
-    }
-    printf("Horario Sincronizado\n");
-}
-
-/**
 * @brief Metodo para detectar correctamente el pulso de la paleta emitido por el optoacoplador acoplado al motor dado que este no emite un pulso cuadrado sino que mas bien el pulso tiene froma de M o forma de murcilago
 * por lo cual primero se detecta el primer pico mayor aproximadamente y luego el pico menor en ese momento se sabe que esta pasando un pulso. Para mas informacion ver informe(introducir pagina del informe y que version del informe)
 */
-void detectarPulsoPaleta(){ // REVISAR PUNTO CRITICO del programa
+void detectarPulsoPaleta(){ //PUNTO CRITICO del programa
     paleta=signo2=0; //Pongo en cero a estas variables antes de comenzar cada ciclo nuevamente 
     //--Espero el paso  de un ciclo completo para lograr la sincronizacion-- ????
     while((inAdc_5.read())>0.4) wait_us(1000);
@@ -261,7 +246,7 @@ void tomarMuestras(){
         aux_descarga = inAdc_4.read();    
         if(aux_descarga> MiDato.descarga){ MiDato.descarga = aux_descarga;}  
         MiDato.campoStandard += inAdc_2.read();         
-        MiDato.campoBueno += inAdc_3.read();          
+        MiDato.campoBueno += inAdc_3.read();         
         MiDato.tempInterna += inAdc_6.read()*330;    // Valor*100/65536  
         signo2 += inAdc_1.read();      
         paleta += inAdc_5.read();  
@@ -297,8 +282,8 @@ void acondicionamientoDatos(){
                                                 *   0 0      0
                                                 */
     //--Saco Promedios y Guardo--
-    MiDato.campoStandard = MiDato.campoStandard*signo*3300/n_muestras;
-    MiDato.campoBueno = MiDato.campoBueno*signo*3300/n_muestras;
+    MiDato.campoStandard = MiDato.campoStandard*signo*3300/n_muestras; //  Se multiplica por 10 para saturar a los 40000 Volts/metros
+    MiDato.campoBueno = MiDato.campoBueno*signo*3300/n_muestras; // Se multiplica por 2 para saturar a los 10000 Volts/metros 
     MiDato.tempInterna = MiDato.tempInterna/n_muestras;
     MiDato.descarga = MiDato.descarga*3300;                //antes 1000
     
@@ -307,15 +292,15 @@ void acondicionamientoDatos(){
     int valor2 = inAdc_7.read()*3300;        // referencia 2 de la fuente;    
     /*k=8.02 proporción que de la el valor de voltaje
       ejemplo (ad1-ad2)*K=(2.96-1.47)*8.04*/
-    MiDato.voltBat = (valor2-valor1)*(0.008399328); // Guardo valor del voltage de bateria
+    MiDato.voltBat = (valor2-valor1)*(0.008499328); // Guardo valor del voltage de bateria 0.008599328
     MiDato.nrpm = NRPM;                             // Guardo la velocidad del motor en RPM
 
     //--En caso de que el adc y/o las variables se vuevan locos dando valores muy grandes en los campos de MiDato, a los mismos se le van a asignar un valor grande negativo para indicar que algo anda mal
-    MiDato.campoStandard = MiDato.campoStandard > 99000 || MiDato.campoStandard < -99000? -90000:MiDato.campoStandard ;
-    MiDato.campoBueno = MiDato.campoBueno > 99000 || MiDato.campoBueno < -99000? -90000:MiDato.campoBueno ;
-    MiDato.tempInterna = MiDato.tempInterna > 999 || MiDato.tempInterna < -999 ?  -999:  MiDato.tempInterna;
+    MiDato.campoStandard = MiDato.campoStandard > 99000 || MiDato.campoStandard < -99000? -90000: MiDato.campoStandard ;
+    MiDato.campoBueno = MiDato.campoBueno > 99000 || MiDato.campoBueno < -99000? -90000 : MiDato.campoBueno ;
+    MiDato.tempInterna = MiDato.tempInterna > 999 || MiDato.tempInterna < -999 ?  -999 :  MiDato.tempInterna;
     MiDato.descarga = MiDato.descarga  > 99000 || MiDato.descarga  < -99000 ? -90000: MiDato.descarga;                
-    MiDato.voltBat = MiDato.voltBat  > 99 || MiDato.voltBat  < -99 ? -99: MiDato.voltBat;                
+    MiDato.voltBat = MiDato.voltBat  > 99 || MiDato.voltBat  < -99 ? -99 : MiDato.voltBat;                
 }
 
 /**
@@ -349,10 +334,15 @@ void Contar_Vueltas (){
     Sensor.rise(callback(Int_Contar,&Contador));    // Cuenta cuantos pulso entraron en 1 segundo mediante una interrupcion de 1 segundo con una resolucion de 1 ms
 }
 
+/**
+*   @brief Metodo que obtiene el nro de serie del microcontrolador de la placa y lo guarda en una variable "nroSeriaPlaca" de un strut tipo "Dato"(definida en main.h) en formato string y hexadecimal
+*
+*   @param MiDato: Puntero a un struct tipo Dato(definida en main.h)
+*/
 void getUidString(Dato *MiDato){
     stringstream stream;
     string hex_string;
-    stream << setfill('0') << setw(8) << hex << UID[0] << UID[1]<< UID[2];
+    stream << setfill('0') << setw(8) << hex << UID[0] << UID[1]<< UID[2]; //UID es una cosntate que contiene la direccion del registro y se encuentra en main.h
     hex_string = stream.str();
     strncpy(MiDato->nroSeriaPlaca, hex_string.c_str(),  sizeof(MiDato->nroSeriaPlaca));
 }

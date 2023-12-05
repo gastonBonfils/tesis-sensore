@@ -34,3 +34,19 @@ void getDate(char *buffer){
     time_t seconds = time(NULL);
     strftime(buffer, 22, "%Y-%m-%d - %H:%M:%S", localtime(&seconds)); 
 }
+
+
+/**
+*   @brief metodo que implemente logica de reconexion a ntp para obtener la hora, mientras no se obtenga la hora no se va a salir de este metodo
+*   .El metodo cuenta con conexion a tres opciones de ntp en caso de que fallen dos de los ntp o uno
+*
+*   @param eth: Puntero a interfaz ethernet del tipo de variable EthernetInterface
+*/
+void conexionNtp(EthernetInterface *eth){
+    bool flag1=false;
+    while(flag1==false){ //Conexion ntp con tres opciones en caso de que alguna no funcione
+        if(flag1==false)      flag1=(configInitDate("ntp.ign.gob.ar",123,eth)   == false) ? false : true; //NTP de Instituto Geográfico Nacional(IGN)
+        else if(flag1==false) flag1=(configInitDate("ntp.inti.gob.ar",123,eth)  == false) ? false : true; //NTP del Inti Argentina
+        else if(flag1==false) flag1=(configInitDate("time.windows.com",123,eth) == false) ? false : true; //NTP de Microsoft             
+    }
+}
