@@ -4,7 +4,7 @@
 #include <string>
 
 /**
-*   @brief: Metodo que implementa un protocolo para guardar datos en un sd, dicho protocolo se usa en general cuando hay un corte de internet
+*   @brief: Metodo que implementa un protocolo para guardar datos en un sd,
 *
 *   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos originales, ejemplo: "fs/miArchivo.txt"
 *   @param dato: Vector char del dato que quiero guardar
@@ -12,7 +12,7 @@
 */
 void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarMsj){
     //--Variables--
-    fstream  fich1,fich2;
+    fstream  fich1;
     
     //--Abro los archivos--
     fich1=openFile(nombreArchivoOriginal,mostrarMsj);     
@@ -23,55 +23,36 @@ void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarM
     fich1.close();
 }
 
-
 /**
-*   @brief: Metodo que implementa un protocolo para extraer un datos de una sd
+*   @brief Metodo que extrae una linea de dato de un archivo y elimina los datos extraidos del archivo cada cierta nro de datos extraidos
 *
-*   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos originales, ejemplo: "fs/miArchivo.txt"
-*   @param linea: Puntero a string que va a contener el dato extraido 
-*   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
+*   @param f1: Puntero a fichero fstream que contiene el archivo
+*   @param fileName: Nombre del archivo que incluye la ruta dodne esta alojado ej "lfs/directorio/miArchivo.txt"  
+*   @param linea: Puntero a variable string que va a contener el dato extraido
+*   @param nroUpdate: Nro que indica cada cuantos nro de vuetlas de bucle o datos extraidos quiero eliminar los datos previamente extraidos del archivo dejando solo los datos que aun no se extrajeron
 */
-void extractDataMemorySd(const char *nombreArchivoOriginal,string *linea,bool mostrarMsj){
-    //--Variables--
-    fstream f1,f2;
-
-    //--Se abren los archivos y en caso de que no existan se crean
-    f1=openFile(nombreArchivoOriginal,mostrarMsj); 
-    f2=openFile("lfs/tmp1.txt",mostrarMsj); 
-    /*if(sizeFile(&f1)<2){
-        f1.close();
-        f2.close();
-        return; //Esto me indica que en realidad no hay datos para enviar
-    } */
-    fflush(stdout);
-    f1.seekg(0,f1.beg);
+void extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUpdate){
+    static int cont=0,posAux=0;
     linea->clear();
-    getline(f1,*linea); //Obtengo dato
-    //printf("Dato:%s\n",linea->c_str());
-
-    //Guardo una copia del dato en un buff temporal para que no se pierda porque voy a seguir usando a "*linea" en la siguientes lineas
-    char bufferDato[linea->size()];
-    memset(bufferDato,0,sizeof(bufferDato));  //Limpieza del buffer previametne creado
-    strncat(bufferDato, linea->c_str(), linea->size());
-    //printf("\n");
-
-    //--Copio todos los datos en otro archivo copia menos la linea que acabo de extraer de esa manera elimino el dato que quiero enviar de los registros de buffer
-    while (f1.eof()!=true){ //Si no llego al final y el tamaño del archivo es distinto de cero(no tiene sentido copiar un archivo vacio)
-        linea->clear();
-        getline(f1,*linea); //Obtengo dato
-        //printf("%s\n",linea->c_str());
-        if(f1.eof() && linea->size()>10) f2 << linea->c_str(); //Si llego al final del archivo y el dato es mayor a cierto tamaño no le pongo el salto de linea
-        else if(linea->size()>10) f2 << linea->c_str()<<"\n"; //Si NO llego al final del archivo y el dato es mayor a cierto tamaño, no le pongo el salto de linea
+    if(!f1->eof() && sizeFile(f1)>0){ //Si no estoy en el final de archivo y el tamño del archivo es mayor a cero
+        posAux=(int)(posAux)<0 ? 0: posAux;
+        f1->seekg(posAux, f1->beg);  //Me aseguro de pararme en la ultima poscion donde quedo el cursor la ultima vez   
+        getline(*f1,*linea); //Si aplico getline a un archivo que no tiene nada, esto me genera error
+        posAux=f1->tellg();          //Obtengo la posicion donde quedo el cursor
     }
-
-    //--Cierro Archivos(Tecnicamente no hace faltan los destructores pero por las dudas)--
-    f1.close();
-    f2.close();
-    deleteFile(nombreArchivoOriginal,mostrarMsj);
-    renameFile("lfs/tmp1.txt",nombreArchivoOriginal,mostrarMsj);
-
-    linea->clear();
-    *linea=bufferDato; //Reasigno el dato extraido para que pueda ser usadao en el main por el puntero
+    if((int)(posAux)==-1 || f1->eof()){ //Medida de seguridad
+        f1->close();
+        deleteFile(fileName, true);
+        *f1=openFile(fileName, true);
+    }
+    //--Cada cierta cantidad de vueltas(cont3) actualizo el archivo de "bufferOriginal" elimnando los datos enviados--
+    cont++;
+    //printf("cont3: %d  posAux: %d\n",cont,(int)(posAux));
+    if(cont>=nroUpdate){
+        if((int)(posAux)>=0) deleteData(f1,fileName);           
+        posAux=0; //Reseto la posicion actual del cursor para evitar errores
+        cont=0;
+    }
 }
 
 /**
@@ -115,3 +96,36 @@ void dataFormat(Dato *MiDato,string *dataFormatted){
     fflush(stdout);
 }
 
+/**
+*   @brief Metodo que actualiza un archivo conservando los datos desde donde se este parado con el cursor
+           hasta el final del archivo, todos los datos que esten antes del cursor se eliminan
+*
+*   @param f1: Puntero a al arhcivo fstream
+*   @param file: Ruta en fromato de caracteres al nombre del archivo que maneja f1 ej: "lfs/prueba.txt"
+*/
+void deleteData(fstream *f1,const char* file){
+    //--Variables--
+    const char *fileAux="lfs/tmpDeleteData.txt";
+    fstream f2=openFile(fileAux,false);
+    string linea;
+
+    //while(true)
+    while(sizeFile(f1)>0 && !f1->eof()){
+        linea.clear();
+        getline(*f1,linea); //Obtengo dato, aplico getLine si tengo algo mayor a cero en tamaño porque sino genera error 
+        if(linea.size()>=80)f2 << linea.c_str()<<"\n"; //Copio el dato si su tamaño es mayor a un numero determinado para evitar datos basura
+        fflush(stdout);
+        //printf("dato en delete: %s\n",linea.c_str());
+        //--Si llego al final del archivo--
+        if(f1->eof()){ 
+            f1->close();
+            f2.close();
+            deleteFile(file, true);
+            renameFile(fileAux,file ,true);
+            *f1=openFile(file, true);
+            //printf("fin deleteData\n");
+            return; //Salgo de la funcion
+        }
+    }
+    f2.close();
+}

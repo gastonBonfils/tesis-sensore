@@ -94,8 +94,8 @@ fstream openFile(const char *fileName,bool mostrarMsj){
 *   Luego de copiar un archivo en otro vuelve a dejar abiertos los abiertos.
 *
 *   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que contiene los datos originales, ejemplo: "fs/miArchivo.txt"
-*   @param nombreArchivoCopia: Vector de caracteres que contiene la ruta con el nombre del archivo que contiene los datos copiados a partir del original y cada cierta cantidad
-*                              de datos este archivo va a reemplazar al original para mantener los datos que se vayan recogiendo, ejemplo: "fs/miArchivoCopia.txt"
+*   @param nombreArchivoCopia: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos copiados a partir del original
+*                              ejemplo: "fs/miArchivoCopia.txt"
 *   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
 */
 void protocolCopyFile(const char *nombreArchivoOriginal,const char *nombreArchivoCopia,bool mostrarMsj){
@@ -103,16 +103,16 @@ void protocolCopyFile(const char *nombreArchivoOriginal,const char *nombreArchiv
     fstream  fich1,fich3;
 
     fich1=openFile(nombreArchivoOriginal,mostrarMsj);
-    fich3=openFile("fat/protocolCopyTmp2.txt",mostrarMsj);
+    fich3=openFile("fat/tmpProtocolCopyTmp2.txt",mostrarMsj);
     copyFile(&fich1,&fich3);
 
-    //Cierro ficheros por seguridad
+    //--Cierro ficheros por seguridad--
     fich3.close();
     fich1.close();
 
     //--Elimino la copia y renombro al archivo temporal con el nombre de la copia
     deleteFile(nombreArchivoCopia,mostrarMsj);
-    rename("fat/protocolCopyTmp2.txt",nombreArchivoCopia);
+    rename("fat/tmpProtocolCopyTmp2.txt",nombreArchivoCopia);
     
     fflush(stdout);
 }

@@ -7,6 +7,7 @@
 #include "LittleFileSystem.h"
 #include "MBRBlockDevice.h"
 #include "Manejo_Archivos.h"
+#include "Manejo_Datos_Sd.h"
 #include "Manejo_Filesystem.h"
 #include "mbed.h"
 #include "FATFileSystem.h"
@@ -14,6 +15,7 @@
 #include "Mis_Librerias/mis_librerias.h"
 #include <cstdio>
 #include <cstring>
+#include <fstream>
 #include <iostream>
 #include <sstream>
 #include <iomanip>
@@ -104,13 +106,17 @@ InterruptIn irq(BUTTON1);
 int main()
 {
     //--Variables--
-    int resp  = -4,                  // Variable para almacenar la respuesta del socket en caso de conexion exitosa o erronea, ES IMPORTANTE QUE INICIALMENTE SEA IGUAL A -4   
-        cont1 = -1,                  // Contador para que el fragmento decodigo que intenta reconectar al servidor sepa en que nro de vuelta esta, IMPORTANTE QUE INICIALMENTE SEA MENOR A CERO
-        cont2 =  0;                  // Contador para la sincronizacion del reloj y respaldo de bbdd cada cierto tiempo
-    const int nroTcp  = 10,          // Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
-              nroSinc = 2592000;          // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd  2592000
-    const char *bufferOriginal="lfs/bufferDatos.txt",*nameBBDD="fat/bbdd.txt",*nameBBDDCopia="fat/bbddCopia.txt";  
-    MBRBlockDevice part1(bd,1),part2(bd,2); // Particiones
+    int resp   = -4,                                    // Variable para almacenar la respuesta del socket en caso de conexion exitosa o erronea, ES IMPORTANTE QUE INICIALMENTE SEA IGUAL A -4   
+        cont1  = -1,                                    // Contador para que el fragmento de codigo que intenta reconectar al servidor sepa en que nro de vuelta esta, IMPORTANTE QUE INICIALMENTE SEA MENOR A CERO
+        cont2  =  0,                                    // Contador para la sincronizacion del reloj y respaldo de bbdd cada cierto tiempo
+        cont3  =  0,                                    // Contador para hacer una copia actualizada del archivo que contiene los datos no enviados por internet
+        posAux =  0;                                    // Variable para registrar la ultima poscion del cursor del archivo "bufferOriginal" en el momento que se extrajo un dato de este para enviarlo por internet, mas concretamente en el else if que maneja el caso en el que vuele el internet y hay datos en la sd para enviar
+    const int nroTcp  = 10,                             // Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
+              nroSinc = 2592000;                        // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd  2592000
+    const char *bufferOriginal = "lfs/bufferDatos.txt", // Ruta donde donde esta el archivo que va a contener los datos que no enviaron porque se corto el internet y posteriormente se van a enviar cuando vuelva el internet
+               *nameBBDD       = "fat/bbdd.txt";        // Ruta que va a contener el archivo que va a servir de base de datos local resgistrando todos los datos que se vayan recogiendo
+    fstream f1;                                         // Fichero para bufferOriginal
+    MBRBlockDevice part1(bd,1),part2(bd,2);             // Particiones para montar sobre la Sd
     
     wait_us(1000000); //Espero un poco antes de seguir simplemente por si algo tiene que iniciar como la SD etc
     getUidString(&MiDato);
@@ -127,6 +133,10 @@ int main()
     MiDato.statusSd=MiDato.statusSd==0 ? montarFileSystem(&fs2, &part2):1; //Probar y reemplazar por la linea de arriva en caso de que funcione
 
     Tick_Contador.attach(&Contar_Vueltas,1.0); //Interrupcion c/d 1 seg para medir la velocidad del motor
+    
+    deleteFile(bufferOriginal, true); //BORRAR
+    
+    f1=openFile(bufferOriginal, true);
     MiDato.voltBat=12.9; //Hago esto para que entre por primera vez al while
     while(MiDato.voltBat>voltApagado){ //CAMBIAR a solo true el while asi arranca
         
@@ -139,7 +149,6 @@ int main()
         else{
             cont2=0;
             conexionNtp(&eth);
-            //protocolCopyFile(nameBBDD, nameBBDDCopia, false); Quito la copia de bbdd porque es mucha carga para el mbed a medida que cresca la bbdd
         }
 
         //--Limpieza de variables--
@@ -166,7 +175,7 @@ int main()
 
         //--Lectura y Escritura de los sensores/actuadores del dispositivo--
         realimentacionMotor(&out,&ef,1650,0,&pw); //De esta forma en lo llevo a una velocidad sin depender de NRPM, no es necesariamente  lo mejor porque no estaria siendo una realimentacion como tal pero funciona
-        detectarPulsoPaleta();                        
+        detectarPulsoPaleta();            
         tomarMuestras(); 
                     
         //--Obtengo y asigno la fecha en la cual genere el dato--
@@ -182,19 +191,23 @@ int main()
         memset(bufferDato,0,sizeof(bufferDato));  //Limpieza del buffer previametne creado
         strncat(bufferDato, linea.c_str(), linea.size());
         //printf("dato:%s\ntam: %d\n",linea.c_str(),linea.size());
-        printf("Mi Dato: %f | %f\n",MiDato.campoStandard,MiDato.campoBueno);
+        //printf("Mi Dato: %f | %f\n",MiDato.campoStandard,MiDato.campoBueno);
         //--Envio de datos y manejo de la SD--
         resp=sendData(&socket,bufferDato,linea.size());   
         if(MiDato.statusSd==0) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
 
         //--Caso 1: Corte de internet--
-        if(resp<0 && MiDato.statusSd==0) saveDataMemorySd(bufferOriginal,bufferDato,false); 
+        if(resp<0 && MiDato.statusSd==0){
+            f1.seekg(0,f1.end);                       
+            f1<<bufferDato<<'\n';
+            //printf("dato guardado: %s\n",bufferDato);
+            f1.seekg(0,f1.beg);
+        } 
             
         //--Caso 2: Vuelve el internet y tengo datos en la sd--
-        else if (resp>=0 && MiDato.statusSd==0){    
-            linea.clear();
-            extractDataMemorySd(bufferOriginal,&linea,false);
-            if(linea.size()>80){ //Si tengo un dato para enviar
+        else if (resp>=0 && MiDato.statusSd==0 ){ // && sizeFile(&f1)>80
+            extractDataMemory(&f1, bufferOriginal, &linea, 3600);
+            if(linea.size()>80 && posAux!=-1){ //Si tengo un dato para enviar
                 //printf("enviado: %s\n\n",linea.c_str());
                 memset(bufferDato, 0, sizeof(bufferDato));
                 strncat(bufferDato, linea.c_str(), linea.size());
@@ -205,8 +218,10 @@ int main()
         else printf("Posible error de la memoria Sd u otro error\n");
         fflush(stdout);
         wait_us(800000); //Espero sin dormir EN TEORIA
-        printf("volts: %0.2f\n",MiDato.voltBat);
+        //printf("volts: %0.2f\n",MiDato.voltBat);
     }
+    deleteData(&f1, bufferOriginal);
+    f1.close();
     socket.close();
     eth.disconnect();
 
@@ -220,6 +235,8 @@ int main()
     printf("Apagando...\n");
     return 0;
 }
+
+
 
 /**
 * @brief Metodo para detectar correctamente el pulso de la paleta emitido por el optoacoplador acoplado al motor dado que este no emite un pulso cuadrado sino que mas bien el pulso tiene froma de M o forma de murcilago
