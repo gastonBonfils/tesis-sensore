@@ -50,8 +50,8 @@ const char netMask[] = "255.255.255.0"; //! NetMask del cliente
 const char gateway[] = "10.0.1.1";      //! Gateway del cliente
 //Servidor
 TCPSocket socket;
-//const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
-const char ipServer[] = "172.18.4.143";  //! Ip de prueba de mi pc
+const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
+//const char ipServer[] = "172.18.4.143";  //! Ip de prueba de mi pc
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
 //--ADC--
@@ -100,7 +100,7 @@ void Int_Contar(int *);
 void contMiliSeconds();
 
 //--Funciones a borrar--
-void getUidString(Dato *);
+void getUidString(Dato *); //Tendria que pasar esta funcion a una de las librerias y despues borrarla
 InterruptIn irq(BUTTON1);
 
 int main()
@@ -134,9 +134,9 @@ int main()
 
     Tick_Contador.attach(&Contar_Vueltas,1.0); //Interrupcion c/d 1 seg para medir la velocidad del motor
     
-    deleteFile(bufferOriginal, true); //BORRAR
+    //if(MiDato.statusSd==0) deleteFile(bufferOriginal, true); //BORRAR
     
-    f1=openFile(bufferOriginal, true);
+    if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);
     MiDato.voltBat=12.9; //Hago esto para que entre por primera vez al while
     while(MiDato.voltBat>voltApagado){ //CAMBIAR a solo true el while asi arranca
         
@@ -175,7 +175,7 @@ int main()
 
         //--Lectura y Escritura de los sensores/actuadores del dispositivo--
         realimentacionMotor(&out,&ef,1650,0,&pw); //De esta forma en lo llevo a una velocidad sin depender de NRPM, no es necesariamente  lo mejor porque no estaria siendo una realimentacion como tal pero funciona
-        detectarPulsoPaleta();            
+        detectarPulsoPaleta();           
         tomarMuestras(); 
                     
         //--Obtengo y asigno la fecha en la cual genere el dato--
@@ -299,8 +299,8 @@ void acondicionamientoDatos(){
                                                 *   0 0      0
                                                 */
     //--Saco Promedios y Guardo--
-    MiDato.campoStandard = MiDato.campoStandard*signo*3300/n_muestras; //  Se multiplica por 10 para saturar a los 40000 Volts/metros
-    MiDato.campoBueno = MiDato.campoBueno*signo*3300/n_muestras; // Se multiplica por 2 para saturar a los 10000 Volts/metros 
+    MiDato.campoStandard = MiDato.campoStandard*signo*3300/n_muestras;
+    MiDato.campoBueno = MiDato.campoBueno*signo*3300/n_muestras; 
     MiDato.tempInterna = MiDato.tempInterna/n_muestras;
     MiDato.descarga = MiDato.descarga*3300;                //antes 1000
     

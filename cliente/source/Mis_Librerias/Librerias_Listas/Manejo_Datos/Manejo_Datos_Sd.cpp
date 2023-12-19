@@ -42,8 +42,8 @@ void extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUp
     }
     if((int)(posAux)==-1 || f1->eof()){ //Medida de seguridad
         f1->close();
-        deleteFile(fileName, true);
-        *f1=openFile(fileName, true);
+        deleteFile(fileName, false);
+        *f1=openFile(fileName, false); //TECNICAMENTE PODRIA COMENTAR ESTA LINEA
     }
     //--Cada cierta cantidad de vueltas(cont3) actualizo el archivo de "bufferOriginal" elimnando los datos enviados--
     cont++;
@@ -120,9 +120,9 @@ void deleteData(fstream *f1,const char* file){
         if(f1->eof()){ 
             f1->close();
             f2.close();
-            deleteFile(file, true);
-            renameFile(fileAux,file ,true);
-            *f1=openFile(file, true);
+            deleteFile(file, false);
+            renameFile(fileAux,file ,false);
+            *f1=openFile(file, false);
             //printf("fin deleteData\n");
             return; //Salgo de la funcion
         }
