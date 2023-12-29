@@ -55,7 +55,7 @@ Rama cliente del programa donde se integran todos los cambios en lo que respecta
  - Se incluyo la velocidad de giro en nrpm del motor en el dato
  - Resincronizacion de la hora de la placa y una copia de la bbdd de la memoria sd cada un mes aproximadamente
  -Intento de reconexion al servidor en caso de que este caida la conexion cada cierto tiempo
- - Se incluyo el nro de serie de la placa(se debe configurar manualmente en el archivo main.h)
+ - Se incluyo el nro de serie de la placa
  - "Apagado" automatica en caso de que la tension baje de un cierto umbral, el valor de dicho umbral se puede modificar en el archivo main.h en la constante llamada "voltApagado"
  - Se incluyo un Id de indentificacion(que no es lo mismo que el numero de serie)
 

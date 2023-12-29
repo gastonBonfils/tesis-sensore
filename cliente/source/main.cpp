@@ -148,7 +148,7 @@ int main()
         if(cont2<nroSinc) cont2++;
         else{
             cont2=0;
-            conexionNtp(&eth);
+            if(resp>=0) conexionNtp(&eth); //PROBAR
         }
 
         //--Limpieza de variables--
@@ -205,7 +205,7 @@ int main()
         } 
             
         //--Caso 2: Vuelve el internet y tengo datos en la sd--
-        else if (resp>=0 && MiDato.statusSd==0 ){ // && sizeFile(&f1)>80
+        else if (resp>=0 && MiDato.statusSd==0) { // && sizeFile(&f1)>80
             extractDataMemory(&f1, bufferOriginal, &linea, 3600);
             if(linea.size()>80 && posAux!=-1){ //Si tengo un dato para enviar
                 //printf("enviado: %s\n\n",linea.c_str());
