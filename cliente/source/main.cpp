@@ -13,6 +13,7 @@
 #include "FATFileSystem.h"
 #include "main.h"
 #include "Mis_Librerias/mis_librerias.h"
+#include "mbed_wait_api.h"
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -50,8 +51,8 @@ const char netMask[] = "255.255.255.0"; //! NetMask del cliente
 const char gateway[] = "10.0.1.1";      //! Gateway del cliente
 //Servidor
 TCPSocket socket;
-const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
-//const char ipServer[] = "172.18.4.143";  //! Ip de prueba de mi pc
+//const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
+const char ipServer[] = "172.18.4.143";  //! Ip de prueba de mi pc
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
 //--ADC--
@@ -91,6 +92,11 @@ void detectarPulsoPaleta();
 void tomarMuestras();
 void acondicionamientoDatos();
 void descargaRc();
+void medicionBat();
+
+//--Memoria SD(solo funciones especificas como por ejemplo un configuracion especifica de monturas de partciones)
+void protocoloMonturaParticiones(FileSystem *,FileSystem *,BlockDevice *,BlockDevice *);
+void protocoloDesmonturaParticiones(FileSystem *,FileSystem *,BlockDevice *,BlockDevice *);
 
 //--Funciones Motor--
 void Contar_Vueltas ();   
@@ -127,19 +133,36 @@ int main()
     /*Nota: La memoria Sd(preferentemente de 16 Gb) ya debe estar preconfigurada con sus particiones, yo solamente monto esas particiones existentes
             Para hacer la preconfiguracion deje un programa llamado "particionar_correctamente.cpp" dentro de la 
             misma carpeta source, conectar la sd a la placa y flashear ese programa en la placa, correrlo y listo la sd ya esta configurada*/
-    MiDato.statusSd=initBlockDevice(&part1);
-    MiDato.statusSd=MiDato.statusSd==0 ? initBlockDevice(&part2):1;
-    MiDato.statusSd=MiDato.statusSd==0 ? montarFileSystem(&fs1, &part1):1;
-    MiDato.statusSd=MiDato.statusSd==0 ? montarFileSystem(&fs2, &part2):1; //Probar y reemplazar por la linea de arriva en caso de que funcione
-
+    protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2);;
     Tick_Contador.attach(&Contar_Vueltas,1.0); //Interrupcion c/d 1 seg para medir la velocidad del motor
     
     //if(MiDato.statusSd==0) deleteFile(bufferOriginal, true); //BORRAR
     
     if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);
-    MiDato.voltBat=12.9; //Hago esto para que entre por primera vez al while
-    while(MiDato.voltBat>voltApagado){ //CAMBIAR a solo true el while asi arranca
-        
+    medicionBat(); //Mido el valor actual del voltaje de la bateria
+    while(1){ //CAMBIAR a solo true el while asi arranca
+        if(MiDato.voltBat<voltApagado) {
+            deleteData(&f1, bufferOriginal);
+            f1.close();
+            socket.close();
+            eth.disconnect();
+            protocoloDesmonturaParticiones(&fs1, &fs2, &part1, &part2); //Desmonto las particiones
+            out.write(0); //Apago motor
+
+            //--Bucle para esperar a ver si la bateria se carga por encima del valor umbral mas un 5% extra de ese valor(por eso la multiplicaicon 1.05)--
+            /*NOTA
+                La multiplicacion de voltApagado*1.05 es para evitar que el programa este saliendo y entrando en este if dado que el voltaje podria fluctuar
+                en el valor umbral continuamente. Ejemplo: Si tengo un valor umbral de 12 v pdoria pasar que en una vuetla tenga 11.9, a la siguiente 12.1 y de nuevo podria volver a tener
+                11.9, eso provocaria que este entrando en este modo de desmontar la sd  en una vuelta, volviendo a montar la sd y recoger un dato en la siguiente vuelta y luego
+                volver a desmontar la sd en la siguiente vuelta de bucle
+            */
+            while (MiDato.voltBat<(voltApagado*1.05)){
+                medicionBat(); 
+                wait_us(1000000); 
+            } 
+            protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2); // Inicio bloques de particiones y monto los filesystem si vuelve a la normalidad el voltaje
+            ON_motor=true;                                           // Para indicarle al motor que puede arrancar
+        }
         //--Variables para cada vuelta de bucle
         string linea;
         char bufferFecha[22]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
@@ -190,8 +213,7 @@ int main()
         char bufferDato[linea.size()];
         memset(bufferDato,0,sizeof(bufferDato));  //Limpieza del buffer previametne creado
         strncat(bufferDato, linea.c_str(), linea.size());
-        //printf("dato:%s\ntam: %d\n",linea.c_str(),linea.size());
-        //printf("Mi Dato: %f | %f\n",MiDato.campoStandard,MiDato.campoBueno);
+
         //--Envio de datos y manejo de la SD--
         resp=sendData(&socket,bufferDato,linea.size());   
         if(MiDato.statusSd==0) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
@@ -200,7 +222,6 @@ int main()
         if(resp<0 && MiDato.statusSd==0){
             f1.seekg(0,f1.end);                       
             f1<<bufferDato<<'\n';
-            //printf("dato guardado: %s\n",bufferDato);
             f1.seekg(0,f1.beg);
         } 
             
@@ -208,7 +229,6 @@ int main()
         else if (resp>=0 && MiDato.statusSd==0) { // && sizeFile(&f1)>80
             extractDataMemory(&f1, bufferOriginal, &linea, 3600);
             if(linea.size()>80 && posAux!=-1){ //Si tengo un dato para enviar
-                //printf("enviado: %s\n\n",linea.c_str());
                 memset(bufferDato, 0, sizeof(bufferDato));
                 strncat(bufferDato, linea.c_str(), linea.size());
                 sendData(&socket,bufferDato,linea.size());  //mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
@@ -218,25 +238,39 @@ int main()
         else printf("Posible error de la memoria Sd u otro error\n");
         fflush(stdout);
         wait_us(800000); //Espero sin dormir EN TEORIA
-        //printf("volts: %0.2f\n",MiDato.voltBat);
     }
-    deleteData(&f1, bufferOriginal);
-    f1.close();
-    socket.close();
-    eth.disconnect();
-
-    //--Desmonto las particiones--
-    desmontarFileSystem(&fs1);
-    desmontarFileSystem(&fs2);
-    desinitBlockDevice(&part1);
-    desinitBlockDevice(&part2);
-
-    out.write(0); //Apago motor
-    printf("Apagando...\n");
+   
     return 0;
 }
+/**
+*   @brief Metodo para montar una configuracion de partciones especificas, este caso se montan dos particiones,
+         ademas hace una breve comprobacion de la memoria sd que guarda en un struc global llamado MiDato, dicha base del struct la puede encontrar en el archivo main.h
+*   @param *fs1: Puntero a objeto LittleFileSystem
+*   @param *fs2: Puntero a objeto Fat32(preferentemente dado la configuracion que se usa en el proyecto) 
+*   @param *part1: Puntero a objeto MBRBlockDevice o BlockDevice 
+*   @param *part2: Puntero a objeto MBRBlockDevice o BlockDevice
+*/
+void protocoloMonturaParticiones(FileSystem *fs1,FileSystem *fs2,BlockDevice *part1,BlockDevice *part2){
+    MiDato.statusSd=initBlockDevice(part1);
+    MiDato.statusSd=MiDato.statusSd==0 ? initBlockDevice(part2):1;
+    MiDato.statusSd=MiDato.statusSd==0 ? montarFileSystem(fs1, part1):1;
+    MiDato.statusSd=MiDato.statusSd==0 ? montarFileSystem(fs2, part2):1; //Probar y reemplazar por la linea de arriva en caso de que funcione 
+}
 
-
+/**
+*   @brief Metodo para desmontar una configuracion de partciones especificas, este caso se desmontan dos particiones
+*   
+*   @param *fs1: Puntero a objeto LittleFileSystem
+*   @param *fs2: Puntero a objeto Fat32(preferentemente dado la configuracion que se usa en el proyecto) 
+*   @param *part1: Puntero a objeto MBRBlockDevice o BlockDevice
+*   @param *part2: Puntero a objeto MBRBlockDevice o BlockDevice
+*/
+void protocoloDesmonturaParticiones(FileSystem *fs1,FileSystem *fs2,BlockDevice *part1,BlockDevice *part2){
+    desmontarFileSystem(fs1);
+    desmontarFileSystem(fs2);
+    desinitBlockDevice(part1);
+    desinitBlockDevice(part2);
+}
 
 /**
 * @brief Metodo para detectar correctamente el pulso de la paleta emitido por el optoacoplador acoplado al motor dado que este no emite un pulso cuadrado sino que mas bien el pulso tiene froma de M o forma de murcilago
@@ -302,14 +336,8 @@ void acondicionamientoDatos(){
     MiDato.campoStandard = MiDato.campoStandard*signo*3300/n_muestras;
     MiDato.campoBueno = MiDato.campoBueno*signo*3300/n_muestras; 
     MiDato.tempInterna = MiDato.tempInterna/n_muestras;
-    MiDato.descarga = MiDato.descarga*3300;                //antes 1000
-    
-    //--Estado de la bateria--
-    int valor1 = inAdc_8.read()*3300;        // referencia 1 de la fuente;      
-    int valor2 = inAdc_7.read()*3300;        // referencia 2 de la fuente;    
-    /*k=8.02 proporción que de la el valor de voltaje
-      ejemplo (ad1-ad2)*K=(2.96-1.47)*8.04*/
-    MiDato.voltBat = (valor2-valor1)*(0.008499328); // Guardo valor del voltage de bateria 0.008599328
+    MiDato.descarga = MiDato.descarga*3300;         //antes 1000
+    medicionBat();                                  // Mido el valo actual del voltaje de la bateria
     MiDato.nrpm = NRPM;                             // Guardo la velocidad del motor en RPM
 
     //--En caso de que el adc y/o las variables se vuevan locos dando valores muy grandes en los campos de MiDato, a los mismos se le van a asignar un valor grande negativo para indicar que algo anda mal
@@ -318,6 +346,18 @@ void acondicionamientoDatos(){
     MiDato.tempInterna = MiDato.tempInterna > 999 || MiDato.tempInterna < -999 ?  -999 :  MiDato.tempInterna;
     MiDato.descarga = MiDato.descarga  > 99000 || MiDato.descarga  < -99000 ? -90000: MiDato.descarga;                
     MiDato.voltBat = MiDato.voltBat  > 99 || MiDato.voltBat  < -99 ? -99 : MiDato.voltBat;                
+}
+
+/**
+*   @brief Metodo que mide el voltaje de la bateria y lo guarda en un struct global
+*/
+void medicionBat(){
+     //--Estado de la bateria--
+    int valor1 = inAdc_8.read()*3300;        // referencia 1 de la fuente;      
+    int valor2 = inAdc_7.read()*3300;        // referencia 2 de la fuente;    
+    /*k=8.02 proporción que de la el valor de voltaje
+      ejemplo (ad1-ad2)*K=(2.96-1.47)*8.04*/
+    MiDato.voltBat = (valor2-valor1)*(0.008499328); // Guardo valor del voltage de bateria 0.008599328
 }
 
 /**

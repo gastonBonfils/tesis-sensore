@@ -6,7 +6,7 @@
 *   @brief Metodo para montar el filesystem de la memoria sd(no se reformatea la sd por las dudas)
 *
 *   @param *fs: Puntero a objeto LittleFileSystem
-*   @param **bd:puntero a objeto BlockDevice *bd
+*   @param *bd: Puntero a objeto BlockDevice *bd
 *
 *   @return Retorna un 1 si esta todo bien caso contrario retorna un 0
 */
@@ -46,7 +46,7 @@ int desmontarFileSystem(FileSystem *fs){
 /**
 *   @brief Metodo para inicializar BlockDevice
 *
-*   @param **bd:puntero a objeto BlockDevice
+*   @param *bd: Puntero a objeto BlockDevice
 */
 int initBlockDevice(BlockDevice *bd) {
     printf("\nInitializing the block device... ");
