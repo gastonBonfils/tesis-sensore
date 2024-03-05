@@ -29,7 +29,7 @@ struct Dato{
     const char *id=IdDispositivo;               //! ID asignado al DISPOSITIVO
                
     char *fecha,                                //! Fecha en el que se genero el dato(22)
-         nroSeriaPlaca[26];                        //! Nro de seriel microcontrolador de la placa en hexadecimal
+          nroSeriaPlaca[26];                    //! Nro de seriel microcontrolador de la placa en hexadecimal
     int nrpm=0,                                 //! Velocidad del motor en nrpm(pasar a int y 3000)
         statusSd=0;                             //! Estado de la sd: 1:Ok - 0:Algun error
 };

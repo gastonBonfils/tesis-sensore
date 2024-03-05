@@ -3,7 +3,7 @@
 #include <iostream>
 
 /**
-*   @brief Metodo que configura la fecha actual del RTC del hardware conectandose a un ntp
+*   @brief Metodo que configura la fecha del RTC del hardware a la fecha actual, conectandose a un ntp
 *
 *   @param ntpServidor: const char con el nombre al servidor ntp
 *   @param portServer: puerto del servidor, generalmente en los caso de configuracion de tiempo es el 123
@@ -19,7 +19,7 @@ int configInitDate(const char *ntpServidor,int portServer,EthernetInterface *eth
     ntp.set_server(ntpServidor,123);
     timestamp = ntp.get_timestamp() - constCorrecion;
     set_time(timestamp);
-    //En la linea de abajo casteo timesteam porque sino no me toma el signo de menos dado que inicialmente esta en fromato time_t
+    //En la linea de abajo casteo timesteam porque sino no me toma el signo de menos dado que inicialmente esta en formato time_t
     timestamp=(static_cast<int>(timestamp) > 0 )? true:false; //true si salio todo ok y false en caso de error
     return timestamp;
 }
@@ -37,8 +37,8 @@ void getDate(char *buffer){
 
 
 /**
-*   @brief metodo que implemente logica de reconexion a ntp para obtener la hora, mientras no se obtenga la hora no se va a salir de este metodo
-*   .El metodo cuenta con conexion a tres opciones de ntp en caso de que fallen dos de los ntp o uno
+*   @brief metodo que implementa logica de reconexion a ntp para obtener la hora, mientras no se obtenga la hora no se va a salir de este metodo
+*   . El metodo cuenta con conexion a tres opciones de ntp en caso de que fallen dos de los ntp o uno
 *
 *   @param eth: Puntero a interfaz ethernet del tipo de variable EthernetInterface
 */

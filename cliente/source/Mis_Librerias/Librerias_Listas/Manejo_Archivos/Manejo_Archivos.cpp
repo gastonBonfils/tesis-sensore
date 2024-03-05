@@ -31,7 +31,7 @@ void deleteFile(const char *nombre,bool mostrarMsj){
 /**
 *   @brief: Metodo que determina el tamaño de un archivo
 *   
-*   @param *fich:Puntero al objeto de tipo fstream que contiene el archivo que se quiere determinar el tamaño
+*   @param *fich:Puntero al objeto de tipo fstream que contiene el archivo que se quiere determinar el tamaño, dicho fichero debe estar abierto
 *
 *   @return: Numero entenero que contiene el tamaño del archivo
 */
@@ -44,10 +44,10 @@ int sizeFile(fstream *fich){
 }
 
 /**
-*   @brief: Metodo que copia el contenido de un archivo en otro linea por linea, este metodo no es lo mismo  ni reemplaza al metodo"protocoloCopiar archivo"
+*   @brief: Metodo que copia el contenido de un archivo en otro, este metodo NO es lo mismo  ni reemplaza al metodo"protocoloCopiararchivo"
 *
-*   @param *original: Puntero al objeto fstream que contiene el archivo que quiero copiar
-*   @param *copia: Puntero al objeto fstream que contiene el archivo que va a contener los datos copiados
+*   @param *original: Puntero al objeto fstream que contiene el archivo que quiero copiar, dicho fichero debe estar abierto
+*   @param *copia: Puntero al objeto fstream que contiene el archivo que va a contener los datos copiados, dicho fichero debe estar abierto
 */
 void copyFile(fstream *original,fstream *copia){  
     int length=sizeFile(original);

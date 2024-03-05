@@ -4,7 +4,7 @@
 #include <string>
 
 /**
-*   @brief: Metodo que implementa un protocolo para guardar datos en un sd,
+*   @brief: Metodo que implementa un protocolo para guardar datos linea a linea al final de un archivo en una memoria sd
 *
 *   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos originales, ejemplo: "fs/miArchivo.txt"
 *   @param dato: Vector char del dato que quiero guardar
@@ -36,9 +36,9 @@ void extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUp
     linea->clear();
     if(!f1->eof() && sizeFile(f1)>0){ //Si no estoy en el final de archivo y el tamño del archivo es mayor a cero
         posAux=(int)(posAux)<0 ? 0: posAux;
-        f1->seekg(posAux, f1->beg);  //Me aseguro de pararme en la ultima poscion donde quedo el cursor la ultima vez   
-        getline(*f1,*linea); //Si aplico getline a un archivo que no tiene nada, esto me genera error
-        posAux=f1->tellg();          //Obtengo la posicion donde quedo el cursor
+        f1->seekg(posAux, f1->beg);  
+        getline(*f1,*linea);         //Si aplico getline a un archivo que no tiene nada, esto me genera error
+        posAux=f1->tellg();        
     }
     if((int)(posAux)==-1 || f1->eof()){ //Medida de seguridad
         f1->close();
@@ -47,7 +47,6 @@ void extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUp
     }
     //--Cada cierta cantidad de vueltas(cont3) actualizo el archivo de "bufferOriginal" elimnando los datos enviados--
     cont++;
-    //printf("cont3: %d  posAux: %d\n",cont,(int)(posAux));
     if(cont>=nroUpdate){
         if((int)(posAux)>=0) deleteData(f1,fileName);           
         posAux=0; //Reseto la posicion actual del cursor para evitar errores
@@ -57,7 +56,8 @@ void extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUp
 
 /**
 *   @brief Metodo disponible solo dentro de esta biblioteca. Basicamente esta funcion convierte un
-*          dato float a string con el nro de decimales desados y lo agrega a una variable string que se pasa por argumento de entrada
+*          dato float a string con el nro de decimales desados, lo agrega a una variable string que se pasa por argumento de entrada
+*          y a tambien agrega al string un separador " | " para separar los datos que se vayan poniendo en el string
 *
 *   @param dateFormatted: Puntero a string que va conetener el dato float convertido a string
 *   @param dato: Dato tipo float que va a ser convertido a formato string y al argumento dateFormatted  de tipo string
@@ -101,7 +101,7 @@ void dataFormat(Dato *MiDato,string *dataFormatted){
            hasta el final del archivo, todos los datos que esten antes del cursor se eliminan
 *
 *   @param f1: Puntero a al arhcivo fstream
-*   @param file: Ruta en fromato de caracteres al nombre del archivo que maneja f1 ej: "lfs/prueba.txt"
+*   @param file: Ruta en formato de caracteres al nombre del archivo que maneja f1 ej: "lfs/prueba.txt"
 */
 void deleteData(fstream *f1,const char* file){
     //--Variables--
@@ -109,13 +109,11 @@ void deleteData(fstream *f1,const char* file){
     fstream f2=openFile(fileAux,false);
     string linea;
 
-    //while(true)
     while(sizeFile(f1)>0 && !f1->eof()){
         linea.clear();
-        getline(*f1,linea); //Obtengo dato, aplico getLine si tengo algo mayor a cero en tamaño porque sino genera error 
+        getline(*f1,linea);
         if(linea.size()>=80)f2 << linea.c_str()<<"\n"; //Copio el dato si su tamaño es mayor a un numero determinado para evitar datos basura
         fflush(stdout);
-        //printf("dato en delete: %s\n",linea.c_str());
         //--Si llego al final del archivo--
         if(f1->eof()){ 
             f1->close();
@@ -123,8 +121,7 @@ void deleteData(fstream *f1,const char* file){
             deleteFile(file, false);
             renameFile(fileAux,file ,false);
             *f1=openFile(file, false);
-            //printf("fin deleteData\n");
-            return; //Salgo de la funcion
+            return;
         }
     }
     f2.close();

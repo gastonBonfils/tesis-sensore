@@ -9,7 +9,7 @@
 *   @param eth: Puntero a la interfaz de ethernet 
 *   @param ipServer: Ip del server al cual se quiere conectar
 *   @param portServer: Puerto en el que esta escuchando el server
-*   @param bloqueo: Determino si quiero que el socket este en modo bloqueante(true) o no(false)
+*   @param bloqueo: Determino si quiero que el socket este en modo bloqueante(true) o no bloqueante(false)
 *   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
 *
 *   @return err: respuesta del objeto TCPSocket
@@ -51,15 +51,15 @@ int connectToServer(TCPSocket *socket, EthernetInterface *eth,const char *ipServ
 *   @param portServer: Puerto en el que esta escuchando el server
 *   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
 *
-*   @return Respuesta del objeto TCPSocket
+*   @return Devuelve:
+*                    0 si la operacion fue un exito
+*                   -1 si fallo la conexion y configuracion del adaptador ethernet
+*                   -2 si fallo la conexion con el servidor mediante TCP
 */
-int connectionClient(TCPSocket* socket, EthernetInterface* eth,const char *ipServer,int portServer,bool mostrarMsj){
-    //--Configuracion y Configuracion del cliente(molino) mediante EthernetInterface --
+int connectionClient(TCPSocket* socket, EthernetInterface* eth,const char *ipServer,int portServer,bool mostrarMsj){ 
     if(mostrarMsj==true) printf("\n######### Cliente TCP iniciado ##########\n\r");
-    if(connectionEthernet(eth, mostrarMsj)!=0) return -1;
-    //--Conexion con servidor mediante TCP--
-    if(connectToServer(socket, eth,ipServer,portServer,false,mostrarMsj)!=NSAPI_ERROR_OK) return -2;
-    //if(flag<0) eth->disconnect();
+    if(connectionEthernet(eth, mostrarMsj)!=0) return -1;                                               // Conexion y Configuracion del cliente(molino) mediante EthernetInterface
+    if(connectToServer(socket, eth,ipServer,portServer,false,mostrarMsj)!=NSAPI_ERROR_OK) return -2;    // Conexion con servidor mediante TCP
     return 0;
 }
 
@@ -102,10 +102,3 @@ int sendData(TCPSocket *socket,char *data,int tamData){ //Ver como pasar la dire
     resp = socket->send(data, tamData);
     return resp;
 }
-
-/*int sendData(TCPSocket *socket,Dato data,int tamData){ //Ver como pasar la direccion de memoria y no una copia
-    int resp;
-    char *p = reinterpret_cast<char *>(&data);
-    resp = socket->send(p, tamData);
-    return resp;
-}*/

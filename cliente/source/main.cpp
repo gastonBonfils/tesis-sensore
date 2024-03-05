@@ -4,35 +4,36 @@
 *   Se utiliza la version 5.15 de mbed OS
 *   Seleccionar en target la placa sino no funciona el compilador
 */
-#include "LittleFileSystem.h"
-#include "MBRBlockDevice.h"
-#include "Manejo_Archivos.h"
-#include "Manejo_Datos_Sd.h"
-#include "Manejo_Filesystem.h"
+
+#include "Timer.h"
 #include "mbed.h"
-#include "FATFileSystem.h"
 #include "main.h"
-#include "Mis_Librerias/mis_librerias.h"
-#include "mbed_wait_api.h"
+
+//--Librerias para el metodo getUidString
 #include <cstdio>
-#include <cstring>
-#include <fstream>
-#include <iostream>
 #include <sstream>
 #include <iomanip>
+
+//--Librerias de mbed para manejo de particiones--
+#include "LittleFileSystem.h"
+#include "MBRBlockDevice.h"
+#include "FATFileSystem.h"
+
+//--Librerias Propias--
+#include "Mis_Librerias/mis_librerias.h"
 
 using namespace std;
 
 //**********Constantes**********
-const int n_muestras = 15; //! Nro de muestras a tomar en los adc
+const float n_muestras = 3000.0; //! Nro de muestras a tomar en los adc
 
 //**********Variables**********
 //--Comunes--
-float pw,        //! Para setear el pwm;  signal pulse width from 0 to 1 0% a 100%
-      signo=-3,  //! Guardar y indica el cambio de fase de las señales, pero si la misma no ingresa al ciclo correspondiente muestra el valor de -3 que indicaria un error en el dato, por problema de software
-      signo2=0,  //! Guardar el promedio de la señal del signo
-      paleta=0;                 
+float pw,           //! Para setear el pwm;  signal pulse width from 0 to 1 0% a 100%
+      signo_aux=0,  //! Guardar el el valor  inAdc_1(el cual toma el valor del signo de la etapa 1) para ser comparador en el valor de paleta
+      paleta=0;     //! Guardar el el valor  inAdc_5(el cual toma el valor del pulso de la etapa 1 en la) para ser comparador en el valor de signo
 
+int   signo=-3;  //! Guardar y indica el cambio de fase de las señales, pero si la misma no ingresa al ciclo correspondiente muestra el valor de -3 que indicaria un error en el dato, por problema de software
 Dato MiDato;    //! Estructura que contiene los datos a enviar por socket TCP
 
 //--Motor--
@@ -124,24 +125,22 @@ int main()
     fstream f1;                                         // Fichero para bufferOriginal
     MBRBlockDevice part1(bd,1),part2(bd,2);             // Particiones para montar sobre la Sd
     
-    wait_us(1000000); //Espero un poco antes de seguir simplemente por si algo tiene que iniciar como la SD etc
+    wait_us(1000000);
     getUidString(&MiDato);
     while(connectionEthernet(&eth, true)!=0);
-    conexionNtp(&eth); //Configuro fecha y hora
+    conexionNtp(&eth); //Configuro fecha y hora*/
 
     //--Inicio bloques de particiones y monto los filesystem--
     /*Nota: La memoria Sd(preferentemente de 16 Gb) ya debe estar preconfigurada con sus particiones, yo solamente monto esas particiones existentes
             Para hacer la preconfiguracion deje un programa llamado "particionar_correctamente.cpp" dentro de la 
             misma carpeta source, conectar la sd a la placa y flashear ese programa en la placa, correrlo y listo la sd ya esta configurada*/
-    protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2);;
-    Tick_Contador.attach(&Contar_Vueltas,1.0); //Interrupcion c/d 1 seg para medir la velocidad del motor
-    
-    //if(MiDato.statusSd==0) deleteFile(bufferOriginal, true); //BORRAR
-    
-    if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);
-    medicionBat(); //Mido el valor actual del voltaje de la bateria
-    while(1){ //CAMBIAR a solo true el while asi arranca
-        if(MiDato.voltBat<voltApagado) {
+    protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2);
+
+    Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
+    if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
+    medicionBat();
+    while(1){
+        if(MiDato.voltBat<voltApagado) {     //Si el voltaje de la bateria es menor al voltaje umbral el dispositivo deja de recoger datos, se desconecta del servidor y apaga el motor
             deleteData(&f1, bufferOriginal);
             f1.close();
             socket.close();
@@ -163,7 +162,7 @@ int main()
             protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2); // Inicio bloques de particiones y monto los filesystem si vuelve a la normalidad el voltaje
             ON_motor=true;                                           // Para indicarle al motor que puede arrancar
         }
-        //--Variables para cada vuelta de bucle
+        //--Variables para cada vuelta de bucle--
         string linea;
         char bufferFecha[22]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
         
@@ -194,7 +193,7 @@ int main()
             resp=connectionClient(&socket,&eth,ipServer,portServer,true);
             cont1=0;
         }
-        else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (cont1<nroTcp || cont1<0)) cont1++;                                           
+        else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (cont1<nroTcp || cont1<0)) cont1++;                                          
 
         //--Lectura y Escritura de los sensores/actuadores del dispositivo--
         realimentacionMotor(&out,&ef,1650,0,&pw); //De esta forma en lo llevo a una velocidad sin depender de NRPM, no es necesariamente  lo mejor porque no estaria siendo una realimentacion como tal pero funciona
@@ -207,11 +206,11 @@ int main()
 
         //--Acondiciono y Formateo el Dato para enviar--
         acondicionamientoDatos();
-        if(MiDato.descarga>=10) descargaRc(); // Lo pongo aca por el tema del escalado en la funcion acondicionamientoDatos
+        if(MiDato.descarga>=10) descargaRc();     // Lo pongo aca por el tema del escalado en la funcion acondicionamientoDatos
         MiDato.statusSd=statusSD(bd);
         dataFormat(&MiDato, &linea);
         char bufferDato[linea.size()];
-        memset(bufferDato,0,sizeof(bufferDato));  //Limpieza del buffer previametne creado
+        memset(bufferDato,0,sizeof(bufferDato));  // Limpieza del buffer previametne creado
         strncat(bufferDato, linea.c_str(), linea.size());
 
         //--Envio de datos y manejo de la SD--
@@ -226,18 +225,18 @@ int main()
         } 
             
         //--Caso 2: Vuelve el internet y tengo datos en la sd--
-        else if (resp>=0 && MiDato.statusSd==0) { // && sizeFile(&f1)>80
+        else if (resp>=0 && MiDato.statusSd==0) {
             extractDataMemory(&f1, bufferOriginal, &linea, 3600);
-            if(linea.size()>80 && posAux!=-1){ //Si tengo un dato para enviar
+            if(linea.size()>80 && posAux!=-1){              // Si tengo un dato para enviar
                 memset(bufferDato, 0, sizeof(bufferDato));
                 strncat(bufferDato, linea.c_str(), linea.size());
-                sendData(&socket,bufferDato,linea.size());  //mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
+                sendData(&socket,bufferDato,linea.size());  // Mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
             } 
             fflush(stdout);
         }
         else printf("Posible error de la memoria Sd u otro error\n");
         fflush(stdout);
-        wait_us(800000); //Espero sin dormir EN TEORIA
+        wait_us(800000); // Espero sin dormir EN TEORIA
     }
    
     return 0;
@@ -277,12 +276,17 @@ void protocoloDesmonturaParticiones(FileSystem *fs1,FileSystem *fs2,BlockDevice 
 * por lo cual primero se detecta el primer pico mayor aproximadamente y luego el pico menor en ese momento se sabe que esta pasando un pulso. Para mas informacion ver informe(introducir pagina del informe y que version del informe)
 */
 void detectarPulsoPaleta(){ //PUNTO CRITICO del programa
-    paleta=signo2=0; //Pongo en cero a estas variables antes de comenzar cada ciclo nuevamente 
+    //paleta=signo2=0;
     //--Espero el paso  de un ciclo completo para lograr la sincronizacion-- ????
-    while((inAdc_5.read())>0.4) wait_us(1000);
-    while((inAdc_5.read())<0.4) wait_us(1000);
+    //--Este caso aplica cuando el pulso tiene forma de M y no es un pulso como tal
+    /*while((inAdc_5.read())>0.4) wait_us(1000);
+    while((inAdc_5.read())<0.4) wait_us(1000);*/
+
+    //En este caso detecto si estoy en un flanco ascendente 
+    while((inAdc_5.read())>0.2) wait_us(100);
+    while((inAdc_5.read())>0.6) wait_us(100);
     pinDescarga=0;  
-    pinGenerador=1;             //Pongo en "1" el pin PTB9, de esta forma genero una señal auxiliar para sincronizar la toma de muestras
+    pinGenerador=1;   // Pongo en "1" el pin PTB9, de esta forma genero una señal auxiliar para sincronizar la toma de muestras
 }
 
 /**
@@ -293,15 +297,18 @@ void detectarPulsoPaleta(){ //PUNTO CRITICO del programa
 */
 void tomarMuestras(){
     float aux_descarga = 0;
+    signo_aux=paleta=0;
     for(int i=0;i<n_muestras;i++){ 
         aux_descarga = inAdc_4.read();    
         if(aux_descarga> MiDato.descarga){ MiDato.descarga = aux_descarga;}  
         MiDato.campoStandard += inAdc_2.read();         
         MiDato.campoBueno += inAdc_3.read();         
         MiDato.tempInterna += inAdc_6.read()*330;    // Valor*100/65536  
-        signo2 += inAdc_1.read();      
-        paleta += inAdc_5.read();  
-    }     
+        //--Logica Signo-- 
+        signo_aux = inAdc_1.read();      
+        paleta = inAdc_5.read();
+        signo = ((signo_aux>0.5 && paleta>0.5) || (signo_aux<=0.5 && paleta<=0.5)) ? signo+1:signo-1; //AAAAAAAAAAAAAA  Escribir logica de signo AAAAAAAAAA
+    }    
 }
 
 /**
@@ -311,32 +318,18 @@ void tomarMuestras(){
 */
 void acondicionamientoDatos(){
     pinGenerador=0;                 // Pongo en "0" el  pin PTB9, de esta forma se pone en "0" logico la señal generada de forma auxiliar 
-    signo2 = signo2/n_muestras;     // Saco el promedio de la señal del signo ṕara luego hacer la verificacion del cambio de signo
-    paleta = paleta/n_muestras;     // Saco el promedio de la señal de la paleta para luego hacer la comparación del cambio de signo
             
     //--Determino Signo--
-    if(signo2>0.6) signo=-1;
-    if(signo2<0.3) signo=1;                    /*    En esta parte del codigo se obtiene si las señales estan en fase el resultado seria un "0" y 
-                                                *   si por algun motivo cambia las condiciones de campo electrico, demuestra el cambio de fase de las    
-                                                *   señales, que la señal de signo cambia 180 grados con referencia a la señal generada por la paleta de 
-                                                *   molino.
-                                                *
-                                                *    Como la señal de salida va  en un rango de 0 a 1, donde cero es el nivel 0 logico y 1 es el fondo de escala. 
-                                                *   Cuando el codigo llega a este punto del proceso, se compara la señal promediada del signo, y pregunta si es mayor
-                                                *   o menor a una cierta cota que en un caso es 0.3 (en este caso deberia ser 0,3333 de forma teorica) y 0.6 (en este caso deberia ser 0,6666 de forma teorica).
-                                                *   Esta parte del codigo se genera el  una pregunta en función de la tabla logica de una compuerta XOR
-                                                *   
-                                                *   Input    Ouput
-                                                *   0 0      0
-                                                *   0 1      1     Compuerta XOR
-                                                *   1 0      1
-                                                *   0 0      0
-                                                */
+    signo=signo>=0?1:-1;           //AAAAAAAAAAAAAA  Escribir logica de signo AAAAAAAAAA
+
     //--Saco Promedios y Guardo--
-    MiDato.campoStandard = MiDato.campoStandard*signo*3300/n_muestras;
-    MiDato.campoBueno = MiDato.campoBueno*signo*3300/n_muestras; 
+    printf("%i\n",signo);
+    //agregar un print sin hacer el promedio y hacer promedio a mano a ver si funciona
+    MiDato.campoStandard = MiDato.campoStandard*3300*((float)signo)/n_muestras; //*3300*((float)signo)
+    //agregar un print sin hacer el promedio y hacer promedio a mano a ver si funciona
+    MiDato.campoBueno = MiDato.campoBueno*3300*((float)signo)/n_muestras; //*3300*signo
     MiDato.tempInterna = MiDato.tempInterna/n_muestras;
-    MiDato.descarga = MiDato.descarga*3300;         //antes 1000
+    MiDato.descarga = MiDato.descarga*3300.0;         // Antes 1000
     medicionBat();                                  // Mido el valo actual del voltaje de la bateria
     MiDato.nrpm = NRPM;                             // Guardo la velocidad del motor en RPM
 
@@ -353,8 +346,8 @@ void acondicionamientoDatos(){
 */
 void medicionBat(){
      //--Estado de la bateria--
-    int valor1 = inAdc_8.read()*3300;        // referencia 1 de la fuente;      
-    int valor2 = inAdc_7.read()*3300;        // referencia 2 de la fuente;    
+    int valor1 = inAdc_8.read()*3300;        // Referencia 1 de la fuente;      
+    int valor2 = inAdc_7.read()*3300;        // Referencia 2 de la fuente;    
     /*k=8.02 proporción que de la el valor de voltaje
       ejemplo (ad1-ad2)*K=(2.96-1.47)*8.04*/
     MiDato.voltBat = (valor2-valor1)*(0.008499328); // Guardo valor del voltage de bateria 0.008599328
@@ -399,7 +392,7 @@ void Contar_Vueltas (){
 void getUidString(Dato *MiDato){
     stringstream stream;
     string hex_string;
-    stream << setfill('0') << setw(8) << hex << UID[0] << UID[1]<< UID[2]; //UID es una cosntate que contiene la direccion del registro y se encuentra en main.h
+    stream << setfill('0') << setw(8) << hex << UID[0] << UID[1]<< UID[2]; // UID es una cosntate que contiene la direccion del registro y se encuentra en main.h
     hex_string = stream.str();
     strncpy(MiDato->nroSeriaPlaca, hex_string.c_str(),  sizeof(MiDato->nroSeriaPlaca));
 }

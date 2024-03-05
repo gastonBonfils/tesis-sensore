@@ -5,7 +5,7 @@
 /**
 *   @brief Metodo para montar el filesystem de la memoria sd(no se reformatea la sd por las dudas)
 *
-*   @param *fs: Puntero a objeto LittleFileSystem
+*   @param *fs: Puntero a objeto LittleFileSystem u objeto FileSystem 
 *   @param *bd: Puntero a objeto BlockDevice *bd
 *
 *   @return Retorna un 1 si esta todo bien caso contrario retorna un 0
@@ -29,7 +29,7 @@ int montarFileSystem(FileSystem *fs,BlockDevice *bd){
 /**
 *   @brief Metodo para desmontar el filesystem de la memoria sd
 *
-*   @param *fs: Puntero a objeto LittleFileSystem
+*   @param *fs: Puntero a objeto LittleFileSystem u objeto FileSystem 
 *
 *   @return Retorna un 1 si esta todo bien caso contrario retorna un 0
 */
