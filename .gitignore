@@ -4,6 +4,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 COMPONENT_ism43362*
 #Ignoro carpetas que contiene librerias de Mbed para que no pese a la hora de subir el codigo
 cliente/mbed-os
@@ -35,5 +36,8 @@ cliente
 >>>>>>> 2c2a4e7 (Agregado .gitignore al directorio raiz para igonorar cliente)
 =======
 Logs/*
+=======
+servidor/Logs/*
+>>>>>>> da61345 (Modificado .gitignore)
 cliente
 >>>>>>> 2f5df07 (Arreglado .gitignore)
