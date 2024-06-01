@@ -2,24 +2,24 @@
 from ctypes import sizeof
 import socket
 import struct
-# import sys
 import os
 import time
 import datetime
 import argparse
-# import thread
 import multiprocessing
 
-puerto = 45000
-n_clients = 5
-max_data_size = 1024
-print_delay = 10
-max_unpack_errors = 5
-max_timeout_errors = 3
+puerto = 45000                  # Puerto de escucha a los clientes
+n_clients = 5                   # Cantidad de clientes simultaneos
+max_data_size = 1024            # Nro de bytes maximos por mensaje
+print_delay = 5                 # Intervalo (en segundos) de impresion por consola
+max_unpack_errors = 5           # Nro de intentos de salvar los errores por unpack
+max_timeout_errors = 3          # Nro de intentos de salvar errores de timeout
 
+# Devuelve la fecha y hora actual con precision de segundos
 def getTimestamp()->str:
     return datetime.datetime.now().isoformat(timespec='seconds')
 
+# Devuelve una instancia de logger de texto en un arbol de directorios segun la fecha de ejecucion
 def getLogger():
     now = datetime.datetime.now()
     year = now.strftime("%Y")
@@ -33,6 +33,7 @@ def getLogger():
 
     return open(log_file_path, "a")
 
+# Inicia el servidor
 def startServer(args:dict):
     print("\n\n########### Servidor TCP iniciado ############\n\n")
     # Inicializamos el logging
@@ -79,8 +80,9 @@ def startServer(args:dict):
     s.bind(destino)  
     s.listen(n_clients)
 
-    return s, modo, logger
+    return s, modo, n_muestras, logger
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 def acceptClient(s:socket.socket, modo:int):
     conn, address = s.accept()  
@@ -109,23 +111,35 @@ def acceptClient(s:socket.socket, modo:int):
 # def acceptClient(s:socket.socket, modo:int):
 def acceptClient(conn, address, modo:int, logger):
     # conn, address = s.accept()  
+=======
+# Handler del multiprocessing para la atencion de los clientes
+def acceptClient(conn, address, modo:int, n_muestras, logger):
+>>>>>>> 8371c75 (Backup temporal IV)
     print("Nueva conexión desde: " + str(address),"\n")
     logger.writelines(getTimestamp()+' | Nueva conexion desde '+str(address)+'\n')
+    # Timeout en segundos para considerar un microcorte
     conn.settimeout(5)
+    # Variables para el handshaking entre servidor y cliente en comunicacion asincrona (modo calibracion)
     aceptar_datos = 0
     parar_datos = 1
+    
     it = 1
     cnt_print = 0
     unpack_err = 0
     time_err = 0
 
+<<<<<<< HEAD
 >>>>>>> eeebb78 (Backup temporal II)
+=======
+    # Cada proceso atiende a un cliente de manera indefinida hasta que se desconecte u ocurra una excepcion
+>>>>>>> 8371c75 (Backup temporal IV)
     while True:
         try:
             try:
+                #TODO: Experimentar con distintos tamaños de max_data_size para ver que pasa cuando se desconecta momentaneamente el cliente
                 aux = conn.recv(max_data_size)
             except TimeoutError as to:
-                time.sleep(10)
+                time.sleep(5)
                 time_err = time_err + 1
                 if time_err > max_timeout_errors:
                     print(getTimestamp(),'Demasiados errores de timeout...')
@@ -138,6 +152,7 @@ def acceptClient(conn, address, modo:int, logger):
             tamanio = str(len(aux))
             formato = tamanio+'s'
 
+<<<<<<< HEAD
             try:
 <<<<<<< HEAD
                 data = struct.unpack('8f',aux)
@@ -155,12 +170,12 @@ def acceptClient(conn, address, modo:int, logger):
 >>>>>>> 6feeea1 (Actualizado tcpServer.py con los cambios recientes en main)
 =======
             
+=======
+            try:  
+>>>>>>> 8371c75 (Backup temporal IV)
                 data = struct.unpack(formato,aux)
-                if not data: 
-                    time.sleep(1)
-                    continue
-
-                if not cnt_print or cnt_print==print_delay:
+                
+                if not cnt_print or cnt_print == print_delay:
                     print(getTimestamp(),"Recibidos ["+tamanio+"]:",str(data[0]))
                 
                 cnt_print = cnt_print + 1
@@ -175,7 +190,7 @@ def acceptClient(conn, address, modo:int, logger):
                 continue
 =======
                 unpack_err = unpack_err +1
-                if unpack_err==max_unpack_errors:
+                if unpack_err == max_unpack_errors:
                     print(getTimestamp(),"Demasiados errores en unpack. Verificar!")
                     logger.writelines(getTimestamp()+' | Demasiados errores en unpack. Verificar!\n')
                     break
@@ -184,7 +199,7 @@ def acceptClient(conn, address, modo:int, logger):
 >>>>>>> eeebb78 (Backup temporal II)
                         
             if modo:
-                if it==n_muestras:           
+                if it == n_muestras:           
                     aux = struct.pack("=i",parar_datos)
                     conn.send(aux)
                     logger.writelines(getTimestamp()+' | Calibración pausada!\n')
@@ -231,21 +246,23 @@ def acceptClient(conn, address, modo:int, logger):
             print("Excepcion en try principal:",str(e))
             logger.writelines(getTimestamp()+' | Excepcion en try principal: '+str(e)+'\n')
             break
+    
     print("Abortando conexion con cliente",str(address))
     logger.writelines(getTimestamp()+' | Abortando conexion con cliente '+str(address)+'\n')
-    conn.close()  # close the connection
+    conn.close() 
     logger.close()
 
 def main():
     parser = argparse.ArgumentParser(prog="tcpServer")
-    parser.add_argument("-c", metavar='n_muestras', help="Modo calibración. Se obtienen N lecturas y \
-                                    se pausa esperando un input de teclado para N \
-                                    nuevas adquisiciones. Se aborta el proceso ingresando 'q'.")
+    parser.add_argument("-c", metavar='n_muestras', help="Modo calibración. Se obtienen [n_muestras] lecturas del sensor de campo y \
+                        se pausa a la espera de un input de teclado para una nueva adquisicion. Se aborta el proceso ingresando la letra 'q'.\
+                        Ejemplo para una sesion de 10 muestras: $ python3 tcpServer.py -c 10")
     args = vars(parser.parse_args())
-    s, modo, logger = startServer(args)
+    s, modo, n_muestras, logger = startServer(args)
+    
     for i in range(n_clients):
         conn, address = s.accept()  
-        process = multiprocessing.Process(target=acceptClient, args=(conn,address, modo, logger))
+        process = multiprocessing.Process(target=acceptClient, args=(conn,address, modo, n_muestras, logger))
         process.start()
         print("Inicia proceso",i,"\n")
         logger.writelines(getTimestamp()+' | Inicia proceso '+str(i)+'\n')
