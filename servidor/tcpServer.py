@@ -7,6 +7,12 @@ import os
 import time
 import datetime
 import argparse
+import thread
+import multiprocessing
+
+puerto = 45000
+n_clients = 5
+max_data_size = 1024
 
 def getLogger():
     now = datetime.datetime.now()
@@ -50,18 +56,27 @@ def startServer(args:dict):
         logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo normal\n')
     
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     host = socket.gethostname()
-    port = 45000  
+    port = port  
     destino = (str(s.getsockname()[0]), port)
     print("Escuchando en el puerto :", port, "\n\n")
     s.bind(destino)  
-    s.listen(1)
+    s.listen(n_clients)
+
+    return s, modo
+
+def acceptClient(s:socket.socket, modo:int):
     conn, address = s.accept()  
+<<<<<<< HEAD
     print("Conexión desde: " + str(address))
 <<<<<<< HEAD
 <<<<<<< HEAD
 =======
 >>>>>>> 6feeea1 (Actualizado tcpServer.py con los cambios recientes en main)
+=======
+    print("Nueva conexión desde: " + str(address))
+>>>>>>> 99134b6 (Backup temporal)
     aceptar_datos = 0
     parar_datos = 1
     it = 1
@@ -76,8 +91,12 @@ def startServer(args:dict):
 >>>>>>> 6feeea1 (Actualizado tcpServer.py con los cambios recientes en main)
     while True:
         try:
-            aux = conn.recv(8*sys.getsizeof(float()))
+            aux = conn.recv(max_data_size)
+            tamanio = str(len(aux))+'s'
+            print(datetime.datetime.today().isoformat(),"Recibidos", len(aux))
+            logger.writelines(datetime.datetime.today().isoformat()+'| Recibidos: '+str(len(aux))+'\n')
             try:
+<<<<<<< HEAD
                 data = struct.unpack('8f',aux)
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -91,6 +110,18 @@ def startServer(args:dict):
             except Exception as e:
                 print(str(e))
 >>>>>>> 6feeea1 (Actualizado tcpServer.py con los cambios recientes en main)
+=======
+            
+                data = struct.unpack(tamanio,aux)
+                print(str(data[0]))
+                if not data: 
+                    time.sleep(1)
+                    continue
+                
+            except Exception as e:
+                print("Exception en unpack:",str(e))
+                exit(1)
+>>>>>>> 99134b6 (Backup temporal)
                 time.sleep(1)
                 continue
                         
@@ -111,7 +142,7 @@ def startServer(args:dict):
                     aux = struct.pack("=i",aceptar_datos)
                     conn.send(aux)
             else:
-                print("Recibido:",data)
+                #print("Recibido:",data)
                 logger.writelines(datetime.datetime.today().isoformat()+'| Normal: '+str(data)+'\n')
                 aux = struct.pack("=i",aceptar_datos)
                 conn.send(aux)
@@ -139,12 +170,13 @@ def startServer(args:dict):
 
             it = it +1
         except Exception as e:
-            print(str(e))
+            print("Excepcion en try principal:",str(e))
             logger.writelines(datetime.datetime.today().isoformat()+'| Excepcion: '+str(e)+'\n')
-            conn.close()  # close the connection
-            s.close()
-            logger.close()
             break
+    logger.writelines(datetime.datetime.today().isoformat()+'| Error al recibir los datos\n')
+    conn.close()  # close the connection
+    s.close()
+    logger.close()
 
 def main():
     parser = argparse.ArgumentParser(prog="tcpServer")
@@ -152,7 +184,9 @@ def main():
                                     se pausa esperando un input de teclado para N \
                                     nuevas adquisiciones. Se aborta el proceso ingresando 'q'.")
     args = vars(parser.parse_args())
-    startServer(args)
+    s, modo = startServer(args)
+    process = multiprocessing.Process(target=acceptClient, args=(s, modo))
+
 
 if __name__ == "__main__":
     main()
