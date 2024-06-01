@@ -2,17 +2,19 @@
 from ctypes import sizeof
 import socket
 import struct
-import sys
+# import sys
 import os
 import time
 import datetime
 import argparse
-import thread
+# import thread
 import multiprocessing
 
 puerto = 45000
 n_clients = 5
 max_data_size = 1024
+print_delay = 10
+max_unpack_errors = 5
 
 def getLogger():
     now = datetime.datetime.now()
@@ -32,7 +34,7 @@ def startServer(args:dict):
     # Inicializamos el logging
     logger = getLogger()
     logger.writelines('*'*44+'\n')
-    logger.writelines(datetime.datetime.today().isoformat()+'| Logger iniciado\n')
+    logger.writelines(datetime.datetime.today().isoformat()+' | Logger iniciado\n')
     logger.writelines('*'*44+'\n')
     
     n_muestras = 0
@@ -42,6 +44,7 @@ def startServer(args:dict):
         print('Modo calibración con número de muestras:', args['c'],'\n')
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
         logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo calibración con '+args['c']+' muestras\n')
 =======
         logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo calibración con', args['c'],'muestras\n')
@@ -49,23 +52,27 @@ def startServer(args:dict):
 =======
         logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo calibración con '+args['c']+' muestras\n')
 >>>>>>> a2d7faa (Arreglados algunos bugs)
+=======
+        logger.writelines(datetime.datetime.today().isoformat()+' | Iniciado modo calibración con '+args['c']+' muestras\n')
+>>>>>>> eeebb78 (Backup temporal II)
         n_muestras = int(args['c'])
         modo = 1
     else:
         print('Modo normal\n')
-        logger.writelines(datetime.datetime.today().isoformat()+'| Iniciado modo normal\n')
+        logger.writelines(datetime.datetime.today().isoformat()+' | Iniciado modo normal\n')
     
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     host = socket.gethostname()
-    port = port  
+    port = puerto  
     destino = (str(s.getsockname()[0]), port)
-    print("Escuchando en el puerto :", port, "\n\n")
+    print("Escuchando en el puerto :", port, "\n")
     s.bind(destino)  
     s.listen(n_clients)
 
-    return s, modo
+    return s, modo, logger
 
+<<<<<<< HEAD
 def acceptClient(s:socket.socket, modo:int):
     conn, address = s.accept()  
 <<<<<<< HEAD
@@ -89,12 +96,25 @@ def acceptClient(s:socket.socket, modo:int):
 >>>>>>> bf6cb4c (Agregada estructura de directorios para Logging)
 =======
 >>>>>>> 6feeea1 (Actualizado tcpServer.py con los cambios recientes en main)
+=======
+# def acceptClient(s:socket.socket, modo:int):
+def acceptClient(conn, address, modo:int, logger):
+    # conn, address = s.accept()  
+    print("Nueva conexión desde: " + str(address),"\n")
+    
+    aceptar_datos = 0
+    parar_datos = 1
+    it = 1
+    cnt_print = 0
+    unpack_err = 0
+
+>>>>>>> eeebb78 (Backup temporal II)
     while True:
         try:
             aux = conn.recv(max_data_size)
-            tamanio = str(len(aux))+'s'
-            print(datetime.datetime.today().isoformat(),"Recibidos", len(aux))
-            logger.writelines(datetime.datetime.today().isoformat()+'| Recibidos: '+str(len(aux))+'\n')
+            tamanio = str(len(aux))
+            formato = tamanio+'s'
+
             try:
 <<<<<<< HEAD
                 data = struct.unpack('8f',aux)
@@ -112,24 +132,39 @@ def acceptClient(s:socket.socket, modo:int):
 >>>>>>> 6feeea1 (Actualizado tcpServer.py con los cambios recientes en main)
 =======
             
-                data = struct.unpack(tamanio,aux)
-                print(str(data[0]))
+                data = struct.unpack(formato,aux)
                 if not data: 
                     time.sleep(1)
                     continue
+
+                if not cnt_print or cnt_print==print_delay:
+                    print(datetime.datetime.today().isoformat(),"Recibidos ["+tamanio+"]:",str(data[0]))
+                
+                cnt_print = cnt_print + 1
+                if cnt_print == print_delay: cnt_print=0
                 
             except Exception as e:
                 print("Exception en unpack:",str(e))
+<<<<<<< HEAD
                 exit(1)
 >>>>>>> 99134b6 (Backup temporal)
                 time.sleep(1)
                 continue
+=======
+                unpack_err = unpack_err +1
+                if unpack_err==max_unpack_errors:
+                    print(datetime.datetime.today().isoformat(),"Demasiados errores en unpack. Verificar!")
+                    logger.writelines(datetime.datetime.today().isoformat()+' | Demasiados errores en unpack. Verificar!\n')
+                    break
+                else:
+                    continue
+>>>>>>> eeebb78 (Backup temporal II)
                         
             if modo:
                 if it==n_muestras:           
                     aux = struct.pack("=i",parar_datos)
                     conn.send(aux)
-                    logger.writelines(datetime.datetime.today().isoformat()+'| Calibración pausada!\n')
+                    logger.writelines(datetime.datetime.today().isoformat()+' | Calibración pausada!\n')
                     input("Apriete una tecla para continuar")
                     it = 0
                     aux = struct.pack("=i",aceptar_datos)
@@ -138,12 +173,12 @@ def acceptClient(s:socket.socket, modo:int):
 <<<<<<< HEAD
 <<<<<<< HEAD
                     print("Restan", n_muestras-it, "muestras:", data)
-                    logger.writelines(datetime.datetime.today().isoformat()+'| Calibración: '+str(data)+'\n')
+                    logger.writelines(datetime.datetime.today().isoformat()+' | Calibración | Recibidos ['+tamanio+']: '+ str(data)+'\n')
                     aux = struct.pack("=i",aceptar_datos)
                     conn.send(aux)
             else:
-                #print("Recibido:",data)
-                logger.writelines(datetime.datetime.today().isoformat()+'| Normal: '+str(data)+'\n')
+                
+                logger.writelines(datetime.datetime.today().isoformat()+' | Normal | Recibidos ['+tamanio+']: '+ str(data)+'\n')
                 aux = struct.pack("=i",aceptar_datos)
                 conn.send(aux)
 =======
@@ -171,11 +206,11 @@ def acceptClient(s:socket.socket, modo:int):
             it = it +1
         except Exception as e:
             print("Excepcion en try principal:",str(e))
-            logger.writelines(datetime.datetime.today().isoformat()+'| Excepcion: '+str(e)+'\n')
+            logger.writelines(datetime.datetime.today().isoformat()+' | Excepcion en try principal: '+str(e)+'\n')
             break
-    logger.writelines(datetime.datetime.today().isoformat()+'| Error al recibir los datos\n')
+    print("Abortando conexion con cliente",str(address))
+    logger.writelines(datetime.datetime.today().isoformat()+' | Abortando conexion con cliente '+str(address)+'\n')
     conn.close()  # close the connection
-    s.close()
     logger.close()
 
 def main():
@@ -184,8 +219,12 @@ def main():
                                     se pausa esperando un input de teclado para N \
                                     nuevas adquisiciones. Se aborta el proceso ingresando 'q'.")
     args = vars(parser.parse_args())
-    s, modo = startServer(args)
-    process = multiprocessing.Process(target=acceptClient, args=(s, modo))
+    s, modo, logger = startServer(args)
+    for i in range(n_clients):
+        conn, address = s.accept()  
+        process = multiprocessing.Process(target=acceptClient, args=(conn,address, modo, logger))
+        process.start()
+        print("Inicia proceso",i,"\n")
 
 
 if __name__ == "__main__":
