@@ -13,7 +13,7 @@ n_clients = 5                   # Cantidad de clientes simultaneos
 max_data_size = 1024            # Nro de bytes maximos por mensaje
 print_delay = 10                 # Intervalo (en segundos) de impresion por consola
 max_unpack_errors = 5           # Nro de intentos de salvar los errores por unpack
-max_timeout_errors = 3          # Nro de intentos de salvar errores de timeout
+max_timeout_errors = 5          # Nro de intentos de salvar errores de timeout
 
 # Devuelve la fecha y hora actual con precision de segundos
 def getTimestamp(addr=None)->str:
@@ -141,11 +141,15 @@ def acceptClient(conn, address, modo:int, n_muestras, logger):
             try:
                 #TODO: Experimentar con distintos tamaños de max_data_size para ver que pasa cuando se desconecta momentaneamente el cliente
                 aux = conn.recv(max_data_size)
+                time_err = 0
             except TimeoutError as to:
-                time.sleep(5)
                 time_err = time_err + 1
+                print(getTimestamp(str(address)),'| Timeout agotado. Quedan',max_timeout_errors-time_err,'intentos restantes...')
+                logger.writelines(getTimestamp(str(address))+' | Timeout agotado...\n')
+                time.sleep(5)
+                
                 if time_err > max_timeout_errors:
-                    print(getTimestamp(str(address)),'Demasiados errores de timeout...')
+                    print(getTimestamp(str(address)),'| Demasiados errores de timeout...')
                     logger.writelines(getTimestamp(str(address))+' | Demasiados errores de timeout...\n')
                     break
                 aux = struct.pack("=i",aceptar_datos)
