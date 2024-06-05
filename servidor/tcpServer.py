@@ -11,13 +11,16 @@ import multiprocessing
 puerto = 45000                  # Puerto de escucha a los clientes
 n_clients = 5                   # Cantidad de clientes simultaneos
 max_data_size = 1024            # Nro de bytes maximos por mensaje
-print_delay = 5                 # Intervalo (en segundos) de impresion por consola
+print_delay = 10                 # Intervalo (en segundos) de impresion por consola
 max_unpack_errors = 5           # Nro de intentos de salvar los errores por unpack
 max_timeout_errors = 3          # Nro de intentos de salvar errores de timeout
 
 # Devuelve la fecha y hora actual con precision de segundos
-def getTimestamp()->str:
-    return datetime.datetime.now().isoformat(timespec='seconds')
+def getTimestamp(addr=None)->str:
+    if not addr:
+        return datetime.datetime.now().isoformat(timespec='seconds')
+    else:
+        return datetime.datetime.now().isoformat(timespec='seconds')+" | "+addr
 
 # Devuelve una instancia de logger de texto en un arbol de directorios segun la fecha de ejecucion
 def getLogger():
@@ -142,8 +145,8 @@ def acceptClient(conn, address, modo:int, n_muestras, logger):
                 time.sleep(5)
                 time_err = time_err + 1
                 if time_err > max_timeout_errors:
-                    print(getTimestamp(),'Demasiados errores de timeout...')
-                    logger.writelines(getTimestamp()+' | Demasiados errores de timeout...\n')
+                    print(getTimestamp(str(address)),'Demasiados errores de timeout...')
+                    logger.writelines(getTimestamp(str(address))+' | Demasiados errores de timeout...\n')
                     break
                 aux = struct.pack("=i",aceptar_datos)
                 conn.send(aux)
@@ -176,12 +179,13 @@ def acceptClient(conn, address, modo:int, n_muestras, logger):
                 data = struct.unpack(formato,aux)
                 
                 if not cnt_print or cnt_print == print_delay:
-                    print(getTimestamp(),"Recibidos ["+tamanio+"]:",str(data[0]))
+                    print(getTimestamp(str(address)),"| RECV ["+tamanio+"]:",str(data[0]))#.split('|')[-3])
                 
                 cnt_print = cnt_print + 1
                 if cnt_print == print_delay: cnt_print=0
                 
             except Exception as e:
+<<<<<<< HEAD
                 print("Exception en unpack:",str(e))
 <<<<<<< HEAD
                 exit(1)
@@ -189,10 +193,13 @@ def acceptClient(conn, address, modo:int, n_muestras, logger):
                 time.sleep(1)
                 continue
 =======
+=======
+                print(getTimestamp(str(address)),"Exception en unpack:",str(e))
+>>>>>>> ef9e485 (Agregado manejo de errores por desconexión temporal y funciones para mejorar la impresión de los datos)
                 unpack_err = unpack_err +1
                 if unpack_err == max_unpack_errors:
-                    print(getTimestamp(),"Demasiados errores en unpack. Verificar!")
-                    logger.writelines(getTimestamp()+' | Demasiados errores en unpack. Verificar!\n')
+                    print(getTimestamp(str(address)),"Demasiados errores en unpack. Verificar!")
+                    logger.writelines(getTimestamp(str(address))+' | Demasiados errores en unpack. Verificar!\n')
                     break
                 else:
                     continue
@@ -202,7 +209,7 @@ def acceptClient(conn, address, modo:int, n_muestras, logger):
                 if it == n_muestras:           
                     aux = struct.pack("=i",parar_datos)
                     conn.send(aux)
-                    logger.writelines(getTimestamp()+' | Calibración pausada!\n')
+                    logger.writelines(getTimestamp(str(address))+' | Calibración pausada!\n')
                     input("Apriete una tecla para continuar")
                     it = 0
                     aux = struct.pack("=i",aceptar_datos)
@@ -211,12 +218,12 @@ def acceptClient(conn, address, modo:int, n_muestras, logger):
 <<<<<<< HEAD
 <<<<<<< HEAD
                     print("Restan", n_muestras-it, "muestras:", data)
-                    logger.writelines(getTimestamp()+' | Calibración | Recibidos ['+tamanio+']: '+str(data)+'\n')
+                    logger.writelines(getTimestamp(str(address))+' | Calibración | RECV ['+tamanio+']: '+str(data)+'\n')
                     aux = struct.pack("=i",aceptar_datos)
                     conn.send(aux)
             else:
                 
-                logger.writelines(getTimestamp()+' | Normal | Recibidos ['+tamanio+']: '+str(data)+'\n')
+                logger.writelines(getTimestamp(str(address))+' | Normal | RECV ['+tamanio+']: '+str(data)+'\n')
                 aux = struct.pack("=i",aceptar_datos)
                 conn.send(aux)
 =======
@@ -243,11 +250,11 @@ def acceptClient(conn, address, modo:int, n_muestras, logger):
 
             it = it +1
         except Exception as e:
-            print("Excepcion en try principal:",str(e))
-            logger.writelines(getTimestamp()+' | Excepcion en try principal: '+str(e)+'\n')
+            print(getTimestamp(str(address)),"| Excepcion en try principal:",str(e))
+            logger.writelines(getTimestamp(str(address))+' | Excepcion en try principal: '+str(e)+'\n')
             break
     
-    print("Abortando conexion con cliente",str(address))
+    print(getTimestamp(str(address)),"| Abortando conexion con cliente...")
     logger.writelines(getTimestamp()+' | Abortando conexion con cliente '+str(address)+'\n')
     conn.close() 
     logger.close()
@@ -265,7 +272,7 @@ def main():
         process = multiprocessing.Process(target=acceptClient, args=(conn,address, modo, n_muestras, logger))
         process.start()
         print("Inicia proceso",i,"\n")
-        logger.writelines(getTimestamp()+' | Inicia proceso '+str(i)+'\n')
+        logger.writelines(getTimestamp(str(address))+' | Inicia proceso '+str(i)+'\n')
 
 
 if __name__ == "__main__":
