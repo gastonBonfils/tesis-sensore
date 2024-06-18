@@ -214,6 +214,7 @@ int main()
         }
         else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (cont1<nroTcp || cont1<0)) cont1++;                                          
 
+<<<<<<< HEAD
         //--Lectura y Escritura de los sensores/actuadores del dispositivo--
         realimentacionMotor(&out,&ef,1650,0,&pw); //De esta forma en lo llevo a una velocidad sin depender de NRPM, no es necesariamente  lo mejor porque no estaria siendo una realimentacion como tal pero funciona
         detectarPulsoPaleta();           
@@ -222,6 +223,17 @@ int main()
         //--Obtengo y asigno la fecha en la cual genere el dato--
         getDate(bufferFecha);
         MiDato.fecha=bufferFecha;
+=======
+        realimentacionMotor();      // Relimentación para control de motor   
+        detectarPulsoPaleta();      // Algoritmo de cambio de signo
+        tomarMuestras();            // Tomo muestras  
+        acondicionamientoDatos();   // Acondiciono datos de las muestras tomadas
+        descargaRc();               // Descarga del circuito RC  
+        resp=sendData(&socket);     // Envio de Datos
+        printf("Resultado del send %d\n",resp);
+        wait_ms(500);
+    }
+>>>>>>> a6fbcee (Verificación de archivos en cliente no subidos)
 
         //--Acondiciono y Formateo el Dato para enviar--
         acondicionamientoDatos();
