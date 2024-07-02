@@ -33,8 +33,8 @@ void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarM
 */
 void extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUpdate){
     static int cont=0,posAux=0;
-    linea->clear();
-    if(!f1->eof() && sizeFile(f1)>0){ //Si no estoy en el final de archivo y el tamño del archivo es mayor a cero
+    linea->clear(); 
+    if(!f1->eof() && sizeFile(f1)>0){ //Si no estoy en el final de archivo y el tamaño del archivo es mayor a cero
         posAux=(int)(posAux)<0 ? 0: posAux;
         f1->seekg(posAux, f1->beg);  
         getline(*f1,*linea);         //Si aplico getline a un archivo que no tiene nada, esto me genera error
@@ -108,8 +108,12 @@ void deleteData(fstream *f1,const char* file){
     const char *fileAux="lfs/tmpDeleteData.txt";
     fstream f2=openFile(fileAux,false);
     string linea;
-
+    Watchdog &watchdog = Watchdog::get_instance();      //! Obtengo instancia de watchdog
     while(sizeFile(f1)>0 && !f1->eof()){
+        
+        Watchdog::get_instance().kick(); //Refresco watchdog
+        //printf("watchdog refrescado delete data\n%s\n",linea.c_str());
+        
         linea.clear();
         getline(*f1,linea);
         if(linea.size()>=80)f2 << linea.c_str()<<"\n"; //Copio el dato si su tamaño es mayor a un numero determinado para evitar datos basura

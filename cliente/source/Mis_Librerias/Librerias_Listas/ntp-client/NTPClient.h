@@ -13,7 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
+#ifndef NTPCLIENT_H
+#define NTPCLIENT_H
 #include "mbed.h"
 
 #define NTP_DEFULT_NIST_SERVER_ADDRESS "2.pool.ntp.org"
@@ -33,3 +34,4 @@ class NTPClient {
 
         uint32_t ntohl(uint32_t num);
 };
+#endif
