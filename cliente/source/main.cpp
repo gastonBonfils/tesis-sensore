@@ -91,15 +91,9 @@ Watchdog &watchdog = Watchdog::get_instance();      //! Obtengo instancia de wat
 const uint32_t TIMEOUT_MS = 60000;                  //! Tiempo de maximo del watchdog
 uint32_t watchdog_timeout;                          //! Variable donde guardo el tiempo actual del watchdog
 
-void trigger(){  //FUNCION de prueba para refrescar watchdog
-    Watchdog::get_instance().kick();
-    //printf("watchdog refrescado\n");
-    fflush(stdout);
-}
-
-
 //****Funciones Predeclaradas****
 //*******************************
+void trigger();
 void detectarPulsoPaleta();
 void tomarMuestras();
 void acondicionamientoDatos();
@@ -130,13 +124,13 @@ int main()
         cont3  =  0,                                    // Contador para hacer una copia actualizada del archivo que contiene los datos no enviados por internet
         posAux =  0;                                    // Variable para registrar la ultima poscion del cursor del archivo "bufferOriginal" en el momento que se extrajo un dato de este para enviarlo por internet, mas concretamente en el else if que maneja el caso en el que vuele el internet y hay datos en la sd para enviar
     const int nroTcp  = 10,                             // Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
-              nroSinc = 60;                             // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd  2592000
+              nroSinc = 100;                            // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd  2592000
     const char *bufferOriginal = "lfs/bufferDatos.txt", // Ruta donde donde esta el archivo que va a contener los datos que no enviaron porque se corto el internet y posteriormente se van a enviar cuando vuelva el internet
                *nameBBDD       = "fat/bbdd.txt";        // Ruta que va a contener el archivo que va a servir de base de datos local resgistrando todos los datos que se vayan recogiendo
     fstream f1;                                         // Fichero para bufferOriginal
     MBRBlockDevice part1(bd,1),part2(bd,2);             // Particiones para montar sobre la Sd
-    printf("--INICIO--\n");
-    wait_us(1000000);
+    //printf("--INICIO--\n");
+    wait_us(1000000); //Tecnicamente podria ignorarlo pero lo dejo para ver para la proxima version
     getUidString(&MiDato);
     while(connectionEthernet(&eth, true)!=0);
     conexionNtp(&eth); //Configuro fecha y hora*/
@@ -150,13 +144,8 @@ int main()
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
     if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
     medicionBat();
-
-
-
     watchdog.start(TIMEOUT_MS); //Inicio watchdog
-
-
-
+    
     while(1){
         if(MiDato.voltBat<voltApagado) {     //Si el voltaje de la bateria es menor al voltaje umbral el dispositivo deja de recoger datos, se desconecta del servidor y apaga el motor
             deleteData(&f1, bufferOriginal);
@@ -176,10 +165,7 @@ int main()
             while (MiDato.voltBat<(voltApagado*1.05)){
                 medicionBat(); 
                 wait_us(1000000);
-
                 trigger(); 
-
-
             } 
             protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2); // Inicio bloques de particiones y monto los filesystem si vuelve a la normalidad el voltaje
             ON_motor=true;                                           // Para indicarle al motor que puede arrancar
@@ -218,9 +204,9 @@ int main()
         else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (cont1<nroTcp || cont1<0)) cont1++;                                          
 
         //--Lectura y Escritura de los sensores/actuadores del dispositivo--
-        /*realimentacionMotor(&out,&ef,1650,0,&pw); //De esta forma en lo llevo a una velocidad sin depender de NRPM, no es necesariamente  lo mejor porque no estaria siendo una realimentacion como tal pero funciona
+        realimentacionMotor(&out,&ef,1650,0,&pw); //De esta forma en lo llevo a una velocidad sin depender de NRPM, no es necesariamente  lo mejor porque no estaria siendo una realimentacion como tal pero funciona
         detectarPulsoPaleta();           
-        tomarMuestras();*/ 
+        tomarMuestras();
                     
         //--Obtengo y asigno la fecha en la cual genere el dato--
         getDate(bufferFecha);
@@ -228,7 +214,7 @@ int main()
 
         //--Acondiciono y Formateo el Dato para enviar--
         acondicionamientoDatos();
-        //if(MiDato.descarga>=10) descargaRc();     // Lo pongo aca por el tema del escalado en la funcion acondicionamientoDatos
+        if(MiDato.descarga>=500.0) descargaRc();     // Lo pongo aca por el tema del escalado en la funcion acondicionamientoDatos
         MiDato.statusSd=statusSD(bd);
         dataFormat(&MiDato, &linea);
         char bufferDato[linea.size()];
@@ -259,16 +245,21 @@ int main()
         else printf("Posible error de la memoria Sd u otro error\n");
         fflush(stdout);
         wait_us(800000); // Espero sin dormir EN TEORIA
-        
-
         trigger();
-
-
-
     }
    
     return 0;
 }
+
+/**
+* @brief: Metodo para refrescar el wachdog
+*/
+void trigger(){ 
+    Watchdog::get_instance().kick();
+    //printf("watchdog refrescado\n");
+    fflush(stdout);
+}
+
 /**
 *   @brief Metodo para montar una configuracion de partciones especificas, este caso se montan dos particiones,
          ademas hace una breve comprobacion de la memoria sd que guarda en un struc global llamado MiDato, dicha base del struct la puede encontrar en el archivo main.h
