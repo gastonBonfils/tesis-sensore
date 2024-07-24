@@ -34,7 +34,7 @@ float pw,           //! Para setear el pwm;  signal pulse width from 0 to 1 0% a
       paleta=0;     //! Guardar el el valor  inAdc_5(el cual toma el valor del pulso de la etapa 1 en la) para ser comparador en el valor de signo
 
 int   signo=-3;  //! Guardar y indica el cambio de fase de las señales, pero si la misma no ingresa al ciclo correspondiente muestra el valor de -3 que indicaria un error en el dato, por problema de software
-Dato MiDato;    //! Estructura que contiene los datos a enviar por socket TCP
+Dato MiDato;     //! Estructura que contiene los datos a enviar por socket TCP
 
 //--Motor--
 bool ON_motor = true;       //! Arranque de motor
@@ -52,8 +52,8 @@ const char netMask[] = "255.255.255.0"; //! NetMask del cliente
 const char gateway[] = "10.0.1.1";      //! Gateway del cliente
 //Servidor
 TCPSocket socket;
-//const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
-const char ipServer[] = "172.18.3.42";  //! Ip de prueba de mi pc
+const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
+//const char ipServer[] = "172.18.3.42";  //! Ip de prueba de mi pc
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
 //--ADC--
@@ -113,7 +113,7 @@ void contMiliSeconds();
 
 //--Funciones a borrar--
 void getUidString(Dato *); // Tendria que pasar esta funcion a una de las librerias y despues borrarla
-InterruptIn irq(BUTTON1);
+InterruptIn irq(BUTTON1); //NO TENGO IDEA QUE HACE ESTO CREO QUE ERA EL EJEMPLO PARA EL WATCHDOG Y PUEDO BORRARLO
 
 int main()
 {
@@ -148,7 +148,7 @@ int main()
     
     while(1){
         if(MiDato.voltBat<voltApagado) {     //Si el voltaje de la bateria es menor al voltaje umbral el dispositivo deja de recoger datos, se desconecta del servidor y apaga el motor
-            deleteData(&f1, bufferOriginal);
+            deleteData(&f1, bufferOriginal); //Tiene el wachdog refrescandose dentro de este metodo
             f1.close();
             socket.close();
             eth.disconnect();
@@ -165,7 +165,7 @@ int main()
             while (MiDato.voltBat<(voltApagado*1.05)){
                 medicionBat(); 
                 wait_us(1000000);
-                trigger(); 
+                trigger();  //Refresco del wachdog
             } 
             protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2); // Inicio bloques de particiones y monto los filesystem si vuelve a la normalidad el voltaje
             ON_motor=true;                                           // Para indicarle al motor que puede arrancar
@@ -323,10 +323,10 @@ void tomarMuestras(){
         MiDato.campoStandard += inAdc_2.read();         
         MiDato.campoBueno += inAdc_3.read();         
         MiDato.tempInterna += inAdc_6.read()*330;    // Valor*100/65536  
-        //--Logica Signo-- 
+        //--Logica Signo(Explicado en el informe general del proyecto)-- 
         signo_aux = inAdc_1.read();      
         paleta = inAdc_5.read();
-        signo = ((signo_aux>0.5 && paleta>0.5) || (signo_aux<=0.5 && paleta<=0.5)) ? signo+1:signo-1; //AAAAAAAAAAAAAA  Escribir logica de signo AAAAAAAAAA
+        signo = ((signo_aux>0.5 && paleta>0.5) || (signo_aux<=0.5 && paleta<=0.5)) ? signo+1:signo-1;
     }    
 }
 
@@ -339,18 +339,15 @@ void acondicionamientoDatos(){
     pinGenerador=0;                 // Pongo en "0" el  pin PTB9, de esta forma se pone en "0" logico la señal generada de forma auxiliar 
             
     //--Determino Signo--
-    signo=signo>=0?1:-1;           //AAAAAAAAAAAAAA  Escribir logica de signo AAAAAAAAAA
+    signo=signo>=0?1:-1;           //Determino el signo
 
     //--Saco Promedios y Guardo--
-    //printf("%i\n",signo);
-    //agregar un print sin hacer el promedio y hacer promedio a mano a ver si funciona
     MiDato.campoStandard = MiDato.campoStandard*3300*((float)signo)/n_muestras; //*3300*((float)signo)
-    //agregar un print sin hacer el promedio y hacer promedio a mano a ver si funciona
     MiDato.campoBueno = MiDato.campoBueno*3300*((float)signo)/n_muestras; //*3300*signo
     MiDato.tempInterna = MiDato.tempInterna/n_muestras;
-    MiDato.descarga = MiDato.descarga*3300.0;         // Antes 1000
-    medicionBat();                                  // Mido el valo actual del voltaje de la bateria
-    MiDato.nrpm = NRPM;                             // Guardo la velocidad del motor en RPM
+    MiDato.descarga = MiDato.descarga*3300.0;           // Antes 1000
+    medicionBat();                                      // Mido el valo actual del voltaje de la bateria
+    MiDato.nrpm = NRPM;                                 // Guardo la velocidad del motor en RPM
 
     //--En caso de que el adc y/o las variables se vuevan locos dando valores muy grandes en los campos de MiDato, a los mismos se le van a asignar un valor grande negativo para indicar que algo anda mal
     MiDato.campoStandard = MiDato.campoStandard > 99000 || MiDato.campoStandard < -99000? -90000: MiDato.campoStandard ;

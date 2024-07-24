@@ -98,7 +98,9 @@ void dataFormat(Dato *MiDato,string *dataFormatted){
 
 /**
 *   @brief Metodo que actualiza un archivo conservando los datos desde donde se este parado con el cursor
-           hasta el final del archivo, todos los datos que esten antes del cursor se eliminan
+*          hasta el final del archivo, todos los datos que esten antes del cursor se eliminan, ademas implementa
+*          refresca el wachdog en cada dato elimina para asegurarse el renicio de la placa en caso de que se clave
+*          mientras esta borrando
 *
 *   @param f1: Puntero a al arhcivo fstream
 *   @param file: Ruta en formato de caracteres al nombre del archivo que maneja f1 ej: "lfs/prueba.txt"

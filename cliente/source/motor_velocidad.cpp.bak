@@ -1,0 +1,88 @@
+/*
+*Notas:
+*   Inclir Datos del programa luego segun estandar de doxygen
+*   Se utiliza la version 5.15 de mbed OS
+*   Seleccionar en target la placa sino no funciona el compilador
+*/
+
+#include "Timer.h"
+#include "mbed.h"
+#include "main.h"
+
+//--Librerias Propias--
+#include "Mis_Librerias/mis_librerias.h"
+
+using namespace std;
+
+//**********Variables**********
+//--Comunes--
+float pw;           //! Para setear el pwm;  signal pulse width from 0 to 1 0% a 100%
+
+//--Motor--
+bool ON_motor = true;       //! Arranque de motor
+float NRPM=0;               //! Rpm del motor
+float ef=0,e=0,es=1650;     //! Control realimentado de motor: ef: - e: - es:Velocidad de giro del motor en RPM
+Ticker Tick_Contador;       //! Interrupciones para medir velocidad del motor
+DigitalIn toggle(PTC2);     //! Configuracion del pin para leer velocidad del motor
+InterruptIn Sensor(PTC2);   //! Interrupcion externa
+
+
+//--ADC--
+//AnalogIn inAdc_9(PTC9); //! PTC9 = Lectura de pote para ver variación de velocidad
+
+//--PWM--
+PwmOut out(PTC3);
+
+//****Funciones Predeclaradas****
+//*******************************
+//--Funciones Motor--
+void Contar_Vueltas ();   
+void Int_Contar(int *);
+
+//--Funciones de tiempo--
+void contMiliSeconds();
+
+InterruptIn irq(BUTTON1);
+
+int main()
+{
+    while(1){
+
+        //-Arranque suave del motor-
+        while(ON_motor==true){
+            arrancarSuaveMotor(&out,&pw);   
+            ON_motor=false;   
+        }
+
+        //--Logica de que agarra el adc de un pote y varia la velocidad del motor--
+        
+
+        NRPM; //Variable que contiene velocidad del motor
+        fflush(stdout);
+        wait_us(800000); // Espero sin dormir EN TEORIA
+    }
+   
+    return 0;
+}
+
+
+
+/**
+*   @brief Metodo que cuenta las vueltas del motor durante un segundo mediante una interrupcion de entrada
+*   @param *Contador: Puntero a la variable contador que almacena la cantidad de vueltas en un segundo 
+*/ 
+void Int_Contar(int *Contador){
+    *Contador = (*Contador < 1000) ? *Contador+1 : 0;
+}  
+
+/**
+*   @brief Metodo para sacar la velocidad del motor en rpm por segundo
+*/
+void Contar_Vueltas (){
+    static int Contador=0;
+    NRPM=Contador*60*(50.7/452); // 50.7Hz valor obtenido de un tacometro externo al motor
+                                 // 452Hz valor obtenido  de tacometro del motor
+                                 // Se obtiene un factor de conversion de frecuencia
+    Contador=0;
+    Sensor.rise(callback(Int_Contar,&Contador));    // Cuenta cuantos pulso entraron en 1 segundo mediante una interrupcion de 1 segundo con una resolucion de 1 ms
+}
