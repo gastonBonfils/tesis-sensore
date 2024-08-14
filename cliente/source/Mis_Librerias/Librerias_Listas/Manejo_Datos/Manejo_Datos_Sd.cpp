@@ -1,3 +1,11 @@
+/**
+*   @file Manejo_Datos_Sd.cpp
+*   @brief Libreria para trabajar con los datos recogidos e interactuar con la memoria Sd
+*   @details Esta libreria facilita la manipulacion del datos recogidos siguiendo una serie de reglas para mayor robustes a la hora de interctuar con la memoria SD
+*   @author Ignacion Montamat - Singls Andrés Matías
+*   @version 2.0
+*   @date   2024/08/14 
+*/
 #include "Manejo_Datos_Sd.h"
 #include "Manejo_Archivos.h"
 #include <cstdio>
@@ -30,8 +38,10 @@ void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarM
 *   @param fileName: Nombre del archivo que incluye la ruta dodne esta alojado ej "lfs/directorio/miArchivo.txt"  
 *   @param linea: Puntero a variable string que va a contener el dato extraido
 *   @param nroUpdate: Nro que indica cada cuantos nro de vuetlas de bucle o datos extraidos quiero eliminar los datos previamente extraidos del archivo dejando solo los datos que aun no se extrajeron
+*   
+*   @return 0: Todo ok - 1: No hay nada para enviar
 */
-void extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUpdate){
+int extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUpdate){
     static int cont=0,posAux=0;
     linea->clear(); 
     if(!f1->eof() && sizeFile(f1)>0){ //Si no estoy en el final de archivo y el tamaño del archivo es mayor a cero
@@ -44,6 +54,9 @@ void extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUp
         f1->close();
         deleteFile(fileName, false);
         *f1=openFile(fileName, false); //TECNICAMENTE PODRIA COMENTAR ESTA LINEA
+        posAux=0; //Reseto la posicion actual del cursor para evitar errores
+        cont=0; //Reseteo contador
+        return 1;
     }
     //--Cada cierta cantidad de vueltas(cont3) actualizo el archivo de "bufferOriginal" elimnando los datos enviados--
     cont++;
@@ -52,6 +65,7 @@ void extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUp
         posAux=0; //Reseto la posicion actual del cursor para evitar errores
         cont=0;
     }
+    return 0;
 }
 
 /**

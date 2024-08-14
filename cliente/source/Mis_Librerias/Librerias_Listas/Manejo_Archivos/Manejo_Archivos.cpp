@@ -1,3 +1,11 @@
+/**
+*   @file Manejo_Archivos.cpp
+*   @brief  Operaciones para apertura, cierre, ..., etc para archivos con cierta seguridad
+*   @details Libreria que implementa operaciones como escritura y demas en archivos siguiendo una serie de reglas para tener cierta robustes y evitar cometer errores a la hora de trabajar con los archivos
+*   @author Ignacion Montamat - Singls Andrés Matías
+*   @version 2.0
+*   @date   2024/08/14 
+*/
 #include "Manejo_Archivos.h"
 #include <cstdio>
 #include <cstring>

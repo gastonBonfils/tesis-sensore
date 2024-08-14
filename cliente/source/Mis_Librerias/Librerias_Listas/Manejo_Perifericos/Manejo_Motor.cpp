@@ -1,4 +1,11 @@
-
+/**
+*   @file Manejo_Motor.cpp
+*   @brief Libreria para manejar un motor mediante pwm
+*   @details Esta libreria implementa funciones para el control de un motor bruslees mediante pwm
+*   @author Ignacion Montamat - Singls Andrés Matías
+*   @version 2.0
+*   @date   2024/08/14 
+*/
 #include "Manejo_Motor.h"
 #include <cstdio>
 

@@ -1,8 +1,23 @@
-/*
-*Notas:
-*   Inclir Datos del programa luego segun estandar de doxygen
-*   Se utiliza la version 5.15 de mbed OS
-*   Seleccionar en target la placa sino no funciona el compilador
+/**
+*   @file main.cpp
+*   @brief Punto de Entrada al firmware del Molino de Campo
+*   @details El programa recoge datos del molino y lo envia por internet, en caso de no tener internet los guarda en una particion de littleFs para luego enviarlos 
+*           y borrarlos de la particion una vez enviados, ademas de tener una particion fat32 para guardar cada dato recogido.
+*           Cada dato es enviado con la fecha y hora en que se recogio, dicha fecha y hora se sincroniza apenas inicia el programa y se
+*           resincroniza cada cierta cantidad de datos enviados. Despues hay otras carcteristicas pero esto es un pantallaso a modo general de lo que hace el programa
+*   @author Ignacion Montamat - Singls Andrés Matías
+*   @version 2.0
+*   @date   2024/08/14
+*   @license 
+*/
+
+/**
+*   @file 
+*   @brief 
+*   @details
+*   @author Ignacion Montamat - Singls Andrés Matías
+*   @version 2.0
+*   @date   2024/08/14 
 */
 
 #include "Timer.h"
@@ -111,7 +126,7 @@ void Int_Contar(int *);
 //--Funciones de tiempo--
 void contMiliSeconds();
 
-//--Funciones a borrar--
+//--Funciones a borrar o poner en otros archivos--
 void getUidString(Dato *); // Tendria que pasar esta funcion a una de las librerias y despues borrarla
 InterruptIn irq(BUTTON1); //NO TENGO IDEA QUE HACE ESTO CREO QUE ERA EL EJEMPLO PARA EL WATCHDOG Y PUEDO BORRARLO
 
@@ -233,13 +248,19 @@ int main()
         } 
             
         //--Caso 2: Vuelve el internet y tengo datos en la sd--
-        else if (resp>=0 && MiDato.statusSd==0) { //Podria agregar la sizeFile para determinar si hay o no datos y me evito entrar en esta programacion
-            extractDataMemory(&f1, bufferOriginal, &linea, 10);
-            if(linea.size()>80 && posAux!=-1){              // Si tengo un dato para enviar
-                memset(bufferDato, 0, sizeof(bufferDato));
-                strncat(bufferDato, linea.c_str(), linea.size());
-                sendData(&socket,bufferDato,linea.size());  // Mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
-            } 
+        else if (resp>=0 && MiDato.statusSd==0) {               //Podria agregar la sizeFile para determinar si hay o no datos y me evito entrar en esta programacion
+            for(int i=0;i<10;i++) { //Envio 10 datos segudos con un delay de 1ms entre cada envio
+                wait_us(1);
+                extractDataMemory(&f1, bufferOriginal, &linea, 50); //METER CICLO FOR PARA ENVIAR VARIOS DATOS
+                if(linea.size()>80 && posAux!=-1){              // Si tengo un dato para enviar
+                    memset(bufferDato, 0, sizeof(bufferDato));
+                    strncat(bufferDato, linea.c_str(), linea.size());
+                    sendData(&socket,bufferDato,linea.size());  // Mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
+                    //printf("dato g env: %s \n",linea.c_str());
+                }
+                else break;    //Si no hay datos para enviar salgo del bucle for
+            }
+             
             fflush(stdout);
         }
         else printf("Posible error de la memoria Sd u otro error\n");

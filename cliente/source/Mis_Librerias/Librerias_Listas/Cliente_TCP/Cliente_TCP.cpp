@@ -1,3 +1,11 @@
+/**
+*   @file Cliente_TCP.cpp
+*   @brief Manejo de conexiones TCP y envio de datos
+*   @author Ignacion Montamat - Singls Andrés Matías
+*   @version 2.0
+*   @date   2024/08/14 
+*/
+
 #include "Cliente_TCP.h"
 #include <cstdio>
 

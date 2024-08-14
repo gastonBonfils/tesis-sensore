@@ -1,3 +1,12 @@
+/**
+*   @file Manejo_Tiempo.cpp
+*   @brief Libreria para el manejo del tiempo
+*   @details Esta libreria facilita la configuracion de la fechay hora mediante implementacion de ntp, ademas de proveer dicho dato ya en un formato configurado
+*   @author Ignacion Montamat - Singls Andrés Matías
+*   @version 2.0
+*   @date   2024/08/14 
+*/
+
 #include "Manejo_Tiempo.h"
 #include <cstdio>
 #include <iostream>

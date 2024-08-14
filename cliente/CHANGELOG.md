@@ -53,7 +53,6 @@ proyecto se adhiere al [Control de versiones semántico](https://semver.org).
 
 - Algoritmo de procesamiento para determinar la poscion de la paleta y el signo(Asociado a la modificacion que se hizo en la paleta sensora del motor, ver informe del proyecto para mas detalle de dicha modificacion)
 
-- Algoritmo de procesamiento para determinar el 
 ### Removed
 ### Fixed
 - Codigo de Arranque suave del motor
