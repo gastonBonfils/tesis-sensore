@@ -9,7 +9,7 @@ import argparse
 import multiprocessing
 
 puerto = 45000                  # Puerto de escucha a los clientes
-n_clients = 5                   # Cantidad de clientes simultaneos
+
 max_data_size = 1024            # Nro de bytes maximos por mensaje
 print_delay = 10                # Intervalo (en segundos) de impresion por consola
 max_unpack_errors = 5           # Nro de intentos de salvar los errores por unpack
@@ -81,7 +81,7 @@ def startServer(args:dict):
     print("Escuchando en el puerto :", port, "\n")
     logger.writelines(getTimestamp()+' | Escuchando en el puerto '+str(port)+'\n')
     s.bind(destino)  
-    s.listen(n_clients)
+    s.listen()
 
     return s, modo, n_muestras, logger
 
@@ -271,12 +271,12 @@ def main():
     args = vars(parser.parse_args())
     s, modo, n_muestras, logger = startServer(args)
     
-    for i in range(n_clients):
+    while True:
         conn, address = s.accept()  
         process = multiprocessing.Process(target=acceptClient, args=(conn,address, modo, n_muestras, logger))
         process.start()
-        print("Inicia proceso",i,"\n")
-        logger.writelines(getTimestamp(str(address))+' | Inicia proceso '+str(i)+'\n')
+        print("Inicia nuevo proceso...\n")
+        logger.writelines(getTimestamp(str(address))+' | Inicia nuevo proceso...\n')
 
 
 if __name__ == "__main__":
