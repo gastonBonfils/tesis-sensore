@@ -11,7 +11,7 @@ import multiprocessing
 puerto = 45000                  # Puerto de escucha a los clientes
 n_clients = 5                   # Cantidad de clientes simultaneos
 max_data_size = 1024            # Nro de bytes maximos por mensaje
-print_delay = 10                 # Intervalo (en segundos) de impresion por consola
+print_delay = 10                # Intervalo (en segundos) de impresion por consola
 max_unpack_errors = 5           # Nro de intentos de salvar los errores por unpack
 max_timeout_errors = 5          # Nro de intentos de salvar errores de timeout
 
