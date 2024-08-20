@@ -8,21 +8,39 @@ import datetime
 import argparse
 import multiprocessing
 
-puerto = 45000                  # Puerto de escucha a los clientes
 
+""" 
+
+########################### PARÁMETROS DE CONFIGURACIÓN ###########################
+Los parámetros a continuación pueden modificarse según se desee pero, en caso de 
+modificar el puerto original (45000), las versiones de firmware de los clientes
+deberán ser actualizadas también.
+
+""" 
+puerto = 45000                  # Puerto de escucha a los clientes
 max_data_size = 1024            # Nro de bytes maximos por mensaje
 print_delay = 10                # Intervalo (en segundos) de impresion por consola
 max_unpack_errors = 5           # Nro de intentos de salvar los errores por unpack
 max_timeout_errors = 5          # Nro de intentos de salvar errores de timeout
 
-# Devuelve la fecha y hora actual con precision de segundos
+
+"""
+getTimestamp: Devuelve la fecha y hora actual con precision de segundos
+    Parámetros:
+    addr(str): Opcional. Una dirección IP para ser incluida en el mensaje de timestamp 
+
+    Devuelve: Datetime de la marca de tiempo actual (timestamp) con precisión de segundos.
+"""
 def getTimestamp(addr=None)->str:
     if not addr:
         return datetime.datetime.now().isoformat(timespec='seconds')
     else:
         return datetime.datetime.now().isoformat(timespec='seconds')+" | "+addr
 
-# Devuelve una instancia de logger de texto en un arbol de directorios segun la fecha de ejecucion
+"""
+getLogger: Devuelve una instancia de logger de texto en un arbol de directorios segun la fecha de ejecucion
+    Devuelve: Filehandler del logger. 
+"""
 def getLogger():
     now = datetime.datetime.now()
     year = now.strftime("%Y")
@@ -36,10 +54,19 @@ def getLogger():
 
     return open(log_file_path, "a")
 
-# Inicia el servidor
+"""
+startServer: Rutina de inicialización del servidor. Levanta el socket TCP, el logger y el modo de funcionamiento configurado.
+    Parámetros:
+    args: Diccionario con los argumentos ingresados al programa
+
+    Devuelve:
+    s        (socket): Socket 
+    modo        (int): Modo de operación. 1-> calibración, 0-> normal
+    n_muestras  (int): Cantidad de muestras que se obtienen por iteración
+    logger     (FILE): Handler del file para logging.
+"""
 def startServer(args:dict):
     print("\n\n########### Servidor TCP iniciado ############\n\n")
-    # Inicializamos el logging
     logger = getLogger()
     logger.writelines('*'*44+'\n')
     logger.writelines(getTimestamp()+' | Logger iniciado\n')
@@ -87,6 +114,7 @@ def startServer(args:dict):
 
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 def acceptClient(s:socket.socket, modo:int):
     conn, address = s.accept()  
 <<<<<<< HEAD
@@ -116,6 +144,17 @@ def acceptClient(conn, address, modo:int, logger):
     # conn, address = s.accept()  
 =======
 # Handler del multiprocessing para la atencion de los clientes
+=======
+"""
+acceptClient: Rutina de aceptación de nuevo cliente. Se ejecuta como un proceso paralelo.
+    Parámetros:
+    conn (socket.conn): Diccionario con los argumentos ingresados al programa
+    address:     (str): Dirección IP del cliente
+    modo         (int): Modo de operación. 1-> calibración, 0-> normal
+    n_muestras   (int): Cantidad de muestras que se obtienen por iteración
+    logger      (FILE): Handler del file para logging.
+"""
+>>>>>>> ec17ee7 (Eliminada carpeta cliente de rama server y agregado CHANGELOG.md)
 def acceptClient(conn, address, modo:int, n_muestras, logger):
 >>>>>>> 8371c75 (Backup temporal IV)
     print("Nueva conexión desde: " + str(address),"\n")
@@ -269,14 +308,23 @@ def main():
                         se pausa a la espera de un input de teclado para una nueva adquisicion. Se aborta el proceso ingresando la letra 'q'.\
                         Ejemplo para una sesion de 10 muestras: $ python3 tcpServer.py -c 10")
     args = vars(parser.parse_args())
-    s, modo, n_muestras, logger = startServer(args)
+    try:
+        s, modo, n_muestras, logger = startServer(args)
+    except Exception as e:
+        print("Ocurrió un problema al iniciar el servidor:",str(e))
+        exit(1)
     
     while True:
         conn, address = s.accept()  
         process = multiprocessing.Process(target=acceptClient, args=(conn,address, modo, n_muestras, logger))
-        process.start()
-        print("Inicia nuevo proceso...\n")
-        logger.writelines(getTimestamp(str(address))+' | Inicia nuevo proceso...\n')
+        try:
+            process.start()
+            print("Inicia nuevo proceso...\n")
+            logger.writelines(getTimestamp(str(address))+' | Inicia nuevo proceso...\n')
+        except Exception as e:
+            print("Error en la conexión con el cliente",str(address)+":", str(e))
+            logger.writelines(getTimestamp(str(address))+' | Error al aceptar el cliente'+ str(address)+':'+str(e)+'\n')
+            
 
 
 if __name__ == "__main__":
