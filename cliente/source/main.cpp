@@ -159,7 +159,7 @@ int main()
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
     if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
     medicionBat();
-    watchdog.start(TIMEOUT_MS); //Inicio watchdog
+    watchdog.start(TIMEOUT_MS); //Inicio watchdog(Deberia poner al prinpicio de todo, modificar luego)
     
     while(1){
         if(MiDato.voltBat<voltApagado) {     //Si el voltaje de la bateria es menor al voltaje umbral el dispositivo deja de recoger datos, se desconecta del servidor y apaga el motor
@@ -182,8 +182,9 @@ int main()
                 wait_us(1000000);
                 trigger();  //Refresco del wachdog
             } 
-            protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2); // Inicio bloques de particiones y monto los filesystem si vuelve a la normalidad el voltaje
-            ON_motor=true;                                           // Para indicarle al motor que puede arrancar
+            protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2);  
+            ON_motor=true;                                             // Para indicarle al motor que puede arrancar
+            if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);  // No probe esto
         }
         //--Variables para cada vuelta de bucle--
         string linea;
@@ -251,7 +252,7 @@ int main()
         else if (resp>=0 && MiDato.statusSd==0) {               //Podria agregar la sizeFile para determinar si hay o no datos y me evito entrar en esta programacion
             for(int i=0;i<10;i++) { //Envio 10 datos segudos con un delay de 1ms entre cada envio
                 wait_us(1);
-                extractDataMemory(&f1, bufferOriginal, &linea, 50); //METER CICLO FOR PARA ENVIAR VARIOS DATOS
+                extractDataMemory(&f1, bufferOriginal, &linea, 50);
                 if(linea.size()>80 && posAux!=-1){              // Si tengo un dato para enviar
                     memset(bufferDato, 0, sizeof(bufferDato));
                     strncat(bufferDato, linea.c_str(), linea.size());

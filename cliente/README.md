@@ -33,7 +33,7 @@ Rama cliente del programa donde se integran todos los cambios en lo que respecta
     Desarrollando la v2.0
 
 ## Cambios y Nuevas caracteristicas
-[ChangeLog](/CHANGELOG.md)
+[ChangeLog](./CHANGELOG.md)
 
 ## Links Utiles
 

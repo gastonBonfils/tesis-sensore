@@ -15,7 +15,7 @@
 *   @param [PwmOut *] out: Puntero a una salida pwm
 *   @param [float *]   pw: Puntero a variable que contiene la salida del pwm entre 0 a 1
 */
-void arrancarSuaveMotor(PwmOut *out,float *pw){
+void  arrancarSuaveMotor(PwmOut *out,float *pw){
     for(int z=0;z<21;z++){ //Acelero
         *pw=static_cast<float>(z)/20; 
         out->write(*pw);  
