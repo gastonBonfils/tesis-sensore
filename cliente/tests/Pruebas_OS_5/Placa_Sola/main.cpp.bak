@@ -101,7 +101,7 @@ int main()
     bool flag_aux=false;
         
     if(placaSola){
-        int contador = 10;
+        int contador = 40;
         while (contador>0) {
 
             //--Inicio el cliente TCP--
@@ -340,13 +340,28 @@ int connectToServer(TCPSocket* socket, EthernetInterface* eth)
 */
 int sendData(TCPSocket* socket)
 {
-    int resp;
+    int err, resp;
+    char aux=0;
     char *p = reinterpret_cast<char *>(dataADC);
-    resp = socket->send(p, sizeof(dataADC));
-
-    printf("Datos: ");
-    for(int i=0;i<8;i++) printf("%f - ",dataADC[i]);
-    printf("\n");
+    
+    err = socket->send(p, sizeof(dataADC));
+    
+    if(err == 32)
+    {
+        printf("Datos: ");
+        for(int i=0;i<8;i++) printf("%f - ",dataADC[i]);
+    }
+    else
+    {
+        printf("Ocurrió un error en el envío de datos\n");
+        exit(1);
+    } 
+    
+    
+    resp = socket->recv(&aux, 1);
+    
+    if(resp ==1)
+        printf(" --> [OK]\n");
 
     return resp;
 }

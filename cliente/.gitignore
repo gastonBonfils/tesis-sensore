@@ -1,4 +1,4 @@
-COMPONENT_ism43362*
+COMPONENT_ism*
 #Ignoro carpetas que contiene librerias de Mbed para que no pese a la hora de subir el codigo
 mbed-os
 
@@ -8,3 +8,5 @@ BUILD
 #Ignoro Libreria_Prueba dado que es una carpeta con la libreria de MBED para pruebas y no tener que generar un nuevo proyecto cada vez que quiero probar algo
 Libreria_Prueba
 
+#Archivo que contiene codigos con printf para pruebas para no tener que volver a escribirlos
+printf_rapidos

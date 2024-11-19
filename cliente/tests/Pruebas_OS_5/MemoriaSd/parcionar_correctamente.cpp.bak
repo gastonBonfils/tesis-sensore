@@ -1,0 +1,50 @@
+/*
+ * Copyright (c) 2017-2020 Arm Limited and affiliates.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include "BlockDevice.h"
+#include "LittleFileSystem.h"
+#include "Manejo_Archivos.h"
+#include "Manejo_Datos_Sd.h"
+#include "Manejo_Filesystem.h"
+#include "mbed.h"
+#include "MBRBlockDevice.h"
+#include "FATFileSystem.h"
+
+//--Memoria SD--
+BlockDevice *bd = BlockDevice::get_default_instance();
+LittleFileSystem fs1("lfs");
+FATFileSystem fs2("fat");
+
+
+
+int main(void)
+{
+    //erase(bd);
+    // Creo particiones
+    MBRBlockDevice part1(bd,1),part2(bd,2);
+
+    // Configuro espacio de particiones
+    initBlockDevice(bd);
+    part1.partition(bd, 1, 0x83, 0, bd->size()/4);  //Particion que ocupa 1/4 del espacio total
+    part2.partition(bd, 2, 0x83, bd->size()/4,bd->size());  //Particion que ocupa 3/4 del espacio total
+    desinitBlockDevice(bd);
+
+    initBlockDevice(&part1);
+    initBlockDevice(&part2);
+    montarFileSystem(&fs1, &part1);
+    montarFileSystem(&fs2, &part2);
+
+    //Reformateo para asignar correctametne el espacio y que quede toda la SD limpia
+    printf("%s\n",fs1.reformat(&part1)==0 ? "Reformateo 1 exitoso":"Error del 1er reformateo");
+    printf("%s\n",fs2.reformat(&part2)==0 ? "Reformateo 2 exitoso":"Error del 2do reformateo");
+
+    desmontarFileSystem(&fs1);
+    desmontarFileSystem(&fs2);
+    desinitBlockDevice(&part1);
+    desinitBlockDevice(&part2);
+
+    printf("Listo\n");
+   
+}

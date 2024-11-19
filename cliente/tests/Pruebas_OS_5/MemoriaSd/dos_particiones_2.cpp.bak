@@ -1,0 +1,63 @@
+/*
+ * Copyright (c) 2017-2020 Arm Limited and affiliates.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include "BlockDevice.h"
+#include "LittleFileSystem.h"
+#include "Manejo_Archivos.h"
+#include "Manejo_Datos_Sd.h"
+#include "Manejo_Filesystem.h"
+#include "mbed.h"
+#include "MBRBlockDevice.h"
+#include "FATFileSystem.h"
+
+//--Memoria SD--
+BlockDevice *bd = BlockDevice::get_default_instance();
+LittleFileSystem fs1("lfs");
+FATFileSystem fs2("fat");
+
+
+
+int main(void)
+{
+    //erase(bd);
+    // Creo particiones
+    MBRBlockDevice part1(bd,1),part2(bd,2);
+
+    // Configuro espacio de particiones
+    part1.partition(bd, 1, 0x83, 0, 1024 * 1024); 
+    part2.partition(bd, 2, 0x83, 1024 * 1024,1000 *1024 * 1024); 
+   
+    initBlockDevice(&part1);
+    initBlockDevice(&part2);
+    montarFileSystem(&fs1, &part1);
+    montarFileSystem(&fs2, &part2);
+    erase(&part2);
+    //fs2.reformat(); //Con esto reformateo la sd liberando el espacio de la particion
+    //Archivos
+    const char *file1="lfs/buff.txt", *file2="fat/buff.txt";
+    string dato;
+
+    deleteFile(file1, true);
+    deleteFile(file2, true);
+
+    for(int i=0;i<5;i++){
+        saveDataMemorySd(file2, "Mi Dato 12345", false);
+        saveDataMemorySd(file1, "ElDato123456789", false);
+    }
+
+    for(int i=0;i<5;i++){
+        extractDataMemorySd(file1,&dato, false);
+        printf("Dato: %s\n",dato.c_str());
+        dato.clear();
+    }
+
+    desmontarFileSystem(&fs1);
+    desmontarFileSystem(&fs2);
+    desinitBlockDevice(&part1);
+    desinitBlockDevice(&part2);
+
+    printf("Listo\n");
+   
+}

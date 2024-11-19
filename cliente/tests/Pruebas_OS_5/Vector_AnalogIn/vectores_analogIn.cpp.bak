@@ -1,0 +1,22 @@
+#include "mbed.h"
+#include "mbed_wait_api.h"
+#include <cstdio>
+using namespace std;
+
+/**
+* Programa para probar si puedo tener un vector de AnalogIn
+*/
+int main()
+{
+    float dataADC[3]={0};
+    AnalogIn vec[]={A0,A1,A2};
+    while (true) {
+        dataADC[0]=vec[0].read();
+        dataADC[1]=vec[1].read();
+        dataADC[2]=vec[2].read();
+        printf("\ndataADC[0]: %f\ndataADC[1]: %f\ndataADC[2]: %f\n",dataADC[0],dataADC[1],dataADC[2]);
+        wait_ms(1000);
+    }
+    
+    //return 0;
+}

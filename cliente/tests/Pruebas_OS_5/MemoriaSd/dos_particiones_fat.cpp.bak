@@ -1,0 +1,34 @@
+/*
+ * Copyright (c) 2017-2020 Arm Limited and affiliates.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include "mbed.h"
+#include "SDBlockDevice.h"
+#include "MBRBlockDevice.h"
+#include "FATFileSystem.h"
+#include <cstdio>
+
+int main(void)
+{
+    // Creo Block Deviace
+    printf("Creating SD block device\n");
+    SDBlockDevice sd(MBED_CONF_SD_SPI_MOSI, MBED_CONF_SD_SPI_MISO, MBED_CONF_SD_SPI_CLK, MBED_CONF_SD_SPI_CS);
+
+    // Creo particiones
+    MBRBlockDevice part1(&sd,1),part2(&sd,2);
+
+    // Configuro espacio de particiones
+    part1.partition(&sd, 1, 0x83, 0, 1024 * 1024);
+    part2.partition(&sd, 2, 0x83, 1024 * 1024, 2*1024 * 1024);
+   
+    // Formateo particiones
+    FATFileSystem fs1("fat1");
+    fs1.format(&part1);
+    fs1.format(&part2);
+   
+    // Create the FAT filesystem instance, files can now be written to
+    // the FAT filesystem in partition 1
+    printf("Listo\n");
+   
+}
