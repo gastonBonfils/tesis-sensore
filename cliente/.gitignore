@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-COMPONENT_ism43362*
-=======
 COMPONENT_ism*
->>>>>>> 4c7b55d ("Renombrado main V2.0")
 #Ignoro carpetas que contiene librerias de Mbed para que no pese a la hora de subir el codigo
 mbed-os
 
