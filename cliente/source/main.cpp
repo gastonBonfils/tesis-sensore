@@ -90,11 +90,6 @@ DigitalOut led(LED1);                   //! LED rojo
 DigitalOut pinDescarga(PTB23,0);        //! Pin para descargar el RC del canal de descarga, por defecto a 0 v
 DigitalOut pinGenerador(PTB9,0);        //! Pin para generar una onda cuandrada que ayuda a medir el tiempo, por defecto a 0 v
 
-//--Velocidad de motor mediante interrupcion--
-DigitalIn toggle(PTC2);
-Ticker Tick_Contador;           //! Interrupciones 
-InterruptIn Sensor(PTC2);       //! Interrupcion externa
-
 //--Memoria SD--
 BlockDevice *bd = BlockDevice::get_default_instance();
 //Sistema de archivos
@@ -397,7 +392,7 @@ void medicionBat(){
 void descargaRc(){
     pinDescarga = 1;
     led = 0;
-    wait(0.3);
+    wait_us(300000);
     led = 1; 
     pinDescarga = 0;
 }
