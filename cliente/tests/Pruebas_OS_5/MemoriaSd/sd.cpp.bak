@@ -1,0 +1,315 @@
+/* mbed Microcontroller Library
+*   const char* const str : str es un puntero inmutable a un carácter inmutable.
+*   const char* str : str un puntero mutable a un carácter inmutable
+*   char* str : str es un puntero mutable a una carácter mutable
+ */
+//#include "ff.h"
+#include "lfs.h"
+#include "mbed.h"
+//#include <cstdio>
+#include <cstdio>
+#include <cstring>
+#include <ctime>
+#include <stdio.h>
+//#include <errno.h>
+#include "BlockDevice.h"
+
+//****Variables Globales****
+//**************************
+
+//--Variables File--
+//FILE *f;
+
+//--Numero maximo de elementos en buffer--
+#define BUFFER_MAX_LEN 10
+#define FORCE_REFORMAT false //Evito que formatee la memoria
+BlockDevice *bd = BlockDevice::get_default_instance();
+
+//--En caso de usar LittleFileSystem--
+#include "LittleFileSystem.h"
+LittleFileSystem fs("fs");
+
+//--En caso de usar Fat--
+/*#include "FATFileSystem.h"
+FATFileSystem fs("fs");*/
+
+//****Funciones Predeclaradas***
+//******************************
+//--Funciones para manejo de archivos--
+void leerArchivo(FILE**);
+void escribirArchivo(FILE**,const char *);
+void abrirArchivo(FILE**,const char *);
+void cerrarArchivo(FILE**);
+void desplazarArchivo(FILE **,int,int);
+void copiarArchivo(FILE **,FILE **);
+void renombrarArchivo(const char *,const char *);
+void borrarArchivo(const char *);
+
+//--Funciones para tratamientos de datos---
+int  nroDatos(FILE **);
+int  tamDato(FILE **);
+void copiarDato(FILE **,char *,int);
+int  nroDato(FILE **);
+void desplazarDato(FILE **,int);
+
+//Funciones para manejarel FileSystem
+void montarFileSystem();
+void desmontarFileSystem();
+
+//--Otras--
+// Set up the button to trigger an erase
+InterruptIn irq(BUTTON1);
+void erase();
+
+int main() {
+
+    //--Variables--
+    FILE *f1,*f2;
+    char buffer[20]={""};
+
+    //Configura el evento de borrado al presionar el botón, usa la cola de evento para evitar ejecutar en contexto de interrupción
+    irq.fall(mbed_event_queue()->event(erase));
+    montarFileSystem();
+    //--Prueba Lectura OK--
+    //No abrir el archivo en a+ porque no me deja usar fseek--
+    /*abrirArchivo(&f1,"fs/prueba.txt");
+    abrirArchivo(&f2,"fs/prueba3.txt");
+    leerArchivo(&f1);
+    cerrarArchivo(&f1);*/
+
+    //--Prueba desplazamiento y copiar un dato OK--
+    /*abrirArchivo(&f1,"fs/prueba.txt");
+    desplazarArchivo(&f1,0,SEEK_SET);
+
+    copiarDato(&f1,buffer,sizeof(buffer));
+    printf("Buffer: %s  Tam buffer: %d\n",buffer,sizeof(buffer));
+    for(int i=0;i < sizeof(buffer);i++) buffer[i]=0;
+    
+    copiarDato(&f1,buffer,sizeof(buffer));
+    printf("Buffer: %s  Tam buffer: %d\n",buffer,sizeof(buffer));
+    for(int i=0;i < sizeof(buffer);i++) buffer[i]=0;
+
+    copiarDato(&f1,buffer,sizeof(buffer));
+    printf("Buffer: %s  Tam buffer: %d\n",buffer,sizeof(buffer));
+    for(int i=0;i < sizeof(buffer);i++) buffer[i]=0;
+    cerrarArchivo(&f1);*/
+
+    ///--Prueba Escritura OK--
+    /*abrirArchivo(&f1,"fs/prueba.txt");
+    desplazarArchivo(&f1,0,SEEK_END);
+    escribirArchivo(&f1,"Dato 1\n");
+    escribirArchivo(&f1,"Dato 2\n");
+    escribirArchivo(&f1,"Dato 3\n");
+    cerrarArchivo(&f1);*/
+
+    //--Prueba Contar Numero de Datos OK--
+    /*abrirArchivo(&f1,"fs/prueba.txt");
+    printf("nro de Datos: %d\n",nroDatos(&f1));
+    fflush(stdout);
+    desplazarArchivo(&f1,0,SEEK_SET);
+    printf("tamaño del Datos: %d\n",tamDato(&f1));*/
+
+    //--Prueba Hacer Copia de Un Archivo en Otro OK--
+    /*abrirArchivo(&f1,"fs/prueba.txt");
+    abrirArchivo(&f2,"fs/prueba3.txt");
+    desplazarArchivo(&f1,0,SEEK_SET);
+    desplazarArchivo(&f2,0,SEEK_SET);
+    copiarArchivo(&f1,&f2);
+    cerrarArchivo(&f1);
+    cerrarArchivo(&f2);*/
+
+    //--Prueba Renombrar un Archivo OK--
+    /*cerrarArchivo(&f1);
+    cerrarArchivo(&f2);
+    renombrarArchivo("fs/prueba3.txt","fs/renombrado.txt");*/
+
+    //--Prueba Borrar un Archivo OK--
+    /*cerrarArchivo(&f2);
+    borrarArchivo("fs/renombrado.txt");*/
+
+    //--Prueba Encontrar el Numero de Linea Donde Esta el Dato OK--
+    /*abrirArchivo(&f1,"fs/prueba.txt");
+    desplazarArchivo(&f1,7,SEEK_SET);
+    nroDato(&f1);
+    cerrarArchivo(&f1);*/
+
+    //--Prueba Mover el Cursos del archivo al principio del numero de linea del dato que busco OK--
+    /*abrirArchivo(&f1,"fs/prueba.txt");
+    desplazarDato(&f1,3);
+    desplazarDato(&f1,7);
+    desplazarDato(&f1,9);
+    cerrarArchivo(&f1);*/
+
+    desmontarFileSystem();
+}
+
+void erase() {
+    printf("Initializing the block device... ");
+    fflush(stdout);
+    int err = bd->init();
+    printf("%s\n", (err ? "Fail :(" : "OK"));
+    if (err) {
+        error("error: %s (%d)\n", strerror(-err), err);
+    }
+
+    printf("Erasing the block device... ");
+    fflush(stdout);
+    err = bd->erase(0, bd->size());
+    printf("%s\n", (err ? "Fail :(" : "OK"));
+    if (err) {
+        error("error: %s (%d)\n", strerror(-err), err);
+    }
+
+    printf("Deinitializing the block device... ");
+    fflush(stdout);
+    err = bd->deinit();
+    printf("%s\n", (err ? "Fail :(" : "OK"));
+    if (err) {
+        error("error: %s (%d)\n", strerror(-err), err);
+    }
+}
+
+void leerArchivo(FILE **f){
+    printf("%s\n", (!*f ? "Fail :(" : "Leyendo Archivo...\n"));
+    if (!*f) {
+        error("error: %s (%d)\n", strerror(errno), -errno);
+        return;
+    }
+    while (!feof(*f)) printf("%c", fgetc(*f));
+    printf("\n");
+}
+
+void escribirArchivo(FILE **f,const char *contenido){
+    int err = fprintf(*f, "%s", contenido); //Escribo en el archivo
+    printf("%s\n", (err < 0 ? "Fallo" : "Escritura de archivo exitosa"));
+    if (err < 0) error("error: %s (%d)\n", strerror(errno), -errno);
+    fflush(stdout);
+}
+
+void abrirArchivo(FILE **f,const char *nombre){
+    *f = fopen(nombre, "r+");
+    printf("%s\n", (!*f ? "Fallo" : "Archivo abierto exitosamente"));
+    if (!*f) {
+        // Crea el archivo en caso de que no exista
+        printf("Archivo no encontrado, creando archivo... ");
+        fflush(stdout);
+        *f = fopen(nombre, "w+");
+        printf("%s\n", (!*f ? "Fail :(" : "OK"));
+        if (!*f) error("error: %s (%d)\n", strerror(errno), -errno); //Imprimo codigo especifico de error
+    }
+    fflush(stdout);
+}
+
+void cerrarArchivo(FILE **f){
+    int err = fclose(*f);
+    printf("%s\n", (err < 0 ? "Fail :(" : "Archivo Cerrado"));
+    if (err < 0) error("error: %s (%d)\n", strerror(errno), -errno);
+    fflush(stdout); 
+}
+
+int nroDatos(FILE **f){
+    int cont=0;
+    desplazarArchivo(f,0,SEEK_SET);
+    while (!feof(*f)){ if(fgetc(*f)==10) cont++;} //10 es un salto de linea
+    return cont;
+}
+
+void desplazarArchivo(FILE **f,int pos,int inicio){
+    int err = fseek(*f,pos,inicio);
+    printf("%s\n", (err<0 ? "Fallo al cambiar la posicion del cursor" : "Desplazamiento del cursor exitoso"));
+    if (err < 0) error("error: %s (%d)\n", strerror(errno), -errno);
+    fflush(stdout);
+}
+
+int tamDato(FILE **f){
+    int c=0,cont=0;
+    while (!feof(*f)) { 
+        c = fgetc(*f);
+        if(c!=10) cont++; //10 equivale a un salto de linea(\n) en ascii
+        else return cont;
+    }
+    return cont;
+}
+
+int tamArchivo(FILE **f=NULL){
+    int cont=0; 
+    while (!feof(*f) || *f!=NULL) { 
+        fgetc(*f);
+        cont++;
+    }
+    return cont;
+}
+
+void copiarDato(FILE **f,char *buffer,int tam){
+    char buffer2[tam];
+    memset(buffer2, 0, tam*sizeof(char)); //inicializo buffer a null
+    if(!feof(*f)){
+        fgets(buffer2,sizeof(buffer2),*f); //Extraigo la informacion en un buffer local
+        strcpy(buffer, buffer2); //Copio de el buffer local al buffer que me pasaron por puntero
+    } 
+    fflush(stdout);
+}
+
+void borrarArchivo(const char *nombre){
+    int err=remove(nombre);
+    printf("%s\n", (err<0 ? "Error al eliminar el archivo" : "Eliminacion Exitosa"));
+    if (err < 0) error("error: %s (%d)\n", strerror(errno), -errno);
+    fflush(stdout);
+}
+
+void renombrarArchivo(const char *oldFilename,const char *newFilename){
+    int err=rename(oldFilename,newFilename);
+    printf("%s\n", (err<0 ? "Fallo al cambiar el nombre del archivo" : "Cambio de nombre exitoso"));
+    if (err < 0) error("error: %s (%d)\n", strerror(errno), -errno);
+    fflush(stdout);
+}
+
+void copiarArchivo(FILE **original,FILE **copia){
+    char dato;
+    while(!feof(*original)){
+        dato=fgetc(*original);
+        fputc(dato,*copia);
+    } 
+    fflush(stdout);
+}
+
+int nroDato(FILE **f){
+    int cont=1,posInit=ftell(*f),pos=0;
+    desplazarArchivo(f,0,SEEK_SET);
+    while (pos!=posInit || feof(*f)){ //Reveer condcion pero funciona
+        pos=ftell(*f);
+        if(fgetc(*f)==10) cont++;
+    }
+    return cont;
+}
+
+void desplazarDato(FILE **f,int nroDato){
+    int cont=1;
+    desplazarArchivo(f,0,SEEK_SET);
+    while (feof(*f) || cont!=nroDato){ if(fgetc(*f)==10) cont++;}
+}
+
+void montarFileSystem(){
+    
+    printf("Montando el filesystem...");
+    fflush(stdout);
+    int err = fs.mount(bd);
+    printf("%s\n", (err ? "Fail :(" : "OK"));
+    if (err || FORCE_REFORMAT) {//Reformatear si no podemos montar el sistema de archivos o si esta en verdadero la macro FORCE_REFORMAT
+        printf("Formateando... ");
+        fflush(stdout);
+        err = fs.reformat(bd);
+        printf("%s\n", (err ? "Fail :(" : "OK"));
+        if (err) error("error: %s (%d)\n", strerror(-err), err);
+    }
+}
+
+void desmontarFileSystem(){
+    printf("Desmotnando... ");
+    fflush(stdout);
+    int err = fs.unmount();
+    printf("%s\n", (err < 0 ? "Fail :(" : "OK"));
+    if (err < 0) {
+        error("error: %s (%d)\n", strerror(-err), err);
+    }
+}
