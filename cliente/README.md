@@ -1,9 +1,6 @@
 ## Introducción
 Rama cliente del programa donde se integran todos los cambios en lo que respecta al cliente(placa FRDM-K64)
 
-## Comando para clonar esta rama
-    git clone -b client https://gitlab.com/lrsr_famaf/sensore.git
-
 ## Archivos Importantes
 - source/main.cpp: Contiene el programa principal
 - source/particionar_correctamente.cpp.bak: Programa AUXILIAR(no necesariamente se usa) para particionar una sd con dos particiones, una littleFs con 1/4 del espacio de la sd y otra Fat con el espacio restante de la sd es decir con 3/4. Dicho programa solo se utiliza si no cuenta con una memoria Sd previamente formateada como se pide, revise el punto 6 de la seccion "Puntos a tener en cuenta" para mas informacion
@@ -30,7 +27,7 @@ Rama cliente del programa donde se integran todos los cambios en lo que respecta
     versión 5.15
 
 ## Estado del Proyecto
-    Desarrollando la v2.0
+     v2.0 Terminada
 
 ## Cambios y Nuevas caracteristicas
 [ChangeLog](./CHANGELOG.md)

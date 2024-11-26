@@ -8,11 +8,6 @@ Aplicación servidor para el proyecto de Sensor de Campo Electrostático (sensor
 Para más detalles dirigirse al código fuente de [tcpServer.py](tcpServer.py).
 
 
-## Obtención de los fuente
-```
-git clone -b server https://gitlab.com/lrsr_famaf/sensore.git
-```
-
 ## Modo de uso
 Existen dos modos de funcionamiento:
 - Modo normal: el servidor recibe mediciones y las muestra indefinidamente
