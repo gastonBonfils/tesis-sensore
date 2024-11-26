@@ -19,7 +19,7 @@ Rama cliente del programa donde se integran todos los cambios en lo que respecta
 6. Se nececita contar con una Sd previamente formateada con dos particiones, una particion que sea littleFs y otra Fat. Dichas particiones tiene que tener el nombre de "lfs" para la particion de littleFS y "fat" para la particion de fat. Si no cuenta con una Sd con estas condiciones siga los siguientes paso:
     1. Quite la terminacion .bak del archivo llamado particionar_correctamente.cpp.bak y agregue la misma terminacion al main.cpp, ambos archivos estan en la carpeta llamada source
 
-    2. Cargue el programa particionar_correctamente.cpp en la placa k64f con la sd previamente conecta
+    2. Cargue el programa particionar_correctamente.cpp en la placa k64f con la sd previamente conectada
     
     3. El programa le ira tirando mensajes en pantalla de como va el proceso, espere a que le muestre un mensaje que diga "Listo" y ya estaria terminada la particion, se recuerda que puede llegar a fallar por lo cual revise los mensajes en pantalla, si se formateo correctametne le va mostrar un mensaje diciendo que el formateo de cada particion fue exitoso
 
