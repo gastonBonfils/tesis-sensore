@@ -3,6 +3,7 @@ import logging
 import socket
 import datetime
 import struct 
+import multiprocessing
 
 """ 
 ########################### PARÁMETROS DE CONFIGURACIÓN ###########################
@@ -41,6 +42,7 @@ def processMsg(msg, address):
     # el formato es "string de size"
     format = msg_size+'s'
     try: 
+        # unpack se encarga de "transformar" el dato a string
         data = struct.unpack(format, msg)
     except Exception as e:
         logging.warning(f"{address} Error en procesar un mensaje {msg}")
@@ -72,6 +74,15 @@ def handleClient(conn, address):
     conn.settimeout(5)
 
 
+    # contador de errores de timeouts
+    timeout_err = 0
+
+    """
+    El manejo de expceciones dentro de la lógica del blucle while funciona 
+    como 
+    Cualquier excepcion que lanze error, realiza un break lo cual rompe 
+    el bucle y da lugar al cierre de con la conexión del cliente
+    """
     while True:
         try: # prueba ejecutar normal, sino salta en error desconocido critico
             try: # bloque que todo anda bien
@@ -83,17 +94,27 @@ def handleClient(conn, address):
                 err_data = processMsg(msg, address)
                 # el err_data no tiene uso todavia
                 
+                # fin de bloque todo anda bien
                 
-                # # cuando el cliente cierra la conexion se mandan 0
-                # # capaz hacerlo con excepciones
-                # if not msg:
-                #     logging.info(f"{address} conexión cerrada")
-                    # MANEJO DE CIERRE
+                # cuando el cliente cierra la conexion se mandan 0
+                if not msg: 
+                    logging.warning(f"{address} Conexión cerrada desde cliente (0 recibido)")
+                    break
+
             except TimeoutError as to: # no se que es el to
                 # checkear si el cliente sigue vivo
                 ...
-        except socket.error as e:
+            
+            # except 
+            # BrokenPipeError
+            # Se lanza cuando intentas enviar datos (sendall()) a un cliente ya desconectado.
+        except Exception as e:
             logging.critical(f"{address} Error desconocido {e}")
+            break
+    
+    # fuera del while
+    logging.warning(f"{address} Finalizando conexión con el cliente")
+    conn.close()
 
 def startServer():
     """
@@ -133,11 +154,10 @@ def main():
     while True:
         # acepto los clientes
         conn, address = s.accept()
-        logging.info(f"Iniciando conexión con {address}")
-
+        process = multiprocessing.Process(target=handleClient, args=(conn, address))
         try: 
-            t = threading.Thread(target=handleClient, args=(conn, address))
-            t.start()
+            logging.info(f"Iniciando conexión con {address}")
+            process.start()
         except:
             logging.warning(f"No se pudo iniciar la conexión con {address}")
 

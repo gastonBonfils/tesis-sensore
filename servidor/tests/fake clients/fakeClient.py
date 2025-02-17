@@ -97,6 +97,7 @@ def fakeClient(id, n):
                 time.sleep(delay)
                 s.sendall(message.encode("utf8"))
 
+            time.sleep(5)
         except Exception as e:
             print("something's wrong with %s:%d. Exception is %s" % (address, port, e))
 
