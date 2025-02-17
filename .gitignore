@@ -1,2 +1,6 @@
 servidor/Logs/*
 cliente
+__pycache__
+Logs/*
+*.log
+.venv
