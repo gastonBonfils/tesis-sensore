@@ -20,22 +20,43 @@ max_timeout_errors = 5          # Nro de intentos de salvar errores de timeout
 # logging.basicConfig()
 logging.basicConfig(format='%(levelname)s: %(asctime)s %(message)s', level=logging.DEBUG, datefmt="%Y-%m-%d %H:%M:%S")
 
-def processMsg(msg):
+def processMsg(msg, address):
     """
-    Procesa los datos que envía el cliente, subiendolos s la db
+    Procesa los datos que envía el cliente
     En caso de que los datos tengan errores lo notifica
 
+
     Recibe:
-    msg (string) : datos del clietne
+    msg (string) : mensaje del cliente
+    address ((ip, port)) : identificacion del cliente (para debugear)
+
+    Retorna:
+    1 en caso de error
+    0 en caso normal
+
     """
-
-    # se obtiene el formato del mensaje 
+    # procesamos el mensaje
+    # esto es porque el mensaje viene en binario y necesitamos pasarlo a strign
     msg_size = str(len(msg))
+    # el formato es "string de size"
     format = msg_size+'s'
-    data = struct.unpack(format, msg)
+    try: 
+        data = struct.unpack(format, msg)
+    except Exception as e:
+        logging.warning(f"{address} Error en procesar un mensaje {msg}")
+        return 1
+    
+    # Si no hay error de proceso subo los datos a la db
+    uploadData(data)
+    return 0
 
-
+def uploadData(data):
+    """
+    Procesa los datos y los sube a la db
+    """
     return NotImplemented
+
+
 
 def handleClient(conn, address):
     """
@@ -59,9 +80,10 @@ def handleClient(conn, address):
                 logging.debug(f"{address} {msg}")
 
                 # ** procesamiento desempaquetado del mensaje **
-                err_data = processMsg(msg)
-
-
+                err_data = processMsg(msg, address)
+                # el err_data no tiene uso todavia
+                
+                
                 # # cuando el cliente cierra la conexion se mandan 0
                 # # capaz hacerlo con excepciones
                 # if not msg:
