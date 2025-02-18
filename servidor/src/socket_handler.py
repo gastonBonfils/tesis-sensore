@@ -21,7 +21,7 @@ max_timeout_errors = 6  # Nro de intentos de salvar errores de timeout
 
 
 # Crear la carpeta de logs si no existe
-log_dir = os.path.join(os.getcwd(), "servidor", "src", "logs")
+log_dir = os.path.join(os.getcwd(), "servidor", "logs")
 if not os.path.exists(log_dir):
     os.makedirs(log_dir)
 
@@ -204,7 +204,7 @@ def startServer():
     return s
 
 
-def main():
+def socket_main():
     """
     main
 
@@ -232,4 +232,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    socket_main()
