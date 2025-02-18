@@ -1,5 +1,6 @@
 import threading
 import logging
+from logging.handlers import TimedRotatingFileHandler
 import socket
 import datetime
 import struct
@@ -19,12 +20,31 @@ max_unpack_errors = 5  # Nro de intentos de salvar los errores por unpack
 max_timeout_errors = 5  # Nro de intentos de salvar errores de timeout
 
 
-# logging.basicConfig()
-logging.basicConfig(
-    format="%(levelname)s: %(asctime)s | %(message)s",
-    level=logging.DEBUG,
-    datefmt="%Y-%m-%dT%H:%M:%S",
+# Configurar el handler de rotación de archivos basado en tiempo
+log_handler = TimedRotatingFileHandler(
+    # "logger-{:%Y-%m-%d}.log".format(datetime.datetime.now()),  # Nombre base del archivo
+    "logger.log",
+    when="midnight",  # Rotación cada medianoche
+    interval=1,  # Cada 1 unidad de "when" (en este caso, día)
+    # backupCount=7,  # Mantener los últimos 7 archivos de logs
+    encoding="utf-8",
 )
+
+# log_handler.suffix = "%Y-%m-%d.log"
+
+# Formato del log
+formatter = logging.Formatter(
+    "%(levelname)s: %(asctime)s | %(message)s", datefmt="%Y-%m-%dT%H:%M:%S"
+)
+
+log_handler.setFormatter(formatter)
+
+# Configurar el logger
+logger = logging.getLogger()
+logger.setLevel(logging.DEBUG)
+logger.addHandler(log_handler)
+
+# log_handler.doRollover()
 
 
 def processMsg(msg, address):
@@ -98,6 +118,9 @@ def handleClient(conn, address):
                 msg = conn.recv(max_data_size)
                 # logging.debug(f"{address} {msg}")
 
+                # si recibe bien el mensaje, reseteo los "Strikes"
+                timeout_err = 0
+
                 # ** procesamiento desempaquetado del mensaje **
                 err_data = processMsg(msg, address)
                 # el err_data no tiene uso todavia
@@ -111,7 +134,7 @@ def handleClient(conn, address):
                     )
                     break
 
-            # Excepcion de Timeout (el cliente no se desconecto pero no manda data)
+            # Excepcion de Timeout (el cliente no se desconectó pero no manda data)
             except TimeoutError as to:  # no se que es el to
                 ######### checkear si el cliente sigue vivo
                 # contamos un strike
@@ -119,7 +142,8 @@ def handleClient(conn, address):
                 logging.warning(
                     f"{address} Timeout agotado. Quedan {max_timeout_errors - timeout_err} intentos"
                 )
-                # lo esperamos 5 secs  IMPORTANTE este sleep creo que rompe todo che
+
+                # IMPORTANTE este sleep creo que rompe todo che
                 # cuando el server duerme (por un timeout en este caso) y
                 # el cliente se despierta para enviar datos, los datos
                 # se bufferean y se escriben todos juntos (por eso los RECV [1024])
@@ -133,9 +157,13 @@ def handleClient(conn, address):
                 # sino se excede volvemos a probar si sigue vivo
                 continue
 
-            # except
-            # BrokenPipeError
-            # Se lanza cuando intentas enviar datos (sendall()) a un cliente ya desconectado.
+            # Excepciones de error de conexión o de Conexión mal cerrada
+            except (BrokenPipeError, ConnectionResetError) as e:
+                logging.critical(
+                    f"{address} cliente desconectado sin cerrar socket correctamente, {e}"
+                )
+                break
+
         except Exception as e:
             logging.critical(f"{address} Error desconocido {e}")
             break
@@ -182,14 +210,14 @@ def main():
 
     # Bloque de aceptar conexiones
     while True:
-        # acepto los clientes
+        # acepto los clientes y para cada uno creo un proceso diferente
         conn, address = s.accept()
         process = multiprocessing.Process(target=handleClient, args=(conn, address))
         try:
             logging.info(f"Iniciando conexión con {address}")
             process.start()
-        except:
-            logging.warning(f"No se pudo iniciar la conexión con {address}")
+        except Exception as e:  # caso que no se pudo iniciar la conexión
+            logging.critical(f"No se pudo iniciar la conexión con {address}, {e}")
 
 
 if __name__ == "__main__":
