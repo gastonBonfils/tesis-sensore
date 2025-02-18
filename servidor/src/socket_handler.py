@@ -1,4 +1,3 @@
-import threading
 import logging
 from logging.handlers import TimedRotatingFileHandler
 import socket
@@ -6,6 +5,7 @@ import datetime
 import struct
 import multiprocessing
 import time
+import os
 
 """ 
 ########################### PARÁMETROS DE CONFIGURACIÓN ###########################
@@ -17,13 +17,20 @@ puerto = 45000  # Puerto de escucha a los clientes
 max_data_size = 1024  # Nro de bytes maximos por mensaje
 print_delay = 10  # Intervalo (en segundos) de impresion por consola
 max_unpack_errors = 5  # Nro de intentos de salvar los errores por unpack
-max_timeout_errors = 5  # Nro de intentos de salvar errores de timeout
+max_timeout_errors = 6  # Nro de intentos de salvar errores de timeout
 
+
+# Crear la carpeta de logs si no existe
+log_dir = os.path.join(os.getcwd(), "servidor", "src", "logs")
+if not os.path.exists(log_dir):
+    os.makedirs(log_dir)
 
 # Configurar el handler de rotación de archivos basado en tiempo
 log_handler = TimedRotatingFileHandler(
     # "logger-{:%Y-%m-%d}.log".format(datetime.datetime.now()),  # Nombre base del archivo
-    "logger.log",
+    # "logger_socket.log",
+    # filename=log_dir,
+    filename=os.path.join(log_dir, "socket_logger.log"),
     when="midnight",  # Rotación cada medianoche
     interval=1,  # Cada 1 unidad de "when" (en este caso, día)
     # backupCount=7,  # Mantener los últimos 7 archivos de logs
@@ -154,7 +161,7 @@ def handleClient(conn, address):
                 # time.sleep(5)
 
                 # si se excedió la cantidad de timeouts lo desconectamos
-                if timeout_err > max_timeout_errors:
+                if timeout_err >= max_timeout_errors:
                     logging.warning(f"{address} Demasiados errores de timeout")
                     break
 
