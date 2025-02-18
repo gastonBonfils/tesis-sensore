@@ -1,5 +1,60 @@
 # Server V3.0
 
+## Como correr
+### Local
+
+SI YA HICISTE LO DE ABAJO
+
+```
+source .venv/bin/activate
+python3 src/main.py
+```
+
+
+Para este caso utilizamos entornos virtuales
+
+En caso que no tengas venv en tu máquina podes instalarla con: (ubuntu/mint/debian)
+```
+sudo apt install python3-virtualenv python3-venv
+```
+
+Crear entorno virtual
+```
+python3 -m venv .venv
+```
+
+Activar entorno virtual
+```
+source .venv/bin/activate
+```
+
+Correr código
+```
+python3 src/main.py
+```
+
+
+### Docker
+Primero instalar docker en caso que no lo tengas (agregar link)
+
+Parado desde la carpeta servidor correr
+```bash
+sudo docker build -t sensore-servidor -f "configs/Dockerfile" .
+```
+
+<!-- > El sudo depende de la config de cada uno -->
+Podemos ver si tenemos la imagen correctamente descargada haciendo
+```
+sudo docker images
+```
+
+
+Correr docker
+```
+sudo docker run -d -p 45000:45000 sensore-servidor 
+```
+
+
 
 ## Estrucutura de archivos
 Estructura de archivos sugerida 

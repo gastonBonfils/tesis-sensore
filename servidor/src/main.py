@@ -8,6 +8,7 @@ def main():
     INCOMPLETO
     Por ahora solo ejecuta el socket handler
     """
+    print("Corriendo, creo")
     socket_main()
 
 

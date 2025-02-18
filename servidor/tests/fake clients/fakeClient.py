@@ -76,7 +76,7 @@ def simular_datos(id, n=8, horas_viejas=2):
     return msg_list
 
 
-def fakeClient(id, n):
+def fakeClient(id, n, manual=False):
     """
     crea un cliente falso
     id : nombre
@@ -102,7 +102,8 @@ def fakeClient(id, n):
                 s.sendall(message.encode("utf8"))
 
             # time.sleep(5)
-            pausador = input("Presiona Enter para seguir mandando mensajes")
+            if manual:
+                pausador = input("Presiona Enter para seguir mandando mensajes")
         except Exception as e:
             print("something's wrong with %s:%d. Exception is %s" % (address, port, e))
 
