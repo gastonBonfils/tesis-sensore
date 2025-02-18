@@ -26,7 +26,10 @@ def simular_datos(id, n=8, horas_viejas=2):
     # msg_list = []
 
     # template de como es el mensaje SIN LA FECHA!!!!
-    msg_template = id + " | 001cffffffffffff4e454832 | {:9.2f} | {:9.2f} | {:4.1f} | {:9.2f} | {:4.0f} | {:1.0f} | {:4.2f} | "
+    msg_template = (
+        id
+        + " | 001cffffffffffff4e454832 | {:9.2f} | {:9.2f} | {:4.1f} | {:9.2f} | {:4.0f} | {:1.0f} | {:4.2f} | "
+    )
 
     # simulacion del mensaje nuevo que se manda ahora
     # fecha_actual = datetime.now().strftime("%Y-%m-%d - %H:%M:%S")
@@ -72,12 +75,13 @@ def simular_datos(id, n=8, horas_viejas=2):
         msg_list.append(msg)
     return msg_list
 
+
 def fakeClient(id, n):
     """
     crea un cliente falso
     id : nombre
     n  : datos viejos
-    """    
+    """
     s = socket.socket()
     address = "127.0.0.1"  # localhost
     port = 45000
@@ -97,7 +101,8 @@ def fakeClient(id, n):
                 time.sleep(delay)
                 s.sendall(message.encode("utf8"))
 
-            time.sleep(5)
+            # time.sleep(5)
+            pausador = input("Presiona Enter para seguir mandando mensajes")
         except Exception as e:
             print("something's wrong with %s:%d. Exception is %s" % (address, port, e))
 

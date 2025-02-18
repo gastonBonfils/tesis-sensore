@@ -39,10 +39,16 @@ formatter = logging.Formatter(
 
 log_handler.setFormatter(formatter)
 
+# Handler para imprimir en la terminal
+console_handler = logging.StreamHandler()
+console_handler.setLevel(logging.INFO)
+console_handler.setFormatter(formatter)
+
 # Configurar el logger
 logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
 logger.addHandler(log_handler)
+logger.addHandler(console_handler)
 
 # log_handler.doRollover()
 
@@ -113,40 +119,38 @@ def handleClient(conn, address):
     """
     while True:
         try:  # prueba ejecutar normal, sino salta en error desconocido critico
-            try:  # --- inicio de bloque que todo anda bien ---
+            try:  #  bloque que todo anda bien
                 # recibe el mensaje
                 msg = conn.recv(max_data_size)
-                # logging.debug(f"{address} {msg}")
 
                 # si recibe bien el mensaje, reseteo los "Strikes"
                 timeout_err = 0
 
-                # ** procesamiento desempaquetado del mensaje **
-                err_data = processMsg(msg, address)
-                # el err_data no tiene uso todavia
-
-                # --- fin de bloque "todo anda bien" ---
-
                 # cuando el cliente cierra la conexion se mandan 0
                 if not msg:
-                    logging.warning(
+                    logging.info(
                         f"{address} Conexión cerrada desde cliente (0 recibido)"
                     )
                     break
+
+                # ** procesamiento desempaquetado del mensaje **
+                err_data = processMsg(msg, address)
+                # el err_data no tiene uso todavia
 
             # Excepcion de Timeout (el cliente no se desconectó pero no manda data)
             except TimeoutError as to:  # no se que es el to
                 ######### checkear si el cliente sigue vivo
                 # contamos un strike
                 timeout_err += 1
-                logging.warning(
+                logging.info(
                     f"{address} Timeout agotado. Quedan {max_timeout_errors - timeout_err} intentos"
                 )
 
                 # IMPORTANTE este sleep creo que rompe todo che
                 # cuando el server duerme (por un timeout en este caso) y
-                # el cliente se despierta para enviar datos, los datos
-                # se bufferean y se escriben todos juntos (por eso los RECV [1024])
+                # el cliente se despierta para enviar datos mientras el
+                # servidor sigue durmiendo,
+                # los datos se bufferean y se escriben todos juntos (por eso los RECV [1024])
                 # time.sleep(5)
 
                 # si se excedió la cantidad de timeouts lo desconectamos
