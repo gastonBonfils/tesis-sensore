@@ -130,7 +130,7 @@ def acceptClient(conn, address, modo:int, n_muestras, logger):
                 time_err = time_err + 1
                 print(getTimestamp(str(address)),'| Timeout agotado. Quedan',max_timeout_errors-time_err,'intentos restantes...')
                 logger.writelines(getTimestamp(str(address))+' | Timeout agotado...\n')
-                time.sleep(5)
+                # time.sleep(5)
                 
                 if time_err > max_timeout_errors:
                     print(getTimestamp(str(address)),'| Demasiados errores de timeout...')

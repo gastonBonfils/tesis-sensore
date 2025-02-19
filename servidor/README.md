@@ -28,6 +28,12 @@ Activar entorno virtual
 source .venv/bin/activate
 ```
 
+Instalar dependencias
+```
+pip install -r servidor/configs/requirements.txt
+```
+
+
 Correr código
 ```
 python3 src/main.py
@@ -80,4 +86,5 @@ Estructura de archivos sugerida
 ├── .venv/                  # 🐍 Entorno virtual (si usas virtualenv)
 ├── requirements.txt        # 📌 Dependencias del proyecto (pip freeze > requirements.txt)
 ├── README.md               # 📖 Descripción del proyecto
-├── .gitignore              # 🚫 Archivos a ignorar en Git```
+├── .gitignore              # 🚫 Archivos a ignorar en Git
+```

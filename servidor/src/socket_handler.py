@@ -88,9 +88,9 @@ def processMsg(msg, address):
         return 1
 
     # data es una tupla de un solo elemento
-
-    # Si no hay error de proceso subo los datos a la db
     logging.debug(f"{address} | Normal | RECV [{msg_size}]: {str(data[0])}")
+    
+     # Si no hay error de proceso subo los datos a la db
     uploadData(data)
     return 0
 

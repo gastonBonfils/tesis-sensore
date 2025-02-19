@@ -109,7 +109,7 @@ def fakeClient(id, n, manual=False):
 
 
 def main():
-    fakeClient(id="03", n=8)
+    fakeClient(id="03", n=8, manual=True)
 
 
 if __name__ == "__main__":
