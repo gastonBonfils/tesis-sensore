@@ -1,5 +1,11 @@
 # Server V3.0
 
+## CAMBIOS PARA PROXIMA SESION
+Al conectar muchos clientes, se saturan las conexiones al mysql lo cual hace que 
+explote todo.  
+Una posible solución sería diseñar una clase la cual sea compartida por cada 
+proceso que maneja al cliente. De manera tal que solo haya una conexión (creo).
+
 ## Como correr
 ### Local
 
