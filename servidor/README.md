@@ -88,3 +88,8 @@ Estructura de archivos sugerida
 ├── README.md               # 📖 Descripción del proyecto
 ├── .gitignore              # 🚫 Archivos a ignorar en Git
 ```
+
+
+### "Bitacora"
+La base de datos fue creada desde dbeaver. No existe código para "crear la base de datos" (si para crear las tablas pero es una sola linea).  
+Esto no debería ser un problema excepto en el momento que se deba crear otra base de datos.  

@@ -5,3 +5,5 @@ Logs/*
 *.log
 .venv
 .env
+probar_db
+reboot_script.sh

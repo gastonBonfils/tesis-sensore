@@ -2,6 +2,15 @@ from sqlalchemy import create_engine
 from sqlalchemy_utils import create_database, database_exists
 from dotenv import load_dotenv
 import os
+from sqlalchemy.orm import sessionmaker, declarative_base
+"""
+Este archivo se encarga de inicializar la conexión y la session con la db
+El archivo .env es un archivo exclusivo por computadora. Sirve para mantener
+los datos de manera secreta. 
+Se encuentra en la misma carpeta que db (no es del todo correcto eso).  
+
+Al importar este archivo se puede obtener la Base
+"""
 
 
 # Load environment variables from .env file
@@ -10,12 +19,11 @@ load_dotenv()
 # Get user and password from environment variables
 user = os.getenv("DB_USER")
 password = os.getenv("DB_PASSWORD")
+
 # Connect to the database
+engine = create_engine(f"mysql+mysqlconnector://{user}:{password}@localhost:3306/sensore")
 
-# print(user, password)
-engine = create_engine(f"mysql+mysqlconnector://{user}:{password}@localhost")
-engine.execute()
+Session = sessionmaker(bind=engine)
+session = Session()
 
-# Test the connection
-connection = engine.connect()
-
+Base = declarative_base()
