@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime
+from sqlalchemy import Column, Integer, String, DateTime, Float
 from sqlalchemy.ext.declarative import declarative_base
 
 Base = declarative_base()
@@ -7,10 +7,19 @@ class Medicion(Base):
     """
     2025-02-20T10:14:33 | ('127.0.0.1', 60908) | Normal | RECV [115]: b'03 | 001cffffffffffff4e454832 |
      17.95 |    115.81 | 40.8 |    152.51 | 1007 | 0 | 13.40 | 2025-02-20 - 08:14:25'
+
+
+    #   id |    id hex   | tiempo tormenta |  tiempo bueno | temp_interna | canal_descarga | rpm  | dato placa  | voltaje bateria  |    hora medida
+    # b'03 | 001c...4832 | 17.95           |    115.81     | 40.8         |    152.51      | 1007 | 0           | 13.40            | 2025-02-20 - 08:14:25'
+
     """
     __tablename__ = "Medición"
 
     """
+    La tabla no posee primary key, pero en caso que sea necesaria lo recomendable seria
+    id_molino y fecha_medida
+
+
     Explicación de las columnas
     fecha_recibido (DateTime) : fecha en la que se recibe la medicion
         la fecha se guarda en formato YYYY:MM:DD HH:MM:SS
@@ -19,6 +28,46 @@ class Medicion(Base):
 
     fecha_medida  (DateTime)  : similar a fecha_recibido pero es la fecha en la
         que se registró el dato
+
+        
+    tiempo_tormenta = Column(Float)
+    tiempo_bueno    = Column(Float)
+    temp_interna = Column(Float)
+    canal_descarga = Column(Float)
+    rpm = Column(Integer)
+    status_sd = Column(Integer)
+    voltaje_bateria = Column(Float)
+
     """
     fecha_recibido = Column(DateTime) 
-    fecha_medica = Column(DateTime)
+
+    # no se si los sizes son correctos
+    molino_id_bin = Column(String(8))
+    molino_id_hex = Column(String(32))
+
+    tiempo_tormenta = Column(Float)
+    tiempo_bueno    = Column(Float)
+    temp_interna = Column(Float)
+    canal_descarga = Column(Float)
+    rpm = Column(Integer)
+    status_sd = Column(Integer)
+    voltaje_bateria = Column(Float)
+
+    fecha_medida = Column(DateTime)
+
+    def __init__(self, fecha_recibido, molino_id_bin, molino_id_hex,
+                 tiempo_tormenta, tiempo_bueno, temp_interna, canal_descarga,
+                    rpm, status_sd, voltaje_bateria, fecha_medida):
+        self.fecha_recibido = fecha_recibido
+        self.molino_id_bin = molino_id_bin
+        self.molino_id_hex = molino_id_hex
+        self.tiempo_tormenta = tiempo_tormenta
+        self.tiempo_bueno = tiempo_bueno
+        self.temp_interna = temp_interna
+        self.canal_descarga = canal_descarga
+        self.rpm = rpm
+        self.status_sd = status_sd
+        self.voltaje_bateria = voltaje_bateria
+        self.fecha_medida = fecha_medida
+
+

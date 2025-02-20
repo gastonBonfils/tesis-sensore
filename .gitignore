@@ -6,4 +6,4 @@ Logs/*
 .venv
 .env
 probar_db
-reboot_script.sh
+.vscode

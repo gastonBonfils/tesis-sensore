@@ -93,7 +93,8 @@ def processMsg(msg, address):
 
 
     # Procesar el mensaje y separarlo (pasarlo de string a tupla)
-    # b'03 | 001cffffffffffff4e454832 | 17.95 |    115.81 | 40.8 |    152.51 | 1007 | 0 | 13.40 | 2025-02-20 - 08:14:25'
+    #   id |    id hex                | tiempo tormenta    |  tiempo bueno          | temp_interna     | canal_descarga        | rpm  | dato placa  | voltaje bateria      |    hora medida
+    # b'03 | 001cffffffffffff4e454832 | 17.95             |    115.81               | 40.8             |    152.51             | 1007 | 0           | 13.40                | 2025-02-20 - 08:14:25'
     try:
         data = msg.decode('utf-8').split('|')
         # print(data)
