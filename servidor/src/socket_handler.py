@@ -6,7 +6,7 @@ import struct
 import multiprocessing
 import time
 import os
-
+from db.db_manager  import uploadMedicion
 """ 
 ########################### PARÁMETROS DE CONFIGURACIÓN ###########################
 Los parámetros a continuación pueden modificarse según se desee pero, en caso de 
@@ -103,6 +103,10 @@ def processMsg(msg, address):
         # Retorna 1 en caso de error (manejar en funcion que llama)
         return 1
     
+    # anexar fecha actual al inicio de la lista
+    # el sqlalchemy sabe procesar la fecha en ese formato
+    current_date = datetime.datetime.now().strftime("%Y-%m-%d - %H:%M:%S")
+    data.insert(0, current_date)
     # Convertir la lista de datos a una tupla
     data_tuple = tuple(data)
 
@@ -115,9 +119,11 @@ def processMsg(msg, address):
 
 def uploadData(data):
     """
-    Procesa los datos y los sube a la db
+    Sube los datos a la db, esto podria ser una linea...
     """
-    return NotImplemented
+    # Desempaquetar la tupla y asignar los valores a las variables correspondientes
+    # fecha, id_hex, tiempo_tormenta, tiempo_bueno, temp_interna, canal_descarga, rpm, dato_placa, voltaje_bateria, hora_medida = data
+    uploadMedicion(*data)
 
 
 def handleClient(conn, address):

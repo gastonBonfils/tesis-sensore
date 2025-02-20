@@ -21,9 +21,10 @@ user = os.getenv("DB_USER")
 password = os.getenv("DB_PASSWORD")
 
 # Connect to the database
-engine = create_engine(f"mysql+mysqlconnector://{user}:{password}@localhost:3306/sensore")
+engine = create_engine(f"mysql+mysqlconnector://{user}:{password}@localhost:3306/test_sensore")
 
 Session = sessionmaker(bind=engine)
 session = Session()
 
 Base = declarative_base()
+

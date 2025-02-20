@@ -1,6 +1,5 @@
 from socket_handler import socket_main
 
-
 def main():
     """
     Ejecuta el código principal del server

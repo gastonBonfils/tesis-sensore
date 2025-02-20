@@ -1,7 +1,8 @@
-from sqlalchemy import Column, Integer, String, DateTime, Float
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy import Column, Integer, String, DateTime, Float, PrimaryKeyConstraint
+# from sqlalchemy.ext.declarative import declarative_base
+from db.declarative_base import Base, engine
 
-Base = declarative_base()
+# Base = declarative_base()
 
 class Medicion(Base):
     """
@@ -12,10 +13,6 @@ class Medicion(Base):
     #   id |    id hex   | tiempo tormenta |  tiempo bueno | temp_interna | canal_descarga | rpm  | dato placa  | voltaje bateria  |    hora medida
     # b'03 | 001c...4832 | 17.95           |    115.81     | 40.8         |    152.51      | 1007 | 0           | 13.40            | 2025-02-20 - 08:14:25'
 
-    """
-    __tablename__ = "Medición"
-
-    """
     La tabla no posee primary key, pero en caso que sea necesaria lo recomendable seria
     id_molino y fecha_medida
 
@@ -39,12 +36,13 @@ class Medicion(Base):
     voltaje_bateria = Column(Float)
 
     """
+
+    __tablename__ = "Medicion"
     fecha_recibido = Column(DateTime) 
 
     # no se si los sizes son correctos
     molino_id_bin = Column(String(8))
     molino_id_hex = Column(String(32))
-
     tiempo_tormenta = Column(Float)
     tiempo_bueno    = Column(Float)
     temp_interna = Column(Float)
@@ -54,6 +52,10 @@ class Medicion(Base):
     voltaje_bateria = Column(Float)
 
     fecha_medida = Column(DateTime)
+
+    __table_args__ = (
+        PrimaryKeyConstraint('molino_id_bin', 'fecha_medida'),
+    )
 
     def __init__(self, fecha_recibido, molino_id_bin, molino_id_hex,
                  tiempo_tormenta, tiempo_bueno, temp_interna, canal_descarga,
@@ -71,3 +73,5 @@ class Medicion(Base):
         self.fecha_medida = fecha_medida
 
 
+
+Base.metadata.create_all(engine)
