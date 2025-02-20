@@ -38,6 +38,9 @@ class Medicion(Base):
     """
 
     __tablename__ = "Medicion"
+
+    primary_key = Column(Integer, primary_key=True, autoincrement=True)
+
     fecha_recibido = Column(DateTime) 
 
     # no se si los sizes son correctos
@@ -53,9 +56,7 @@ class Medicion(Base):
 
     fecha_medida = Column(DateTime)
 
-    __table_args__ = (
-        PrimaryKeyConstraint('molino_id_bin', 'fecha_medida'),
-    )
+
 
     def __init__(self, fecha_recibido, molino_id_bin, molino_id_hex,
                  tiempo_tormenta, tiempo_bueno, temp_interna, canal_descarga,

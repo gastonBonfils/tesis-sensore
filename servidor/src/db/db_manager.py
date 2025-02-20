@@ -5,6 +5,8 @@ Capaz no es muy extenso
 from db import declarative_base
 from db.models import Medicion
 from datetime import datetime, timedelta
+from sqlalchemy.exc import SQLAlchemyError
+
 
 
 
@@ -28,6 +30,16 @@ def uploadMedicion(fecha_recibido, molino_id_bin, molino_id_hex,
         voltaje_bateria=voltaje_bateria,
         fecha_medida=fecha_medida
     )
+    # with declarative_base.session as ses:
+    #     try:
+    #         # medicion = Medicion(**datos)
+    #         ses.add(nueva_medicion)
+    #         ses.commit()
+    #     except SQLAlchemyError as e:
+    #         ses.rollback()
+    #         print(f"Error en la base de datos: {e}")
+    #     finally:
+    #         ses.close()  
     declarative_base.session.add(nueva_medicion)
     declarative_base.session.commit()
 
