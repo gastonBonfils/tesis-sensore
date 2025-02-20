@@ -82,16 +82,33 @@ def processMsg(msg, address):
     format = msg_size + "s"
     try:
         # unpack se encarga de "transformar" el dato a string
-        data = struct.unpack(format, msg)
+        unpacked_msg = struct.unpack(format, msg)
     except Exception as e:
-        logging.warning(f"{address} Error en procesar un mensaje {msg}")
+        # Caso de error en procesarlo
+        logging.warning(f"{address} Error en desempaquetar un mensaje {msg}, {e}")
         return 1
 
-    # data es una tupla de un solo elemento
-    logging.debug(f"{address} | Normal | RECV [{msg_size}]: {str(data[0])}")
+    # unpacked_msg es una tupla de un solo elemento
+    logging.debug(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
+
+
+    # Procesar el mensaje y separarlo (pasarlo de string a tupla)
+    # b'03 | 001cffffffffffff4e454832 | 17.95 |    115.81 | 40.8 |    152.51 | 1007 | 0 | 13.40 | 2025-02-20 - 08:14:25'
+    try:
+        data = msg.decode('utf-8').split('|')
+        # print(data)
+    except Exception as e:
+        logging.warning(f"Error al procesar el mensaje: {msg}, {e}")
+        # Retorna 1 en caso de error (manejar en funcion que llama)
+        return 1
     
-     # Si no hay error de proceso subo los datos a la db
-    uploadData(data)
+    # Convertir la lista de datos a una tupla
+    data_tuple = tuple(data)
+
+    # Subir datos a la db
+    uploadData(data_tuple)
+
+    # todo exito!
     return 0
 
 
