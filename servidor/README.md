@@ -6,6 +6,18 @@ explote todo.
 Una posible solución sería diseñar una clase la cual sea compartida por cada 
 proceso que maneja al cliente. De manera tal que solo haya una conexión (creo).
 
+## Inicializar base de datos
+Primero instalar mysql [(ubuntu/mint/debian)](https://ubuntu.com/server/docs/install-and-configure-a-mysql-server)
+```bash
+sudo apt install mysql-server
+```
+
+Configurar usuarios de mysql https://www.digitalocean.com/community/tutorials/how-to-install-mysql-on-ubuntu-20-04
+
+
+
+
+
 ## Como correr
 ### Local
 
