@@ -40,7 +40,6 @@ log_handler = TimedRotatingFileHandler(
     encoding="utf-8",
 )
 
-# log_handler.suffix = "%Y-%m-%d.log"
 
 # Formato del log
 formatter = logging.Formatter(
@@ -59,8 +58,6 @@ logger = logging.getLogger()
 logger.setLevel(logging.DEBUG)
 logger.addHandler(log_handler)
 logger.addHandler(console_handler)
-
-# log_handler.doRollover()
 
 
 def processMsg(msg, address):
