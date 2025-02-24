@@ -41,7 +41,7 @@ def getLastHours(last_hours=12):
     Por default toma las ultimas 12 horas
     """
 
-    # time_threshold = datetime.now() - timedelta(hours=last_hours)
-    # result = declarative_base.session.query(Medicion).filter(Medicion.fecha_medida >= time_threshold).all()
-    # return result
-    return NotImplemented
+    time_threshold = datetime.now() - timedelta(hours=last_hours)
+    session = declarative_base.getSession()
+    result = session.query(Medicion).filter(Medicion.fecha_medida >= time_threshold).all()
+    return result

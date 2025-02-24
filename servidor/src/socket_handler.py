@@ -78,6 +78,11 @@ def processMsg(msg, address):
     # procesamos el mensaje
     # esto es porque el mensaje viene en binario y necesitamos pasarlo a strign
     msg_size = str(len(msg))
+    if msg_size != "115":
+        logging.warning(f"Posible dato defectuoso: {msg}")
+        return 1
+
+
     # el formato es "string de size"
     format = msg_size + "s"
     try:
@@ -99,6 +104,7 @@ def processMsg(msg, address):
         data = msg.decode('utf-8').split('|')
         # print(data)
     except Exception as e:
+        # este error es raro que suceda
         logging.warning(f"Error al procesar el mensaje: {msg}, {e}")
         # Retorna 1 en caso de error (manejar en funcion que llama)
         return 1
@@ -111,22 +117,24 @@ def processMsg(msg, address):
     data_tuple = tuple(data)
 
     # Subir datos a la db
-    uploadData(data_tuple)
+    uploadData(data_tuple, address)
 
     # todo exito!
     return 0
 
 
-def uploadData(data):
+def uploadData(data, address):
     """
-    Sube los datos a la db, esto podria ser una linea...
+    Sube los datos a la db.
+    Esta función sirve principalmente para manejo de errores
     """
     # Desempaquetar la tupla y asignar los valores a las variables correspondientes
     # fecha, id_hex, tiempo_tormenta, tiempo_bueno, temp_interna, canal_descarga, rpm, dato_placa, voltaje_bateria, hora_medida = data
     try:
         uploadMedicion(*data)
     except:
-        logging.exception(f"Error al subir medición: {data}")
+        # error grave
+        logging.exception(f"{address} Error al subir medición: {data}")
 
 
 def handleClient(conn, address):
@@ -146,10 +154,13 @@ def handleClient(conn, address):
     timeout_err = 0
 
     """
-    El manejo de expceciones dentro de la lógica del blucle while funciona 
+    El manejo de expceciones dentro de la lógica del bucle while funciona 
     como 
     Cualquier excepcion que lanze error, realiza un break lo cual rompe 
-    el bucle y da lugar al cierre de con la conexión del cliente
+    el bucle y da lugar al cierre de con la conexión del cliente,
+
+    mientras no haya errores, el while se repite en
+    recibir --> procesar --> subir
     """
     while True:
         try:  # prueba ejecutar normal, sino salta en error desconocido critico
@@ -248,7 +259,7 @@ def socket_main():
 
     # Bloque de aceptar conexiones
     while True:
-        # acepto los clientes y para cada uno creo un proceso diferente
+        # acepto los clientes y para cada uno creo un hilo diferente
         conn, address = s.accept()
         # process = multiprocessing.Process(target=handleClient, args=(conn, address))
         thread = threading.Thread(target=handleClient, args=(conn, address))

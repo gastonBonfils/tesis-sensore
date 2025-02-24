@@ -15,12 +15,15 @@ Al importar este archivo se puede obtener la Base
 # Load environment variables from .env file
 load_dotenv()
 
-# Get user and password from environment variables
+# Obtener los datos del .env
 user = os.getenv("DB_USER")
 password = os.getenv("DB_PASSWORD")
+db_host = os.getenv("DB_HOST")
+db_port = os.getenv("DB_PORT")
+db_name = os.getenv("DB_NAME")
 
 # Connect to the database
-engine = create_engine(f"mysql+mysqlconnector://{user}:{password}@localhost:3306/test_sensore", pool_size=20, max_overflow=10, pool_recycle=300)
+engine = create_engine(f"mysql+mysqlconnector://{user}:{password}@{db_host}:{db_port}/{db_name}", pool_size=20, max_overflow=10, pool_recycle=300)
 
 Session = scoped_session(sessionmaker(bind=engine))
 
