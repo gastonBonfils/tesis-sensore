@@ -16,7 +16,6 @@ def uploadMedicion(fecha_recibido, molino_id_bin, molino_id_hex,
     """
     sube la medicion a la db
     """
-
     nueva_medicion = Medicion(
         fecha_recibido=fecha_recibido,
         molino_id_bin=molino_id_bin,
@@ -28,20 +27,13 @@ def uploadMedicion(fecha_recibido, molino_id_bin, molino_id_hex,
         rpm=rpm,
         status_sd=status_sd,
         voltaje_bateria=voltaje_bateria,
-        fecha_medida=fecha_medida
+        fecha_medida=fecha_medida,
     )
-    # with declarative_base.session as ses:
-    #     try:
-    #         # medicion = Medicion(**datos)
-    #         ses.add(nueva_medicion)
-    #         ses.commit()
-    #     except SQLAlchemyError as e:
-    #         ses.rollback()
-    #         print(f"Error en la base de datos: {e}")
-    #     finally:
-    #         ses.close()  
-    declarative_base.session.add(nueva_medicion)
-    declarative_base.session.commit()
+
+    session = declarative_base.getSession()
+
+    session.add(nueva_medicion)
+    session.commit()
 
 def getLastHours(last_hours=12):
     """
@@ -49,6 +41,7 @@ def getLastHours(last_hours=12):
     Por default toma las ultimas 12 horas
     """
 
-    time_threshold = datetime.now() - timedelta(hours=last_hours)
-    result = declarative_base.session.query(Medicion).filter(Medicion.fecha_medida >= time_threshold).all()
-    return result
+    # time_threshold = datetime.now() - timedelta(hours=last_hours)
+    # result = declarative_base.session.query(Medicion).filter(Medicion.fecha_medida >= time_threshold).all()
+    # return result
+    return NotImplemented

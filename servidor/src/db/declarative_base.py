@@ -1,8 +1,7 @@
 from sqlalchemy import create_engine
-from sqlalchemy_utils import create_database, database_exists
 from dotenv import load_dotenv
 import os
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.orm import sessionmaker, declarative_base, scoped_session
 """
 Este archivo se encarga de inicializar la conexión y la session con la db
 El archivo .env es un archivo exclusivo por computadora. Sirve para mantener
@@ -21,10 +20,12 @@ user = os.getenv("DB_USER")
 password = os.getenv("DB_PASSWORD")
 
 # Connect to the database
-engine = create_engine(f"mysql+mysqlconnector://{user}:{password}@localhost:3306/test_sensore", pool_size=20, max_overflow=10)
+engine = create_engine(f"mysql+mysqlconnector://{user}:{password}@localhost:3306/test_sensore", pool_size=20, max_overflow=10, pool_recycle=300)
 
-Session = sessionmaker(bind=engine)
-session = Session()
+Session = scoped_session(sessionmaker(bind=engine))
+
+def getSession():
+    return Session()
 
 Base = declarative_base()
 

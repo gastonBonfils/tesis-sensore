@@ -101,9 +101,11 @@ def fakeClient(id, n, manual=False):
                 time.sleep(delay)
                 s.sendall(message.encode("utf8"))
 
-            # time.sleep(5)
+            
             if manual:
                 pausador = input("Presiona Enter para seguir mandando mensajes")
+            else:
+                time.sleep(1)
         except Exception as e:
             print("something's wrong with %s:%d. Exception is %s" % (address, port, e))
 

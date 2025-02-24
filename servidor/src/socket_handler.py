@@ -3,10 +3,12 @@ from logging.handlers import TimedRotatingFileHandler
 import socket
 import datetime
 import struct
+import threading
 import multiprocessing
 import time
 import os
 from db.db_manager  import uploadMedicion
+
 """ 
 ########################### PARÁMETROS DE CONFIGURACIÓN ###########################
 Los parámetros a continuación pueden modificarse según se desee pero, en caso de 
@@ -14,11 +16,12 @@ modificar el puerto original (45000), las versiones de firmware de los clientes
 deberán ser actualizadas también.
 """
 puerto = 45000  # Puerto de escucha a los clientes
-max_data_size = 1024  # Nro de bytes maximos por mensaje
+max_data_size = 115  # Nro de bytes maximos por mensaje
 print_delay = 10  # Intervalo (en segundos) de impresion por consola
 max_unpack_errors = 5  # Nro de intentos de salvar los errores por unpack
 max_timeout_errors = 6  # Nro de intentos de salvar errores de timeout
 
+data_lock = threading.Lock()
 
 # Crear la carpeta de logs si no existe
 log_dir = os.path.join(os.getcwd(), "servidor", "logs")
@@ -73,7 +76,7 @@ def processMsg(msg, address):
     Retorna:
     1 en caso de error
     0 en caso normal
-
+        no se esta usando el mensaje de error
     """
     # procesamos el mensaje
     # esto es porque el mensaje viene en binario y necesitamos pasarlo a strign
@@ -104,8 +107,8 @@ def processMsg(msg, address):
         return 1
     
     # anexar fecha actual al inicio de la lista
-    # el sqlalchemy sabe procesar la fecha en ese formato
-    current_date = datetime.datetime.now().strftime("%Y-%m-%d - %H:%M:%S")
+    # mysql sabe procesar la fecha en ese formato
+    current_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     data.insert(0, current_date)
     # Convertir la lista de datos a una tupla
     data_tuple = tuple(data)
@@ -123,7 +126,10 @@ def uploadData(data):
     """
     # Desempaquetar la tupla y asignar los valores a las variables correspondientes
     # fecha, id_hex, tiempo_tormenta, tiempo_bueno, temp_interna, canal_descarga, rpm, dato_placa, voltaje_bateria, hora_medida = data
-    uploadMedicion(*data)
+    try:
+        uploadMedicion(*data)
+    except:
+        logging.exception(f"Error al subir medición: {data}")
 
 
 def handleClient(conn, address):
@@ -200,7 +206,7 @@ def handleClient(conn, address):
                 break
 
         except Exception as e:
-            logging.critical(f"{address} Error desconocido {e}")
+            logging.exception(f"{address} Error desconocido {e}")
             break
 
     # fuera del while
@@ -247,10 +253,12 @@ def socket_main():
     while True:
         # acepto los clientes y para cada uno creo un proceso diferente
         conn, address = s.accept()
-        process = multiprocessing.Process(target=handleClient, args=(conn, address))
+        # process = multiprocessing.Process(target=handleClient, args=(conn, address))
+        thread = threading.Thread(target=handleClient, args=(conn, address))
         try:
             logging.info(f"Iniciando conexión con {address}")
-            process.start()
+            # process.start()
+            thread.start()
         except Exception as e:  # caso que no se pudo iniciar la conexión
             logging.critical(f"No se pudo iniciar la conexión con {address}, {e}")
 
