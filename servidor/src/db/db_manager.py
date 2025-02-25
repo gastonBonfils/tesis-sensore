@@ -39,8 +39,13 @@ def uploadMedicion(fecha_recibido, molino_id_bin, molino_id_hex,
 
 def getLastHours(molino_id, last_hours=12):
     """
-    toma las ultima 'last_hours' horas
-    Por default toma las ultimas 12 horas
+    recibe:
+    molino_id (int)  : id del molino (por alguna razon anda con int nomas
+        a pesar de ser una string en la db)
+    last_hours (int) : ultimas horas que toma. Por default toma las ultimas 12 horas.
+
+    devuelve:
+    result (list de Medicion) : lista de Mediciones 
     """
 
     time_threshold = datetime.now() - timedelta(hours=last_hours)
@@ -49,4 +54,22 @@ def getLastHours(molino_id, last_hours=12):
         Medicion.fecha_medida >= time_threshold,
         Medicion.molino_id_bin == molino_id
     ).order_by(Medicion.fecha_medida).all()
+    session.close()
+    return result
+
+def getLastMedicion(molino_id):
+    """
+        recibe:
+    molino_id (int)  : id del molino (por alguna razon anda con int nomas
+        a pesar de ser una string en la db)
+
+    devuelve:
+     ultima medicion
+    """
+    session = declarative_base.getSession()
+
+    result = session.query(Medicion).filter(
+        Medicion.molino_id_bin == molino_id
+    ).order_by(Medicion.fecha_medida.desc()).first()
+    session.close()
     return result

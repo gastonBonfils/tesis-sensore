@@ -1,10 +1,12 @@
 # Server V3.0
 
-## CAMBIOS PARA PROXIMA SESION
-Al conectar muchos clientes, se saturan las conexiones al mysql lo cual hace que 
-explote todo.  
-Una posible solución sería diseñar una clase la cual sea compartida por cada 
-proceso que maneja al cliente. De manera tal que solo haya una conexión (creo).
+## Correr backend
+`gaston@lrsrcentral ~/Documentos/exclusivo_server/sensore/servidor (server3.0)$ uvicorn src.main_api:app --host 0.0.0.0 --reload --port 8000`
+
+
+## Correr frontend
+
+`gaston@lrsrcentral ~/Documentos/exclusivo_server/sensore/frontend (server3.0)$ python3 -m http.server 8080`
 
 ## Inicializar base de datos
 Primero instalar mysql [(ubuntu/mint/debian)](https://ubuntu.com/server/docs/install-and-configure-a-mysql-server)
