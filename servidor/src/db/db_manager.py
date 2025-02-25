@@ -2,10 +2,12 @@
 Este archivo funciona como para ser importado por otros módulos
 Capaz no es muy extenso
 """
-from db import declarative_base
-from db.models import Medicion
+# from db import declarative_base
+# from db.models import Medicion
 from datetime import datetime, timedelta
 from sqlalchemy.exc import SQLAlchemyError
+from . import declarative_base
+from .models import Medicion
 
 
 
@@ -35,7 +37,7 @@ def uploadMedicion(fecha_recibido, molino_id_bin, molino_id_hex,
     session.add(nueva_medicion)
     session.commit()
 
-def getLastHours(last_hours=12):
+def getLastHours(molino_id, last_hours=12):
     """
     toma las ultima 'last_hours' horas
     Por default toma las ultimas 12 horas
@@ -43,5 +45,8 @@ def getLastHours(last_hours=12):
 
     time_threshold = datetime.now() - timedelta(hours=last_hours)
     session = declarative_base.getSession()
-    result = session.query(Medicion).filter(Medicion.fecha_medida >= time_threshold).all()
+    result = session.query(Medicion).filter(
+        Medicion.fecha_medida >= time_threshold,
+        Medicion.molino_id_bin == molino_id
+    ).order_by(Medicion.fecha_medida).all()
     return result

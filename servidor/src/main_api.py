@@ -1,17 +1,17 @@
+from typing import Union
 
-from backend import api
-def main():
-    """
-    Ejecuta el código principal del server
+from fastapi import FastAPI
+from src.backend.routes import  mediciones
 
-    INCOMPLETO
-    Por ahora solo ejecuta el socket handler
-    """
-    print("Ejecutando backend")
-    # socket_main()
-    api.api_prueba()
+app = FastAPI()
+
+app.include_router(mediciones.router)
 
 
 
-if __name__ == "__main__":
-    main()
+
+@app.get("/")
+def read_root():
+    return {"Hello": "World"}
+
+
