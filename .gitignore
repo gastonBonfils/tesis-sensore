@@ -2,6 +2,7 @@ servidor/Logs/*
 cliente
 __pycache__
 Logs/*
+*/logs/*
 *.log
 .venv
 .env

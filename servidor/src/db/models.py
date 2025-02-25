@@ -58,6 +58,7 @@ class Medicion(Base):
 
 
 
+
     def __init__(self, fecha_recibido, molino_id_bin, molino_id_hex,
                  tiempo_tormenta, tiempo_bueno, temp_interna, canal_descarga,
                     rpm, status_sd, voltaje_bateria, fecha_medida):
@@ -72,6 +73,13 @@ class Medicion(Base):
         self.status_sd = status_sd
         self.voltaje_bateria = voltaje_bateria
         self.fecha_medida = fecha_medida
+        
+    def __repr__(self):
+        return (f"<Medicion(fecha_recibido={self.fecha_recibido}, molino_id_bin={self.molino_id_bin}, "
+                f"molino_id_hex={self.molino_id_hex}, tiempo_tormenta={self.tiempo_tormenta}, "
+                f"tiempo_bueno={self.tiempo_bueno}, temp_interna={self.temp_interna}, "
+                f"canal_descarga={self.canal_descarga}, rpm={self.rpm}, status_sd={self.status_sd}, "
+                f"voltaje_bateria={self.voltaje_bateria}, fecha_medida={self.fecha_medida})>")
 
 
 
