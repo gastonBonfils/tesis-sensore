@@ -1,8 +1,10 @@
 from sqlalchemy import Column, Integer, String, DateTime, Float, PrimaryKeyConstraint
+
 # from sqlalchemy.ext.declarative import declarative_base
 from .declarative_base import Base, engine
 
 # Base = declarative_base()
+
 
 class Medicion(Base):
     """
@@ -26,7 +28,7 @@ class Medicion(Base):
     fecha_medida  (DateTime)  : similar a fecha_recibido pero es la fecha en la
         que se registró el dato
 
-        
+
     tiempo_tormenta = Column(Float)
     tiempo_bueno    = Column(Float)
     temp_interna = Column(Float)
@@ -41,13 +43,13 @@ class Medicion(Base):
 
     primary_key = Column(Integer, primary_key=True, autoincrement=True)
 
-    fecha_recibido = Column(DateTime) 
+    fecha_recibido = Column(DateTime)
 
     # no se si los sizes son correctos
     molino_id_bin = Column(String(8))
     molino_id_hex = Column(String(32))
     tiempo_tormenta = Column(Float)
-    tiempo_bueno    = Column(Float)
+    tiempo_bueno = Column(Float)
     temp_interna = Column(Float)
     canal_descarga = Column(Float)
     rpm = Column(Integer)
@@ -56,12 +58,20 @@ class Medicion(Base):
 
     fecha_medida = Column(DateTime)
 
-
-
-
-    def __init__(self, fecha_recibido, molino_id_bin, molino_id_hex,
-                 tiempo_tormenta, tiempo_bueno, temp_interna, canal_descarga,
-                    rpm, status_sd, voltaje_bateria, fecha_medida):
+    def __init__(
+        self,
+        fecha_recibido,
+        molino_id_bin,
+        molino_id_hex,
+        tiempo_tormenta,
+        tiempo_bueno,
+        temp_interna,
+        canal_descarga,
+        rpm,
+        status_sd,
+        voltaje_bateria,
+        fecha_medida,
+    ):
         self.fecha_recibido = fecha_recibido
         self.molino_id_bin = molino_id_bin
         self.molino_id_hex = molino_id_hex
@@ -75,12 +85,13 @@ class Medicion(Base):
         self.fecha_medida = fecha_medida
 
     def __repr__(self):
-        return (f"<Medicion(fecha_recibido={self.fecha_recibido}, molino_id_bin={self.molino_id_bin}, "
-                f"molino_id_hex={self.molino_id_hex}, tiempo_tormenta={self.tiempo_tormenta}, "
-                f"tiempo_bueno={self.tiempo_bueno}, temp_interna={self.temp_interna}, "
-                f"canal_descarga={self.canal_descarga}, rpm={self.rpm}, status_sd={self.status_sd}, "
-                f"voltaje_bateria={self.voltaje_bateria}, fecha_medida={self.fecha_medida})>")
-
+        return (
+            f"<Medicion(fecha_recibido={self.fecha_recibido}, molino_id_bin={self.molino_id_bin}, "
+            f"molino_id_hex={self.molino_id_hex}, tiempo_tormenta={self.tiempo_tormenta}, "
+            f"tiempo_bueno={self.tiempo_bueno}, temp_interna={self.temp_interna}, "
+            f"canal_descarga={self.canal_descarga}, rpm={self.rpm}, status_sd={self.status_sd}, "
+            f"voltaje_bateria={self.voltaje_bateria}, fecha_medida={self.fecha_medida})>"
+        )
 
 
 Base.metadata.create_all(engine)

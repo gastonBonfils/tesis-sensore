@@ -101,7 +101,6 @@ def fakeClient(id, n, manual=False):
                 time.sleep(delay)
                 s.sendall(message.encode("utf8"))
 
-            
             if manual:
                 pausador = input("Presiona Enter para seguir mandando mensajes")
             else:

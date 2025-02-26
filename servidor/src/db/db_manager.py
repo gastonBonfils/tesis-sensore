@@ -2,6 +2,7 @@
 Este archivo funciona como para ser importado por otros módulos
 Capaz no es muy extenso
 """
+
 # from db import declarative_base
 # from db.models import Medicion
 from datetime import datetime, timedelta
@@ -10,11 +11,19 @@ from . import declarative_base
 from .models import Medicion
 
 
-
-
-def uploadMedicion(fecha_recibido, molino_id_bin, molino_id_hex,
-                 tiempo_tormenta, tiempo_bueno, temp_interna, canal_descarga,
-                    rpm, status_sd, voltaje_bateria, fecha_medida):
+def uploadMedicion(
+    fecha_recibido,
+    molino_id_bin,
+    molino_id_hex,
+    tiempo_tormenta,
+    tiempo_bueno,
+    temp_interna,
+    canal_descarga,
+    rpm,
+    status_sd,
+    voltaje_bateria,
+    fecha_medida,
+):
     """
     sube la medicion a la db
     """
@@ -37,6 +46,7 @@ def uploadMedicion(fecha_recibido, molino_id_bin, molino_id_hex,
     session.add(nueva_medicion)
     session.commit()
 
+
 def getLastHours(molino_id, last_hours=12):
     """
     recibe:
@@ -45,17 +55,22 @@ def getLastHours(molino_id, last_hours=12):
     last_hours (int) : ultimas horas que toma. Por default toma las ultimas 12 horas.
 
     devuelve:
-    result (list de Medicion) : lista de Mediciones 
+    result (list de Medicion) : lista de Mediciones
     """
 
     time_threshold = datetime.now() - timedelta(hours=last_hours)
     session = declarative_base.getSession()
-    result = session.query(Medicion).filter(
-        Medicion.fecha_medida >= time_threshold,
-        Medicion.molino_id_bin == molino_id
-    ).order_by(Medicion.fecha_medida).all()
+    result = (
+        session.query(Medicion)
+        .filter(
+            Medicion.fecha_medida >= time_threshold, Medicion.molino_id_bin == molino_id
+        )
+        .order_by(Medicion.fecha_medida)
+        .all()
+    )
     session.close()
     return result
+
 
 def getLastMedicion(molino_id):
     """
@@ -68,8 +83,11 @@ def getLastMedicion(molino_id):
     """
     session = declarative_base.getSession()
 
-    result = session.query(Medicion).filter(
-        Medicion.molino_id_bin == molino_id
-    ).order_by(Medicion.fecha_medida.desc()).first()
+    result = (
+        session.query(Medicion)
+        .filter(Medicion.molino_id_bin == molino_id)
+        .order_by(Medicion.fecha_medida.desc())
+        .first()
+    )
     session.close()
     return result
