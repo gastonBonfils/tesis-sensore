@@ -8,16 +8,28 @@
 
 `gaston@lrsrcentral ~/Documentos/exclusivo_server/sensore/frontend (server3.0)$ python3 -m http.server 8080`
 
-## Inicializar base de datos
-Primero instalar mysql [(ubuntu/mint/debian)](https://ubuntu.com/server/docs/install-and-configure-a-mysql-server)
+## Inicializar base de datos usando docker
+Primero descargar docker  
+
+
+Cuando se corre por primera vez correr  
 ```bash
-sudo apt install mysql-server
+docker run -p 3307:3306 --name my-mysql -e MYSQL_ROOT_PASSWORD=contraseña -e MYSQL_DATABASE=sensore -v my-db-volume:/var/lib/mysql -d mysql:latest
+```
+Cambiando `contraseña` por la clave a usar (esta clave recordarla)  
+
+En las proximas ejecuciones ya es suficiente con correr  
+```bash
+docker run -p 3307:3306 --name my-mysql -v my-db-volume:/var/lib/mysql -d mysql:latest 
 ```
 
-Configurar usuarios de mysql https://www.digitalocean.com/community/tutorials/how-to-install-mysql-on-ubuntu-20-04
+Para matar al conteiner
+```bash
+docker remove --force my-mysql 
+```
 
-
-
+Luego en `src/db/.env` (crear el archivo si no existe) poner la dirección de la db que será de la forma
+`"mysql+mysqlconnector://root:CONTRASEÑA@localhost:3307/sensore"`
 
 
 ## Como correr
