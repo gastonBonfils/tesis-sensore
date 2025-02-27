@@ -33,6 +33,32 @@ Luego en `src/db/.env` (crear el archivo si no existe) poner la dirección de la
 
 
 ## Como correr
+### Docker
+Primero instalar docker en caso que no lo tengas (agregar link)
+
+Corriendo
+```make run```
+
+Debería bastar. Si llega a fallar, los comandos separados son:  
+
+Parado desde la carpeta servidor correr
+```bash
+sudo docker build -t sensore-back -f "configs/Dockerfile" .
+```
+
+<!-- > El sudo depende de la config de cada uno -->
+Podemos ver si tenemos la imagen correctamente descargada haciendo
+```bash
+sudo docker images
+```
+
+
+Correr docker
+```bash
+sudo docker run --network my-network --name sensore-cont -d -p 8000:8000 sensore-back
+```
+
+
 ### Local
 
 SI YA HICISTE LO DE ABAJO
@@ -72,25 +98,7 @@ python3 src/main.py
 ```
 
 
-### Docker
-Primero instalar docker en caso que no lo tengas (agregar link)
 
-Parado desde la carpeta servidor correr
-```bash
-sudo docker build -t sensore-servidor -f "configs/Dockerfile" .
-```
-
-<!-- > El sudo depende de la config de cada uno -->
-Podemos ver si tenemos la imagen correctamente descargada haciendo
-```
-sudo docker images
-```
-
-
-Correr docker
-```
-sudo docker run -d -p 45000:45000 sensore-servidor 
-```
 
 
 

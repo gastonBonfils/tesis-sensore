@@ -24,7 +24,8 @@ max_timeout_errors = 6  # Nro de intentos de salvar errores de timeout
 data_lock = threading.Lock()
 
 # Crear la carpeta de logs si no existe
-log_dir = os.path.join(os.getcwd(), "servidor", "logs")
+log_dir = os.path.join(os.getcwd(), "src", "logs")
+print(log_dir)
 if not os.path.exists(log_dir):
     os.makedirs(log_dir)
 

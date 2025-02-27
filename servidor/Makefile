@@ -1,4 +1,39 @@
 .PHONY: run
 
-run:
+run-local:
 	python3 src/main_sockets.py
+
+# comandos para sockets
+remove-sockets:
+	@sudo docker remove --force sockets-cont
+
+build-sockets:
+	@sudo docker build -t sensore-sockets -f "configs/Dockerfile.socket" .
+
+run-sockets: remove-sockets build-sockets
+	@sudo docker run --network my-network --name sockets-cont -d -p 45000:45000 -v "$(pwd)/src/logs":/code/src/logs sensore-sockets
+
+
+# comandos para back
+remove-back:
+	@sudo docker remove --force back-cont
+
+build-back:
+	@sudo docker build -t sensore-back -f "configs/Dockerfile.back" .  
+
+run-back: remove-back build-back
+	@sudo docker run --network my-network --name back-cont -d -p 8000:8000 sensore-back
+
+
+# comandos para db
+remove-db:
+	@sudo docker remove --force my-mysql
+
+# Prepara la db (incluye la docker network)
+setup-db: remove-db
+	@sudo docker network create my-network || true
+	@sudo docker run -p 3307:3306 --name my-mysql -e MYSQL_ROOT_PASSWORD=2025sensore_lrsr -e MYSQL_DATABASE=sensore -v my-db-volume:/var/lib/mysql --network my-network -d mysql:latest
+
+
+# correr todos los containers
+all: setup-db run-sockets run-back
