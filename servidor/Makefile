@@ -37,3 +37,6 @@ setup-db: remove-db
 
 # correr todos los containers
 all: setup-db run-sockets run-back
+
+# matar todo
+kill-all: remove-sockets remove-db remove-back
