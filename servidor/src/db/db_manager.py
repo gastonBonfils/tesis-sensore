@@ -91,3 +91,7 @@ def getLastMedicion(molino_id):
     )
     session.close()
     return result
+
+
+#TODO: crear una funcion que devuelva las ultimas N horas y la ultima hora
+# dentro de la misma funcion, en vez de hacer dos consultas

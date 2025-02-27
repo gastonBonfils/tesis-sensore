@@ -1,7 +1,7 @@
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI
 
-from src.backend.routes import mediciones
+from src.backend.routes import mediciones, graficos
 import uvicorn
 
 app = FastAPI()
@@ -18,7 +18,7 @@ app.add_middleware(
 
 
 app.include_router(mediciones.router)
-
+app.include_router(graficos.router)
 
 @app.get("/")
 def read_root():

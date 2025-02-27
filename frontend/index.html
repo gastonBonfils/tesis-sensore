@@ -51,10 +51,24 @@
 <body>
 
 <div class="container">
-    <div class="left">
-        <img src="https://via.placeholder.com/600x400" alt="Imagen Grande 1">
-        <img src="https://via.placeholder.com/600x400" alt="Imagen Grande 2">
+    <div class="image-container">
+        <img src="http://0.0.0.0:8000/graficos/3" alt="Imagen desde API">
     </div>
+    <style>
+        .image-container {
+            width: 300px;   /* Tamaño deseado del contenedor */
+            height: 200px;  /* Tamaño deseado del contenedor */
+            border: 2px solid black;
+            overflow: hidden; /* Oculta partes que sobresalgan */
+        }
+    
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Ajusta la imagen sin perder proporción */
+        }
+    </style>
+
     <div class="right">
         <div class="thermometer">
             <div class="stem">
