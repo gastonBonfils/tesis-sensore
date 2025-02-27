@@ -34,6 +34,9 @@ setup-db: remove-db
 	@sudo docker network create my-network || true
 	@sudo docker run -p 3307:3306 --name my-mysql -e MYSQL_ROOT_PASSWORD=2025sensore_lrsr -e MYSQL_DATABASE=sensore -v my-db-volume:/var/lib/mysql --network my-network -d mysql:latest
 
+# borra las imagenes viejas de docker
+remove-old:
+	@sudo docker image prune
 
 # correr todos los containers
 all: setup-db run-sockets run-back
