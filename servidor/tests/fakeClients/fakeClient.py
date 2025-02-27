@@ -43,7 +43,7 @@ def simular_datos(id, n=8, horas_viejas=2):
         msg_template.format(
             random.uniform(0, 30),
             random.uniform(0, 130),
-            random.uniform(40, 50),
+            random.uniform(0, 100),
             random.uniform(100, 200),
             random.randint(1000, 3000),
             random.randint(0, 1),
@@ -64,7 +64,7 @@ def simular_datos(id, n=8, horas_viejas=2):
             msg_template.format(
                 random.uniform(0, 30),
                 random.uniform(0, 130),
-                random.uniform(40, 50),
+                random.uniform(0, 100),
                 random.uniform(100, 200),
                 random.randint(1000, 3000),
                 random.randint(0, 1),

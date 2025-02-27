@@ -43,3 +43,8 @@ all: setup-db run-sockets run-back
 
 # matar todo
 kill-all: remove-sockets remove-db remove-back
+
+
+# correr un cliente falso
+fake-client:
+	@python3 "tests/fakeClients/fakeClient.py"

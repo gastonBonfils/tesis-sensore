@@ -1,24 +1,100 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Auto Request</title>
-    <script>
-        function makeRequest() {          
-            fetch("http://127.0.0.1:8000/mediciones/ultima/3")
-
-            // fetch('0.0.0.0:8000/mediciones/ultima/03')
-                .then(response => response.json())
-                .then(data => console.log(data))
-                .catch(error => console.error('Error:', error));
+    <title>Diseño de Imágenes</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: white;
         }
 
-        setInterval(makeRequest, 3000);
-    </script>
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .left {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+        }
+
+        .right {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+        }
+
+        .left img, .right img {
+            width: 100%;
+            object-fit: cover;
+        }
+
+        .left img:first-child, .left img:last-child {
+            height: 50%;
+        }
+
+        .right img {
+            height: 48%;
+        }
+
+    </style>
+    <link rel="stylesheet" href="css/termometro.css">
 </head>
 <body>
-    <h1>Auto Request Page</h1>
-    <p>Check the console for data fetched every 3 seconds.</p>
+
+<div class="container">
+    <div class="left">
+        <img src="https://via.placeholder.com/600x400" alt="Imagen Grande 1">
+        <img src="https://via.placeholder.com/600x400" alt="Imagen Grande 2">
+    </div>
+    <div class="right">
+        <div class="thermometer">
+            <div class="stem">
+                <div class="stem-perct"></div>
+            </div>
+            <div class="bulb"></div>
+        </div>
+        
+        <p id="temperature-display">Temperatura: --°C</p>
+        
+        <script>
+            async function fetchTemperature() {
+                try {
+                    const response = await fetch('http://0.0.0.0:8000/mediciones/ultima/3'); // Reemplaza con tu URL de API real
+                    const data = await response.json();
+                    const temperatura = data.temp_interna; // Asegúrate de que la API devuelve { "temperatura": valor }
+                    
+                    // Limitar temperatura entre 0 y 100 para que no sobrepase los límites del termómetro
+                    const tempClamped = Math.max(0, Math.min(100, temperatura));
+
+                    // Actualizar la variable CSS para cambiar la altura del líquido
+                    document.documentElement.style.setProperty('--temp', tempClamped);
+
+                    // Mostrar la temperatura actualizada
+                    document.getElementById('temperature-display').innerText = `Temperatura: ${tempClamped}°C`;
+
+                } catch (error) {
+                    console.error('Error obteniendo la temperatura:', error);
+                }
+            }
+        
+            // Llamar a la función cada 5 segundos
+            setInterval(fetchTemperature, 5000);
+        
+            // Llamar una vez al inicio
+            fetchTemperature();
+        </script>
+        <img src="https://via.placeholder.com/300x200" alt="Imagen Pequeña 2">
+    </div>
+</div>
+
 </body>
-</html></html>
+</html>
