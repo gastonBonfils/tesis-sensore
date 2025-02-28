@@ -11,7 +11,7 @@ build-sockets:
 	@sudo docker build -t sensore-sockets -f "configs/Dockerfile.socket" .
 
 run-sockets: remove-sockets build-sockets
-	@sudo docker run --network my-network --name sockets-cont -d -p 45000:45000 -v "$(pwd)/src/logs":/code/src/logs sensore-sockets
+	@sudo docker run --network my-network --name sockets-cont -d -p 45000:45000 -v ~/Documentos/sockets_logs:/code/src/logs sensore-sockets
 
 
 # comandos para back
