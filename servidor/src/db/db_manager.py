@@ -92,6 +92,20 @@ def getLastMedicion(molino_id):
     session.close()
     return result
 
+def onlyHora(fechas_medidas):
+    """
+    Toma una lista de fechas medidas y las convierte en horas nomas
+
+    recibe:
+    fechas_medidas (Lista de fechas): 
+    
+    devuelve:
+    horas_medidas (Lista de horas)
+    """
+
+    horas_medidas = [fecha.strftime("%H:%M:%S") for fecha in fechas_medidas]
+    return horas_medidas
 
 #TODO: crear una funcion que devuelva las ultimas N horas y la ultima hora
 # dentro de la misma funcion, en vez de hacer dos consultas
+
