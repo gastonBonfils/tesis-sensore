@@ -1,5 +1,7 @@
 import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
 import numpy as np
+
 
 from src.db.db_manager import getLastHours, onlyHora
 # bloque encargado de generar graficos
@@ -7,34 +9,43 @@ from io import BytesIO
 
 def graficoNHoras(molino, hours=12):
     """
+    Genera el gráfico de las últimas hours
+    Toma:
+        molino (int) : id del molino a graficar
+        hours  (int) : horas a tener en cuenta para el grafico, defaultea a 12
+    devuelve:
+        img1_buffer (bytes?) : gráfico como imagen
+        
     Devuelve las imagenes en Bytes para poder ser enviadas por la API!!!!
-    """
+    """ 
 
+    minute_interval = 10
+    if hours == 12:
+        minute_interval = 60
+
+    # pido los datos de las últimas horas
     datos = getLastHours(molino_id=molino, last_hours=hours)
     # Extraer datos
     fechas = [dato.fecha_medida for dato in datos]
-    horas = onlyHora(fechas)
+    # tiempos = onlyHora(fechas)
     valores = [dato.temp_interna for dato in datos]
 
-    # Convertir horas a formato numérico si es necesario
-    x = np.array(horas)
-    y1 = np.array(valores)
-    # Crear datos
-
-    # x = np.linspace(0, 10, 100)
-    # y1 = np.cos(x)
-    # if hours == 1:
-    #     y1 = np.sin(x)
-    # Configurar el formato del eje x para mostrar cada 30 minutos
-    # ax1.xaxis.set_major_locator(plt.MaxNLocator(nbins=hours * 2))
-
-    # Crear buffers para imágenes
+    # Crear buffers para imágenes, esto permite pasarla como return despues
     img1_buffer = BytesIO()
 
     # Crear primera imagen
     fig1, ax1 = plt.subplots()
-    ax1.plot(x, y1, label=f"DATO")
+    ax1.plot(fechas, valores, label="Temperatura Interna")
+    ax1.xaxis.set_major_locator(mdates.MinuteLocator(interval=minute_interval))
+    ax1.xaxis.set_major_formatter(mdates.DateFormatter('%H:%M'))
+    ax1.set_xlabel("Hora")
+    ax1.set_ylabel("Temperatura Interna")
     ax1.legend()
+    ax1.grid(True)
+
+    
+
+    
     ax1.set_title(f"Gráfico de última/s {hours} horas")
     fig1.savefig(img1_buffer, format='png')
     plt.close(fig1)  # Cerrar la figura para liberar memoria
@@ -42,28 +53,4 @@ def graficoNHoras(molino, hours=12):
 
 
     return img1_buffer.getvalue()  # Devolver bytes
-
-def grafico1Hora():
-    """
-    Devuelve las imagenes en Bytes para poder ser enviadas por la API!!!!
-    """
-    # Crear datos
-    x = np.linspace(0, 10, 100)
-
-    y2 = np.cos(x)
-
-    # Crear buffers para imágenes
-
-    img2_buffer = BytesIO()
-
-    # Crear primera imagen
-    # Crear segunda imagen
-    fig2, ax2 = plt.subplots()
-    ax2.plot(x, y2, label="Coseno", color='red')
-    ax2.legend()
-    ax2.set_title("Gráfico de Coseno")
-    fig2.savefig(img2_buffer, format='png')
-    plt.close(fig2)
-
-    return  img2_buffer.getvalue()  # Devolver bytes
 

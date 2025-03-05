@@ -82,7 +82,7 @@
             .catch(error => console.error('Error cargando la imagen 2:', error));
 
         // Obtener datos de mediciones
-        fetch('http://0.0.0.0:8000/mediciones/ultima/{3}')
+        fetch('http://0.0.0.0:8000/mediciones/ultima/3')
             .then(response => response.json())
             .then(data => {
                 document.getElementById('text3').innerText = `Temperatura: ${data.temp_interna}°C`;

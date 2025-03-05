@@ -103,6 +103,13 @@ def fakeClient(id, n, manual=False):
 
             if manual:
                 pausador = input("Presiona Enter para seguir mandando mensajes")
+                try: 
+                    n = int(pausador)
+                    if n==0:
+                        manual = not manual
+                except:
+                    pass
+
             else:
                 time.sleep(1)
         except Exception as e:
@@ -110,7 +117,7 @@ def fakeClient(id, n, manual=False):
 
 
 def main():
-    fakeClient(id="03", n=8, manual=True)
+    fakeClient(id="03", n=0, manual=True)
 
 
 if __name__ == "__main__":

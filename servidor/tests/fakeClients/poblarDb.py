@@ -44,23 +44,56 @@ def simular_datos(id):
     # simulo un mensaje usando variables uniformes random
     #    claramente los datos no se distribuyen así, ni son independientes
 
-        fecha_actual = (
+        fecha_actual_0 = (
             datetime.datetime.now() - datetime.timedelta(seconds=i*5)
         ).strftime("%Y-%m-%d - %H:%M:%S")
-        nuevo_msg = (
+        nuevo_msg_0 = (
             msg_template.format(
                 random.uniform(0, 30),
                 random.uniform(0, 130),
-                random.uniform(0, 100),
+                random.uniform(0, 30),
                 random.uniform(100, 200),
                 random.randint(1000, 3000),
                 random.randint(0, 1),
                 random.uniform(10, 15),
             )
-            + fecha_actual  # concateno la fecha acá
+            + fecha_actual_0  # concateno la fecha acá
         )
-        msg_list.append(nuevo_msg)
+        msg_list.append(nuevo_msg_0)
 
+        fecha_actual_1 = (
+            datetime.datetime.now() - datetime.timedelta(hours=3, seconds=i*5)
+        ).strftime("%Y-%m-%d - %H:%M:%S")
+        nuevo_msg_1 = (
+            msg_template.format(
+                random.uniform(0, 30),
+                random.uniform(0, 130),
+                random.uniform(30, 50),
+                random.uniform(100, 200),
+                random.randint(1000, 3000),
+                random.randint(0, 1),
+                random.uniform(10, 15),
+            )
+            + fecha_actual_1  # concateno la fecha acá
+        )
+        msg_list.append(nuevo_msg_1)
+
+        fecha_actual_2 = (
+            datetime.datetime.now() - datetime.timedelta(hours=6, seconds=i*5)
+        ).strftime("%Y-%m-%d - %H:%M:%S")
+        nuevo_msg_2 = (
+            msg_template.format(
+                random.uniform(0, 30),
+                random.uniform(0, 130),
+                random.uniform(50, 100),
+                random.uniform(100, 200),
+                random.randint(1000, 3000),
+                random.randint(0, 1),
+                random.uniform(10, 15),
+            )
+            + fecha_actual_2  # concateno la fecha acá
+        )
+        msg_list.append(nuevo_msg_2)
     
 
     return msg_list
