@@ -41,11 +41,11 @@ def simular_datos(id, n=8, horas_viejas=2):
     #    claramente los datos no se distribuyen así, ni son independientes
     nuevo_msg = (
         msg_template.format(
-            random.uniform(0, 30),
-            random.uniform(0, 130),
-            random.uniform(0, 100),
+            random.normalvariate(15, 3),
+            random.normalvariate(100, 15),
+            random.normalvariate(40, 10),
             random.uniform(100, 200),
-            random.randint(1000, 3000),
+            random.normalvariate(2500, 100),
             random.randint(0, 1),
             random.uniform(10, 15),
         )

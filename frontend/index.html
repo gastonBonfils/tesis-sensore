@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Grilla de Imágenes y Texto</title>
+    <link rel="stylesheet" href="css/termometro.css">
     <style>
         .container {
             display: grid;
@@ -18,8 +19,8 @@
 
         .image {
             width: 100%;
-            height: 100%; /* Ocupa el 50% del contenedor */
-            object-fit: contain; /* Evita deformaciones */
+            height: 100%;
+            object-fit: contain;
             display: block;
         }
 
@@ -28,22 +29,24 @@
             height: 100%;
             display: flex;
             align-items: center;
-            justify-content: flex-start; /* Pega la imagen a la izquierda */
+            justify-content: flex-start;
         }
 
         .text-block {
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
             padding: 20px;
             border: 1px solid #ccc;
             font-size: 2rem;
+            text-align: center;
         }
 
-        .placeholder {
-            width: 50px;
-            height: 50px;
-            background-color: gray;
+        .thermometer-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
         }
     </style>
 </head>
@@ -53,42 +56,52 @@
             <img id="image1" class="image" src="" alt="Imagen 1">
         </div>
         <div class="text-block">
-            <span id="text3">Texto 3</span>
-            <div class="placeholder"></div>
+            <div class="thermometer-container">
+                <span id="text3">Temperatura:</span>
+                <div class="thermometer">
+                    <div class="bulb"></div>
+                    <div class="stem">
+                        <div class="stem-perct"></div>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="image-container">
             <img id="image2" class="image" src="" alt="Imagen 2">
         </div>
         <div class="text-block">
-            <span id="text4">Texto 4</span>
-            <div class="placeholder"></div>
+            <span id="text4">RPM:</span>
         </div>
     </div>
 
     <script>
-        // Simulación de requests para obtener imágenes desde la API
-        fetch('http://0.0.0.0:8000/graficos/hora/3?horas=1')
-            .then(response => response.blob())
-            .then(imageBlob => {
-                document.getElementById('image1').src = URL.createObjectURL(imageBlob);
-            })
-            .catch(error => console.error('Error cargando la imagen 1:', error));
+        function fetchData() {
+            fetch('http://0.0.0.0:8000/graficos/hora/3?horas=1')
+                .then(response => response.blob())
+                .then(imageBlob => {
+                    document.getElementById('image1').src = URL.createObjectURL(imageBlob);
+                })
+                .catch(error => console.error('Error cargando la imagen 1:', error));
 
-        fetch('http://0.0.0.0:8000/graficos/hora/3?horas=12')
-            .then(response => response.blob())
-            .then(imageBlob => {
-                document.getElementById('image2').src = URL.createObjectURL(imageBlob);
-            })
-            .catch(error => console.error('Error cargando la imagen 2:', error));
+            fetch('http://0.0.0.0:8000/graficos/hora/3?horas=12')
+                .then(response => response.blob())
+                .then(imageBlob => {
+                    document.getElementById('image2').src = URL.createObjectURL(imageBlob);
+                })
+                .catch(error => console.error('Error cargando la imagen 2:', error));
 
-        // Obtener datos de mediciones
-        fetch('http://0.0.0.0:8000/mediciones/ultima/3')
-            .then(response => response.json())
-            .then(data => {
-                document.getElementById('text3').innerText = `Temperatura: ${data.temp_interna}°C`;
-                document.getElementById('text4').innerText = `RPM: ${data.rpm}`;
-            })
-            .catch(error => console.error('Error obteniendo mediciones:', error));
+            fetch('http://0.0.0.0:8000/mediciones/ultima/3')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('text3').innerText = `Temperatura interna del sensor: ${data.temp_interna}°C`;
+                    document.getElementById('text4').innerText = `RPM: ${data.rpm}`;
+                    document.querySelector('.stem-perct').style.height = `${data.temp_interna}%`;
+                })
+                .catch(error => console.error('Error obteniendo mediciones:', error));
+        }
+
+        fetchData();
+        setInterval(fetchData, 5000);
     </script>
 </body>
 </html>
