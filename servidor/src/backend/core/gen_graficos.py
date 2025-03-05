@@ -34,7 +34,7 @@ def graficoNHoras(molino, hours=12):
     img1_buffer = BytesIO()
 
     # Crear primera imagen
-    fig1, ax1 = plt.subplots()
+    fig1, ax1 = plt.subplots(figsize=(14,5))
     ax1.plot(fechas, valores, label="Temperatura Interna")
     ax1.xaxis.set_major_locator(mdates.MinuteLocator(interval=minute_interval))
     ax1.xaxis.set_major_formatter(mdates.DateFormatter('%H:%M'))

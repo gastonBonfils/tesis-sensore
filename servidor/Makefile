@@ -11,7 +11,7 @@ build-sockets:
 	@sudo docker build -t sensore-sockets -f "configs/Dockerfile.socket" .
 
 run-sockets: remove-sockets build-sockets
-	@sudo docker run --network my-network --name sockets-cont -d -p 45000:45000 -v ~/Documentos/sockets_logs:/code/src/logs sensore-sockets
+	@sudo docker run  --name sockets-cont -d -p 45000:45000 --network my-network -v ~/Documentos/sockets_logs:/code/src/logs sensore-sockets
 
 
 # comandos para back
@@ -22,7 +22,7 @@ build-back:
 	@sudo docker build -t sensore-back -f "configs/Dockerfile.back" .  
 
 run-back: remove-back build-back
-	@sudo docker run --network my-network --name back-cont -d -p 8000:8000 sensore-back
+	@sudo docker run  --name back-cont -d --network my-network  -p 8000:8000 sensore-back
 
 
 # comandos para db
@@ -31,8 +31,8 @@ remove-db:
 
 # Prepara la db (incluye la docker network)
 setup-db: remove-db
-	@sudo docker network create my-network || true
-	@sudo docker run -p 3307:3306 --name my-mysql -e MYSQL_ROOT_PASSWORD=2025sensore_lrsr -e MYSQL_DATABASE=sensore -v my-db-volume:/var/lib/mysql --network my-network -d mysql:latest
+	@sudo docker network  create --driver bridge --subnet 172.20.0.0/16 my-network || true
+	@sudo docker run -p 3309:3309 --name my-mysql -e MYSQL_ROOT_PASSWORD=2025sensore_lrsr -e MYSQL_DATABASE=sensore -v my-db-volume:/var/lib/mysql --network my-network  -d mysql:latest
 
 # borra las imagenes viejas de docker
 remove-old:

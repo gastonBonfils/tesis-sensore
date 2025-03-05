@@ -45,7 +45,7 @@ def simular_datos(id, n=8, horas_viejas=2):
             random.normalvariate(100, 15),
             random.normalvariate(40, 10),
             random.uniform(100, 200),
-            random.normalvariate(2500, 100),
+            random.uniform(0, 3000),
             random.randint(0, 1),
             random.uniform(10, 15),
         )
@@ -115,9 +115,70 @@ def fakeClient(id, n, manual=False):
         except Exception as e:
             print("something's wrong with %s:%d. Exception is %s" % (address, port, e))
 
+def testMode(manual=True):
+    s = socket.socket()
+    address = input("Dir del host: ")
+    # address = "200.16.17.162"
+    port = 45000
+
+
+    delay = 1
+    s.connect((address, port))
+    id = "09"
+
+    while True:
+        try:
+
+            # message = "02 | 001cffffffffffff4e454832 |      0.11 |      4.57 |  45.2 |    100.31 | 2638 | 0 | 13.03 | 2025-02-06 - 11:44:29"
+
+            # simulo una lista de datos y los envio
+            msg_template = (
+                id
+                + " | 001cffffffffffff4e454832 | {:9.2f} | {:9.2f} | {:4.1f} | {:9.2f} | {:4.0f} | {:1.0f} | {:4.2f} | "
+            )
+
+            fecha_actual = datetime.datetime.now().strftime("%Y-%m-%d - %H:%M:%S")
+            nuevo_msg = (
+                msg_template.format(
+                    random.uniform(99, 100),
+                    random.uniform(99, 100),
+                    random.uniform(99, 100),
+                    random.uniform(99, 100),
+                    random.uniform(99, 100),
+                    random.randint(0, 1),
+                    random.uniform(99, 100),
+                )
+                + fecha_actual  # concateno la fecha acá
+            )
+
+            # msg_list = simular_datos(id, n)
+            
+            # for message in msg_list:
+                # print("Enviando ", message)
+                # time.sleep(delay)
+            s.sendall(nuevo_msg.encode("utf8"))
+            print("mandado", nuevo_msg)
+            if manual:
+                pausador = input("Presiona Enter para seguir mandando mensajes")
+                try: 
+                    n = int(pausador)
+                    if n==0:
+                        manual = not manual
+                except:
+                    pass
+
+            else:
+                time.sleep(1)
+        except Exception as e:
+            print("something's wrong with %s:%d. Exception is %s" % (address, port, e))
 
 def main():
-    fakeClient(id="03", n=0, manual=True)
+    modo = input("Elegir modo\n1. Normal \n2. Modo test\n")
+    if modo == "2":
+        testMode()
+    else:
+    
+        fakeClient(id="03", n=0, manual=True)
 
 
 if __name__ == "__main__":

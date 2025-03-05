@@ -6,7 +6,6 @@ Capaz no es muy extenso
 # from db import declarative_base
 # from db.models import Medicion
 from datetime import datetime, timedelta
-from sqlalchemy.exc import SQLAlchemyError
 from . import declarative_base
 from .models import Medicion
 
