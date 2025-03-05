@@ -28,18 +28,18 @@ def graficoNHoras(molino, hours=12):
     # Extraer datos
     fechas = [dato.fecha_medida for dato in datos]
     # tiempos = onlyHora(fechas)
-    valores = [dato.temp_interna for dato in datos]
+    valores = [dato.tiempo_tormenta for dato in datos]
 
     # Crear buffers para imágenes, esto permite pasarla como return despues
     img1_buffer = BytesIO()
 
     # Crear primera imagen
     fig1, ax1 = plt.subplots(figsize=(14,5))
-    ax1.plot(fechas, valores, label="Temperatura Interna")
+    ax1.plot(fechas, valores, label="Campo Tormenta", color='tab:red')
     ax1.xaxis.set_major_locator(mdates.MinuteLocator(interval=minute_interval))
     ax1.xaxis.set_major_formatter(mdates.DateFormatter('%H:%M'))
     ax1.set_xlabel("Hora")
-    ax1.set_ylabel("Temperatura Interna")
+    ax1.set_ylabel("Campo Tormenta")
     ax1.legend()
     ax1.grid(True)
 
