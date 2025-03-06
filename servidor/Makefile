@@ -48,3 +48,7 @@ kill-all: remove-sockets remove-db remove-back
 # correr un cliente falso
 fake-client:
 	@python3 "tests/fakeClients/fakeClient.py"
+
+## Comandos para ver logs
+logs:
+	@sudo docker logs -f sockets-cont

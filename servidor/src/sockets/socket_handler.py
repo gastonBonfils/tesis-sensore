@@ -7,7 +7,7 @@ import threading
 import multiprocessing
 import time
 import os
-from db.db_manager  import uploadMedicion
+from db.db_manager import uploadMedicion
 
 """ 
 ########################### PARÁMETROS DE CONFIGURACIÓN ###########################
@@ -21,6 +21,7 @@ print_delay = 10  # Intervalo (en segundos) de impresion por consola
 max_unpack_errors = 5  # Nro de intentos de salvar los errores por unpack
 max_timeout_errors = 6  # Nro de intentos de salvar errores de timeout
 
+# no se usa
 data_lock = threading.Lock()
 
 # Crear la carpeta de logs si no existe
@@ -83,7 +84,6 @@ def processMsg(msg, address):
         logging.warning(f"Posible dato defectuoso: {msg}")
         return 1
 
-
     # el formato es "string de size"
     format = msg_size + "s"
     try:
@@ -97,19 +97,18 @@ def processMsg(msg, address):
     # unpacked_msg es una tupla de un solo elemento
     logging.debug(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
 
-
     # Procesar el mensaje y separarlo (pasarlo de string a tupla)
     #   id |    id hex                | tiempo tormenta    |  tiempo bueno          | temp_interna     | canal_descarga        | rpm  | dato placa  | voltaje bateria      |    hora medida
     # b'03 | 001cffffffffffff4e454832 | 17.95             |    115.81               | 40.8             |    152.51             | 1007 | 0           | 13.40                | 2025-02-20 - 08:14:25'
     try:
-        data = msg.decode('utf-8').split('|')
+        data = msg.decode("utf-8").split("|")
         # print(data)
     except Exception as e:
         # este error es raro que suceda
         logging.warning(f"Error al procesar el mensaje: {msg}, {e}")
         # Retorna 1 en caso de error (manejar en funcion que llama)
         return 1
-    
+
     # anexar fecha actual al inicio de la lista
     # mysql sabe procesar la fecha en ese formato
     current_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
