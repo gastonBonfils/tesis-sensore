@@ -1,11 +1,14 @@
+from io import BytesIO
+import datetime
+
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
-import numpy as np
 
 
 from src.db.db_manager import getLastHours, onlyHora
+
 # bloque encargado de generar graficos
-from io import BytesIO
+
 
 def graficoNHoras(molino, hours=12):
     """
@@ -15,9 +18,9 @@ def graficoNHoras(molino, hours=12):
         hours  (int) : horas a tener en cuenta para el grafico, defaultea a 12
     devuelve:
         img1_buffer (bytes?) : gráfico como imagen
-        
+
     Devuelve las imagenes en Bytes para poder ser enviadas por la API!!!!
-    """ 
+    """
 
     minute_interval = 10
     if hours == 12:
@@ -26,31 +29,59 @@ def graficoNHoras(molino, hours=12):
     # pido los datos de las últimas horas
     datos = getLastHours(molino_id=molino, last_hours=hours)
     # Extraer datos
-    fechas = [dato.fecha_medida for dato in datos]
+    x_fechas = [dato.fecha_medida for dato in datos]
     # tiempos = onlyHora(fechas)
-    valores = [dato.tiempo_tormenta for dato in datos]
+    y_tiempo_tormenta = [dato.tiempo_tormenta for dato in datos]
+    y_tiempo_bueno = [dato.tiempo_bueno for dato in datos]
+    y_descargas = [dato.canal_descarga for dato in datos]
 
     # Crear buffers para imágenes, esto permite pasarla como return despues
     img1_buffer = BytesIO()
 
-    # Crear primera imagen
-    fig1, ax1 = plt.subplots(figsize=(14,5))
-    ax1.plot(fechas, valores, label="Campo Tormenta", color='tab:red')
-    ax1.xaxis.set_major_locator(mdates.MinuteLocator(interval=minute_interval))
-    ax1.xaxis.set_major_formatter(mdates.DateFormatter('%H:%M'))
-    ax1.set_xlabel("Hora")
-    ax1.set_ylabel("Campo Tormenta")
-    ax1.legend()
-    ax1.grid(True)
+    # Crear imagen, ax1 es campo tormenta
+    fig, ax1 = plt.subplots(figsize=(14, 5))
+    ax1.set_title(f"Molino {molino}")
+    # ax2 es tiempo bueno
+    ax2 = ax1.twinx()
+    # ax3 es descarga
+    ax3 = ax1.twinx()
 
-    
+    # Seteamos al eje x como el tiempo
+    ax1.set_xlabel("Tiempo [dd hh:mm]")
+    # ax1.xaxis.set_major_locator(mdates.MinuteLocator(interval=minute_interval))
+    # ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
+    # el limite va de hace
+    ax1.set_xlim(
+        datetime.datetime.now()
+        - (datetime.timedelta(hours=hours) + datetime.timedelta(hours=hours * 0.1)),
+        datetime.datetime.now() + datetime.timedelta(hours=hours * 0.1),
+    )
 
-    
-    ax1.set_title(f"Gráfico de última/s {hours} horas")
-    fig1.savefig(img1_buffer, format='png')
-    plt.close(fig1)  # Cerrar la figura para liberar memoria
+    # graficamos el campo tormenta (ax1)
+    color1 = "tab:red"
+    ax1.set_ylabel("Campo tormenta", color=color1)
+    ax1.plot(x_fechas, y_tiempo_tormenta, color=color1, label="Campo Tormenta")
+    ax1.tick_params(axis="y", labelcolor=color1)
+    ax1.set_ylim(0, 2000)
 
+    # graficamos campo tormenta (ax2)
+    color2 = "tab:blue"
+    ax2.set_ylabel("Campo tormenta", color=color2)
+    ax2.plot(x_fechas, y_tiempo_bueno, color=color2, label="Tiempo bueno")
+    ax2.tick_params(axis="y", labelcolor=color2)
+    ax2.set_ylim(0, 4000)
 
+    # graficamos descarga (ax3)
+    color3 = "tab:green"
+    ax3.set_ylabel("Descarga", color=color3)
+    ax3.plot(x_fechas, y_descargas, color=color3, label="Descargas")
+    ax3.tick_params(axis="y", labelcolor=color3)
+    ax3.set_ylim(44, 200)
+    ax3.set_axis_off()
+
+    fig.legend()
+    ax1.set_title(f"Gráfico de última/s {hours} horas molino {molino}")
+    fig.savefig(img1_buffer, format="png")
+    plt.close(fig)  # Cerrar la figura para liberar memoria
 
     return img1_buffer.getvalue()  # Devolver bytes
-

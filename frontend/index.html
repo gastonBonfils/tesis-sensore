@@ -48,9 +48,33 @@
             justify-content: center;
             gap: 10px;
         }
+
+        .input-container {
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+            background-color: #f0f0f0;
+        }
+
+        .input-container input {
+            padding: 10px;
+            font-size: 1rem;
+            margin-right: 10px;
+        }
+
+        .input-container button {
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
+    <div class="input-container">
+        <input type="text" id="inputValue" placeholder="Ingrese id del molino">
+        <button onclick="updateRequests()">Actualizar</button>
+    </div>
+
     <div class="container">
         <div class="image-container">
             <img id="image1" class="image" src="" alt="Imagen 1">
@@ -75,22 +99,34 @@
     </div>
 
     <script>
+        let inputValue = 3; // Valor por defecto
+
+        function updateRequests() {
+            const newValue = document.getElementById('inputValue').value;
+            if (newValue && !isNaN(newValue)) {
+                inputValue = parseInt(newValue, 10);
+                fetchData();
+            } else {
+                alert('Por favor, ingrese un valor numérico válido.');
+            }
+        }
+
         function fetchData() {
-            fetch('http://0.0.0.0:8000/graficos/hora/3?horas=1')
+            fetch(`http://0.0.0.0:8000/graficos/hora/${inputValue}?horas=1`)
                 .then(response => response.blob())
                 .then(imageBlob => {
                     document.getElementById('image1').src = URL.createObjectURL(imageBlob);
                 })
                 .catch(error => console.error('Error cargando la imagen 1:', error));
 
-            fetch('http://0.0.0.0:8000/graficos/hora/3?horas=12')
+            fetch(`http://0.0.0.0:8000/graficos/hora/${inputValue}?horas=12`)
                 .then(response => response.blob())
                 .then(imageBlob => {
                     document.getElementById('image2').src = URL.createObjectURL(imageBlob);
                 })
                 .catch(error => console.error('Error cargando la imagen 2:', error));
 
-            fetch('http://0.0.0.0:8000/mediciones/ultima/3')
+            fetch(`http://0.0.0.0:8000/mediciones/ultima/${inputValue}`)
                 .then(response => response.json())
                 .then(data => {
                     document.getElementById('text3').innerText = `Temperatura interna del sensor: ${data.temp_interna}°C`;
