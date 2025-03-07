@@ -22,6 +22,7 @@ def graficoNHoras(molino, hours=12):
     Devuelve las imagenes en Bytes para poder ser enviadas por la API!!!!
     """
 
+    # NO SE ESTA USANDO
     minute_interval = 10
     if hours == 12:
         minute_interval = 60
@@ -47,7 +48,7 @@ def graficoNHoras(molino, hours=12):
     ax3 = ax1.twinx()
 
     # Seteamos al eje x como el tiempo
-    ax1.set_xlabel("Tiempo [dd hh:mm]")
+    ax1.set_xlabel("Tiempo [hh:mm]")
     # ax1.xaxis.set_major_locator(mdates.MinuteLocator(interval=minute_interval))
     # ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     # el limite va de hace
@@ -56,7 +57,7 @@ def graficoNHoras(molino, hours=12):
         - (datetime.timedelta(hours=hours) + datetime.timedelta(hours=hours * 0.1)),
         datetime.datetime.now() + datetime.timedelta(hours=hours * 0.1),
     )
-
+    ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     # graficamos el campo tormenta (ax1)
     color1 = "tab:red"
     ax1.set_ylabel("Campo tormenta", color=color1)
@@ -86,3 +87,49 @@ def graficoNHoras(molino, hours=12):
     plt.close(fig)  # Cerrar la figura para liberar memoria
 
     return img1_buffer.getvalue()  # Devolver bytes
+
+
+def graficoTempVsRpm(molino, hours=1):
+    datos = getLastHours(molino_id=molino, last_hours=hours)
+
+    x_fechas = [dato.fecha_medida for dato in datos]
+    y_temp = [dato.temp_interna for dato in datos]
+    y_rpm = [dato.rpm for dato in datos]
+
+    # Crear buffers para imágenes, esto permite pasarla como return despues
+    img_buffer = BytesIO()
+
+    # Crear imagen
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.set_title(f"Molino {molino} - Temperatura y RPM")
+
+
+    # Seteamos al eje x como el tiempo
+    ax.set_xlabel("Tiempo [hh:mm]")
+    ax.set_xlim(
+        datetime.datetime.now() - datetime.timedelta(hours=hours),
+        datetime.datetime.now()
+    )
+
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
+
+    # Graficamos la temperatura (ax)
+    color1 = "tab:red"
+    ax.set_ylabel("Temperatura [°C]", color=color1)
+    ax.plot(x_fechas, y_temp, color=color1, label="Temperatura")
+    ax.tick_params(axis="y", labelcolor=color1)
+    ax.set_ylim(min(y_temp) - 5, max(y_temp) + 5)
+
+    # Crear un segundo eje y para las RPM
+    ax2 = ax.twinx()
+    color2 = "tab:blue"
+    ax2.set_ylabel("RPM", color=color2)
+    ax2.plot(x_fechas, y_rpm, color=color2, label="RPM")
+    ax2.tick_params(axis="y", labelcolor=color2)
+    ax2.set_ylim(min(y_rpm) - 100, max(y_rpm) + 100)
+
+    fig.legend(loc="upper right")
+    fig.savefig(img_buffer, format="png")
+    plt.close(fig)  # Cerrar la figura para liberar memoria
+
+    return img_buffer.getvalue()  # Devolver bytes

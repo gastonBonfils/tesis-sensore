@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Información de sensores</title>
+    <title>Información del Molino 1</title>
     <link rel="stylesheet" href="css/termometro.css">
     <style>
         .container {
@@ -34,6 +34,7 @@
 
         .text-block {
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             padding: 20px;
@@ -46,7 +47,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 20px;
         }
 
         .input-container {
@@ -80,31 +81,39 @@
             <img id="image1" class="image" src="" alt="Imagen 1">
         </div>
         <div class="text-block">
+            <span id="hora-registro">Último registro: --</span>
             <div class="thermometer-container">
-                <span id="text3">Temperatura:</span>
+
+                <span id="text3">Temperatura: --°C</span>
                 <div class="thermometer">
                     <div class="bulb"></div>
                     <div class="stem">
                         <div class="stem-perct"></div>
                     </div>
                 </div>
+
             </div>
+            <!-- la intencion es poner los rpm aca -->
+            <span id="text4">RPM: --</span>
         </div>
         <div class="image-container">
             <img id="image2" class="image" src="" alt="Imagen 2">
         </div>
-        <div class="text-block">
-            <span id="text4">RPM:</span>
+        <div class="image-container">
+            <!-- y aca poner una imagen de temperatura vs rpm -->
+            <!-- <span id="text4">RPM: --</span> -->
+            <img id="temp-rpm" class="image" src="" alt="Temp - RPM">
         </div>
     </div>
 
     <script>
-        let inputValue = 3; // Valor por defecto
+        let inputValue = 1; // Valor por defecto
 
         function updateRequests() {
             const newValue = document.getElementById('inputValue').value;
             if (newValue && !isNaN(newValue)) {
                 inputValue = parseInt(newValue, 10);
+                document.title = `Información del Molino ${inputValue}`;
                 fetchData();
             } else {
                 alert('Por favor, ingrese un valor numérico válido.');
@@ -125,13 +134,20 @@
                     document.getElementById('image2').src = URL.createObjectURL(imageBlob);
                 })
                 .catch(error => console.error('Error cargando la imagen 2:', error));
+            
+            fetch(`http://0.0.0.0:8000/graficos/temperatura/${inputValue}?horas=1`)
+                .then(response => response.blob())
+                .then(imageBlob => {
+                    document.getElementById('temp-rpm').src = URL.createObjectURL(imageBlob);
+                })
+                .catch(error => console.error('Error cargando la imagen 3:', error));
 
             fetch(`http://0.0.0.0:8000/mediciones/ultima/${inputValue}`)
                 .then(response => response.json())
                 .then(data => {
                     document.getElementById('text3').innerText = `Temperatura interna del sensor: ${data.temp_interna}°C`;
                     document.getElementById('text4').innerText = `RPM: ${data.rpm}`;
-                    document.querySelector('.stem-perct').style.height = `${data.temp_interna}%`;
+                    document.getElementById('hora-registro').innerText=`Último registro: ${data.fecha_medida}`
                 })
                 .catch(error => console.error('Error obteniendo mediciones:', error));
         }
