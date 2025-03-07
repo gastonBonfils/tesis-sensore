@@ -76,11 +76,12 @@ def graficoNHoras(molino, hours=12):
     ax3.set_ylabel("Descarga", color=color3)
     ax3.plot(x_fechas, y_descargas, color=color3, label="Descargas")
     ax3.tick_params(axis="y", labelcolor=color3)
-    ax3.set_ylim(44, 200)
+    ax3.set_ylim(100, 800)
     ax3.set_axis_off()
 
     fig.legend()
-    ax1.set_title(f"Gráfico de última/s {hours} horas molino {molino}")
+    ultima = "Última hora" if hours == 1 else f"Últimas {hours} horas"
+    ax1.set_title(f"{ultima} - Molino {molino}")
     fig.savefig(img1_buffer, format="png")
     plt.close(fig)  # Cerrar la figura para liberar memoria
 
