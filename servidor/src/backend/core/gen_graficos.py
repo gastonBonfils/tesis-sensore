@@ -60,21 +60,21 @@ def graficoNHoras(molino, hours=12):
     ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     # graficamos el campo tormenta (ax1)
     color1 = "tab:red"
-    ax1.set_ylabel("Campo tormenta", color=color1)
-    ax1.plot(x_fechas, y_tiempo_tormenta, color=color1, label="Campo Tormenta")
+    ax1.set_ylabel("Tiempo tormenta", color=color1)
+    ax1.plot(x_fechas, y_tiempo_tormenta, color=color1, label="Tiempo Tormenta")
     ax1.tick_params(axis="y", labelcolor=color1)
-    ax1.set_ylim(0, 2000)
+    ax1.set_ylim(-2000, 2000)
 
     # graficamos campo tormenta (ax2)
     color2 = "tab:blue"
-    ax2.set_ylabel("Campo tormenta", color=color2)
+    ax2.set_ylabel("Tiempo bueno", color=color2)
     ax2.plot(x_fechas, y_tiempo_bueno, color=color2, label="Tiempo bueno")
     ax2.tick_params(axis="y", labelcolor=color2)
-    ax2.set_ylim(0, 4000)
+    ax2.set_ylim(-4000, 4000)
 
     # graficamos descarga (ax3)
     color3 = "tab:green"
-    ax3.set_ylabel("Descarga", color=color3)
+    ax3.set_ylabel("Descargas", color=color3)
     ax3.plot(x_fechas, y_descargas, color=color3, label="Descargas")
     ax3.tick_params(axis="y", labelcolor=color3)
     ax3.set_ylim(100, 800)
@@ -82,7 +82,7 @@ def graficoNHoras(molino, hours=12):
 
     fig.legend()
     ultima = "Última hora" if hours == 1 else f"Últimas {hours} horas"
-    ax1.set_title(f"{ultima} - Molino {molino}")
+    ax1.set_title(f"{ultima} - Sensor {molino}")
     fig.savefig(img1_buffer, format="png")
     plt.close(fig)  # Cerrar la figura para liberar memoria
 
@@ -101,7 +101,7 @@ def graficoTempVsRpm(molino, hours=1):
 
     # Crear imagen
     fig, ax = plt.subplots(figsize=(10, 5))
-    ax.set_title(f"Molino {molino} - Temperatura y RPM")
+    ax.set_title(f"Temperatura y RPM - Sensor {molino} -")
 
 
     # Seteamos al eje x como el tiempo

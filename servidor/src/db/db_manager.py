@@ -108,3 +108,24 @@ def onlyHora(fechas_medidas):
 #TODO: crear una funcion que devuelva las ultimas N horas y la ultima hora
 # dentro de la misma funcion, en vez de hacer dos consultas
 
+def getEntreHoras(molino_id, hora_inicio, hora_final):
+    """
+    Devuelve los datos entre ciertas hora
+    recibe:
+        molino_id (int) : id del molino
+        hora_inicio (hora) :
+        hora_final (hora) :
+    """
+    session = declarative_base.getSession()
+    result = (
+        session.query(Medicion)
+        .filter(
+            Medicion.molino_id_bin == molino_id,
+            Medicion.fecha_medida >= hora_inicio,
+            Medicion.fecha_medida <= hora_final
+        )
+        .order_by(Medicion.fecha_medida)
+        .all()
+    )
+    session.close()
+    return result
