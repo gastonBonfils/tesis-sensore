@@ -108,6 +108,7 @@
 
     <script>
         let inputValue = 1; // Valor por defecto
+        const API_URL = "https://master-large-kid.ngrok-free.app";
 
         function updateRequests() {
             const newValue = document.getElementById('inputValue').value;
@@ -121,28 +122,28 @@
         }
 
         function fetchData() {
-            fetch(`http://0.0.0.0:8000/graficos/hora/${inputValue}?horas=1`)
+            fetch(`${API_URL}/graficos/hora/${inputValue}?horas=1`)
                 .then(response => response.blob())
                 .then(imageBlob => {
                     document.getElementById('image1').src = URL.createObjectURL(imageBlob);
                 })
                 .catch(error => console.error('Error cargando la imagen 1:', error));
 
-            fetch(`http://0.0.0.0:8000/graficos/hora/${inputValue}?horas=12`)
+            fetch(`${API_URL}/graficos/hora/${inputValue}?horas=12`)
                 .then(response => response.blob())
                 .then(imageBlob => {
                     document.getElementById('image2').src = URL.createObjectURL(imageBlob);
                 })
                 .catch(error => console.error('Error cargando la imagen 2:', error));
             
-            fetch(`http://0.0.0.0:8000/graficos/temperatura/${inputValue}?horas=1`)
+            fetch(`${API_URL}/graficos/temperatura/${inputValue}?horas=1`)
                 .then(response => response.blob())
                 .then(imageBlob => {
                     document.getElementById('temp-rpm').src = URL.createObjectURL(imageBlob);
                 })
                 .catch(error => console.error('Error cargando la imagen 3:', error));
 
-            fetch(`http://0.0.0.0:8000/mediciones/ultima/${inputValue}`)
+            fetch(`${API_URL}/mediciones/ultima/${inputValue}`)
                 .then(response => response.json())
                 .then(data => {
                     document.getElementById('text3').innerText = `Temperatura interna del sensor: ${data.temp_interna}°C`;

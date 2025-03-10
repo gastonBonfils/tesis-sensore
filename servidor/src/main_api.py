@@ -1,10 +1,17 @@
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from src.backend.routes import mediciones, graficos
 import uvicorn
 
 app = FastAPI()
+
+app.mount(
+    "/sensores",
+    StaticFiles(directory="./src/frontend", html=True),
+    name="frontend",
+)
 
 origins = ["*"]
 
@@ -19,6 +26,7 @@ app.add_middleware(
 
 app.include_router(mediciones.router)
 app.include_router(graficos.router)
+
 
 @app.get("/")
 def read_root():

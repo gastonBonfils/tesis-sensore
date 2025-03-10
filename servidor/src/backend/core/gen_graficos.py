@@ -91,6 +91,8 @@ def graficoNHoras(molino, hours=12):
 
 def graficoTempVsRpm(molino, hours=1):
     datos = getLastHours(molino_id=molino, last_hours=hours)
+    if len(datos) == 0:
+        return None
 
     x_fechas = [dato.fecha_medida for dato in datos]
     y_temp = [dato.temp_interna for dato in datos]
@@ -103,12 +105,11 @@ def graficoTempVsRpm(molino, hours=1):
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.set_title(f"Temperatura y RPM - Sensor {molino} -")
 
-
     # Seteamos al eje x como el tiempo
     ax.set_xlabel("Tiempo [hh:mm]")
     ax.set_xlim(
         datetime.datetime.now() - datetime.timedelta(hours=hours),
-        datetime.datetime.now()
+        datetime.datetime.now(),
     )
 
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))

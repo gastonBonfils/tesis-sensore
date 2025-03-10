@@ -60,6 +60,21 @@ Este archivo existe para mantener seguridad en la base de datos
 `gaston@lrsrcentral ~/Documentos/exclusivo_server/sensore/frontend (server3.0)$ python3 -m http.server 8080`
 
 
+### correr en ngrok
+[Instalación ngrok](https://ngrok.com/docs/guides/developer-preview/getting-started/)
+Agregar authtoken:
+```
+ngrok config add-authtoken TOKEN
+```
+(pedir token a gaston)
+
+Correr backend y luego podemos
+```
+ngrok http --url=master-large-kid.ngrok-free.app 8000
+```
+Luego en https://master-large-kid.ngrok-free.app/sensores/ tenemos la página.
+
+
 ## Explicación en detalle
 
 ### Sockets
