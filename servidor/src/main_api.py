@@ -1,6 +1,7 @@
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import RedirectResponse
 
 from src.backend.routes import mediciones, graficos
 import uvicorn
@@ -29,8 +30,8 @@ app.include_router(graficos.router)
 
 
 @app.get("/")
-def read_root():
-    return {"Hello": "World"}
+def redirect_to_sensores():
+    return RedirectResponse(url="/sensores")
 
 
 if __name__ == "__main__":
