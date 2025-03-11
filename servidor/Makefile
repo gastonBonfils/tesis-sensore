@@ -50,5 +50,8 @@ fake-client:
 	@python3 "tests/fakeClients/fakeClient.py"
 
 ## Comandos para ver logs
-logs:
+slow-logs:
 	@sudo docker logs -f sockets-cont
+
+logs:
+	@tail -f ~/Documentos/sockets_logs/socket_logger.log

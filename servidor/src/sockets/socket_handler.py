@@ -17,7 +17,7 @@ deberán ser actualizadas también.
 """
 puerto = 45000  # Puerto de escucha a los clientes
 max_data_size = 115  # Nro de bytes maximos por mensaje
-print_delay = 10  # Intervalo (en segundos) de impresion por consola
+max_print_delay = 5  # Intervalo entre mensajes (intervalo de mensajes, no de tiempo)
 max_unpack_errors = 5  # Nro de intentos de salvar los errores por unpack
 max_timeout_errors = 6  # Nro de intentos de salvar errores de timeout
 
@@ -62,7 +62,7 @@ logger.addHandler(log_handler)
 logger.addHandler(console_handler)
 
 
-def processMsg(msg, address):
+def processMsg(msg, address, print_counter):
     """
     Procesa los datos que envía el cliente
     En caso de que los datos tengan errores lo notifica
@@ -95,7 +95,10 @@ def processMsg(msg, address):
         return 1
 
     # unpacked_msg es una tupla de un solo elemento
-    logging.debug(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
+    if print_counter == 0:
+        logging.info(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
+    else:
+        logging.debug(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
 
     # Procesar el mensaje y separarlo (pasarlo de string a tupla)
     #   id |    id hex                | tiempo tormenta    |  tiempo bueno          | temp_interna     | canal_descarga        | rpm  | dato placa  | voltaje bateria      |    hora medida
@@ -153,6 +156,9 @@ def handleClient(conn, address):
     # contador de errores de timeouts
     timeout_err = 0
 
+    # contador de prints
+    print_counter = 1
+
     """
     El manejo de expceciones dentro de la lógica del bucle while funciona 
     como 
@@ -179,7 +185,10 @@ def handleClient(conn, address):
                     break
 
                 # ** procesamiento desempaquetado del mensaje **
-                err_data = processMsg(msg, address)
+                print_counter -= 1
+                err_data = processMsg(msg, address, print_counter=print_counter)
+                if print_counter == 0: print_counter = max_print_delay
+                
                 # el err_data no tiene uso todavia
 
             # Excepcion de Timeout (el cliente no se desconectó pero no manda data)
