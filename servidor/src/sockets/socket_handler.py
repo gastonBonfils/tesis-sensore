@@ -71,6 +71,7 @@ def processMsg(msg, address, print_counter):
     Recibe:
     msg (string) : mensaje del cliente
     address ((ip, port)) : identificacion del cliente (para debugear)
+    print_counter (int)  : contador de prints para mantener el print lento
 
     Retorna:
     1 en caso de error
@@ -95,7 +96,7 @@ def processMsg(msg, address, print_counter):
         return 1
 
     # unpacked_msg es una tupla de un solo elemento
-    if print_counter == 0:
+    if print_counter <= 0:
         logging.info(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
     else:
         logging.debug(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
