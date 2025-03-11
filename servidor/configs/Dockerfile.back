@@ -11,6 +11,7 @@ RUN apt-get update && apt-get install -y tzdata \
 # Configurar la zona horaria
 RUN dpkg-reconfigure -f noninteractive tzdata
 
+EXPOSE 8080
 
 WORKDIR /code
 
@@ -20,4 +21,4 @@ RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
 
 COPY . /code
 
-CMD ["uvicorn", "src.main_api:app", "--host", "0.0.0.0", "--port", "80"]
+CMD ["uvicorn", "src.main_api:app", "--host", "0.0.0.0", "--port", "8080"]

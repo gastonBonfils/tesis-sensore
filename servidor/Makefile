@@ -22,7 +22,7 @@ build-back:
 	@sudo docker build -t sensore-back -f "configs/Dockerfile.back" .  
 
 run-back: remove-back build-back
-	@sudo docker run  --name back-cont -d --network my-network  -p 80:80 sensore-back
+	@sudo docker run  --name back-cont -d --network my-network  -p 8080:8080 sensore-back
 
 
 # comandos para db
