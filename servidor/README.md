@@ -36,6 +36,22 @@ Se puede matar a los contenedores con:
 make kill-all
 ```
 
+### Como hostear  
+Por ahora usamos el servicio gratuito `serveo`
+
+Para hostear
+```
+autossh -R lrsr-sensores:80:localhost:8080 serveo.net
+```
+
+> El autossh es importante para que no se caiga la conexión
+
+Para modificar la tarea crontab que se encarga de correr ese comando atraves de `setup_up.sh` usar
+```
+sudo crontab -e
+```
+
+
 ### Posibles fallos
 
 
