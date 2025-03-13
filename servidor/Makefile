@@ -55,3 +55,6 @@ slow-logs:
 
 logs:
 	@tail -f ~/Documentos/sockets_logs/socket_logger.log
+
+levantar-pag:
+	@autossh -R lrsr-sensores:80:localhost:8080 serveo.net
