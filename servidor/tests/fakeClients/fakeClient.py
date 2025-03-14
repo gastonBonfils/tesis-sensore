@@ -172,10 +172,62 @@ def testMode(manual=True):
         except Exception as e:
             print("something's wrong with %s:%d. Exception is %s" % (address, port, e))
 
+def manualMsg(manual=True):
+    s = socket.socket()
+    # address = input("Dir del host: ")
+    address = "127.0.0.1"
+    port = 45000
+
+
+    delay = 1
+    s.connect((address, port))
+    id = "09"
+
+    while True:
+        try:
+
+            # message = "02 | 001cffffffffffff4e454832 |      0.11 |      4.57 |  45.2 |    100.31 | 2638 | 0 | 13.03 | 2025-02-06 - 11:44:29"
+
+            # simulo una lista de datos y los envio
+            # msg_template = (
+            #     id
+            #     + " | 001cffffffffffff4e454832 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | "
+            # )
+
+            msg_template = input("Copia/escribi el mensaje desde el id hasta antes de la fecha: \n")
+
+            fecha_actual = datetime.datetime.now().strftime("%Y-%m-%d - %H:%M:%S")
+            nuevo_msg = (
+                msg_template + fecha_actual  # concateno la fecha acá
+            )
+
+            # msg_list = simular_datos(id, n)
+            
+            # for message in msg_list:
+                # print("Enviando ", message)
+                # time.sleep(delay)
+            s.sendall(nuevo_msg.encode("utf8"))
+            print("mandado", nuevo_msg)
+            if manual:
+                pausador = input("Presiona Enter para seguir mandando mensajes")
+                try: 
+                    n = int(pausador)
+                    if n==0:
+                        manual = not manual
+                except:
+                    pass
+
+            else:
+                time.sleep(1)
+        except Exception as e:
+            print("something's wrong with %s:%d. Exception is %s" % (address, port, e))
+
 def main():
-    modo = input("Elegir modo\n1. Normal \n2. Modo test\n")
+    modo = input("Elegir modo\n1. Normal \n2. Modo test\n3. Modo manual \n")
     if modo == "2":
         testMode()
+    elif modo =="3":
+        manualMsg()
     else:
     
         fakeClient(id="03", n=0, manual=True)

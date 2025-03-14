@@ -21,9 +21,6 @@ max_print_delay = 5  # Intervalo entre mensajes (intervalo de mensajes, no de ti
 max_unpack_errors = 5  # Nro de intentos de salvar los errores por unpack
 max_timeout_errors = 6  # Nro de intentos de salvar errores de timeout
 
-# no se usa
-data_lock = threading.Lock()
-
 # Crear la carpeta de logs si no existe
 log_dir = os.path.join(os.getcwd(), "src", "logs")
 print(log_dir)
@@ -80,13 +77,26 @@ def processMsg(msg, address, print_counter):
     """
     # procesamos el mensaje
     # esto es porque el mensaje viene en binario y necesitamos pasarlo a strign
-    msg_size = str(len(msg))
-    if msg_size != "115":
-        logging.warning(f"Posible dato defectuoso: {msg}")
-        return 1
+    msg_size = len(msg)
+
+
+    # IMPORTANTE, por ahora comento las siguientes lineas de "deteccion de mensajes defecutosos"
+    # porque no necesariamente son mensajes por errores
+    # en caso que el sensor mida algo como 0.0, luego el mensaje va tener un menor largo
+    # detectando el mensaje como erroneo cuando no lo es
+    # logging.debug(f"msg_size = {msg_size}")
+    # msg_size = str(len(msg))
+    # si el mensaje es menor estricto a 115 significa o 
+    #   que una parte del mensaje es 0.0
+    #   que una parte se acuchoró
+    # if msg_size < 115:
+    #     logging.warning(f"{address} Posible dato defectuoso: | Posible Defect | RECV [{msg_size}]: {msg}")
+        # return 1
+    
 
     # el formato es "string de size"
-    format = msg_size + "s"
+    
+    format = str(msg_size) + "s"
     try:
         # unpack se encarga de "transformar" el dato a string
         unpacked_msg = struct.unpack(format, msg)
@@ -96,22 +106,37 @@ def processMsg(msg, address, print_counter):
         return 1
 
     # unpacked_msg es una tupla de un solo elemento
-    if print_counter <= 0:
-        logging.info(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
-    else:
-        logging.debug(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
+    # if para imprimir cada max_print_delay
+    # se podría cambiar para que ser un bash script
+
 
     # Procesar el mensaje y separarlo (pasarlo de string a tupla)
     #   id |    id hex                | tiempo tormenta    |  tiempo bueno          | temp_interna     | canal_descarga        | rpm  | dato placa  | voltaje bateria      |    hora medida
     # b'03 | 001cffffffffffff4e454832 | 17.95             |    115.81               | 40.8             |    152.51             | 1007 | 0           | 13.40                | 2025-02-20 - 08:14:25'
+    # Se verifica si el mensaje no es defectuoso y luego se imprime posta
     try:
         data = msg.decode("utf-8").split("|")
+        # data es la tupla de datos
+        # si todo esta bien deberían ser 10 datos
+        # logging.debug(len(data))
+        if len(data) != 10:
+            logging.warning(f"{address} | Defectuoso | RECV [{msg_size}]: {str(unpacked_msg[0])}")
+
+            return 1
         # print(data)
     except Exception as e:
-        # este error es raro que suceda
+        # este error es  MUY raro que suceda
         logging.warning(f"Error al procesar el mensaje: {msg}, {e}")
-        # Retorna 1 en caso de error (manejar en funcion que llama)
         return 1
+    
+    # if else para que los mensajes se impriman "lento"
+    if print_counter <= 0:
+        # este es el mensaje "lento"
+        logging.info(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
+    else:
+        # este se imprime "rapido"
+        logging.debug(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
+
 
     # anexar fecha actual al inicio de la lista
     # mysql sabe procesar la fecha en ese formato
@@ -157,7 +182,8 @@ def handleClient(conn, address):
     # contador de errores de timeouts
     timeout_err = 0
 
-    # contador de prints
+    # contador de prints # inicialziar en 1 para que el primer mensaje se muestre
+    # nunca inicializar en 0 o menos !!!!!!! 
     print_counter = 1
 
     """
