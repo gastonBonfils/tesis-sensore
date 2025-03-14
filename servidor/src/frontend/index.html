@@ -156,6 +156,11 @@
                     document.getElementById('text3').innerText = `Temperatura interna del sensor: ${data.temp_interna}°C`;
                     document.getElementById('text4').innerText = `RPM: ${data.rpm}`;
                     document.getElementById('hora-registro').innerText=`Último registro: ${data.fecha_medida}`
+
+                // Actualizar el termómetro
+                let temperatura = data.temp_interna;
+                let porcentaje = Math.min(Math.max(temperatura, 0), 100); // Limita entre 0 y 100
+                document.documentElement.style.setProperty('--temp', porcentaje);
                 })
                 .catch(error => console.error('Error obteniendo mediciones:', error));
         }

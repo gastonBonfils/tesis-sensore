@@ -35,7 +35,7 @@
 }
 
 .stem-perct {
-    height: calc(var(--temp, 50) * 1%);
+    height: calc(var(--temp, 50) * 15%);
     width: 8px;
     background: red;
     display: block;
