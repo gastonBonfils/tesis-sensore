@@ -155,7 +155,12 @@
                 .then(data => {
                     document.getElementById('text3').innerText = `Temperatura interna del sensor: ${data.temp_interna}°C`;
                     document.getElementById('text4').innerText = `RPM: ${data.rpm}`;
-                    document.getElementById('hora-registro').innerText=`Último registro: ${data.fecha_medida}`
+                    // document.getElementById('hora-registro').innerText=`Último registro: ${data.fecha_medida}`
+                    const fecha = new Date(data.fecha_medida);
+                    const opciones = { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+                    document.getElementById('hora-registro').innerText = 
+                    `Último registro: ${fecha.toLocaleString('es-ES', opciones)}`;
+
 
                     // Actualizar el termómetro
                     // let temperatura = data.temp_interna;

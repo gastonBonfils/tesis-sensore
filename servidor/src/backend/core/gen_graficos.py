@@ -109,7 +109,7 @@ def graficoTempVsRpm(molino, hours=1):
 
     # Crear imagen
     fig, ax = plt.subplots(figsize=(10, 5))
-    ax.set_title(f"Temperatura y RPM - Sensor {molino} -")
+    ax.set_title(f"Temperatura y RPM - Sensor {molino}")
 
     # Seteamos al eje x como el tiempo
     ax.set_xlabel("Tiempo [hh:mm]")
