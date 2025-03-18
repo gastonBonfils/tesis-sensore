@@ -159,7 +159,7 @@
 
                 // Actualizar el termómetro
                 let temperatura = data.temp_interna;
-                let porcentaje = Math.min(Math.max(temperatura+20, 0), 100); // Limita entre 0 y 100
+                let porcentaje = Math.min(Math.max(temperatura, 0), 100); // Limita entre 0 y 100
                 document.documentElement.style.setProperty('--temp', porcentaje);
                 })
                 .catch(error => console.error('Error obteniendo mediciones:', error));
