@@ -58,3 +58,6 @@ logs:
 
 levantar-pag:
 	@autossh -R lrsr-sensores:80:localhost:8080 serveo.net
+
+molino-1:
+	@tail -f ~/Documentos/sockets_logs/socket_logger.log | grep -E "INFO.*b'01"
