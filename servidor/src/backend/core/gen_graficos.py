@@ -162,7 +162,7 @@ def graficoAjustado(molino, hours=1):
     y_tormenta_ajustado = [
         aplicar_ajustes_tormenta2(
             dato.tiempo_tormenta, temp=dato.temp_interna, x=dato.tiempo_tormenta
-        ) / 1000
+        )
         for dato in datos
     ]
 
@@ -170,7 +170,7 @@ def graficoAjustado(molino, hours=1):
     y_bueno_ajustado = [
         aplicar_ajustes_bueno2(
             dato.tiempo_bueno, temp=dato.temp_interna, x=dato.tiempo_bueno
-        ) / 1000
+        )
         for dato in datos
     ]
     y_descargas = [dato.canal_descarga for dato in datos]

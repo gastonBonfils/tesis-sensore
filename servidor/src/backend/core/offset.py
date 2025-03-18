@@ -45,7 +45,6 @@ Y1_TM = ajustePorTemp(X_TB) (segun TEMP)
 """
 
 
-
 def ajuste_offset_temp(molino_id, temp, x, canal="Tormenta"):
     """
     toma
@@ -66,7 +65,7 @@ def ajuste_offset_temp(molino_id, temp, x, canal="Tormenta"):
     return y
 
 
-def ajuste_tormenta_molino2(entrada_mv, x):
+def ajuste_tormenta_molino2(x):
     """
     esto va a ser una implementación ad hoc
     entrada_mv (int) : mv medidos
@@ -79,13 +78,13 @@ def ajuste_tormenta_molino2(entrada_mv, x):
     # primero los casos de grado 3
     # es una solucion medio probetona para minimizar codigo
     # esto es solo una prueba!!
-    if is_between(2147.78, entrada_mv, 2442.30):
+    if is_between(2147.78, x, 2442.30):
         a = 5.26e-02
         b = -2.15e02
         c = 2.55e05
         y = a * x**2 + b * x + c
         return y
-    elif is_between(-2140.09, entrada_mv, -2437.63):
+    elif is_between(-2140.09, x, -2437.63):
         a = 5.38e-02
         b = 2.19e02
         c = 2.56e05
@@ -93,16 +92,16 @@ def ajuste_tormenta_molino2(entrada_mv, x):
         return y
     # hago un elif para los casos de grado 2
     # y pongo el return afuera
-    elif is_between(0.93, entrada_mv, 193.55):
+    elif is_between(0.93, x, 193.55):
         a = 1.17e01
         b = 9.81e01
-    elif is_between(-11.94, entrada_mv, -202.61):
+    elif is_between(-11.94, x, -202.61):
         a = -1.18e01
         b = -2.80e01
-    elif is_between(193.55, entrada_mv, 2147.78):
+    elif is_between(193.55, x, 2147.78):
         a = 1.60e01
         b = -4.22e02
-    elif is_between(-202.61, entrada_mv, -2140.09):
+    elif is_between(-202.61, x, -2140.09):
         a = -1.61e01
         b = -5.56e02
     else:
@@ -113,7 +112,7 @@ def ajuste_tormenta_molino2(entrada_mv, x):
     return y
 
 
-def ajuste_bueno_molino2(entrada_mv, x):
+def ajuste_bueno_molino2(x):
     """
     esto va a ser una implementación ad hoc
     entrada_mv (int) : mv medidos
@@ -121,10 +120,10 @@ def ajuste_bueno_molino2(entrada_mv, x):
     """
     a = 1
     b = 0
-    if is_between(13.87, entrada_mv, 1983.51):
+    if is_between(13.87, x, 1983.51):
         a = 1.09e00
         b = 7.44e01
-    elif is_between(-129.22, entrada_mv, -2066.32):
+    elif is_between(-129.22, x, -2066.32):
         a = -1.11e00
         b = -6.06e01
     else:
@@ -133,20 +132,20 @@ def ajuste_bueno_molino2(entrada_mv, x):
     return y
 
 
-def aplicar_ajustes_tormenta2(entrada_mv, temp, x):
+def aplicar_ajustes_tormenta2(temp, x):
     """ """
     y_con_temp = ajuste_offset_temp(molino_id=2, temp=temp, x=x, canal="Tormenta")
-    y_final = ajuste_tormenta_molino2(entrada_mv=entrada_mv, x=y_con_temp)
+    y_final = ajuste_tormenta_molino2(x=y_con_temp)
     return y_final
 
 
 def aplicar_ajustes_bueno2(entrada_mv, temp, x):
     """ """
     y_con_temp = ajuste_offset_temp(molino_id=2, temp=temp, x=x, canal="Bueno")
-    y_final = ajuste_bueno_molino2(entrada_mv=entrada_mv, x=y_con_temp)
+    y_final = ajuste_bueno_molino2(x=y_con_temp)
     return y_final
 
 
-if __name__ == "__main__":
-    pruebita = 100.0
-    print(aplicar_ajustes_tormenta2(pruebita, 50.0, pruebita))
+# if __name__ == "__main__":
+#     pruebita = 100.0
+#     print(aplicar_ajustes_tormenta2(pruebita, 50.0, pruebita))
