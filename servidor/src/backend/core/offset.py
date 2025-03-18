@@ -20,31 +20,6 @@ params_temp_bueno_2 = {
 }
 
 
-"""
-Como es el ajuste?
-El sensor mide:
-Temperatura (TEMP)
-Campo tormenta  --> lo llamemos X_CT
-Tiempo bueno    --> lo llamemos X_TB
-
-primero calcuclo
-
-Y1_CT = ajustePorTemp(X_CT) (segun TEMP)
-
-Luego mi duda es si
-
-Y2_CT = ajuste(Y1_CT) (Segun Y1_CT) 
-o si  = ajuste(Y1_CT) (Segun X_CT) 
-
-Es decir, el segundo ajuste lo hago en base a lo que me dió el primer ajsute
-o en base al dato original?
-
-
-Y1_TM = ajustePorTemp(X_TB) (segun TEMP)
-
-"""
-
-
 def ajuste_offset_temp(molino_id, temp, x, canal="Tormenta"):
     """
     toma
@@ -61,8 +36,8 @@ def ajuste_offset_temp(molino_id, temp, x, canal="Tormenta"):
             a, b, c, d, e = params_temp_tormenta_2.values()
         else:  # tiempo bueno
             a, b, c, d, e = params_temp_bueno_2.values()
-        y = a * x**4 + b * x**3 + c * x**2 + d * x + e
-    return y
+        y = a * temp**4 + b * temp**3 + c * temp**2 + d * temp + e
+    return x - y
 
 
 def ajuste_tormenta_molino2(x):
@@ -143,11 +118,11 @@ def aplicar_ajustes_tormenta2(temp, x):
 def aplicar_ajustes_bueno2(temp, x):
     """ """
     y_con_temp = ajuste_offset_temp(molino_id=2, temp=temp, x=x, canal="Bueno")
-    y_final = ajuste_bueno_molino2(x=y_con_temp)*-1
+    y_final = ajuste_bueno_molino2(x=y_con_temp) * -1
     return y_final
 
 
-if __name__ == "__main__":
-    canal_bueno = 100.0
-    temp = 50.0
-    print(aplicar_ajustes_bueno(canal_bueno, temp))
+# if __name__ == "__main__":
+#     canal_bueno = 100.0
+#     temp = 50.0
+#     print(aplicar_ajustes_bueno(canal_bueno, temp))
