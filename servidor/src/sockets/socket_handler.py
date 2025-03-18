@@ -83,15 +83,19 @@ def processMsg(msg, address, print_counter):
     # IMPORTANTE, por ahora comento las siguientes lineas de "deteccion de mensajes defecutosos"
     # porque no necesariamente son mensajes por errores
     # en caso que el sensor mida algo como 0.0, luego el mensaje va tener un menor largo
-    # detectando el mensaje como erroneo cuando no lo es
+    # detectando el mensaje como erroneo cuando no necesariamente lo es
     # logging.debug(f"msg_size = {msg_size}")
     # msg_size = str(len(msg))
     # si el mensaje es menor estricto a 115 significa o 
     #   que una parte del mensaje es 0.0
-    #   que una parte se acuchoró
-    # if msg_size < 115:
-    #     logging.warning(f"{address} Posible dato defectuoso: | Posible Defect | RECV [{msg_size}]: {msg}")
-        # return 1
+    #   que una parte se achuró
+    if msg_size < 115:
+        # por ahora el mensaje defectuoso se loggea y no se hace nada mas
+        # en el futuro se puede crear una nueva columna en la db 
+        # para clasificar el tipo de mensaje y luego poder hacer algo mas 
+        # interesante desde el front
+        logging.warning(f"{address} | Defectuoso | RECV [{msg_size}]: {msg}")
+        return 1
     
 
     # el formato es "string de size"
@@ -104,10 +108,8 @@ def processMsg(msg, address, print_counter):
         # Caso de error en procesarlo
         logging.warning(f"{address} Error en desempaquetar un mensaje {msg}, {e}")
         return 1
-
     # unpacked_msg es una tupla de un solo elemento
-    # if para imprimir cada max_print_delay
-    # se podría cambiar para que ser un bash script
+
 
 
     # Procesar el mensaje y separarlo (pasarlo de string a tupla)
@@ -118,17 +120,19 @@ def processMsg(msg, address, print_counter):
         data = msg.decode("utf-8").split("|")
         # data es la tupla de datos
         # si todo esta bien deberían ser 10 datos
-        # logging.debug(len(data))
+        # este tipo de msg se considera incompleto
         if len(data) != 10:
-            logging.warning(f"{address} | Defectuoso | RECV [{msg_size}]: {str(unpacked_msg[0])}")
+            logging.warning(f"{address} | Incompleto | RECV [{msg_size}]: {str(unpacked_msg[0])}")
 
             return 1
         # print(data)
     except Exception as e:
         # este error es  MUY raro que suceda
-        logging.warning(f"Error al procesar el mensaje: {msg}, {e}")
+        logging.warning(f"Error al dividir el mensaje: {msg}, {e}")
         return 1
     
+    # este if se podría ver de hacer con bash scripting 
+    # esto es medio una atada con alambres pero justificable
     # if else para que los mensajes se impriman "lento"
     if print_counter <= 0:
         # este es el mensaje "lento"
@@ -185,6 +189,10 @@ def handleClient(conn, address):
     # contador de prints # inicialziar en 1 para que el primer mensaje se muestre
     # nunca inicializar en 0 o menos !!!!!!! 
     print_counter = 1
+    # este print counter se va restando en 1 en cada vuelta del while
+    # asi se imprime cada 5 mensjaes
+    # queria hacerlo una variable global pero el tema de hilos se ve que 
+    # no anda como uno esperaria 
 
     """
     El manejo de expceciones dentro de la lógica del bucle while funciona 
