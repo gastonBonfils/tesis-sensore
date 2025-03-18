@@ -161,7 +161,7 @@ def graficoAjustado(molino, hours=1):
     # tormeta_sin_ajuste = [dato.tiempo_tormenta for dato in datos]
     y_tormenta_ajustado = [
         aplicar_ajustes_tormenta2(
-            dato.tiempo_tormenta, temp=dato.temp_interna, x=dato.tiempo_tormenta
+            temp=dato.temp_interna, x=dato.tiempo_tormenta
         )
         for dato in datos
     ]
@@ -169,7 +169,7 @@ def graficoAjustado(molino, hours=1):
     # y_tiempo_bueno = [dato.tiempo_bueno for dato in datos]
     y_bueno_ajustado = [
         aplicar_ajustes_bueno2(
-            dato.tiempo_bueno, temp=dato.temp_interna, x=dato.tiempo_bueno
+            temp=dato.temp_interna, x=dato.tiempo_bueno
         )
         for dato in datos
     ]
@@ -197,10 +197,10 @@ def graficoAjustado(molino, hours=1):
     )
     ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     # graficamos el campo tormenta (ax1)
-    color1 = "tab:red"
-    ax1.set_ylabel("Tiempo tormenta", color=color1)
-    ax1.plot(x_fechas, y_tormenta_ajustado, color=color1, label="Tiempo Tormenta")
-    ax1.tick_params(axis="y", labelcolor=color1)
+    # color1 = "tab:red"
+    # ax1.set_ylabel("Tiempo tormenta", color=color1)
+    # ax1.plot(x_fechas, y_tormenta_ajustado, color=color1, label="Tiempo Tormenta")
+    # ax1.tick_params(axis="y", labelcolor=color1)
     # ax1.set_ylim(-2000, 2000)
 
     # graficamos campo tormenta (ax2)
@@ -208,6 +208,8 @@ def graficoAjustado(molino, hours=1):
     ax2.set_ylabel("Tiempo bueno", color=color2)
     ax2.plot(x_fechas, y_bueno_ajustado, color=color2, label="Tiempo bueno")
     ax2.tick_params(axis="y", labelcolor=color2)
+    # ax2.ticklabel_format(useOffset=False)
+
     # ax2.set_ylim(-4000, 4000)
 
     # graficamos descarga (ax3)
@@ -218,7 +220,7 @@ def graficoAjustado(molino, hours=1):
     ax3.set_ylim(100, 800)
     ax3.set_axis_off()
 
-    fig.legend()
+    # fig.legend()
     ultima = "Última hora" if hours == 1 else f"Últimas {hours} horas"
     ax1.set_title(f"{ultima} - Sensor {molino} CON AJUSTE EN V/m")
     fig.savefig(img1_buffer, format="png")

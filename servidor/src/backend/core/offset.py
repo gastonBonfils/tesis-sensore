@@ -71,6 +71,7 @@ def ajuste_tormenta_molino2(x):
     entrada_mv (int) : mv medidos
     x (int)          : dato tiempo tormenta a ajustar
     """
+    return x
     a = 1
     b = 1
     c = 0
@@ -121,11 +122,11 @@ def ajuste_bueno_molino2(x):
     a = 1
     b = 0
     if is_between(13.87, x, 1983.51):
-        a = 1.09e00
-        b = 7.44e01
+        a = 1.09
+        b = 74.4
     elif is_between(-129.22, x, -2066.32):
-        a = -1.11e00
-        b = -6.06e01
+        a = -1.11
+        b = -60.6
     else:
         return x
     y = a * x + b
@@ -139,13 +140,14 @@ def aplicar_ajustes_tormenta2(temp, x):
     return y_final
 
 
-def aplicar_ajustes_bueno2(entrada_mv, temp, x):
+def aplicar_ajustes_bueno2(temp, x):
     """ """
     y_con_temp = ajuste_offset_temp(molino_id=2, temp=temp, x=x, canal="Bueno")
-    y_final = ajuste_bueno_molino2(x=y_con_temp)
+    y_final = ajuste_bueno_molino2(x=y_con_temp)*-1
     return y_final
 
 
-# if __name__ == "__main__":
-#     pruebita = 100.0
-#     print(aplicar_ajustes_tormenta2(pruebita, 50.0, pruebita))
+if __name__ == "__main__":
+    canal_bueno = 100.0
+    temp = 50.0
+    print(aplicar_ajustes_bueno(canal_bueno, temp))
