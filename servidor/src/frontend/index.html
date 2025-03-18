@@ -85,12 +85,12 @@
             <div class="thermometer-container">
 
                 <span id="text3">Temperatura: --°C</span>
-                <div class="thermometer">
+                <!-- <div class="thermometer">
                     <div class="bulb"></div>
                     <div class="stem">
                         <div class="stem-perct"></div>
                     </div>
-                </div>
+                </div> -->
 
             </div>
             <!-- la intencion es poner los rpm aca -->
@@ -157,10 +157,10 @@
                     document.getElementById('text4').innerText = `RPM: ${data.rpm}`;
                     document.getElementById('hora-registro').innerText=`Último registro: ${data.fecha_medida}`
 
-                // Actualizar el termómetro
-                let temperatura = data.temp_interna;
-                let porcentaje = Math.min(Math.max(temperatura, 0), 100); // Limita entre 0 y 100
-                document.documentElement.style.setProperty('--temp', porcentaje);
+                    // Actualizar el termómetro
+                    // let temperatura = data.temp_interna;
+                    // let porcentaje = Math.min(Math.max(temperatura, 30), 70); // Limita entre 0 y 100
+                    // document.documentElement.style.setProperty('--temp', porcentaje);
                 })
                 .catch(error => console.error('Error obteniendo mediciones:', error));
         }
