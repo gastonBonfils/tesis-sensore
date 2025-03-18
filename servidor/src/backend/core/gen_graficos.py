@@ -162,7 +162,7 @@ def graficoAjustado(molino, hours=1):
     y_tormenta_ajustado = [
         aplicar_ajustes_tormenta2(
             dato.tiempo_tormenta, temp=dato.temp_interna, x=dato.tiempo_tormenta
-        )
+        ) / 1000
         for dato in datos
     ]
 
@@ -170,7 +170,7 @@ def graficoAjustado(molino, hours=1):
     y_bueno_ajustado = [
         aplicar_ajustes_bueno2(
             dato.tiempo_bueno, temp=dato.temp_interna, x=dato.tiempo_bueno
-        )
+        ) / 1000
         for dato in datos
     ]
     y_descargas = [dato.canal_descarga for dato in datos]
@@ -201,14 +201,14 @@ def graficoAjustado(molino, hours=1):
     ax1.set_ylabel("Tiempo tormenta", color=color1)
     ax1.plot(x_fechas, y_tormenta_ajustado, color=color1, label="Tiempo Tormenta")
     ax1.tick_params(axis="y", labelcolor=color1)
-    ax1.set_ylim(-2000, 2000)
+    # ax1.set_ylim(-2000, 2000)
 
     # graficamos campo tormenta (ax2)
     color2 = "tab:blue"
     ax2.set_ylabel("Tiempo bueno", color=color2)
     ax2.plot(x_fechas, y_bueno_ajustado, color=color2, label="Tiempo bueno")
     ax2.tick_params(axis="y", labelcolor=color2)
-    ax2.set_ylim(-4000, 4000)
+    # ax2.set_ylim(-4000, 4000)
 
     # graficamos descarga (ax3)
     color3 = "tab:green"
@@ -220,7 +220,7 @@ def graficoAjustado(molino, hours=1):
 
     fig.legend()
     ultima = "Última hora" if hours == 1 else f"Últimas {hours} horas"
-    ax1.set_title(f"{ultima} - Sensor {molino}")
+    ax1.set_title(f"{ultima} - Sensor {molino} CON AJUSTE EN V/m")
     fig.savefig(img1_buffer, format="png")
     plt.close(fig)  # Cerrar la figura para liberar memoria
 
