@@ -5,75 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Información del Molino 1</title>
     <link rel="stylesheet" href="css/termometro.css">
-    <style>
-        .container {
-            display: grid;
-            grid-template-columns: 3fr 2fr;
-            grid-template-rows: 50% 50%;
-            gap: 10px;
-            width: 100vw;
-            height: 100vh;
-            padding: 10px;
-            box-sizing: border-box;
-        }
+    <link rel="stylesheet" href="css/basico.css">
 
-        .image {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: block;
-        }
-
-        .image-container {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-        }
-
-        .text-block {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            border: 1px solid #ccc;
-            font-size: 2rem;
-            text-align: center;
-        }
-
-        .thermometer-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 20px;
-        }
-
-        .input-container {
-            display: flex;
-            justify-content: center;
-            padding: 10px;
-            background-color: #f0f0f0;
-        }
-
-        .input-container input {
-            padding: 10px;
-            font-size: 1rem;
-            margin-right: 10px;
-        }
-
-        .input-container button {
-            padding: 10px 20px;
-            font-size: 1rem;
-            cursor: pointer;
-        }
-    </style>
 </head>
 <body>
     <div class="input-container">
         <input type="text" id="inputValue" placeholder="Ingrese id del molino">
         <button onclick="updateRequests()">Actualizar</button>
+        <a href="graficos_horas.html">Ver graficos ente horas</a>
     </div>
 
     <div class="container">
@@ -171,7 +110,8 @@
         }
 
         fetchData();
-        setInterval(fetchData, 5000);
+        // setInterval(fetchData, 5000);
     </script>
+    
 </body>
 </html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página 2</title>
+    <link rel="stylesheet" href="css/basico.css">
+    <style>
+        .top-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bottom-row {
+            display: flex;
+            gap: 10px;
+        }
+
+    </style>
+
+</head>
+<body>
+    <div class="input-container">
+        <div class="top-row">
+            <input type="text" id="inputValue" placeholder="Ingrese id del molino">
+            <a href="index.html">Monitor a tiempo real</a>
+        </div>
+    
+        <div class="bottom-row">
+            <div style="display: flex; flex-direction: column;">
+                <label for="fechaInicio">Fecha inicial</label>
+                <input type="datetime-local" id="fechaInicio" value="2025-03-11T18:00">
+            </div>
+            
+            <div style="display: flex; flex-direction: column;">
+                <label for="fechaFinal">Fecha final</label>
+                <input type="datetime-local" id="fechaFinal" value="2025-03-11T19:00">
+            </div>
+
+        </div>
+    
+        <button onclick="generarGrafico()">Generar gráfico</button>
+
+    </div>
+    <p>Genera gráficos entre fechas con valores ajustados con calibración de molino 2.</p>
+    <p>A la hora de elegir la fecha tenga cuidado con los rangos válidos. (ojo con 12 A.M.)</p>
+
+
+    <!-- grilla de imagenes -->
+    <div class="container">
+        <div class="image-container">
+            <img id="image1" class="image" src="" alt="Imagen 1">
+        </div>
+
+
+    </div>
+    <script>
+        let inputValue = 1; // Valor por defecto
+        // const API_URL = "https://lrsr-sensores.serveo.net"
+        const API_URL = window.location.hostname === "localhost"
+      ? "http://localhost:8080"  // API local
+      : "https://lrsr-sensores.serveo.net";  // API en ngrok u otro host
+
+        let molinoID;
+        let horaInicio;
+        let horaFin;
+
+        function generarGrafico() {
+            molinoID = document.getElementById('inputValue').value;
+            horaInicio = document.getElementById('fechaInicio').value;
+            horaFin = document.getElementById('fechaFinal').value;
+
+            if (!molinoID || isNaN(molinoID)) {
+                alert('Por favor, ingrese un ID de molino válido.');
+                return;
+            }
+
+            if (!horaInicio || !horaFin) {
+                alert('Por favor, ingrese ambas fechas de inicio y fin.');
+                return;
+            }
+
+            // fetchData(horaInicio, horaFin);
+            fetch(`${API_URL}/graficos/ajuste/${molinoID}?hora_inicio=${encodeURIComponent(horaInicio)}&hora_fin=${encodeURIComponent(horaFin)}`)
+            .then(response => response.blob())
+            .then(imageBlob => {
+                document.getElementById('image1').src = URL.createObjectURL(imageBlob);
+            })
+            .catch(error => console.error('Error cargando la imagen 1:', error));
+
+
+        }
+
+
+        // setInterval(fetchData, 5000);
+    </script>
+
+</body>
+</html>
