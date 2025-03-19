@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Response
 from src.backend.core import gen_graficos, offsets_json
+from datetime import datetime
 
 router = APIRouter()
 
@@ -18,12 +19,18 @@ def get_temp_vs_rpm(molino: int, horas: int):
 
 
 @router.get("/graficos/ajuste/{molino}", tags=["graficos"])
-def get_grafico_ajustado(molino: int, horas: int):
-    graph_ajustado = gen_graficos.graficoAjustado(molino=molino, hours=horas)
+# 11 de marzo entre las 18 y las 19
+# 2025-03-11T18:00:00
+# 2025-03-11T19:00:00
+def get_grafico_ajustado(molino: int, hora_inicio: datetime, hora_fin: datetime):
+    graph_ajustado = gen_graficos.graficoAjustado(
+        molino=molino, hora_inicio=hora_inicio, hora_fin=hora_fin
+    )
     return Response(content=graph_ajustado, media_type="image/png")
 
 
-@router.get("/graficos/ajuste/prueba/{molino}", tags=["graficos"])
-def hacer_prueba(molino: int):
-    res = offsets_json.prueba_ruta()
-    return str(res)
+# @router.get("/graficos/ajuste/prueba/{molino}", tags=["graficos"])
+
+# def hacer_prueba(molino: int, hora_inicio: datetime, hora_fin : datetim):
+#     res = offsets_json.prueba_ruta()
+#     return str(res)

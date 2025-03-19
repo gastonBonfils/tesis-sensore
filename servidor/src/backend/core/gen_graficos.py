@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
 
-from src.db.db_manager import getLastHours, onlyHora
+from src.db.db_manager import getLastHours, onlyHora, getEntreHoras
 from src.backend.core.offsets_json import (
     aplicar_ambos_ajustes_tiempo_bueno,
     aplicar_ambos_ajustes_tormenta,
@@ -141,9 +141,11 @@ def graficoTempVsRpm(molino, hours=1):
     return img_buffer.getvalue()  # Devolver bytes
 
 
-def graficoAjustado(molino, hours=1):
+def graficoAjustado(molino, hora_inicio, hora_fin):
     # pido los datos de las últimas horas
-    datos = getLastHours(molino_id=molino, last_hours=hours)
+    datos = getEntreHoras(
+        molino_id=molino, hora_inicio=hora_inicio, hora_final=hora_fin
+    )
     # Extraer datos
     x_fechas = [dato.fecha_medida for dato in datos]
 
@@ -181,10 +183,10 @@ def graficoAjustado(molino, hours=1):
     # ax1.xaxis.set_major_locator(mdates.MinuteLocator(interval=minute_interval))
     # ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     # el limite va de hace
-    ax1.set_xlim(
-        datetime.datetime.now() - (datetime.timedelta(hours=hours)),
-        datetime.datetime.now() + datetime.timedelta(hours=hours * 0.05),
-    )
+    # ax1.set_xlim(
+    #     datetime.datetime.now() - (datetime.timedelta(hours=hours)),
+    #     datetime.datetime.now() + datetime.timedelta(hours=hours * 0.05),
+    # )
     ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     # graficamos el campo tormenta (ax1)
     color1 = "tab:red"
@@ -209,8 +211,8 @@ def graficoAjustado(molino, hours=1):
     ax3.set_axis_off()
 
     fig.legend()
-    ultima = "Última hora" if hours == 1 else f"Últimas {hours} horas"
-    ax1.set_title(f"{ultima} - Sensor {molino}")
+    # ultima = "Última hora" if hours == 1 else f"Últimas {hours} horas"
+    ax1.set_title(f"Entre {hora_inicio} a {hora_fin} - Sensor {molino}")
     fig.savefig(img1_buffer, format="png")
     plt.close(fig)  # Cerrar la figura para liberar memoria
 
