@@ -29,6 +29,15 @@ def get_grafico_ajustado(molino: int, hora_inicio: datetime, hora_fin: datetime)
     return Response(content=graph_ajustado, media_type="image/png")
 
 
+@router.get("/graficos/ajuste_ultimo/{molino}", tags=["graficos"])
+# 11 de marzo entre las 18 y las 19
+# 2025-03-11T18:00:00
+# 2025-03-11T19:00:00
+def get_grafico_ajustado(molino: int, hours: int):
+    graph_ajustado = gen_graficos.graficoAjutadoUltimasHoras(molino=molino, hours=hours)
+    return Response(content=graph_ajustado, media_type="image/png")
+
+
 # @router.get("/graficos/ajuste/prueba/{molino}", tags=["graficos"])
 
 # def hacer_prueba(molino: int, hora_inicio: datetime, hora_fin : datetim):

@@ -15,6 +15,13 @@ from src.backend.core.offsets_json import (
 
 # bloque encargado de generar graficos
 
+"""
+Este archivo de código en el futuro capaz no exista porque los graficos
+se haran en el frontend
+
+
+"""
+
 
 def graficoNHoras(molino, hours=12):
     """
@@ -37,7 +44,7 @@ def graficoNHoras(molino, hours=12):
     datos = getLastHours(molino_id=molino, last_hours=hours)
     # Extraer datos
     x_fechas = [dato.fecha_medida for dato in datos]
-    # tiempos = onlyHora(fechas)
+
     y_tiempo_tormenta = [dato.tiempo_tormenta for dato in datos]
     y_tiempo_bueno = [dato.tiempo_bueno for dato in datos]
     y_descargas = [dato.canal_descarga for dato in datos]
@@ -55,9 +62,7 @@ def graficoNHoras(molino, hours=12):
 
     # Seteamos al eje x como el tiempo
     ax1.set_xlabel("Tiempo [hh:mm]")
-    # ax1.xaxis.set_major_locator(mdates.MinuteLocator(interval=minute_interval))
-    # ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
-    # el limite va de hace
+
     ax1.set_xlim(
         datetime.datetime.now() - (datetime.timedelta(hours=hours)),
         datetime.datetime.now() + datetime.timedelta(hours=hours * 0.05),
@@ -146,6 +151,28 @@ def graficoAjustado(molino, hora_inicio, hora_fin):
     datos = getEntreHoras(
         molino_id=molino, hora_inicio=hora_inicio, hora_final=hora_fin
     )
+
+    # caso que no haya datos i.e. el rango sea vacío
+    print
+    if len(datos) == 0:
+        # Crear una imagen que diga "No hay datos"
+        fig, ax = plt.subplots(figsize=(10, 5))
+        ax.text(
+            0.5,
+            0.5,
+            "No se encontraon datos en ese rango",
+            fontsize=20,
+            ha="center",
+            va="center",
+        )
+        ax.axis("off")
+
+        # Guardar la imagen en un buffer
+        img_buffer = BytesIO()
+        fig.savefig(img_buffer, format="png")
+        plt.close(fig)  # Cerrar la figura para liberar memoria
+
+        return img_buffer.getvalue()  # Devolver bytes
     # Extraer datos
     x_fechas = [dato.fecha_medida for dato in datos]
 
@@ -180,9 +207,7 @@ def graficoAjustado(molino, hora_inicio, hora_fin):
 
     # Seteamos al eje x como el tiempo
     ax1.set_xlabel("Tiempo [hh:mm]")
-    # ax1.xaxis.set_major_locator(mdates.MinuteLocator(interval=minute_interval))
-    # ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
-    # el limite va de hace
+
     ax1.set_xlim(
         hora_inicio,
         hora_fin,
@@ -207,13 +232,27 @@ def graficoAjustado(molino, hora_inicio, hora_fin):
     ax3.set_ylabel("Descargas", color=color3)
     ax3.plot(x_fechas, y_descargas, color=color3, label="Descargas")
     ax3.tick_params(axis="y", labelcolor=color3)
-    ax3.set_ylim(100, max(y_descargas))
+
+    # bloque try except por si la lista es vacia
+    try:
+        ax3.set_ylim(100, max(y_descargas))
+    except:
+        ax3.set_ylim(100, 1000)
+
     ax3.set_axis_off()
 
     fig.legend()
-    # ultima = "Última hora" if hours == 1 else f"Últimas {hours} horas"
     ax1.set_title(f"Entre {hora_inicio} a {hora_fin} - Sensor {molino}")
     fig.savefig(img1_buffer, format="png")
     plt.close(fig)  # Cerrar la figura para liberar memoria
 
     return img1_buffer.getvalue()  # Devolver bytes
+
+
+def graficoAjutadoUltimasHoras(molino, hours=1):
+    """
+    wrapper para la funcion de gráfico ajustado
+    """
+    hora_inicio = datetime.datetime.now() - datetime.timedelta(hours=hours)
+    hora_fin = datetime.datetime.now()
+    return graficoAjustado(molino, hora_inicio, hora_fin)

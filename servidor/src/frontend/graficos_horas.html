@@ -44,10 +44,7 @@
 
     </div>
     <p>Genera gráficos entre fechas con valores ajustados con calibración de molino 2.</p>
-    <p>A la hora de elegir la fecha tenga cuidado con los rangos válidos. (ojo con 12 A.M.)</p>
-    <p>Si parece que no hace nada es porque el rango no tiene datos, ya sea porque es rango vacío o porque no hay datos en ese momento. Si el rango es muy grande puede tardar 5-10 segundos</p>
-    
-
+    <p>A la hora de elegir la fecha tenga cuidado con los rangos válidos. (ojo con 12 A.M.)</p>   
 
     <!-- grilla de imagenes -->
     <div class="container">
@@ -82,12 +79,18 @@
                 alert('Por favor, ingrese ambas fechas de inicio y fin.');
                 return;
             }
+            // Mostrar imagen de carga antes de realizar el fetch
+            const imgElement = document.getElementById('image1');
+            imgElement.src = "images/loading.gif";  // Asegúrate de tener un gif de carga en tu carpeta de imágenes
+            imgElement.alt = "Cargando gráfico...";
 
             // fetchData(horaInicio, horaFin);
             fetch(`${API_URL}/graficos/ajuste/${molinoID}?hora_inicio=${encodeURIComponent(horaInicio)}&hora_fin=${encodeURIComponent(horaFin)}`)
             .then(response => response.blob())
             .then(imageBlob => {
                 document.getElementById('image1').src = URL.createObjectURL(imageBlob);
+                imgElement.alt = "Gráfico generado";
+
             })
             .catch(error => console.error('Error cargando la imagen 1:', error));
 
