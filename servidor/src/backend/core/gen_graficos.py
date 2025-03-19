@@ -190,14 +190,14 @@ def graficoAjustado(molino, hora_inicio, hora_fin):
     ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     # graficamos el campo tormenta (ax1)
     color1 = "tab:red"
-    ax1.set_ylabel("Tiempo tormenta $V/m$", color=color1)
+    ax1.set_ylabel("Tiempo tormenta $[V/m]$", color=color1)
     ax1.plot(x_fechas, y_tiempo_tormenta, color=color1, label="Tiempo Tormenta")
     ax1.tick_params(axis="y", labelcolor=color1)
     # ax1.set_ylim(-2000, 2000)
 
     # graficamos campo tormenta (ax2)
     color2 = "tab:blue"
-    ax2.set_ylabel("Tiempo bueno $V/m$", color=color2)
+    ax2.set_ylabel("Tiempo bueno $[V/m]$", color=color2)
     ax2.plot(x_fechas, y_tiempo_bueno, color=color2, label="Tiempo bueno")
     ax2.tick_params(axis="y", labelcolor=color2)
     # ax2.set_ylim(-4000, 4000)
