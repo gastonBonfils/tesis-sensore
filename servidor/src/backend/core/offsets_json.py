@@ -157,6 +157,8 @@ def aplicar_ajuste(x_canal, ajustes_json, caso):
     # salgo del bucle, chequeo si x_final sigue siendo None (fuera de rango) y devuelvo
     if x_final is None:
         x_final = x_canal
+    # if x_canal < 0 and caso == "tiempo_bueno":
+    # x_final = -x_final
     return x_final
 
 
