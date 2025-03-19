@@ -183,10 +183,10 @@ def graficoAjustado(molino, hora_inicio, hora_fin):
     # ax1.xaxis.set_major_locator(mdates.MinuteLocator(interval=minute_interval))
     # ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     # el limite va de hace
-    # ax1.set_xlim(
-    #     datetime.datetime.now() - (datetime.timedelta(hours=hours)),
-    #     datetime.datetime.now() + datetime.timedelta(hours=hours * 0.05),
-    # )
+    ax1.set_xlim(
+        hora_inicio,
+        hora_fin,
+    )
     ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     # graficamos el campo tormenta (ax1)
     color1 = "tab:red"
