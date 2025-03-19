@@ -6,6 +6,32 @@ import numpy as np
 # RUTA_JSONS = os.path.join("src", "offsets")
 RUTA_JSONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "offsets")
 
+"""
+¿Que es un ajuste?
+estoy llamando a los ajustes a los archivos .json que se encuentran en la
+carpeta offsets
+
+¿Como se compone un ajuste?
+Para cada tipo de ajuste:
+    - temperatura tormenta
+    - temperatura tiempo bueno
+    - canal tormenta
+    - canal tiempo bueno
+Se especifica una lista de tipo (rango, parametros), por ejemplo
+[{rango : [0.93, 193.55], parametros : [1.17e01, 9.81e01]}, {rango : [...], parametros : [...]}]
+donde los parametros estan en orden a, b, c ...
+por ejemplo
+[1.17e01, 9.81e01] --> a = 1.17e01, b = 9.81e01
+[1.0e1 ,1.17e01, 9.81e01] --> a=1.0e1, b = 1.17e01, c = 9.81e01
+
+Luego por cada función se carga el ajuste correcto y se van recorriendo 
+los rangos hasta que el dato de entrada caiga en el rango y se aplica
+el ajuste con dichos parametros
+
+
+TODO: especificacion mas precisa sobre el .json
+"""
+
 
 def is_between(a, x, b):
     return min(a, b) <= x <= max(a, b)
@@ -18,6 +44,8 @@ def cargar_ajustes(molino):
 
     devuelve el json cargado
     """
+    # lo casteo a int para que el input sea consistente
+    molino = int(molino)
     ruta_final = os.path.join(RUTA_JSONS, f"offset_{molino}.json")
     with open(ruta_final, "r") as archivo:
         return json.load(archivo)
@@ -26,6 +54,17 @@ def cargar_ajustes(molino):
 def aplicar_ajuste_temperatura(x_canal, temperatura, ajustes_json, caso):
     """
     devuelve la diferencia de aplicar el ajuste a la temperatura sobre el dato del canal
+
+    este ajuste es
+    SEGUN temperatura --> APLICAR AJUSTE SOBRE temperatura = y_diff
+    luego
+    x_canal - y_diff
+
+    recibe
+    x_canal (float)     : entrada del canal (tormenta o tiempo bueno)
+    temperatura (float) : temperatura interna
+    ajustes_json (json) : archivo de ajustes ya cargado
+    caso (string)       : caso de que canal es (si "tormenta" o "tiempo_bueno")
 
 
     """
@@ -57,22 +96,22 @@ def aplicar_ajuste_temperatura(x_canal, temperatura, ajustes_json, caso):
     return x_canal - y_diff
 
 
-def aplicar_ajuste_temperatura_tormenta(x_canal_tormenta, temperatura, ajustes_json):
+def aplicar_ajuste_temperatura_tormenta(x_canal_tormenta, temperatura, molino):
+    ajustes = cargar_ajustes(molino)
     return aplicar_ajuste_temperatura(
         x_canal=x_canal_tormenta,
         temperatura=temperatura,
-        ajustes_json=ajustes_json,
+        ajustes_json=ajustes,
         caso="tormenta",
     )
 
 
-def aplicar_ajuste_temperatura_tiempo_bueno(
-    x_canal_tiempo_bueno, temperatura, ajustes_json
-):
+def aplicar_ajuste_temperatura_tiempo_bueno(x_canal_tiempo_bueno, temperatura, molino):
+    ajustes = cargar_ajustes(molino)
     return aplicar_ajuste_temperatura(
         x_canal=x_canal_tiempo_bueno,
         temperatura=temperatura,
-        ajustes_json=ajustes_json,
+        ajustes_json=ajustes,
         caso="tiempo_bueno",
     )
 
@@ -80,6 +119,16 @@ def aplicar_ajuste_temperatura_tiempo_bueno(
 def aplicar_ajuste(x_canal, ajustes_json, caso):
     """
     Aplica el segundo ajuste
+
+    Este ajuste toma la entrada del canal en mv (x_canal)
+    x_canal ya debería estar ajustado por el ajuste de temperatura
+    y segun x_canal se aplica el ajuste sobre x_canal
+    pasa a Voltios
+
+    recibe:
+    x_canal (float)     : entrada en mv según el canal
+    ajustes_json (json) : archivo .json ya cargado
+    caso (string)       : caso "tormenta" o "tiempo_bueno"
     """
     ajuste_mv_a_v = ajustes_json.get(f"ajuste_canal_{caso}", {})
 
@@ -111,16 +160,56 @@ def aplicar_ajuste(x_canal, ajustes_json, caso):
     return x_final
 
 
-def aplicar_ajuste_tormenta(x_canal_tormenta, ajustes_json):
+def aplicar_ajuste_tormenta(x_canal_tormenta, molino):
+    """
+    wrapper para el caso de ajuste tormenta
+
+    recibe:
+    x_canal_tormenta (float)
+    molino           (string o int)
+    """
+    ajustes = cargar_ajustes(molino)
     return aplicar_ajuste(
-        x_canal=x_canal_tormenta, ajustes_json=ajustes_json, caso="tormenta"
+        x_canal=x_canal_tormenta, ajustes_json=ajustes, caso="tormenta"
     )
 
 
-def aplicar_ajuste_tiempo_bueno(x_canal_bueno, ajustes_json):
+def aplicar_ajuste_tiempo_bueno(x_canal_bueno, molino):
+    """
+    wrapper para el caso de ajuste tormenta
+
+    recibe:
+    x_canal_bueno    (float)
+    molino           (string o int)
+    """
+    ajustes = cargar_ajustes(molino)
     return aplicar_ajuste(
-        x_canal=x_canal_bueno, ajustes_json=ajustes_json, caso="tiempo_bueno"
+        x_canal=x_canal_bueno, ajustes_json=ajustes, caso="tiempo_bueno"
     )
+
+
+def aplicar_ambos_ajustes_tormenta(x_canal_tormenta, temperatura, molino):
+    x_canal_corregido = aplicar_ajuste_temperatura_tormenta(
+        x_canal_tormenta,
+        temperatura,
+        molino,
+    )
+    x_final = aplicar_ajuste_tormenta(x_canal_corregido, molino)
+    return x_final
+
+
+def aplicar_ambos_ajustes_tiempo_bueno(x_canal_bueno, temperatura, molino):
+    x_canal_corregido = aplicar_ajuste_temperatura_tiempo_bueno(
+        x_canal_bueno,
+        temperatura,
+        molino,
+    )
+    x_final = aplicar_ajuste_tiempo_bueno(x_canal_corregido, molino)
+    return x_final
+
+
+def prueba_ruta():
+    return RUTA_JSONS
 
 
 if __name__ == "__main__":
@@ -132,12 +221,12 @@ if __name__ == "__main__":
     temp = 50
 
     resultado = aplicar_ajuste_temperatura_tormenta(
-        x_canal_tormenta=x, temperatura=temp, ajustes_json=ajustes
+        x_canal_tormenta=x, temperatura=temp, molino=2
     )
     print(resultado)
 
     resultado = aplicar_ajuste_temperatura_tiempo_bueno(
-        x_canal_tiempo_bueno=x, temperatura=temp, ajustes_json=ajustes
+        x_canal_tiempo_bueno=x, temperatura=temp, molino=2
     )
     print(resultado)
 
@@ -146,8 +235,7 @@ if __name__ == "__main__":
     mv_values = np.linspace(-3000, 3000, num=1000)
     # Apply "aplicar_ajuste_tiempo_bueno" to each value in mv_values
     adjusted_values = [
-        aplicar_ajuste_tormenta(x_canal_tormenta=mv, ajustes_json=ajustes)
-        for mv in mv_values
+        aplicar_ajuste_tormenta(x_canal_tormenta=mv, molino=2) for mv in mv_values
     ]
 
     # Plot the original values against the adjusted values
@@ -164,8 +252,7 @@ if __name__ == "__main__":
     mv_values = np.linspace(-3000, 3000, num=1000)
     # Apply "aplicar_ajuste_tiempo_bueno" to each value in mv_values
     adjusted_values = [
-        aplicar_ajuste_tiempo_bueno(x_canal_bueno=mv, ajustes_json=ajustes)
-        for mv in mv_values
+        aplicar_ajuste_tiempo_bueno(x_canal_bueno=mv, molino=2) for mv in mv_values
     ]
 
     # PARA QUE SE VEA BIEN DI VUELTA LOS PARAMETROS!! PA-RA-ME-TROS
@@ -181,47 +268,47 @@ if __name__ == "__main__":
     plt.savefig("/home/gaston/Imágenes/tiempo_bueno.png")
 
     # Generate data for temperature adjustments
-    temperatures = np.linspace(20, 80, num=1000)
+    # temperatures = np.linspace(20, 80, num=1000)
 
-    # Apply "aplicar_ajuste_temperatura_tormenta" to each temperature value
-    adjusted_tormenta = [
-        aplicar_ajuste_temperatura_tormenta(
-            x_canal_tormenta=0, temperatura=temp, ajustes_json=ajustes
-        )
-        for temp in temperatures
-    ]
+    # # Apply "aplicar_ajuste_temperatura_tormenta" to each temperature value
+    # adjusted_tormenta = [
+    #     aplicar_ajuste_temperatura_tormenta(
+    #         x_canal_tormenta=0, temperatura=temp, molino=2
+    #     )
+    #     for temp in temperatures
+    # ]
 
-    # Plot the temperature adjustments for "tormenta"
-    plt.figure(figsize=(10, 6))
-    plt.plot(temperatures, adjusted_tormenta, label="Adjusted Temperatures (Tormenta)")
-    plt.xlabel("Temperatura (°C)")
-    plt.ylabel("Ajuste")
-    plt.title("Graph of Temperature Adjustments (Tormenta)")
-    plt.legend()
-    plt.grid()
-    plt.savefig("/home/gaston/Imágenes/ajuste_temperatura_tormenta.png")
+    # # Plot the temperature adjustments for "tormenta"
+    # plt.figure(figsize=(10, 6))
+    # plt.plot(temperatures, adjusted_tormenta, label="Adjusted Temperatures (Tormenta)")
+    # plt.xlabel("Temperatura (°C)")
+    # plt.ylabel("Ajuste")
+    # plt.title("Graph of Temperature Adjustments (Tormenta)")
+    # plt.legend()
+    # plt.grid()
+    # plt.savefig("/home/gaston/Imágenes/ajuste_temperatura_tormenta.png")
 
-    # Apply "aplicar_ajuste_temperatura_tiempo_bueno" to each temperature value
-    adjusted_tiempo_bueno = [
-        aplicar_ajuste_temperatura_tiempo_bueno(
-            x_canal_tiempo_bueno=0, temperatura=temp, ajustes_json=ajustes
-        )
-        for temp in temperatures
-    ]
+    # # Apply "aplicar_ajuste_temperatura_tiempo_bueno" to each temperature value
+    # adjusted_tiempo_bueno = [
+    #     aplicar_ajuste_temperatura_tiempo_bueno(
+    #         x_canal_tiempo_bueno=0, temperatura=temp, ajustes_json=ajustes
+    #     )
+    #     for temp in temperatures
+    # ]
 
-    # Plot the temperature adjustments for "tiempo bueno"
-    plt.figure(figsize=(10, 6))
-    plt.plot(
-        temperatures,
-        adjusted_tiempo_bueno,
-        label="Adjusted Temperatures (Tiempo Bueno)",
-    )
-    plt.xlabel("Temperatura (°C)")
-    plt.ylabel("Ajuste")
-    plt.title("Graph of Temperature Adjustments (Tiempo Bueno)")
-    plt.legend()
-    plt.grid()
-    plt.savefig("/home/gaston/Imágenes/ajuste_temperatura_tiempo_bueno.png")
+    # # Plot the temperature adjustments for "tiempo bueno"
+    # plt.figure(figsize=(10, 6))
+    # plt.plot(
+    #     temperatures,
+    #     adjusted_tiempo_bueno,
+    #     label="Adjusted Temperatures (Tiempo Bueno)",
+    # )
+    # plt.xlabel("Temperatura (°C)")
+    # plt.ylabel("Ajuste")
+    # plt.title("Graph of Temperature Adjustments (Tiempo Bueno)")
+    # plt.legend()
+    # plt.grid()
+    # plt.savefig("/home/gaston/Imágenes/ajuste_temperatura_tiempo_bueno.png")
 
 
 def probar(a, b, c, d, e, t):
