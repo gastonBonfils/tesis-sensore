@@ -15,6 +15,6 @@ def get_last_medicion(molino: int):
     return getLastMedicion(molino_id=molino)
 
 
-@router.get("/mediciones/entre/{molino}", tags=["mediciones"])
+@router.get("/mediciones/fechas/{molino}", tags=["mediciones"])
 def get_mediciones_entre(molino: int, hora_inicio: datetime, hora_fin: datetime):
     return getEntreHoras(molino_id=molino, hora_inicio=hora_inicio, hora_final=hora_fin)
