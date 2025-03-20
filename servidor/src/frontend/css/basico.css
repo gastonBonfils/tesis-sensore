@@ -30,9 +30,11 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    border: 1px solid #ccc;
     font-size: 2rem;
     text-align: center;
+    border: none; /* Elimina cualquier borde */
+    outline: none; /* Elimina contornos adicionales */
+    box-shadow: none; /* Evita sombras que puedan simular un borde */
 }
 
 .thermometer-container {

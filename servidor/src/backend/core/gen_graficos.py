@@ -120,19 +120,19 @@ def graficoTempVsRpm(molino, hours=1):
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
 
     # Graficamos la temperatura (ax)
-    color1 = "tab:red"
+    color1 = "darkred"
     ax.set_ylabel("Temperatura [°C]", color=color1)
     ax.plot(x_fechas, y_temp, color=color1, label="Temperatura")
     ax.tick_params(axis="y", labelcolor=color1)
-    ax.set_ylim(min(y_temp) - 5, max(y_temp) + 5)
+    ax.set_ylim(10, 80)
 
     # Crear un segundo eje y para las RPM
     ax2 = ax.twinx()
-    color2 = "tab:blue"
+    color2 = "black"
     ax2.set_ylabel("RPM", color=color2)
     ax2.plot(x_fechas, y_rpm, color=color2, label="RPM")
     ax2.tick_params(axis="y", labelcolor=color2)
-    ax2.set_ylim(min(y_rpm) - 100, max(y_rpm) + 100)
+    ax2.set_ylim(0, 4000)
 
     fig.legend(loc="upper right")
     fig.savefig(img_buffer, format="png")
@@ -214,7 +214,7 @@ def graficoAjustado(molino, hora_inicio, hora_fin):
     ax1.tick_params(axis="y", labelcolor=color1)
     # ax1.set_ylim(-2000, 2000)
 
-    # graficamos campo tormenta (ax2)
+    # graficamos TIEMP BUENO (ax2)
     color2 = "tab:blue"
     ax2.set_ylabel("Tiempo bueno $[V/m]$", color=color2)
     ax2.plot(x_fechas, y_tiempo_bueno, color=color2, label="Tiempo bueno")
@@ -357,14 +357,18 @@ def superGrafico(
     ax1.set_ylabel("Tiempo tormenta $[V/m]$", color=color1)
     ax1.plot(x_fechas, y_tiempo_tormenta, color=color1, label="Tiempo Tormenta")
     ax1.tick_params(axis="y", labelcolor=color1)
-    # ax1.set_ylim(-2000, 2000)
+    ax1.set_ylim(-30000, 30000)
 
-    # graficamos campo tormenta (ax2)
+    # graficamos tiempo bueno (ax2)
     color2 = "tab:blue"
     ax2.set_ylabel("Tiempo bueno $[V/m]$", color=color2)
     ax2.plot(x_fechas, y_tiempo_bueno, color=color2, label="Tiempo bueno")
     ax2.tick_params(axis="y", labelcolor=color2)
-    # ax2.set_ylim(-4000, 4000)
+    maximo_pos = max(y_tiempo_bueno)
+    minimo_neg = min(y_tiempo_bueno)
+    max_absoluto = max(abs(maximo_pos), abs(minimo_neg))
+    
+    ax2.set_ylim(-max_absoluto, max_absoluto)
 
     # graficamos descarga (ax3)
     color3 = "tab:green"
@@ -375,7 +379,10 @@ def superGrafico(
     ax3.set_ylim(piso_descargas, max(y_descargas))
     ax3.set_axis_off()
 
-    fig.legend()
+    # ax1.legend(loc="upper right")
+    # ax2.legend(loc="upper right")
+    # ax3.legend(loc="upper right")
+
     ax1.set_title(titulo)
     fig.savefig(img1_buffer, format="png")
     plt.close(fig)  # Cerrar la figura para liberar memoria

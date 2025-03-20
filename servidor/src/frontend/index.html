@@ -20,19 +20,8 @@
             <img id="image1" class="image" src="" alt="Imagen 1">
         </div>
         <div class="text-block">
-            <span id="hora-registro">Último registro: --</span>
-            <div class="thermometer-container">
-
-                <span id="text3">Temperatura: --°C</span>
-                <!-- <div class="thermometer">
-                    <div class="bulb"></div>
-                    <div class="stem">
-                        <div class="stem-perct"></div>
-                    </div>
-                </div> -->
-
-            </div>
-            <!-- la intencion es poner los rpm aca -->
+            <span id="hora-registro">Registro: --</span>
+            <span id="text3">Temperatura: --°C</span>
             <span id="text4">RPM: --</span>
         </div>
         <div class="image-container">
@@ -82,7 +71,7 @@
                 })
                 .catch(error => console.error('Error cargando la imagen 2:', error));
             
-            fetch(`${API_URL}/graficos/temperatura/${inputValue}?horas=1`)
+            fetch(`${API_URL}/graficos/temperatura/${inputValue}?horas=24`)
                 .then(response => response.blob())
                 .then(imageBlob => {
                     document.getElementById('temp-rpm').src = URL.createObjectURL(imageBlob);
@@ -92,13 +81,13 @@
             fetch(`${API_URL}/mediciones/ultima/${inputValue}`)
                 .then(response => response.json())
                 .then(data => {
-                    document.getElementById('text3').innerText = `Temperatura interna del sensor: ${data.temp_interna}°C`;
+                    document.getElementById('text3').innerText = `Temperatura interna: ${data.temp_interna}°C`;
                     document.getElementById('text4').innerText = `RPM: ${data.rpm}`;
                     // document.getElementById('hora-registro').innerText=`Último registro: ${data.fecha_medida}`
                     const fecha = new Date(data.fecha_medida);
                     const opciones = { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' };
                     document.getElementById('hora-registro').innerText = 
-                    `Último registro: ${fecha.toLocaleString('es-ES', opciones)}`;
+                    `Registro: ${fecha.toLocaleString('es-ES', opciones)}`;
 
 
                     // Actualizar el termómetro
