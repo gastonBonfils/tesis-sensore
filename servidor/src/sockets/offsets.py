@@ -219,13 +219,15 @@ if __name__ == "__main__":
     ajustes = cargar_ajustes("02")
     # ajuste_temperatura_tormenta = ajustes.get("ajuste_temperatura_tormenta", {})
     # print(ajuste_temperatura_tormenta)
-    x = 100
-    temp = 50
+    x = -40.40
+    temp = 52.3
 
     resultado = aplicar_ajuste_temperatura_tormenta(
         x_canal_tormenta=x, temperatura=temp, molino=2
     )
-    print(resultado)
+    print("Temp: ", resultado)
+    segundo_ajuste = aplicar_ajuste_tormenta(x_canal_tormenta=resultado, molino=2)
+    print("Luego da: ", segundo_ajuste)
 
     resultado = aplicar_ajuste_temperatura_tiempo_bueno(
         x_canal_tiempo_bueno=x, temperatura=temp, molino=2
