@@ -69,7 +69,7 @@ def graficoTempVsRpm(molino, hours=1):
     ax2.tick_params(axis="y", labelcolor=color2)
     ax2.set_ylim(0, 4000)
 
-    fig.legend(loc="upper right")
+    fig.legend(loc="upper left", bbox_to_anchor=(0.15, 0.85))
     fig.savefig(img_buffer, format="png")
     plt.close(fig)  # Cerrar la figura para liberar memoria
 
@@ -217,7 +217,9 @@ def superGrafico(
     ax3.set_ylim(piso_descargas, max(y_descargas))
     ax3.set_axis_off()
 
-    fig.legend()
+    # los dos valores esos son x e y
+    # 0.15 es muy a la izq y 0.85 es no tan arriba
+    fig.legend(loc="upper left", bbox_to_anchor=(0.15, 0.85))
     # ax1.legend(loc="upper right")
     # ax2.legend(loc="upper right")
     # ax3.legend(loc="upper right")
