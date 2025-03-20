@@ -23,7 +23,10 @@
 <body>
     <div class="input-container">
         <div class="top-row">
-            <input type="text" id="inputValue" placeholder="Ingrese id del molino">
+            <div style="display: flex; flex-direction: column;">
+                <label for="inputValue">Id del Molino</label>
+                <input type="number" id="inputValue" placeholder="Ingrese id del molino">
+            </div>
             <a href="index.html">Monitor a tiempo real</a>
         </div>
     
@@ -39,7 +42,7 @@
             </div>
             <div style="display: flex; flex-direction: column;">
                 <label for="pisoDescargas">Piso descargas</label>
-                <input type="number" id="pisoDescargas" value="400" placeholder="Ingrese piso descargas">
+                <input type="number" id="pisoDescargas" value="100" placeholder="Ingrese piso descargas">
             </div>
 
             <div style="display: flex; align-items: center;">
