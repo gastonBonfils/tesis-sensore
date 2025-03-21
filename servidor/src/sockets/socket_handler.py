@@ -191,14 +191,16 @@ def uploadData(data, address):
             fecha_recibido,
             id,
             id_hex,
-            tiempo_tormenta_ajustado,
-            tiempo_bueno_ajustado,
+            tiempo_tormenta,
+            tiempo_bueno,
             temp_interna,
             canal_descarga,
             rpm,
             dato_placa,
             voltaje_bateria,
             fecha_medida,
+            tiempo_tormenta_ajustado,
+            tiempo_bueno_ajustado,
         )
     except:
         # error grave

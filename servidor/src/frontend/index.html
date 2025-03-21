@@ -57,7 +57,7 @@
         }
 
         function fetchData() {
-            fetch(`${API_URL}/graficos/hora/${inputValue}?horas=1`)
+            fetch(`${API_URL}/graficos/hora/${inputValue}?horas=1ajustar=true`)
                 .then(response => response.blob())
                 .then(imageBlob => {
                     document.getElementById('image1').src = URL.createObjectURL(imageBlob);

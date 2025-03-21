@@ -22,6 +22,8 @@ def uploadMedicion(
     status_sd,
     voltaje_bateria,
     fecha_medida,
+    tiempo_tormenta_ajustado,
+    tiempo_bueno_ajustado,
 ):
     """
     sube la medicion a la db
@@ -38,6 +40,8 @@ def uploadMedicion(
         status_sd=status_sd,
         voltaje_bateria=voltaje_bateria,
         fecha_medida=fecha_medida,
+        tiempo_tormenta_ajustado=tiempo_tormenta_ajustado,
+        tiempo_bueno_ajustado=tiempo_bueno_ajustado,
     )
 
     session = declarative_base.getSession()

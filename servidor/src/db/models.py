@@ -58,6 +58,10 @@ class Medicion(Base):
 
     fecha_medida = Column(DateTime)
 
+    # datos ajustados
+    tiempo_tormenta_ajustado = Column(Float)
+    tiempo_bueno_ajustado = Column(Float)
+
     def __init__(
         self,
         fecha_recibido,
@@ -71,6 +75,9 @@ class Medicion(Base):
         status_sd,
         voltaje_bateria,
         fecha_medida,
+        # nuevos datos
+        tiempo_tormenta_ajustado,
+        tiempo_bueno_ajustado,
     ):
         self.fecha_recibido = fecha_recibido
         self.molino_id_bin = molino_id_bin
@@ -82,7 +89,11 @@ class Medicion(Base):
         self.rpm = rpm
         self.status_sd = status_sd
         self.voltaje_bateria = voltaje_bateria
+
         self.fecha_medida = fecha_medida
+
+        self.tiempo_tormenta_ajustado = tiempo_tormenta_ajustado
+        self.tiempo_bueno_ajustado = tiempo_bueno_ajustado
 
     def __repr__(self):
         return (
@@ -90,7 +101,8 @@ class Medicion(Base):
             f"molino_id_hex={self.molino_id_hex}, tiempo_tormenta={self.tiempo_tormenta}, "
             f"tiempo_bueno={self.tiempo_bueno}, temp_interna={self.temp_interna}, "
             f"canal_descarga={self.canal_descarga}, rpm={self.rpm}, status_sd={self.status_sd}, "
-            f"voltaje_bateria={self.voltaje_bateria}, fecha_medida={self.fecha_medida})>"
+            f"voltaje_bateria={self.voltaje_bateria}, tiempo_tormenta_ajustado={self.tiempo_tormenta_ajustado}, "
+            f"tiempo_bueno_ajustado={self.tiempo_bueno_ajustado}, fecha_medida={self.fecha_medida})>"
         )
 
 

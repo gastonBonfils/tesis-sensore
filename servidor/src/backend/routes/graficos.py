@@ -6,9 +6,9 @@ router = APIRouter()
 
 
 @router.get("/graficos/hora/{molino}", tags=["graficos"])
-def get_graficos(molino: int, horas: int):
+def get_graficos(molino: int, horas: int, ajustar: bool = False):
     last_1 = gen_graficos.wrapper_graficoNHoras(
-        molino=molino, horas=horas, ajustar=False
+        molino=molino, horas=horas, ajustar=ajustar
     )
     return Response(content=last_1, media_type="image/png")
     # return getLastHours(molino_id=molino)

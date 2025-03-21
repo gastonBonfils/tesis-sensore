@@ -1,0 +1,42 @@
+# Bitacora
+
+
+## 21/03
+Cambio la db para agregar columnas de dato ajustado  
+Para agregar esto necesito hacer una consulta a mano para agregar columnas,
+ademas de agregarlas en `db/models.py`
+
+Acceder al docker del mysql
+`sudo docker exec -it my-mysql bash -l`
+`mysql -uroot -p`
+
+
+Modificar tabla
+`ALTER TABLE Medicion ADD tiempo_tormenta_ajustado FLOAT DEFAULT NULL;`  
+`UPDATE Medicion SET tiempo_tormenta_ajustado = tiempo_tormenta;`  
+
+`ALTER TABLE Medicion ADD tiempo_bueno_ajustado FLOAT DEFAULT NULL;`  
+`UPDATE Medicion SET tiempo_bueno_ajustado = tiempo_bueno;`   
+
+Modificar `models.py` y `uploadMedicion()`  
+
+Modificar `socket_handler.py`  
+
+Se modificó `gen_graficos.py` para el titulo y para como se genera el grafico  
+
+Se modificó `routes/graficos.py` para permitir ajuste en ultima hora y se modificó `index.html` para permitir el cambio del endpoit  
+
+##
+Quería consultar cual de las opciones era la mas recomendada para nuestro sistema. 
+Yo no se bien que opción nos convendría mas simplemente porque desconozco como funcionan y no sabemos mucho de networking.   
+
+Nuestro sistema consiste en sensores que mandan mediciones a un servidor a traves de sockets.  
+Por ahora los sensores se encuentran en la misma red local de la facultad, pero no funcionarían si estuvieran en otra red. Por lo que uno de los requerimientos mas importantes es: ¿Que opción nos permite poder comunicar nuestros sensores usando sockets *desde cualquier red* con el servidor?  
+
+Yendo a mayor detalle, los sensores se comunican por sockets a traves del puerto 45000. No se si cambiar el número de puerto sería algo necesario. Reitero que no se mucho de networking.  
+
+Otro requerimiento sería que nos permita mostrar una página con los datos. El diseño y manejo de la página puede recaer en nosotros sin drama.
+
+Resumiendo, buscamos la mejor opción que nos permita:
+- Poder comunicar nuestros sensores usando sockets *desde cualquier red* con el servidor
+- Poder diseñar una página para mostrar los datos que recolectamos 

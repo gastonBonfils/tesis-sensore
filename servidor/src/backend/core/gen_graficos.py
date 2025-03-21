@@ -131,7 +131,13 @@ def superGrafico(
     y_tiempo_bueno = []
 
     # Caso que se llame a la flag ajustar
-    if ajustar:
+    # si la fecha fin es menor a las al 20 de marzo, dia que los
+    # datos viejos todavia no eran ajustado
+    # ESTO ES UN RE HARDCODEO
+    # CUANDO ESE DATO YA NO SEA RELEVANTE ENTONCES
+    # ESTAS LINEAS HAY QUE ELIMINARLAS!!!!!!
+    # Y DEJAR SOLO EL OTRO CASO
+    if ajustar and fecha_fin < datetime.datetime(2025, 3, 20):
         # esta flag existe por los datos viejos que no tienen ajuste
         # al momento de escribir esto (20/03 12:30) a los datos del
         # molino 2 se le esta aplicando ajuste
@@ -151,6 +157,10 @@ def superGrafico(
             )
             for dato in datos
         ]
+    # caso de ajustar, paso los datos ajustados
+    elif ajustar:
+        y_tiempo_tormenta = [dato.tiempo_tormenta_ajustado for dato in datos]
+        y_tiempo_bueno = [dato.tiempo_bueno_ajustado for dato in datos]
     else:
         # caso donde no se pide ajustar i.e. los datos ya estan ajustados
         # en la db
@@ -184,21 +194,26 @@ def superGrafico(
     else:
         ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
         ax1.set_xlabel("Tiempo [hh:mm]")
+
     # graficamos el campo tormenta (ax1)
     color1 = "tab:red"
-    ax1.set_ylabel("Tiempo tormenta $[V/m]$", color=color1)
+    # label segun si es ajustado o no
+    if ajustar:
+        ax1.set_ylabel("Tiempo tormenta $[V/m]$", color=color1)
+    else:
+        ax1.set_ylabel("Tiempo tormenta $[mV]$", color=color1)
     ax1.plot(x_fechas, y_tiempo_tormenta, color=color1, label="Tiempo Tormenta")
     ax1.tick_params(axis="y", labelcolor=color1)
     ax1.set_ylim(-30000, 30000)
 
     # graficamos tiempo bueno (ax2)
     color2 = "tab:blue"
-    ax2.set_ylabel("Tiempo bueno $[V/m]$", color=color2)
+    if ajustar:
+        ax2.set_ylabel("Tiempo bueno $[V/m]$", color=color2)
+    else:
+        ax2.set_ylabel("Tiempo bueno $[mV]$", color=color2)
     ax2.plot(x_fechas, y_tiempo_bueno, color=color2, label="Tiempo bueno")
     ax2.tick_params(axis="y", labelcolor=color2)
-    # maximo_pos = max(y_tiempo_bueno)
-    # minimo_neg = min(y_tiempo_bueno)
-    # max_absoluto = max(abs(maximo_pos), abs(minimo_neg))
 
     # tomo el maximo en valor absoluto
     # el abs( ... ) es necesario porque sino lo toma negativo
@@ -237,8 +252,9 @@ def wrapper_graficoNHoras(molino, horas=1, ajustar=False):
     """
     fecha_inicio = datetime.datetime.now() - datetime.timedelta(hours=horas)
     fecha_fin = datetime.datetime.now()
+    ajuste = "con ajuste" if ajustar else "sin ajuste"
     ultima = "Última hora" if horas == 1 else f"Últimas {horas} horas"
-    titulo = f"{ultima} - Sensor {molino}"
+    titulo = f"{ultima} - Sensor {molino} {ajuste}"
     # .set_title(f"{ultima} - Sensor {molino}")
 
     return superGrafico(
@@ -255,8 +271,9 @@ def wrapper_graficoEntreHoras(
     y de jugar con el piso de descargas
     """
 
+    ajuste = "con ajuste" if ajustar else "sin ajuste"
     titulo = f"Entre {fecha_inicio.strftime('%Y-%m-%d %H:%M')} y {fecha_fin.strftime('%Y-%m-%d %H:%M')} - Sensor {molino}"
-    # ajuste = "con ajuste" if ajustar else "sin ajuste"
+    titulo = f"{titulo} {ajuste}"
     # titulo = rango
     return superGrafico(
         molino, fecha_inicio, fecha_fin, ajustar, piso_descargas, titulo=titulo
