@@ -26,6 +26,10 @@ Se modificó `gen_graficos.py` para el titulo y para como se genera el grafico
 
 Se modificó `routes/graficos.py` para permitir ajuste en ultima hora y se modificó `index.html` para permitir el cambio del endpoit  
 
+
+Tuve que dar vuelta los datos  
+`UPDATE Medicion  SET tiempo_bueno_ajustado = tiempo_bueno_ajustado * -1;`
+
 ##
 Quería consultar cual de las opciones era la mas recomendada para nuestro sistema. 
 Yo no se bien que opción nos convendría mas simplemente porque desconozco como funcionan y no sabemos mucho de networking.   

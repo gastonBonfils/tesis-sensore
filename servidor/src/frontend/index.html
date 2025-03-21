@@ -10,7 +10,7 @@
 </head>
 <body>
     <div class="input-container">
-        <input type="text" id="inputValue" placeholder="Ingrese id del molino">
+        <input type="number" id="inputValue" placeholder="Ingrese id del molino">
         <button onclick="updateRequests()">Actualizar</button>
         <a href="graficos_horas.html">Ver graficos ente horas</a>
     </div>
@@ -64,14 +64,14 @@
                 })
                 .catch(error => console.error('Error cargando la imagen 1:', error));
 
-            fetch(`${API_URL}/graficos/hora/${inputValue}?horas=12`)
+            fetch(`${API_URL}/graficos/hora/${inputValue}?horas=12&ajustar=true`)
                 .then(response => response.blob())
                 .then(imageBlob => {
                     document.getElementById('image2').src = URL.createObjectURL(imageBlob);
                 })
                 .catch(error => console.error('Error cargando la imagen 2:', error));
             
-            fetch(`${API_URL}/graficos/temperatura/${inputValue}?horas=24&ajustar=true`)
+            fetch(`${API_URL}/graficos/temperatura/${inputValue}?horas=24`)
                 .then(response => response.blob())
                 .then(imageBlob => {
                     document.getElementById('temp-rpm').src = URL.createObjectURL(imageBlob);
@@ -99,7 +99,7 @@
         }
 
         fetchData();
-        // setInterval(fetchData, 5000);
+        setInterval(fetchData, 5000);
     </script>
     
 </body>

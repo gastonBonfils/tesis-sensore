@@ -180,12 +180,12 @@ def uploadData(data, address):
 
     tiempo_bueno_ajustado = aplicar_ambos_ajustes_tiempo_bueno(
         x_canal_bueno=float(tiempo_bueno), temperatura=float(temp_interna), molino=id
-    )
+    ) * -1
     tiempo_tormenta_ajustado = aplicar_ambos_ajustes_tormenta(
         x_canal_tormenta=float(tiempo_tormenta),
         temperatura=float(temp_interna),
         molino=id,
-    )
+    ) * -1
     try:
         uploadMedicion(
             fecha_recibido,
