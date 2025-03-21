@@ -158,7 +158,8 @@ def aplicar_ajuste(x_canal, ajustes_json, caso):
     if x_final is None:
         # ESSA SUMA/RESTA ES PARA EL CANAL tiempo_bueno en el limite del rango
         # del ajuste de calibración (-129.22)
-        x_final = x_canal + 45 * (-1 if x_canal > 0 else 1)
+        x_final = x_canal
+        # + 45 * (-1 if x_canal > 0 else 1)
     # if x_canal < 0 and caso == "tiempo_bueno":
     # x_final = -x_final
     return x_final
@@ -270,6 +271,8 @@ if __name__ == "__main__":
     plt.title("Graph of Original vs Adjusted Values (Tiempo bueno)")
     plt.legend()
     plt.grid()
+    plt.xlim(-100, 200)
+    plt.ylim(-100, 200)
     # plt.show()
     plt.savefig("/home/gaston/Imágenes/tiempo_bueno.png")
 
