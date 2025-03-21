@@ -183,11 +183,12 @@ def superGrafico(
     # Seteamos al eje x como el tiempo
     # ax1.set_xlabel("Tiempo [hh:mm]")
 
+    time_delta = fecha_fin - fecha_inicio
     ax1.set_xlim(
         fecha_inicio,
-        fecha_fin,
+        fecha_fin + time_delta*0.1,
     )
-    time_delta = fecha_fin - fecha_inicio
+    
     if time_delta < datetime.timedelta(minutes=5):
         ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M:%S"))
         ax1.set_xlabel("Tiempo [hh:mm:ss]")
