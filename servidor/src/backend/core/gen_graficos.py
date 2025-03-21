@@ -137,28 +137,28 @@ def superGrafico(
     # CUANDO ESE DATO YA NO SEA RELEVANTE ENTONCES
     # ESTAS LINEAS HAY QUE ELIMINARLAS!!!!!!
     # Y DEJAR SOLO EL OTRO CASO
-    if ajustar and fecha_fin < datetime.datetime(2025, 3, 20):
-        # esta flag existe por los datos viejos que no tienen ajuste
-        # al momento de escribir esto (20/03 12:30) a los datos del
-        # molino 2 se le esta aplicando ajuste
-        y_tiempo_tormenta = [
-            aplicar_ambos_ajustes_tormenta(
-                dato.tiempo_tormenta,
-                dato.temp_interna,
-                molino,
-            )
-            for dato in datos
-        ]
-        y_tiempo_bueno = [
-            aplicar_ambos_ajustes_tiempo_bueno(
-                dato.tiempo_bueno,
-                dato.temp_interna,
-                molino,
-            )
-            for dato in datos
-        ]
+    # if ajustar and fecha_fin < datetime.datetime(2025, 3, 20):
+    #     # esta flag existe por los datos viejos que no tienen ajuste
+    #     # al momento de escribir esto (20/03 12:30) a los datos del
+    #     # molino 2 se le esta aplicando ajuste
+    #     y_tiempo_tormenta = [
+    #         aplicar_ambos_ajustes_tormenta(
+    #             dato.tiempo_tormenta,
+    #             dato.temp_interna,
+    #             molino,
+    #         )
+    #         for dato in datos
+    #     ]
+    #     y_tiempo_bueno = [
+    #         aplicar_ambos_ajustes_tiempo_bueno(
+    #             dato.tiempo_bueno,
+    #             dato.temp_interna,
+    #             molino,
+    #         )
+    #         for dato in datos
+    #     ]
     # caso de ajustar, paso los datos ajustados
-    elif ajustar:
+    if ajustar:
         y_tiempo_tormenta = [dato.tiempo_tormenta_ajustado for dato in datos]
         y_tiempo_bueno = [dato.tiempo_bueno_ajustado for dato in datos]
     else:
@@ -217,7 +217,11 @@ def superGrafico(
 
     # tomo el maximo en valor absoluto
     # el abs( ... ) es necesario porque sino lo toma negativo
-    max_absoluto = abs(max(y_tiempo_bueno, key=abs))
+    try:
+        print(y_tiempo_bueno)
+        max_absoluto = abs(max(y_tiempo_bueno, key=abs))
+    except:
+        max_absoluto = 3000
     # le agrego 100 a cada lado
     max_absoluto += 100
 
