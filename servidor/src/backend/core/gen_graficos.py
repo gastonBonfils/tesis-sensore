@@ -200,17 +200,31 @@ def superGrafico(
     # label segun si es ajustado o no
     if ajustar:
         ax1.set_ylabel("Tiempo tormenta $[V/m]$", color=color1)
+        ax1.set_ylim(-30000, 30000)
+
     else:
+        # caso NO AJUSTE
+        ax1.set_ylim(-3500, 3500)
+        
         ax1.set_ylabel("Tiempo tormenta $[mV]$", color=color1)
     ax1.plot(x_fechas, y_tiempo_tormenta, color=color1, label="Tiempo Tormenta")
     ax1.tick_params(axis="y", labelcolor=color1)
-    ax1.set_ylim(-30000, 30000)
-
+    
     # graficamos tiempo bueno (ax2)
     color2 = "tab:blue"
     if ajustar:
+        # caso hay ajuste (tiempo bueno)
         ax2.set_ylabel("Tiempo bueno $[V/m]$", color=color2)
+        try:
+            max_absoluto = abs(max(y_tiempo_bueno, key=abs))
+        except:
+            max_absoluto = 3000
+        # le agrego 100 a cada lado
+        max_absoluto += 100
+
+        ax2.set_ylim(-max_absoluto, max_absoluto)
     else:
+        ax2.set_ylim(-3500, 3500)
         ax2.set_ylabel("Tiempo bueno $[mV]$", color=color2)
     ax2.plot(x_fechas, y_tiempo_bueno, color=color2, label="Tiempo bueno")
     ax2.tick_params(axis="y", labelcolor=color2)
@@ -220,14 +234,7 @@ def superGrafico(
 
     # este try es caso muy borde, actualizé la tabla quedaron datos null
     # en las columnas de ajustes, eso ya lo arreglé pero por las dudas queda
-    try:
-        max_absoluto = abs(max(y_tiempo_bueno, key=abs))
-    except:
-        max_absoluto = 3000
-    # le agrego 100 a cada lado
-    max_absoluto += 100
 
-    ax2.set_ylim(-max_absoluto, max_absoluto)
 
     # graficamos descarga (ax3)
     color3 = "tab:green"
