@@ -156,12 +156,9 @@ def aplicar_ajuste(x_canal, ajustes_json, caso):
 
     # salgo del bucle, chequeo si x_final sigue siendo None (fuera de rango) y devuelvo
     if x_final is None:
-        # ESSA SUMA/RESTA ES PARA EL CANAL tiempo_bueno en el limite del rango
-        # del ajuste de calibración (-129.22)
+        # se cambió el rango del offset del molino 2
         x_final = x_canal
         # + 45 * (-1 if x_canal > 0 else 1)
-    # if x_canal < 0 and caso == "tiempo_bueno":
-    # x_final = -x_final
     return x_final
 
 
