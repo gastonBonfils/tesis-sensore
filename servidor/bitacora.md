@@ -28,7 +28,16 @@ Se modificó `routes/graficos.py` para permitir ajuste en ultima hora y se modif
 
 
 Tuve que dar vuelta los datos  
-`UPDATE Medicion  SET tiempo_bueno_ajustado = tiempo_bueno_ajustado * -1;`
+`UPDATE Medicion  SET tiempo_bueno_ajustado = tiempo_bueno_ajustado * -1;`  
+
+se modificó el rango del offset para evitar un salto raro   
+
+
+## 25/03  
+Refactorización ligera en el front  
+Capaz agrego tabla de datos en la pagina de fechas  
+
+
 
 ##
 Quería consultar cual de las opciones era la mas recomendada para nuestro sistema. 

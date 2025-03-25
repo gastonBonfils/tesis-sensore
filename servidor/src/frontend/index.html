@@ -50,13 +50,14 @@
             if (newValue && !isNaN(newValue)) {
                 inputValue = parseInt(newValue, 10);
                 document.title = `Información del Molino ${inputValue}`;
-                fetchData();
+                fetchAll();
             } else {
                 alert('Por favor, ingrese un valor numérico válido.');
             }
         }
 
-        function fetchData() {
+        function fetch1Hora() {
+            // pide la imagen de la ultima hora y la de la ultima medicion
             fetch(`${API_URL}/graficos/hora/${inputValue}?horas=1&ajustar=true`)
                 .then(response => response.blob())
                 .then(imageBlob => {
@@ -64,19 +65,6 @@
                 })
                 .catch(error => console.error('Error cargando la imagen 1:', error));
 
-            fetch(`${API_URL}/graficos/hora/${inputValue}?horas=12&ajustar=true`)
-                .then(response => response.blob())
-                .then(imageBlob => {
-                    document.getElementById('image2').src = URL.createObjectURL(imageBlob);
-                })
-                .catch(error => console.error('Error cargando la imagen 2:', error));
-            
-            fetch(`${API_URL}/graficos/temperatura/${inputValue}?horas=24`)
-                .then(response => response.blob())
-                .then(imageBlob => {
-                    document.getElementById('temp-rpm').src = URL.createObjectURL(imageBlob);
-                })
-                .catch(error => console.error('Error cargando la imagen 3:', error));
 
             fetch(`${API_URL}/mediciones/ultima/${inputValue}`)
                 .then(response => response.json())
@@ -88,18 +76,44 @@
                     const opciones = { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' };
                     document.getElementById('hora-registro').innerText = 
                     `Registro: ${fecha.toLocaleString('es-ES', opciones)}`;
-
-
-                    // Actualizar el termómetro
-                    // let temperatura = data.temp_interna;
-                    // let porcentaje = Math.min(Math.max(temperatura, 30), 70); // Limita entre 0 y 100
-                    // document.documentElement.style.setProperty('--temp', porcentaje);
                 })
                 .catch(error => console.error('Error obteniendo mediciones:', error));
         }
 
-        fetchData();
-        setInterval(fetchData, 5000);
+        function fetch12Horas() {
+            fetch(`${API_URL}/graficos/hora/${inputValue}?horas=12&ajustar=true`)
+                .then(response => response.blob())
+                .then(imageBlob => {
+                    document.getElementById('image2').src = URL.createObjectURL(imageBlob);
+                })
+                .catch(error => console.error('Error cargando la imagen 2:', error));
+        }
+
+        function fetchTempRPM() {
+            fetch(`${API_URL}/graficos/temperatura/${inputValue}?horas=24`)
+                .then(response => response.blob())
+                .then(imageBlob => {
+                    document.getElementById('temp-rpm').src = URL.createObjectURL(imageBlob);
+                })
+                .catch(error => console.error('Error cargando la imagen 3:', error));
+        }
+
+        function fetchAll() {
+            fetch1Hora();
+            fetch12Horas();
+            fetchTempRPM();
+
+           
+        }
+
+        // inicializo
+        fetchAll();
+        // el de una hora cada 5 secs
+        setInterval(fetch1Hora, 1000 * 5);
+        // el de 12 cada 30 secs
+        setInterval(fetch12Horas, 1000 * 30)
+        // el de rpm vs temp (24 horas) cada 10 mins
+        setInterval(fetchTempRPM, 1000 * 60 * 10)
     </script>
     
 </body>
