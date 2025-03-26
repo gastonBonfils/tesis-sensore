@@ -35,9 +35,13 @@ se modificó el rango del offset para evitar un salto raro
 
 ## 25/03  
 Refactorización ligera en el front  
-Capaz agrego tabla de datos en la pagina de fechas  
+Capaz agrego tabla de datos en la pagina de fechas    
 
+## 26/03  
+Ayer comencé con el parseador de offsets, hoy le agregué el test grafico y la capacidad de elegir que archivo usar del directorio actual.  
+Documentacion en el overleaf  
 
+TRAEFIK  
 
 ##
 Quería consultar cual de las opciones era la mas recomendada para nuestro sistema. 
@@ -53,3 +57,17 @@ Otro requerimiento sería que nos permita mostrar una página con los datos. El 
 Resumiendo, buscamos la mejor opción que nos permita:
 - Poder comunicar nuestros sensores usando sockets *desde cualquier red* con el servidor
 - Poder diseñar una página para mostrar los datos que recolectamos 
+
+
+### En que consiste este trabajo
+El software consiste en un servidor que recibe datos de sensores. Estos datos hay que guardarlos y usarlos para análisis, gráficos, etc.  
+
+El proyecto consiste en dos partes: cliente (sensores) y servidor. Yo, en particular, tengo que trabajar con la parte de servidor.  
+El servidor se puede dividir en 
+- Recepción de datos de sensores usando sockets  
+- Backend para requests de datos (Python FastAPI)  
+- Frontend para visualización de datos e iteracción con el usuario (Javascript React)  
+
+En todas estas partes se busca desarrollar software de calidad, haciendo que sea robusto, confiable, matenible, etc.  
+
+
