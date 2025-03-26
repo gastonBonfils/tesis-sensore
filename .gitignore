@@ -9,3 +9,8 @@ Logs/*
 probar_db
 .vscode
 */mini_nube/*
+servidor/src/utilidades/*.png
+servidor/src/utilidades/*.csv
+servidor/src/utilidades/*.json
+
+
