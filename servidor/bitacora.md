@@ -43,6 +43,23 @@ Documentacion en el overleaf
 
 TRAEFIK  
 
+## 27/03
+Inicio de pruebas con Traefik desde casa
+- Docker compose  
+- Configurar archivo /etc/hosts  
+- Cambiar dockerfile.back para que los puertos coincidan (8000)
+
+El archivo /etc/hosts se ve asi
+```
+127.0.0.1 backend.localhost
+127.0.0.1 socket.localhost
+```
+
+Creería que habría que cambiar por la ip publica  
+
+PENDIENTE: hacer makes para los comandos de docker-compose  
+`sudo docker-compose up --build -d` 
+
 ##
 Quería consultar cual de las opciones era la mas recomendada para nuestro sistema. 
 Yo no se bien que opción nos convendría mas simplemente porque desconozco como funcionan y no sabemos mucho de networking.   
