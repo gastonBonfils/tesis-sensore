@@ -51,7 +51,10 @@ fake-client:
 
 ## Comandos para ver logs
 slow-logs:
-	@sudo docker logs -f sockets-cont
+	@sudo docker logs -f --tail=1000 sockets-cont
+
+back-logs:
+	@sudo docker logs -f --tail=1000 back-cont
 
 logs:
 	@tail -f ~/Documentos/sockets_logs/socket_logger.log

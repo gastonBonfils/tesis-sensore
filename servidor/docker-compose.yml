@@ -20,6 +20,8 @@ services:
       context: .
       dockerfile: configs/Dockerfile.back  # Ruta al Dockerfile de backend
     container_name: backend
+    depends_on:
+      - my-mysql
     ports:
       - "8000:8000"
     labels:
@@ -32,6 +34,8 @@ services:
       context: .
       dockerfile: configs/Dockerfile.socket  # Ruta al Dockerfile de socket
     container_name: socket
+    depends_on:
+      - my-mysql
     ports:
       - "45000:45000"
     labels:
@@ -39,7 +43,7 @@ services:
       - "traefik.http.routers.socket.rule=Host(`socket.localhost`)"
       - "traefik.http.services.socket.loadbalancer.server.port=45000"
 
-  mysql:
+  my-mysql:
     image: mysql:latest
     container_name: my-mysql
     environment:

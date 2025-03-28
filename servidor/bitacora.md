@@ -60,6 +60,14 @@ Creería que habría que cambiar por la ip publica
 PENDIENTE: hacer makes para los comandos de docker-compose  
 `sudo docker-compose up --build -d` 
 
+## 28/03
+Mandé mail a los de sistemas pidiendo que habiliten los puertos 80, 443 y 45000  
+
+Por alguna razón no anda el Traefik en mi máquina local y no se porqué....  
+
+Escribí un instructivo básico creo para explicación básica  
+
+Añadi --tail=1000 para los comandos de ver logs para que quede mas lindo todo
 ##
 Quería consultar cual de las opciones era la mas recomendada para nuestro sistema. 
 Yo no se bien que opción nos convendría mas simplemente porque desconozco como funcionan y no sabemos mucho de networking.   
