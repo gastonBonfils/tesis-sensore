@@ -6,19 +6,20 @@ services:
     container_name: traefik
     restart: always
     command:
-      - "--api.insecure=true"  # Habilita el dashboard de Traefik (solo para pruebas)
+      - "--api.insecure=true"
       - "--providers.docker=true"
       - "--entrypoints.web.address=:80"
+      - "--providers.docker.exposedbydefault=false" # Solo los contenedores con labels se exponen
     ports:
-      - "80:80"      # Expone el puerto HTTP
-      - "8080:8080"  # Dashboard de Traefik
+      - "80:80"
+      - "8080:8080"
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock"
 
   backend:
     build:
       context: .
-      dockerfile: configs/Dockerfile.back  # Ruta al Dockerfile de backend
+      dockerfile: configs/Dockerfile.back
     container_name: backend
     depends_on:
       - my-mysql
@@ -26,13 +27,14 @@ services:
       - "8000:8000"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.backend.rule=Host(`backend.localhost`)"
+      - "traefik.http.routers.backend.rule=Host(`localhost`) || Host(`backend.localhost`)"
       - "traefik.http.services.backend.loadbalancer.server.port=8000"
+      - "traefik.http.routers.backend.priority=10" # Prioridad más alta para localhost
 
   socket:
     build:
       context: .
-      dockerfile: configs/Dockerfile.socket  # Ruta al Dockerfile de socket
+      dockerfile: configs/Dockerfile.socket
     container_name: socket
     depends_on:
       - my-mysql
@@ -42,19 +44,20 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.socket.rule=Host(`socket.localhost`)"
       - "traefik.http.services.socket.loadbalancer.server.port=45000"
+      - "traefik.http.routers.socket.priority=5" # Prioridad más baja
 
   my-mysql:
     image: mysql:latest
     container_name: my-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: 2025sensore_lrsr  # Cambia este valor por una contraseña segura
-      MYSQL_DATABASE: sensore   # Nombre de la base de datos que deseas crear
+      MYSQL_ROOT_PASSWORD: 2025sensore_lrsr
+      MYSQL_DATABASE: sensore
     ports:
       - "3309:3309"
     volumes:
-      - mysql_data:/var/lib/mysql  # Persistencia de datos
+      - mysql_data:/var/lib/mysql
     labels:
-      - "traefik.enable=false"  # No exponer MySQL a través de Traefik
+      - "traefik.enable=false"
 
 volumes:
-  mysql_data:  # Volumen para persistir los datos de MySQL
+  mysql_data:
