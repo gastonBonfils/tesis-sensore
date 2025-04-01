@@ -120,7 +120,8 @@ def testMode(manual=True):
     s = socket.socket()
     address = input("Dir del host: ")
     # address = "200.16.17.162"
-    port = 45000
+    port = int(input("Puerto: (80 si es traefik): "))
+    # port = 45000
 
     delay = 1
     s.connect((address, port))
@@ -134,7 +135,7 @@ def testMode(manual=True):
             # simulo una lista de datos y los envio
             msg_template = (
                 id
-                + " | 001cffffffffffff4e454832 | {:9.2f} | {:9.2f} | {:4.1f} | {:9.2f} | {:4.0f} | {:1.0f} | {:4.2f} | "
+                + " | abbaffffabbaffffabbaffff | {:9.2f} | {:9.2f} | {:4.1f} | {:9.2f} | {:4.0f} | {:1.0f} | {:4.2f} | "
             )
 
             fecha_actual = datetime.datetime.now().strftime("%Y-%m-%d - %H:%M:%S")

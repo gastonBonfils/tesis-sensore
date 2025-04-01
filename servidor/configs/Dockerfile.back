@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y tzdata \
 # Configurar la zona horaria
 RUN dpkg-reconfigure -f noninteractive tzdata
 
-EXPOSE 8080
+EXPOSE 8000
 
 WORKDIR /code
 

@@ -72,9 +72,7 @@
     <script>
         let inputValue = 1; // Valor por defecto
         // const API_URL = "https://lrsr-sensores.serveo.net"
-        const API_URL = window.location.hostname === "localhost"
-      ? "http://localhost:8080"  // API local
-      : "https://lrsr-sensores.serveo.net";  // API en ngrok u otro host
+        const API_URL = window.location.origin;
 
         let molinoID;
         let horaInicio;

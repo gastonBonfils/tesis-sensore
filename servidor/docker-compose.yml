@@ -1,63 +1,93 @@
-version: '3.3'
-
+#version: '3.3'
 services:
+  # servicio de Traefik. Este debería correr 24/7
   traefik:
     image: traefik:v3.0
     container_name: traefik
-    restart: always
+    # restart: always
     command:
       - "--api.insecure=true"
       - "--providers.docker=true"
       - "--entrypoints.web.address=:80"
-      - "--providers.docker.exposedbydefault=false" # Solo los contenedores con labels se exponen
+      - "--providers.docker.exposedbydefault=false"
     ports:
       - "80:80"
+      # entras al dashboard por localhost:8080
       - "8080:8080"
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock"
+    networks:
+      my-network:
 
   backend:
     build:
       context: .
       dockerfile: configs/Dockerfile.back
     container_name: backend
+    # restart: unless-stopped
     depends_on:
-      - my-mysql
-    ports:
-      - "8000:8000"
+      my-mysql:
+        condition: service_healthy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.backend.rule=Host(`localhost`) || Host(`backend.localhost`)"
+      # hosts en los cuales redirigirse
+      # el primero es para cuando tengamos el dominio
+      # el segundo es por el localhost
+      - "traefik.http.routers.backend.rule=Host(`www.sensore.lrsr.ohmc.ar`) || Host(`backend.localhost`)"
       - "traefik.http.services.backend.loadbalancer.server.port=8000"
-      - "traefik.http.routers.backend.priority=10" # Prioridad más alta para localhost
+    networks:
+      my-network:
 
   socket:
     build:
       context: .
       dockerfile: configs/Dockerfile.socket
     container_name: socket
-    depends_on:
-      - my-mysql
+    # restart: unless-stopped
     ports:
-      - "45000:45000"
+    # exponer este puerto permite el funcionamineto normal para los sockets
+    # que seria el conectarse por ip
+      - "45000:45000" # expongo el puerto para acceso directo
+    depends_on:
+      my-mysql:
+        condition: service_healthy
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.socket.rule=Host(`socket.localhost`)"
       - "traefik.http.services.socket.loadbalancer.server.port=45000"
-      - "traefik.http.routers.socket.priority=5" # Prioridad más baja
+    networks:
+      my-network:
 
   my-mysql:
     image: mysql:latest
     container_name: my-mysql
+    # restart: unless-stopped
     environment:
+    # esto deberia esconderlo
       MYSQL_ROOT_PASSWORD: 2025sensore_lrsr
       MYSQL_DATABASE: sensore
-    ports:
-      - "3309:3309"
+
+    healthcheck:
+    # testeo para que este bien y asi se pueden levantar los otros
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     volumes:
-      - mysql_data:/var/lib/mysql
-    labels:
-      - "traefik.enable=false"
+      - my-db-volume:/var/lib/mysql  # Volumen persistente 
+    networks:
+      my-network:
 
 volumes:
-  mysql_data:
+  my-db-volume:  # Usa el mismo nombre que en tu docker run
+    external: true  # Indica que el volumen ya existe
+
+networks:
+  my-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+        # No poner este rango hace que dejen de andar las conexiones normales
+        
+          

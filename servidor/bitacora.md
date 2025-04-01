@@ -68,6 +68,24 @@ Por alguna razón no anda el Traefik en mi máquina local y no se porqué....
 Escribí un instructivo básico creo para explicación básica  
 
 Añadi --tail=1000 para los comandos de ver logs para que quede mas lindo todo
+
+## 1/04
+Docker-compose configurado para que cuando tengamos el dominio  
+Por ahora dejo andando el docker normal pero lo siguiente fue probado:  
+- Pagina es accesible por `backend.localhost` en la máquina local  
+- los sockets son accesibles tanto por ip (como viene andando )como por `socket.localhost`  
+Ademas:
+- tuve que renegar con el volumen de la db  
+- `backend` y `socket` esperan `my-mysql` para poder arrancar  
+
+Ademas llené de comandos al makefile
+
+CAMBIOS NOTABLES PARA VERSION ANTERIOR:  
+al backend se entra por `localhost:8000` (antes era por 8080)  
+
+### cambios menores  
+En `graficos_horas.html` actualicé el código para use su misma direccion como api  
+
 ##
 Quería consultar cual de las opciones era la mas recomendada para nuestro sistema. 
 Yo no se bien que opción nos convendría mas simplemente porque desconozco como funcionan y no sabemos mucho de networking.   

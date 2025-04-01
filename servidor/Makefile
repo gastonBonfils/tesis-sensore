@@ -22,7 +22,7 @@ build-back:
 	@sudo docker build -t sensore-back -f "configs/Dockerfile.back" .  
 
 run-back: remove-back build-back
-	@sudo docker run  --name back-cont --restart unless-stopped -d --network my-network  -p 8080:8080 sensore-back
+	@sudo docker run  --name back-cont --restart unless-stopped -d --network my-network  -p 8000:8000 sensore-back
 
 
 # comandos para db
@@ -64,3 +64,22 @@ levantar-pag:
 
 molino-1:
 	@tail -f ~/Documentos/sockets_logs/socket_logger.log | grep -E "INFO.*b'01"
+
+
+compose-build:
+	@sudo docker compose up --build -d
+
+compose-kill:
+	@sudo docker compose down
+
+compose-back:
+	@sudo docker compose up --build -d backend
+
+compose-sock:
+	@sudo docker compose up --build -d socket
+	
+compose-back-logs:
+	@sudo docker logs -f backend
+
+compose-sock-logs:
+	@sudo docker logs -f socket
