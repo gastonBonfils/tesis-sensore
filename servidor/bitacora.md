@@ -98,6 +98,10 @@ touch acme.json
 chmod 600 acme.json 
 ``` 
 
+En red local anda bien con el duckdns pero tira que la pag no es segura.  
+Por el momento voy a dejar andando el server como antes (con make all)  
+Una vez se termine la burocracia del networking vemos...  
+
 
 
 ##
