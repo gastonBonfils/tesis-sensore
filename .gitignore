@@ -12,5 +12,4 @@ probar_db
 servidor/src/utilidades/*.png
 servidor/src/utilidades/*.csv
 servidor/src/utilidades/*.json
-
-
+acme.json

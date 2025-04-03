@@ -86,6 +86,20 @@ al backend se entra por `localhost:8000` (antes era por 8080)
 ### cambios menores  
 En `graficos_horas.html` actualicé el código para use su misma direccion como api  
 
+
+## 3/04
+Cambios para poder permitir usar https. 
+El certificado deberia poder emitirse una vez que nos habiliten el puerto 443.  
+Por alguna razon cloudns todavia no "resolvió" el dominio pero duckdns si.  `sensores-lrsr.duckdns.org`  
+
+Tirar este comando en maquina server
+```
+touch acme.json
+chmod 600 acme.json 
+``` 
+
+
+
 ##
 Quería consultar cual de las opciones era la mas recomendada para nuestro sistema. 
 Yo no se bien que opción nos convendría mas simplemente porque desconozco como funcionan y no sabemos mucho de networking.   
