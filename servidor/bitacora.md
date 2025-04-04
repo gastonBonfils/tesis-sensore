@@ -111,6 +111,65 @@ Tocando un par de lineas en el docker-compose quedó listo el traefik con lets e
 Ahora el sistema deberia andar desde el docker-compose  
 Voy a probar un reinicio y luego modifico los comandos  
 
+deberia reorganizar así las carpetas  
+```
+mi-servidor/
+│
+├── traefik/
+│   ├── docker-compose.traefik.yml
+│   ├── acme/                    # Certificados (volumen de Let's Encrypt)
+│   └── traefik.yml              # (opcional) config estática si no usás solo flags
+│
+├── backend/
+│   ├── app/                     # Código fuente del backend
+│   ├── Dockerfile
+│   └── .env                     # Variables de entorno
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   ├── Dockerfile
+│   └── .env
+│
+├── db/
+│   └── init.sql                 # Scripts de inicialización de la base (si tenés)
+│
+├── docker-compose.app.yml       # Backend, frontend, DB, etc.
+├── .env                         # Variables compartidas del proyecto
+├── README.md
+└── scripts/
+    └── deploy.sh                # Script para levantar todo junto
+```
+Rengué con el tema de la carpeta de logs  
+A docker-compose no le gusta el ~ ni el home, pero si el path relativo, asi que por ahora estan
+en la misma carpeta   
+
+Comenté los comandos viejos por los nuevos   
+
+
+## COSAS FRONT
+PUSHEO SOLO EL "MAIN" PARA QUE ME QUEDE PARA EL LUNES
+Mientras espero que me habiliten el puerto 443, me pongo a ver el front
+
+Para iniciar la carpeta tiré
+
+```
+npm create vite@latest my-app -- --template react
+cd my-app
+npm install
+```
+Y luego para correr  
+```
+npm run dev
+```
+
+Idealmente esto se va a un docker con traefik
+
+### Libreriras
+```
+npm install recharts
+```
+
 ##
 Quería consultar cual de las opciones era la mas recomendada para nuestro sistema. 
 Yo no se bien que opción nos convendría mas simplemente porque desconozco como funcionan y no sabemos mucho de networking.   

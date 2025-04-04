@@ -90,6 +90,9 @@ services:
 
     networks:
       my-network:
+        # Agrega esta sección de volúmenes
+    volumes:
+      - ./sockets_logs:/code/src/logs
 
   my-mysql:
     image: mysql:latest
@@ -115,6 +118,7 @@ volumes:
   my-db-volume:  # volumen de db
     external: true  
   letsencrypt:  # volumen de certificado https
+
 
 networks:
   my-network:
