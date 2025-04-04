@@ -4,18 +4,24 @@ services:
   traefik:
     image: traefik:v3.0
     container_name: traefik
-    # restart: always
+    restart: always
     command:
-      - "--api.insecure=true"
+      - "--api.insecure=true" # si esta el dashboard
       - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false" # exponer los docker by default
+      # puertos por los que se entra el traefik
       - "--entrypoints.web.address=:80"
       - "--entrypoints.websecure.address=:443"  # Agregar HTTPS
-      - "--providers.docker.exposedbydefault=false"
-      # lineas relacionadas a https
+     
+     
+     # estas dos lineas en teoria son para rediccionar automaticamente a https
+     # el drama que por alguna razon no permitian que se haga el lets encrypt challenge
+
       - "--entrypoints.web.http.redirections.entryPoint.to=websecure"
       - "--entrypoints.web.http.redirections.entryPoint.scheme=https"
-      - "--certificatesresolvers.letsencryptresolver.acme.tlschallenge=true"
-      # - "--certificatesresolvers.letsencryptresolver.acme.tlschallenge.entrypoint=web"
+       # lineas relacionadas a https
+      - "--certificatesresolvers.letsencryptresolver.acme.httpchallenge=true"
+      - "--certificatesresolvers.letsencryptresolver.acme.httpchallenge.entrypoint=web"
       - "--certificatesresolvers.letsencryptresolver.acme.email=gastonbonfils@gmail.com"
       - "--certificatesresolvers.letsencryptresolver.acme.storage=/letsencrypt/acme.json"
 
@@ -25,21 +31,21 @@ services:
       # entras al dashboard por localhost:8080
       - "8080:8080"
     volumes:
-      - "letsencrypt_vol:/letsencrypt"
+      - "./letsencrypt:/letsencrypt"
       - "/var/run/docker.sock:/var/run/docker.sock"
-            # acme.json should be created on host instance
-      - "./acme.json:/letsencrypt/acme.json:rw"
     networks:
       my-network:
 
   backend:
     build:
+      # esto de build capaz haya que cambiarlo en el futuro
       context: .
       dockerfile: configs/Dockerfile.back
     container_name: backend
     ports:
+      # con esto exponemos este puerto que sirve para entrar por localhost
       - "8000:8000"
-    # restart: unless-stopped
+    restart: unless-stopped
     depends_on:
       my-mysql:
         condition: service_healthy
@@ -49,7 +55,8 @@ services:
       # el primero es para cuando tengamos el dominio
       # el segundo es por el localhost
       # - "traefik.http.routers.backend.rule=Host(`www.sensore.lrsr.ohmc.ar`) || Host(`backend.localhost`)"
-      - "traefik.http.routers.backend.rule=Host(`www.sensore.lrsr.ohmc.ar`) || Host(`sensores-lrsr.duckdns.org`)"
+      # - "traefik.http.routers.backend.rule=Host(`www.sensore.lrsr.ohmc.ar`) || Host(`sensores-lrsr.duckdns.org`)"
+      - "traefik.http.routers.backend.rule=Host(`sensores-lrsr.duckdns.org`)"
       - "traefik.http.services.backend.loadbalancer.server.port=8000"
       # cosas https
       - "traefik.http.routers.backend.entrypoints=websecure"  # Usar HTTPS
@@ -64,7 +71,7 @@ services:
       context: .
       dockerfile: configs/Dockerfile.socket
     container_name: socket
-    # restart: unless-stopped
+    restart: unless-stopped
     ports:
     # exponer este puerto permite el funcionamineto normal para los sockets
     # que seria el conectarse por ip
@@ -87,7 +94,7 @@ services:
   my-mysql:
     image: mysql:latest
     container_name: my-mysql
-    # restart: unless-stopped
+    restart: unless-stopped
     environment:
     # esto deberia esconderlo
       MYSQL_ROOT_PASSWORD: 2025sensore_lrsr
@@ -107,7 +114,7 @@ services:
 volumes:
   my-db-volume:  # volumen de db
     external: true  
-  letsencrypt_vol:  # volumen de certificado https
+  letsencrypt:  # volumen de certificado https
 
 networks:
   my-network:

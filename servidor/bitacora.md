@@ -102,7 +102,14 @@ En red local anda bien con el duckdns pero tira que la pag no es segura.
 Por el momento voy a dejar andando el server como antes (con make all)  
 Una vez se termine la burocracia del networking vemos...  
 
+## 04/04
+Ayer nos habilitaron los puertos 80 y 443  
+Hoy me pongo con el lets encrypt  
 
+Tocando un par de lineas en el docker-compose quedó listo el traefik con lets encrypt  
+
+Ahora el sistema deberia andar desde el docker-compose  
+Voy a probar un reinicio y luego modifico los comandos  
 
 ##
 Quería consultar cual de las opciones era la mas recomendada para nuestro sistema. 
