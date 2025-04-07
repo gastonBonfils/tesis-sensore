@@ -1,24 +1,30 @@
-// src/App.jsx
-
 import React from 'react';
-import { Route, createBrowserRouter, createRoutesFromElements, RouterProvider } from 'react-router-dom';
-import SensorSelector from './pages/Home'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import SensorSelector from './pages/Home';
+import RealTimeChart from './pages/RealTime';
+import Layout from './components/SidebarComponents/Layout';
 
-
-const router= createBrowserRouter([
+const router = createBrowserRouter([
   {
-    name: "Home",
     path: "/",
-    element: <SensorSelector />,
-    // errorElement: <PageNotFound />,
+    element: <Layout />, // Layout aplicado a todas las rutas hijas
+    children: [
+      {
+        name: "Home",
+        path: "/",
+        element: <SensorSelector />,
+      },
+      {
+        name: "Sensor",
+        path: "/sensor/:sensorId",
+        element: <RealTimeChart />,
+      },
+    ],
   },
 ]);
-function App({routes}) {
 
-  return (
-    
-    <RouterProvider router={router}/>
-  );
+function App() {
+  return <RouterProvider router={router} />;
 }
 
 export default App;
