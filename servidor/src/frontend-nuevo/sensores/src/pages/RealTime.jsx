@@ -1,8 +1,9 @@
+// Gráficos de los sensores a tiempo real
 import { useState } from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Brush } from "recharts";
 
 // const API_URL = "http://200.16.17.18:8000/mediciones/fecha/3"; // 🔹 Cambia esto por la URL real de tu API
-const API_URL = 'http://200.16.17.18:8000/mediciones/fechas/1?hora_inicio=2025-03-11T18%3A00%3A00&hora_fin=2025-03-11T18%3A10%3A00';
+const API_URL = 'https://sensores-lrsr.duckdns.org/mediciones/fechas/1?hora_inicio=2025-03-11T18%3A00%3A00&hora_fin=2025-03-11T18%3A10%3A00';
 
 const RealTimeChart = () => {
   const [data, setData] = useState([]);
@@ -39,13 +40,41 @@ const RealTimeChart = () => {
       
       {/* 🔹 Gráfico */}
       <LineChart width={800} height={400} data={data}>
-        <CartesianGrid strokeDasharray="3 3" />
+        {/* <CartesianGrid strokeDasharray="3 3" /> */}
         <XAxis dataKey="tiempo_medido" />
-        <YAxis />
+          {/* 🔹 Eje izquierdo */}
+        <YAxis
+          yAxisId="left"
+          domain={[0, 100]} // Cambiá los valores según tu escala
+          label={{ value: 'Tiempo Bueno', angle: -90, position: 'insideLeft' }}
+        />
+
+        {/* 🔹 Eje derecho */}
+        <YAxis
+          yAxisId="right"
+          orientation="right"
+          domain={[0, 50]} // Cambiá los valores según tu escala
+          label={{ value: 'Tiempo Tormenta', angle: 90, position: 'insideRight' }}
+        />
         <Tooltip />
         <Legend />
-        <Line type="monotone" dataKey="tiempo_bueno" stroke="#4CAF50" />
-        <Line type="monotone" dataKey="tiempo_tormenta" stroke="#FF5733" />
+        {/* 🔹 Línea verde en el eje izquierdo */}
+        <Line
+          type="monotone"
+          dataKey="tiempo_bueno"
+          stroke="#4CAF50"
+          dot={false}
+          yAxisId="left"
+        />
+
+        {/* 🔹 Línea roja en el eje derecho */}
+        <Line
+          type="monotone"
+          dataKey="tiempo_tormenta"
+          stroke="#FF5733"
+          dot={false}
+          yAxisId="right"
+        />
         <Brush dataKey="tiempo_medido" height={30} stroke="#8884d8" /> {/* 🔹 Zoom manual */}
       </LineChart>
     </div>

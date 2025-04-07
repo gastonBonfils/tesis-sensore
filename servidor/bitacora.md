@@ -69,6 +69,17 @@ Escribí un instructivo básico creo para explicación básica
 
 Añadi --tail=1000 para los comandos de ver logs para que quede mas lindo todo
 
+## 31/03
+Configuré la DNS en ClouDNS. Tengo que hablar bien el tema de los nombres a usar  
+En el docker-compose.yml agregué el dominio ese.  
+Según chatgpt esto funcionaría así:  
+- `dominio-pag.com` redirige a `200.16.17.18`  
+- Traefik se da cuenta y redirige a donde este la pag (puerto 8000)  
+- Si yo quiero agregar otro dominio simplemente lo creo `hola.com` y lo agrego al compose   
+
+El drama que todo esto no lo puedo probar hasta que no habiliten los puertos >:c  
+
+
 ## 1/04
 Docker-compose configurado para que cuando tengamos el dominio  
 Por ahora dejo andando el docker normal pero lo siguiente fue probado:  
@@ -170,6 +181,40 @@ Idealmente esto se va a un docker con traefik
 npm install recharts
 ```
 
+## 7/04
+Lista de dudas sobre el front:  
+- Debería seguir mostrando ambos gráficos (1 hs y 12 hs)? 
+    - Una posibilidad es jugar con un solo gráfico y tener botones que seteen 1hs y 12hs
+    - https://recharts.org/en-US/examples/HighlightAndZoomLineChart pedir opinion de esa implementacion
+- Los "semaforos" donde mostrarlos
+- Como van a ser los colores de la pag
+- Pasar el mouse que muestre los datos o no 
+
+
+```
+/src
+│
+├── /pages
+│   ├── SensorSelector.jsx         # Página para elegir el sensor
+│   ├── SensorDashboard.jsx        # Página para ver los gráficos del sensor elegido
+│   └── OldData.jsx                # Página para ver datos históricos
+│
+├── /components
+│   ├── SensorCard.jsx             # Tarjeta o botón de sensor (usado en SensorSelector)
+│   ├── SensorChart.jsx            # Componente para mostrar gráficos
+│   └── Layout.jsx                 # Cabecera/nav común entre páginas
+│
+├── /hooks                         # (Opcional) Hooks personalizados, ej: useSensorData
+│
+├── /services                      # API calls, sockets, etc
+│   └── api.js
+│
+├── /routes
+│   └── AppRouter.jsx              # Donde definís las rutas de la app
+│
+├── App.jsx                        # Layout principal que usa el router
+└── main.jsx                       # Entrada de la app (donde montás React)
+```
 ##
 Quería consultar cual de las opciones era la mas recomendada para nuestro sistema. 
 Yo no se bien que opción nos convendría mas simplemente porque desconozco como funcionan y no sabemos mucho de networking.   

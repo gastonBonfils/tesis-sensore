@@ -13,3 +13,5 @@ servidor/src/utilidades/*.png
 servidor/src/utilidades/*.csv
 servidor/src/utilidades/*.json
 acme.json
+package-lock.json
+node_modules
