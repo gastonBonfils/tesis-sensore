@@ -214,6 +214,16 @@ Lista de dudas sobre el front:
 │
 ├── App.jsx                        # Layout principal que usa el router
 └── main.jsx                       # Entrada de la app (donde montás React)
+
+
+index.html: The entry point of your application. Vite injects your scripts into this file.
+
+src/main.jsx: The main JavaScript file where your React application starts. It typically renders the root component (App.jsx) into the DOM.
+
+src/App.jsx: The main React component of your application. You can start building your UI here.
+
+vite.config.js: Vite's configuration file where you can customize your build process, add plugins, and more.
+
 ```
 ##
 Quería consultar cual de las opciones era la mas recomendada para nuestro sistema. 
