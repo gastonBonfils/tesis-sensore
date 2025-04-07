@@ -1,7 +1,7 @@
 # Bitacora
 
-
 ## 21/03
+
 Cambio la db para agregar columnas de dato ajustado  
 Para agregar esto necesito hacer una consulta a mano para agregar columnas,
 ademas de agregarlas en `db/models.py`
@@ -10,119 +10,129 @@ Acceder al docker del mysql
 `sudo docker exec -it my-mysql bash -l`
 `mysql -uroot -p`
 
-
 Modificar tabla
 `ALTER TABLE Medicion ADD tiempo_tormenta_ajustado FLOAT DEFAULT NULL;`  
-`UPDATE Medicion SET tiempo_tormenta_ajustado = tiempo_tormenta;`  
+`UPDATE Medicion SET tiempo_tormenta_ajustado = tiempo_tormenta;`
 
 `ALTER TABLE Medicion ADD tiempo_bueno_ajustado FLOAT DEFAULT NULL;`  
-`UPDATE Medicion SET tiempo_bueno_ajustado = tiempo_bueno;`   
+`UPDATE Medicion SET tiempo_bueno_ajustado = tiempo_bueno;`
 
-Modificar `models.py` y `uploadMedicion()`  
+Modificar `models.py` y `uploadMedicion()`
 
-Modificar `socket_handler.py`  
+Modificar `socket_handler.py`
 
-Se modificó `gen_graficos.py` para el titulo y para como se genera el grafico  
+Se modificó `gen_graficos.py` para el titulo y para como se genera el grafico
 
-Se modificó `routes/graficos.py` para permitir ajuste en ultima hora y se modificó `index.html` para permitir el cambio del endpoit  
-
+Se modificó `routes/graficos.py` para permitir ajuste en ultima hora y se modificó `index.html` para permitir el cambio del endpoit
 
 Tuve que dar vuelta los datos  
-`UPDATE Medicion  SET tiempo_bueno_ajustado = tiempo_bueno_ajustado * -1;`  
+`UPDATE Medicion  SET tiempo_bueno_ajustado = tiempo_bueno_ajustado * -1;`
 
-se modificó el rango del offset para evitar un salto raro   
+se modificó el rango del offset para evitar un salto raro
 
+## 25/03
 
-## 25/03  
 Refactorización ligera en el front  
-Capaz agrego tabla de datos en la pagina de fechas    
+Capaz agrego tabla de datos en la pagina de fechas
 
-## 26/03  
+## 26/03
+
 Ayer comencé con el parseador de offsets, hoy le agregué el test grafico y la capacidad de elegir que archivo usar del directorio actual.  
-Documentacion en el overleaf  
+Documentacion en el overleaf
 
-TRAEFIK  
+TRAEFIK
 
 ## 27/03
+
 Inicio de pruebas con Traefik desde casa
-- Docker compose  
-- Configurar archivo /etc/hosts  
+
+- Docker compose
+- Configurar archivo /etc/hosts
 - Cambiar dockerfile.back para que los puertos coincidan (8000)
 
 El archivo /etc/hosts se ve asi
+
 ```
 127.0.0.1 backend.localhost
 127.0.0.1 socket.localhost
 ```
 
-Creería que habría que cambiar por la ip publica  
+Creería que habría que cambiar por la ip publica
 
 PENDIENTE: hacer makes para los comandos de docker-compose  
-`sudo docker-compose up --build -d` 
+`sudo docker-compose up --build -d`
 
 ## 28/03
-Mandé mail a los de sistemas pidiendo que habiliten los puertos 80, 443 y 45000  
 
-Por alguna razón no anda el Traefik en mi máquina local y no se porqué....  
+Mandé mail a los de sistemas pidiendo que habiliten los puertos 80, 443 y 45000
 
-Escribí un instructivo básico creo para explicación básica  
+Por alguna razón no anda el Traefik en mi máquina local y no se porqué....
+
+Escribí un instructivo básico creo para explicación básica
 
 Añadi --tail=1000 para los comandos de ver logs para que quede mas lindo todo
 
 ## 31/03
+
 Configuré la DNS en ClouDNS. Tengo que hablar bien el tema de los nombres a usar  
 En el docker-compose.yml agregué el dominio ese.  
-Según chatgpt esto funcionaría así:  
-- `dominio-pag.com` redirige a `200.16.17.18`  
-- Traefik se da cuenta y redirige a donde este la pag (puerto 8000)  
-- Si yo quiero agregar otro dominio simplemente lo creo `hola.com` y lo agrego al compose   
+Según chatgpt esto funcionaría así:
 
-El drama que todo esto no lo puedo probar hasta que no habiliten los puertos >:c  
+- `dominio-pag.com` redirige a `200.16.17.18`
+- Traefik se da cuenta y redirige a donde este la pag (puerto 8000)
+- Si yo quiero agregar otro dominio simplemente lo creo `hola.com` y lo agrego al compose
 
+El drama que todo esto no lo puedo probar hasta que no habiliten los puertos >:c
 
 ## 1/04
+
 Docker-compose configurado para que cuando tengamos el dominio  
-Por ahora dejo andando el docker normal pero lo siguiente fue probado:  
-- Pagina es accesible por `backend.localhost` en la máquina local  
+Por ahora dejo andando el docker normal pero lo siguiente fue probado:
+
+- Pagina es accesible por `backend.localhost` en la máquina local
 - los sockets son accesibles tanto por ip (como viene andando )como por `socket.localhost`  
-Ademas:
-- tuve que renegar con el volumen de la db  
-- `backend` y `socket` esperan `my-mysql` para poder arrancar  
+  Ademas:
+- tuve que renegar con el volumen de la db
+- `backend` y `socket` esperan `my-mysql` para poder arrancar
 
 Ademas llené de comandos al makefile
 
 CAMBIOS NOTABLES PARA VERSION ANTERIOR:  
-al backend se entra por `localhost:8000` (antes era por 8080)  
+al backend se entra por `localhost:8000` (antes era por 8080)
 
-### cambios menores  
-En `graficos_horas.html` actualicé el código para use su misma direccion como api  
+### cambios menores
 
+En `graficos_horas.html` actualicé el código para use su misma direccion como api
 
 ## 3/04
-Cambios para poder permitir usar https. 
+
+Cambios para poder permitir usar https.
 El certificado deberia poder emitirse una vez que nos habiliten el puerto 443.  
-Por alguna razon cloudns todavia no "resolvió" el dominio pero duckdns si.  `sensores-lrsr.duckdns.org`  
+Por alguna razon cloudns todavia no "resolvió" el dominio pero duckdns si. `sensores-lrsr.duckdns.org`
 
 Tirar este comando en maquina server
+
 ```
 touch acme.json
-chmod 600 acme.json 
-``` 
+chmod 600 acme.json
+```
 
 En red local anda bien con el duckdns pero tira que la pag no es segura.  
 Por el momento voy a dejar andando el server como antes (con make all)  
-Una vez se termine la burocracia del networking vemos...  
+Una vez se termine la burocracia del networking vemos...
 
 ## 04/04
-Ayer nos habilitaron los puertos 80 y 443  
-Hoy me pongo con el lets encrypt  
 
-Tocando un par de lineas en el docker-compose quedó listo el traefik con lets encrypt  
+Ayer nos habilitaron los puertos 80 y 443  
+Hoy me pongo con el lets encrypt
+
+Tocando un par de lineas en el docker-compose quedó listo el traefik con lets encrypt
 
 Ahora el sistema deberia andar desde el docker-compose  
-Voy a probar un reinicio y luego modifico los comandos  
+Voy a probar un reinicio y luego modifico los comandos
 
-deberia reorganizar así las carpetas  
+deberia reorganizar así las carpetas
+
 ```
 mi-servidor/
 │
@@ -151,14 +161,15 @@ mi-servidor/
 └── scripts/
     └── deploy.sh                # Script para levantar todo junto
 ```
+
 Rengué con el tema de la carpeta de logs  
 A docker-compose no le gusta el ~ ni el home, pero si el path relativo, asi que por ahora estan
-en la misma carpeta   
+en la misma carpeta
 
-Comenté los comandos viejos por los nuevos   
-
+Comenté los comandos viejos por los nuevos
 
 ## COSAS FRONT
+
 PUSHEO SOLO EL "MAIN" PARA QUE ME QUEDE PARA EL LUNES
 Mientras espero que me habiliten el puerto 443, me pongo a ver el front
 
@@ -169,7 +180,9 @@ npm create vite@latest my-app -- --template react
 cd my-app
 npm install
 ```
-Y luego para correr  
+
+Y luego para correr
+
 ```
 npm run dev
 ```
@@ -177,19 +190,21 @@ npm run dev
 Idealmente esto se va a un docker con traefik
 
 ### Libreriras
+
 ```
 npm install recharts
 ```
 
 ## 7/04
-Lista de dudas sobre el front:  
-- Debería seguir mostrando ambos gráficos (1 hs y 12 hs)? 
-    - Una posibilidad es jugar con un solo gráfico y tener botones que seteen 1hs y 12hs
-    - https://recharts.org/en-US/examples/HighlightAndZoomLineChart pedir opinion de esa implementacion
+
+Lista de dudas sobre el front:
+
+- Debería seguir mostrando ambos gráficos (1 hs y 12 hs)?
+  - Una posibilidad es jugar con un solo gráfico y tener botones que seteen 1hs y 12hs
+  - https://recharts.org/en-US/examples/HighlightAndZoomLineChart pedir opinion de esa implementacion
 - Los "semaforos" donde mostrarlos
 - Como van a ser los colores de la pag
-- Pasar el mouse que muestre los datos o no 
-
+- Pasar el mouse que muestre los datos o no
 
 ```
 /src
@@ -225,31 +240,37 @@ src/App.jsx: The main React component of your application. You can start buildin
 vite.config.js: Vite's configuration file where you can customize your build process, add plugins, and more.
 
 ```
+
+Instalé axios para la request
+
+Estuve con el gráfico básico. Intenté jugar con el brush pero a poco efecto. Me voy dejando pendiente los sliders de eje y.
+
 ##
-Quería consultar cual de las opciones era la mas recomendada para nuestro sistema. 
-Yo no se bien que opción nos convendría mas simplemente porque desconozco como funcionan y no sabemos mucho de networking.   
+
+Quería consultar cual de las opciones era la mas recomendada para nuestro sistema.
+Yo no se bien que opción nos convendría mas simplemente porque desconozco como funcionan y no sabemos mucho de networking.
 
 Nuestro sistema consiste en sensores que mandan mediciones a un servidor a traves de sockets.  
-Por ahora los sensores se encuentran en la misma red local de la facultad, pero no funcionarían si estuvieran en otra red. Por lo que uno de los requerimientos mas importantes es: ¿Que opción nos permite poder comunicar nuestros sensores usando sockets *desde cualquier red* con el servidor?  
+Por ahora los sensores se encuentran en la misma red local de la facultad, pero no funcionarían si estuvieran en otra red. Por lo que uno de los requerimientos mas importantes es: ¿Que opción nos permite poder comunicar nuestros sensores usando sockets _desde cualquier red_ con el servidor?
 
-Yendo a mayor detalle, los sensores se comunican por sockets a traves del puerto 45000. No se si cambiar el número de puerto sería algo necesario. Reitero que no se mucho de networking.  
+Yendo a mayor detalle, los sensores se comunican por sockets a traves del puerto 45000. No se si cambiar el número de puerto sería algo necesario. Reitero que no se mucho de networking.
 
 Otro requerimiento sería que nos permita mostrar una página con los datos. El diseño y manejo de la página puede recaer en nosotros sin drama.
 
 Resumiendo, buscamos la mejor opción que nos permita:
-- Poder comunicar nuestros sensores usando sockets *desde cualquier red* con el servidor
-- Poder diseñar una página para mostrar los datos que recolectamos 
 
+- Poder comunicar nuestros sensores usando sockets _desde cualquier red_ con el servidor
+- Poder diseñar una página para mostrar los datos que recolectamos
 
 ### En que consiste este trabajo
-El software consiste en un servidor que recibe datos de sensores. Estos datos hay que guardarlos y usarlos para análisis, gráficos, etc.  
+
+El software consiste en un servidor que recibe datos de sensores. Estos datos hay que guardarlos y usarlos para análisis, gráficos, etc.
 
 El proyecto consiste en dos partes: cliente (sensores) y servidor. Yo, en particular, tengo que trabajar con la parte de servidor.  
-El servidor se puede dividir en 
-- Recepción de datos de sensores usando sockets  
-- Backend para requests de datos (Python FastAPI)  
-- Frontend para visualización de datos e iteracción con el usuario (Javascript React)  
+El servidor se puede dividir en
 
-En todas estas partes se busca desarrollar software de calidad, haciendo que sea robusto, confiable, matenible, etc.  
+- Recepción de datos de sensores usando sockets
+- Backend para requests de datos (Python FastAPI)
+- Frontend para visualización de datos e iteracción con el usuario (Javascript React)
 
-
+En todas estas partes se busca desarrollar software de calidad, haciendo que sea robusto, confiable, matenible, etc.
