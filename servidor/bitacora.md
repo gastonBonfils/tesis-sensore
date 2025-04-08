@@ -245,6 +245,52 @@ Instalé axios para la request
 
 Estuve con el gráfico básico. Intenté jugar con el brush pero a poco efecto. Me voy dejando pendiente los sliders de eje y.
 
+## 08/04
+
+Ideas charladas con Dennis
+
+### Dahsboard
+
+Para la pagina principal realizar un dashboard con cuadraditos de cada Molino y con los últimos datos, marcando si estan activos o inactivos
+
+Al hacer click te vas al gráfico de tiempo real  
+Eliminar la barra del costado
+
+### Real Time
+
+Para los gráficos a tiempo real se usaría un layout del estilo  
+Por ahora la grilla (modo compu) es así  
+70% GRAFICO | 30% SEMAFORO  
+33% ... lo otro (a definir)  
+Esto se adaptaría a pantallas del celu para tener una cosa encima de la otra
+
+#### Gráfico
+
+Para el gráfico, poder togglear en la leyenda el dato a ver
+
+Para el tema de las escalas no sabemos bien que hacer, la idea mas probable es usar unos botones + - a los costados para hacer zoom a cada escala
+
+#### Semáforos
+
+Los semáforos deberías poder elegir que molinos queres ver, al hacer click en uno de los molinos te vas al gráfico de ese
+
+Que dato muestra el semáforo? no se
+
+#### Temperatura y demases
+
+Para la temperatura/rpm por ahora incluir como un relojito de coso actual no se  
+Capaz un botón para ver el gráfico
+
+Para uno de los bichos de datos random habría que hacer un layout de botones que tenga
+
+- Invertir signo
+- Cambiar entre ajustado y sin ajuste
+
+Y mostrar datos como
+
+- maximos y minimos (minutos horas dia)
+- Alertas
+
 ##
 
 Quería consultar cual de las opciones era la mas recomendada para nuestro sistema.
