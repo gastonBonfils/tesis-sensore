@@ -9,10 +9,12 @@ import {
   Brush,
   ResponsiveContainer,
 } from "recharts";
-import { useState } from "react";
+import Slider from "@mui/material/Slider";
+import { useState, useEffect } from "react";
 
-const CamposChart = ({ data }) => {
-  // const [tickCount, setTickCount] = useState(6); // Valor inicial
+const CamposAjustadosChart = ({ data }) => {
+  const colorTormenta = "#FF0000";
+  const colorBueno = "#0000FF";
 
   const get10MinuteTicks = (data) => {
     return data
@@ -20,13 +22,14 @@ const CamposChart = ({ data }) => {
       .map((item) => item.fecha_medida);
   };
 
-  // maximo absoluto de tiempo bueno redondeando al 1000 mas cercano
+  // maximo absoluto de tiempo bueno redondeando al REDONDEO mas cercano
+  const redondeo = 100; //redondea al 100 mas cercano
   const maxAbsBueno =
     Math.ceil(
       Math.max(
         ...data.map((item) => Math.abs(item.tiempo_bueno_ajustado || 0))
-      ) / 500
-    ) * 500;
+      ) / redondeo
+    ) * redondeo;
 
   return (
     <ResponsiveContainer width="80%" height={400}>
@@ -40,17 +43,20 @@ const CamposChart = ({ data }) => {
       >
         {/* Eje X como tiempo */}
         <XAxis
+          // xAxisId="time_axis"
           dataKey="fecha_medida"
-          ticks={get10MinuteTicks(data)} // Pasa tus datos aquí
-          tickFormatter={(str) =>
-            new Date(str).toLocaleTimeString([], {
+          ticks={get10MinuteTicks(data)}
+          tickFormatter={(ts) =>
+            new Date(ts).toLocaleTimeString([], {
               hour: "2-digit",
               minute: "2-digit",
+              hour12: false,
             })
           }
+          interval="equidistantPreserveStart"
           padding={{ left: 20, right: 20 }}
         />
-        {/* 🔹 Eje derecho */}
+        {/* 🔹 Eje derecho Tiempo bueno*/}
         <YAxis
           yAxisId="right"
           orientation="right"
@@ -61,12 +67,13 @@ const CamposChart = ({ data }) => {
             angle: -90,
             position: "outsideRight",
           }}
+          stroke={colorBueno}
         />
         {/*  Línea roja en el eje derecho */}
         <Line
           type="monotone"
           dataKey="tiempo_bueno_ajustado"
-          stroke="#0000FF"
+          stroke={colorBueno}
           dot={false}
           yAxisId="right"
           name="Tiempo Bueno"
@@ -80,31 +87,18 @@ const CamposChart = ({ data }) => {
             angle: -90,
             position: "insideLeft",
           }}
+          stroke={colorTormenta}
         />
         <Line
           type="monotone"
           dataKey="tiempo_tormenta_ajustado"
-          stroke="#FF0000"
+          stroke={colorTormenta}
           dot={false}
           yAxisId="left"
           name="Tiempo Tormenta"
         />
         {/* Brush es lo que permite hacer zoom */}
-        <Brush
-          dataKey="tiempo_medido"
-          height={30}
-          stroke="#8884d8"
-
-          // tickCount={tickCount}
-          // startIndex={minFechaMedida}
-          // endIndex={maxFechaMedida}
-          // tickFormatter={(str) =>
-          //   new Date(str).toLocaleTimeString([], {
-          //     hour: "2-digit",
-          //     minute: "2-digit",
-          //   })
-          // }
-        />
+        <Brush dataKey="tiempo_medido" height={30} stroke="#8884d8" />
 
         {/* Tooltipo es que te muestre los datos cuando le pasas el mouse
         mientras que legend es el texto de abajo */}
@@ -115,4 +109,4 @@ const CamposChart = ({ data }) => {
   );
 };
 
-export default CamposChart;
+export default CamposAjustadosChart;

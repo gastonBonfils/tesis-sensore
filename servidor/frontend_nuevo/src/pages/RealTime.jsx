@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom";
 
 import axios from "axios";
 import { API_ENDPOINT_HOURS } from "../utils/ApiTypes";
-import CamposChart from "../components/GraphComponents/BasicGraph";
+import CamposAjustadosChart from "../components/GraphComponents/BasicGraph";
 import Button from "@mui/material/Button";
 
 // const API_URL = "http://200.16.17.18:8000/mediciones/fecha/3"; // 🔹 Cambia esto por la URL real de tu API
@@ -53,7 +53,7 @@ const RealTimeChart = () => {
     >
       <Button onClick={fetchData}>Consultar</Button>
       {/* 🔹 Botón para hacer la petición */}
-      {data.length === 0 ? <div>Loading...</div> : <CamposChart data={data} />}
+      {data.length === 0 ? <div>Loading...</div> : <CamposAjustadosChart data={data} />}
     </div>
   );
 };
