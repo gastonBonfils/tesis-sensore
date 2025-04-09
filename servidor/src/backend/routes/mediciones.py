@@ -6,8 +6,20 @@ router = APIRouter()
 
 
 @router.get("/mediciones/horas/{molino}", tags=["mediciones"])
-def get_mediciones(molino: int, last_hours: int):
+def get_mediciones(molino: int, last_hours: float):
     return getLastHours(molino_id=molino, last_hours=last_hours)
+
+
+@router.get("/mediciones/desde/{molino}", tags=["mediciones"])
+def get_desde_Fecha(molino: int, hora_inicio: datetime):
+    """
+    Toma una hora inico y te devuelve los datos entre esa hora
+    y la hora actual (del servidor)
+    Se usa en el front para obtener los datos nuevos
+    """
+    return getEntreHoras(
+        molino_id=molino, hora_inicio=hora_inicio, hora_final=datetime.now()
+    )
 
 
 @router.get("/mediciones/ultima/{molino}", tags=["mediciones"])

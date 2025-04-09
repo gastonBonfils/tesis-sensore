@@ -26,8 +26,8 @@ run-local:
 
 
 # # comandos para db
-# remove-db:
-# 	@sudo docker remove --force my-mysql
+old-remove-db:
+	@sudo docker remove --force my-mysql
 
 # # Prepara la db (incluye la docker network)
 # setup-db: remove-db
@@ -42,7 +42,7 @@ remove-old:
 # all: setup-db run-sockets run-back
 
 # # matar todo
-# kill-all: remove-sockets remove-db remove-back
+# kill-all-old: remove-sockets remove-db remove-back
 # 	@sudo docker network rm my-network
 
 

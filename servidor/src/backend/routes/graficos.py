@@ -4,6 +4,10 @@ from datetime import datetime
 
 router = APIRouter()
 
+"""
+Este bicho de código queda obsoleto. Se deja por debuggeo capaz
+"""
+
 
 @router.get("/graficos/hora/{molino}", tags=["graficos"])
 def get_graficos(molino: int, horas: int, ajustar: bool = False):

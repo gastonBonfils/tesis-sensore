@@ -56,7 +56,7 @@ services:
       # el segundo es por el localhost
       # - "traefik.http.routers.backend.rule=Host(`www.sensore.lrsr.ohmc.ar`) || Host(`backend.localhost`)"
       # - "traefik.http.routers.backend.rule=Host(`www.sensore.lrsr.ohmc.ar`) || Host(`sensores-lrsr.duckdns.org`)"
-      - "traefik.http.routers.backend.rule=Host(`sensores-lrsr.duckdns.org`)"
+      - "traefik.http.routers.backend.rule=Host(`sensores-lrsr.duckdns.org`) || Host(`backend.localhost`)"
       - "traefik.http.services.backend.loadbalancer.server.port=8000"
       # cosas https
       - "traefik.http.routers.backend.entrypoints=websecure"  # Usar HTTPS

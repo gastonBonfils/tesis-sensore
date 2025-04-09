@@ -7,8 +7,11 @@ Para agregar esto necesito hacer una consulta a mano para agregar columnas,
 ademas de agregarlas en `db/models.py`
 
 Acceder al docker del mysql
-`sudo docker exec -it my-mysql bash -l`
-`mysql -uroot -p`
+
+```
+sudo docker exec -it my-mysql bash -l
+mysql -uroot -p
+```
 
 Modificar tabla
 `ALTER TABLE Medicion ADD tiempo_tormenta_ajustado FLOAT DEFAULT NULL;`  
@@ -307,6 +310,41 @@ Otros botones a agregar
 <!-- Voy a probar dejando el panel de control donde irían l -->
 
 Ver el tema de la performance con los switches
+
+### Ticks
+
+Dejo en pausa el tema de los ticks y las fechas. El tema es mas complicado de lo que creo
+
+### Ideas de manejo de zoom
+
+En el panel de control agregar botones de
+
+- 12 hs
+- 1 hs
+- 10 mins
+
+Según la opción que selecciones se determinan las escalas y el tamaño del brush
+
+Supongamos
+
+- pico 1hs = 1000 tb
+- pico 10mins = 400 tb
+  Luego la diferencia de ver el gráfico de 1hs reducido a 10 mins y el de 10 mins "al máximo" es la escala. Ademas que es mas fácil navegar el brush.
+
+### Polling
+
+Priorizo esto pues si no funciona tamos chau.  
+La filosofía es pedir últimas N horas. Luego cada `t` tiempo pedir últimas `t` horas.  
+Por ejemplo, fijamos el polling rate en 5 secs.  
+Abro la pag, pedimos una hora de datos y obtenemos un último dato que marca, por ejemplo, las 13:00:00.  
+Luego de 5 secs, vemos la fecha actual (en teoría debería ser 13:00:05), vemos la diferencia entre el último dato (que debería ser 13:00:05 - 13:00:00 = 5 secs) y pedimos lastHours(5 secs)  
+A esos datos los concatenamos a nuestro dato actual
+
+En el back hice un nuevo endpoint que dada una hora_inicio te devuelve los datos desde esa hora
+hasta la hora del servidor.  
+Por lo tanto el front podría tomar la fecha del último dato y pedir desde esa fecha
+
+PREGUNTAR: existe la posibilidad de que se midan dos datos en un mismo segundo?
 
 ##
 

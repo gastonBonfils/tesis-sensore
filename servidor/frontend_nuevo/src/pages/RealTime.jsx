@@ -26,30 +26,25 @@ const RealTimeChart = () => {
   // 🔹 Función para obtener datos de la API
   const [isLoading, setIsLoading] = useState(false);
 
-  const fetchData = async () => {
-    setIsLoading(true);
-    try {
-      const response = await axios.get(`${API_ENDPOINT_HOURS}/${sensorId}`, {
-        params: {
-          last_hours: 1,
-        },
-      });
-      setData(response.data);
-    } catch (error) {
-      console.error("Error obteniendo datos:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const API_SENSOR = `${API_ENDPOINT_HOURS}/${sensorId}`;
 
   useEffect(() => {
-    fetchData(); // primer fetch al montar
-
-    // const intervalId = setInterval(() => {
-    //   fetchData();
-    // }, 5000); // cada 30 segundos
-
-    // return () => clearInterval(intervalId); // limpieza del intervalo si se desmonta el componente
+    const fetchInitialData = async (hours) => {
+      setIsLoading(true);
+      try {
+        const response = await axios.get(API_SENSOR, {
+          params: {
+            last_hours: hours,
+          },
+        });
+        setData(response.data);
+      } catch (error) {
+        console.error("Error obteniendo datos:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchInitialData(1);
   }, []);
 
   // switches del panel de control
@@ -68,9 +63,9 @@ const RealTimeChart = () => {
         justifyContent: "center",
       }}
     >
-      <Button onClick={fetchData} sx={{ mb: 2 }}>
+      {/* <Button onClick={fetchInitialData} sx={{ mb: 2 }}>
         Consultar
-      </Button>
+      </Button> */}
 
       {data.length === 0 ? (
         <div>Loading...</div>
