@@ -10,7 +10,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import Slider from "@mui/material/Slider";
-import { useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 
 const CamposAjustadosChart = ({ data, switches }) => {
   const { ajustar, signo, descargas } = switches;
@@ -42,38 +42,32 @@ const CamposAjustadosChart = ({ data, switches }) => {
   const colorTormenta = "#FF0000";
   const colorBueno = "#0000FF";
 
-  // declaro los ticks inicializandolos vacios
-  const [shownTicks, setShownTicks] = useState([]);
+  // Tema del brush segundo intento
+  // const [minuteInterval, setMinuteInterval] = useState(60);
+  // const minuteIntervalRef = useRef(minuteInterval);
 
-  // useEffect(() => {
-  //   //aca declaro que función quiero llamar
-  //   const minuteDelta = getMinuteInterval(data);
-  //   const ticks = roundedTicks(data, minuteDelta);
-  //   setShownTicks(ticks);
-  // }, [data]);
-
-  // const getMinuteInterval = (data) => {
-  //   const minTime = new Date(
-  //     Math.min(...data.map((item) => new Date(item.fecha_medida)))
-  //   );
-  //   const maxTime = new Date(
-  //     Math.max(...data.map((item) => new Date(item.fecha_medida)))
-  //   );
-  //   return Math.round((maxTime - minTime) / (1000 * 60)); // Difference in minutes
+  // const handleSliderChange = (newInterval) => {
+  //   // setMinuteInterval(newInterval); // Actualiza el estado (re-render)
+  //   minuteIntervalRef.current = newInterval;
+  //   // Acciones adicionales con el valor actualizado
+  //   getTickFormat(newInterval); // Usa el valor más reciente
+  //   // otherFunction(newInterval);
   // };
 
-  // const roundedTicks = (data, minuteDelta) => {
-  //   //dado el delta de minutos, devuelve los ticks filtrados
-  //   // const redondeo =
-  //   if (minuteDelta < 5) {
-  //     return data
-  //       .filter((item) => new Date(item.fecha_medida).getSeconds() % 10 === 0)
-  //       .map((item) => item.fecha_medida);
-  //   } else {
-  //     return data
-  //       .filter((item) => new Date(item.fecha_medida).getMinutes() % 10 === 0)
-  //       .map((item) => item.fecha_medida);
-  //   }
+  // const getTickFormat = () => {
+  //   // console.log(minuteIntervalRef.current);
+  //   const minuteDiff = minuteIntervalRef.current;
+  //   console.log("Desde getTickFormat:", minuteDiff);
+
+  //   return (i_dato) =>
+  //     new Date(data[i_dato].fecha_medida).toLocaleTimeString([], {
+  //       hour: "2-digit",
+  //       minute: "2-digit",
+  //       second: minuteDiff < 5 ? "2-digit" : undefined,
+  //       hour12: false,
+  //     });
+
+  //   // if
   // };
 
   const get10MinuteTicks = (data) => {
@@ -122,6 +116,7 @@ const CamposAjustadosChart = ({ data, switches }) => {
           interval="equidistantPreserveStart"
           padding={{ left: 20, right: 20 }}
         />
+        {/* TIEMPO BUENO */}
         {/* 🔹 Eje derecho Tiempo bueno*/}
         <YAxis
           yAxisId="right"
@@ -144,6 +139,8 @@ const CamposAjustadosChart = ({ data, switches }) => {
           yAxisId="right"
           name={`Tiempo Bueno ${nameSinAjuste}`}
         />
+        {/* FIN DE TIEMPO BUENO
+        INICIO DE TIEMPO TORMENTA */}
         {/*  Eje izquierdo Tiempo Tromenta*/}
         <YAxis
           yAxisId="left"
@@ -163,11 +160,37 @@ const CamposAjustadosChart = ({ data, switches }) => {
           yAxisId="left"
           name={`Tiempo Tormenta ${nameSinAjuste}`}
         />
-        {/* Brush es lo que permite hacer zoom */}
-        <Brush dataKey="tiempo_medido" height={30} stroke="#8884d8" />
-
+        {/* /* Brush es lo que permite hacer zoom */}
+        <Brush
+          dataKey="tiempo_medido"
+          height={30}
+          stroke="#8884d8"
+          // onChange={({ startIndex, endIndex }) => {
+          //   const fechaInicio = data[startIndex]?.fecha_medida;
+          //   const fechaFin = data[endIndex]?.fecha_medida;
+          //   if (fechaInicio && fechaFin) {
+          //     const diffMinutes = Math.floor(
+          //       (new Date(fechaFin).getTime() -
+          //         new Date(fechaInicio).getTime()) /
+          //         (1000 * 60)
+          //     );
+          //     console.log("Diferencia en minutos:", diffMinutes);
+          //     // minuteIntervalRef.current = Math.floor(diffMinutes);
+          //     handleSliderChange(diffMinutes);
+          //   }
+          // }}
+          tickFormatter={(i_dato) =>
+            new Date(data[i_dato].fecha_medida).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+              hour12: false,
+            })
+          }
+          // tickFormatter={getTickFormat()}
+        />
         {/* Tooltipo es que te muestre los datos cuando le pasas el mouse
-        mientras que legend es el texto de abajo */}
+          mientras que legend es el texto de abajo */}
         <Tooltip />
         <Legend
           verticalAlign="top"
