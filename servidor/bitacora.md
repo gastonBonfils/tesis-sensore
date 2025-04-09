@@ -291,6 +291,23 @@ Y mostrar datos como
 - maximos y minimos (minutos horas dia)
 - Alertas
 
+## 09/04
+
+### Panel de control
+
+Cree el componente ControlPanel con el fin de tener switches/botones/sliders para jugar con el gráfico  
+Por ahora el único boton funcional es "Ajustar". Realizando los cambios necesarios en el componente del gráfico ya está funcional  
+Otros botones a agregar
+
+- Invertir signo
+- Jugar con las escalas
+- Posiblemente descargas
+- Cambiar a gráfico de temperatura/rpm (Capaz)
+
+<!-- Voy a probar dejando el panel de control donde irían l -->
+
+Ver el tema de la performance con los switches
+
 ##
 
 Quería consultar cual de las opciones era la mas recomendada para nuestro sistema.

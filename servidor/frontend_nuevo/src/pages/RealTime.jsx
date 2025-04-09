@@ -7,6 +7,8 @@ import { Box, Button, Grid } from "@mui/material";
 import { API_ENDPOINT_HOURS } from "../utils/ApiTypes";
 import CamposAjustadosChart from "../components/GraphComponents/BasicGraph";
 import Semaforos from "../components/GraphComponents/Semaforos"; // Asumiendo que este es tu componente
+import PanelDeControl from "../components/GraphComponents/ControlPanel";
+import { useEffect } from "react";
 
 // const API_URL = "http://200.16.17.18:8000/mediciones/fecha/3"; // 🔹 Cambia esto por la URL real de tu API
 // const API_URL = 'https://sensores-lrsr.duckdns.org/mediciones/fechas/1?hora_inicio=2025-03-11T18%3A00%3A00&hora_fin=2025-03-11T18%3A10%3A00';
@@ -22,25 +24,40 @@ const RealTimeChart = () => {
   const [data, setData] = useState([]);
 
   // 🔹 Función para obtener datos de la API
+  const [isLoading, setIsLoading] = useState(false);
+
   const fetchData = async () => {
-    // realizo la request (CAMBIAR CUANTAS HORAS ESO HAY QUE DISEÑAR BIEN)
+    setIsLoading(true);
     try {
       const response = await axios.get(`${API_ENDPOINT_HOURS}/${sensorId}`, {
         params: {
           last_hours: 1,
         },
       });
-
-      // obtengo y seteo los nuevos datos
-      const newData = await response.data;
-
-      setData(newData); //
-
-      console.log(data);
+      setData(response.data);
     } catch (error) {
       console.error("Error obteniendo datos:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchData(); // primer fetch al montar
+
+    // const intervalId = setInterval(() => {
+    //   fetchData();
+    // }, 5000); // cada 30 segundos
+
+    // return () => clearInterval(intervalId); // limpieza del intervalo si se desmonta el componente
+  }, []);
+
+  // switches del panel de control
+  const [switches, setSwitches] = useState({
+    ajustar: true,
+    temperatura: true,
+    signo: false,
+  });
 
   return (
     <div
@@ -85,7 +102,8 @@ const RealTimeChart = () => {
             <Grid size={{ xs: 12, md: 8 }}>
               {/* ocupa el 70% */}
               <Box sx={{ width: "100%", height: 400 }}>
-                <CamposAjustadosChart data={data} />
+                {/* le paso los datos actuales y los switches del panel de control */}
+                <CamposAjustadosChart data={data} switches={switches} />
               </Box>
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
@@ -106,8 +124,15 @@ const RealTimeChart = () => {
               </Box>
             </Grid>
             <Grid size={{ xs: 12, md: 4 }}>
-              <Box sx={{ width: "100%", height: 400, bgcolor: "yellow" }}>
-                Datos random no se 2 (placeholder)
+              <Box
+                sx={{
+                  width: "100%",
+                  height: 400,
+                  //  bgcolor: "yellow"
+                }}
+              >
+                {/* Panel de control (placeholder) */}
+                <PanelDeControl switches={switches} setSwitches={setSwitches} />
               </Box>
             </Grid>
             {/* <Grid item xs={12} md={3}>
