@@ -4,11 +4,11 @@ import { useParams } from "react-router-dom";
 import axios from "axios";
 import { Box, Button, Grid } from "@mui/material";
 
-import { API_ENDPOINT_HOURS } from "../utils/ApiTypes";
+import { API_ENDPOINT_HOURS, API_ENDPOINT_DESDE } from "../utils/ApiTypes";
 import CamposAjustadosChart from "../components/GraphComponents/BasicGraph";
 import Semaforos from "../components/GraphComponents/Semaforos"; // Asumiendo que este es tu componente
 import PanelDeControl from "../components/GraphComponents/ControlPanel";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 // const API_URL = "http://200.16.17.18:8000/mediciones/fecha/3"; // 🔹 Cambia esto por la URL real de tu API
 // const API_URL = 'https://sensores-lrsr.duckdns.org/mediciones/fechas/1?hora_inicio=2025-03-11T18%3A00%3A00&hora_fin=2025-03-11T18%3A10%3A00';
@@ -26,18 +26,33 @@ const RealTimeChart = () => {
   // 🔹 Función para obtener datos de la API
   const [isLoading, setIsLoading] = useState(false);
 
-  const API_SENSOR = `${API_ENDPOINT_HOURS}/${sensorId}`;
+  // Referencia para guardar el último timestamp
+  const lastTimestampRef = useRef(null);
+
+  const API_SENSOR_HOURS = `${API_ENDPOINT_HOURS}/${sensorId}`;
+  const API_SENSOR_DESDE = `${API_ENDPOINT_DESDE}/${sensorId}`;
 
   useEffect(() => {
+    // hago un fetch inicial de los datos con el endpoint de última hora
     const fetchInitialData = async (hours) => {
       setIsLoading(true);
       try {
-        const response = await axios.get(API_SENSOR, {
+        const response = await axios.get(API_SENSOR_HOURS, {
           params: {
             last_hours: hours,
           },
         });
-        setData(response.data);
+        // uso una variable de datos iniciales por las dudis
+        const initialData = response.data;
+        setData(initialData);
+
+        // Guardo la última fecha medida
+        if (initialData.length > 0) {
+          const lastTimestamp =
+            initialData[initialData.length - 1].fecha_medida; // Ajusta según tu API
+          lastTimestampRef.current = lastTimestamp;
+          console.log(lastTimestamp);
+        }
       } catch (error) {
         console.error("Error obteniendo datos:", error);
       } finally {
@@ -45,7 +60,37 @@ const RealTimeChart = () => {
       }
     };
     fetchInitialData(1);
-  }, []);
+    // sensorId en dependencia para los cambios de pagina creo
+  }, [sensorId]);
+
+  // 🔹 Obtener datos nuevos cada 5 segundos
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      try {
+        console.log(lastTimestampRef.current);
+        // esto por ahora lo comento porque todavía no está andando la api de "desde"
+        // const response = await axios.get(API_SENSOR_DESDE, {
+        //   params: {
+        //     // Usar el último timestamp para obtener solo datos nuevos
+        //     hora_inicio: lastTimestampRef.current,
+        //   },
+        // });
+
+        // const newData = response.data;
+        // if (newData.length > 0) {
+        //   // Actualizar el estado con los nuevos datos
+        //   setData((prev) => [...prev, ...newData]);
+
+        //   // Actualizar el último timestamp
+        //   lastTimestampRef.current = newData[newData.length - 1].fecha_medida; // Ajusta según tu API
+        // }
+      } catch (error) {
+        console.error("Error actualizando datos:", error);
+      }
+    }, 5000); // 5 segundos
+
+    return () => clearInterval(interval);
+  }, [sensorId]);
 
   // switches del panel de control
   const [switches, setSwitches] = useState({
