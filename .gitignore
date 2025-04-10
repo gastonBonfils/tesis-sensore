@@ -15,3 +15,4 @@ servidor/src/utilidades/*.json
 acme.json
 package-lock.json
 node_modules
+sockets_logs

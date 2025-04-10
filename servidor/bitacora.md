@@ -346,6 +346,33 @@ Por lo tanto el front podría tomar la fecha del último dato y pedir desde esa 
 
 PREGUNTAR: existe la posibilidad de que se midan dos datos en un mismo segundo?
 
+## 10/04
+
+Ahí subí el nuevo endpoint pero no anda tal cual por la hora de la pc del servidor.....
+
+Anda pero re-renderiza el gráfico y eso chupa mucha performance y mueve el brush
+
+El problema: hacer el polling desde `RealTime.jsx` y pasarle la nueva `data` fuerza al gráfico a re-renderizarse, lo cual
+
+1. Es costoso en performance
+2. Queda feo
+
+- Mueve los brushes
+- La ventana se agranda (eso es otra cosa en realidad xd)
+
+La solución que propongo es:
+
+- El padre pide los datos iniciales (12hs o 1 hs no se)
+- El gráfico toma esos datos
+- El gráfico hace polling y va concatenando los datos
+  - Guardar la posición inicial del brush
+  - si la posición final del brush === último dato, entonces "re-render"
+- La tasa de polling se maneja según el nivel de zoom
+
+El drama que trae esto es que haría redundante algunas consultas de otros componentes capaz
+
+Pude resolver el re quilombo, vuelvo del gym y lo completo bien acá
+
 ##
 
 Quería consultar cual de las opciones era la mas recomendada para nuestro sistema.

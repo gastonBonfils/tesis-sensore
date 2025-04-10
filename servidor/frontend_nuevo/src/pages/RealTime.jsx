@@ -17,80 +17,82 @@ import { useEffect, useRef } from "react";
 const RealTimeChart = () => {
   const { sensorId } = useParams(); // esto te da la ID desde la URL
 
-  // Data es el bicho que tiene toda la data de la request
-  // SI por ejemplo pido 1hs de datos entonces haciendo
-  // data.tiempo_tormenta tengo esos datos
-  // creo
-  const [data, setData] = useState([]);
+  // // Data es el bicho que tiene toda la data de la request
+  // // SI por ejemplo pido 1hs de datos entonces haciendo
+  // // data.tiempo_tormenta tengo esos datos
+  // // creo
+  // // const [data, setData] = useState([]);
+  // // const [initialData, setInitialData] = useState([]);
 
-  // 🔹 Función para obtener datos de la API
-  const [isLoading, setIsLoading] = useState(false);
+  // // 🔹 Función para obtener datos de la API
+  // const [isLoading, setIsLoading] = useState(false);
 
-  // Referencia para guardar el último timestamp
-  const lastTimestampRef = useRef(null);
+  // // Referencia para guardar el último timestamp
+  // const lastTimestampRef = useRef(null);
 
-  const API_SENSOR_HOURS = `${API_ENDPOINT_HOURS}/${sensorId}`;
-  const API_SENSOR_DESDE = `${API_ENDPOINT_DESDE}/${sensorId}`;
+  // const API_SENSOR_HOURS = `${API_ENDPOINT_HOURS}/${sensorId}`;
+  // const API_SENSOR_DESDE = `${API_ENDPOINT_DESDE}/${sensorId}`;
 
-  useEffect(() => {
-    // hago un fetch inicial de los datos con el endpoint de última hora
-    const fetchInitialData = async (hours) => {
-      setIsLoading(true);
-      try {
-        const response = await axios.get(API_SENSOR_HOURS, {
-          params: {
-            last_hours: hours,
-          },
-        });
-        // uso una variable de datos iniciales por las dudis
-        const initialData = response.data;
-        setData(initialData);
+  // useEffect(() => {
+  //   // hago un fetch inicial de los datos con el endpoint de última hora
+  //   const fetchInitialData = async (hours) => {
+  //     setIsLoading(true);
+  //     try {
+  //       const response = await axios.get(API_SENSOR_HOURS, {
+  //         params: {
+  //           last_hours: hours,
+  //         },
+  //       });
+  //       // uso una variable de datos iniciales por las dudis
+  //       const initialData = response.data;
+  //       setData(initialData);
 
-        // Guardo la última fecha medida
-        if (initialData.length > 0) {
-          const lastTimestamp =
-            initialData[initialData.length - 1].fecha_medida; // Ajusta según tu API
-          lastTimestampRef.current = lastTimestamp;
-          console.log(lastTimestamp);
-        }
-      } catch (error) {
-        console.error("Error obteniendo datos:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchInitialData(1);
-    // sensorId en dependencia para los cambios de pagina creo
-  }, [sensorId]);
+  //       // Guardo la última fecha medida
+  //       if (initialData.length > 0) {
+  //         const lastTimestamp =
+  //           initialData[initialData.length - 1].fecha_medida; // Ajusta según tu API
+  //         lastTimestampRef.current = lastTimestamp;
+  //         console.log(lastTimestamp);
+  //       }
+  //     } catch (error) {
+  //       console.error("Error obteniendo datos:", error);
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   };
+  //   fetchInitialData(1);
+  //   // sensorId en dependencia para los cambios de pagina creo
+  // }, [sensorId]);
 
-  // 🔹 Obtener datos nuevos cada 5 segundos
-  useEffect(() => {
-    const interval = setInterval(async () => {
-      try {
-        console.log(lastTimestampRef.current);
-        // esto por ahora lo comento porque todavía no está andando la api de "desde"
-        // const response = await axios.get(API_SENSOR_DESDE, {
-        //   params: {
-        //     // Usar el último timestamp para obtener solo datos nuevos
-        //     hora_inicio: lastTimestampRef.current,
-        //   },
-        // });
+  // // 🔹 Obtener datos nuevos cada 5 segundos
+  // useEffect(() => {
+  //   const interval = setInterval(async () => {
+  //     try {
+  //       console.log("Última hora ", lastTimestampRef.current);
+  //       // esto por ahora lo comento porque todavía no está andando la api de "desde"
+  //       const response = await axios.get(API_SENSOR_DESDE, {
+  //         params: {
+  //           // Usar el último timestamp para obtener solo datos nuevos
+  //           hora_inicio: lastTimestampRef.current,
+  //         },
+  //       });
 
-        // const newData = response.data;
-        // if (newData.length > 0) {
-        //   // Actualizar el estado con los nuevos datos
-        //   setData((prev) => [...prev, ...newData]);
+  //       const newData = response.data;
+  //       console.log("Nuevos datos: ", newData);
+  //       if (newData.length > 0) {
+  //         // Actualizar el estado con los nuevos datos
+  //         setData((prev) => [...prev, ...newData]);
 
-        //   // Actualizar el último timestamp
-        //   lastTimestampRef.current = newData[newData.length - 1].fecha_medida; // Ajusta según tu API
-        // }
-      } catch (error) {
-        console.error("Error actualizando datos:", error);
-      }
-    }, 5000); // 5 segundos
+  //         // Actualizar el último timestamp
+  //         lastTimestampRef.current = newData[newData.length - 1].fecha_medida; // Ajusta según tu API
+  //       }
+  //     } catch (error) {
+  //       console.error("Error actualizando datos:", error);
+  //     }
+  //   }, 5000); // 5 segundos
 
-    return () => clearInterval(interval);
-  }, [sensorId]);
+  //   return () => clearInterval(interval);
+  // }, [sensorId]);
 
   // switches del panel de control
   const [switches, setSwitches] = useState({
@@ -111,12 +113,8 @@ const RealTimeChart = () => {
       {/* <Button onClick={fetchInitialData} sx={{ mb: 2 }}>
         Consultar
       </Button> */}
-
-      {data.length === 0 ? (
-        <div>Loading...</div>
-      ) : (
-        <Box sx={{ flexGrow: 1 }}>
-          {/* 
+      <Box sx={{ flexGrow: 1 }}>
+        {/* 
           Explicación de como entiendo yo la grilla
           La grilla responde a si esta en celular o no
           Por como entiendo MUI usa un sistema de 12 "columnas virtuales"
@@ -137,50 +135,50 @@ const RealTimeChart = () => {
           33% ... lo otro
           
           */}
-          <Grid container spacing={2}>
-            {/* FILA 1 */}
-            <Grid size={{ xs: 12, md: 8 }}>
-              {/* ocupa el 70% */}
-              <Box sx={{ width: "100%", height: 400 }}>
-                {/* le paso los datos actuales y los switches del panel de control */}
-                <CamposAjustadosChart data={data} switches={switches} />
-              </Box>
-            </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <Box sx={{ width: "100%", height: 400, bgcolor: "blue" }}>
-                Semáforo (placeholder)
-              </Box>
-            </Grid>
+        <Grid container spacing={2}>
+          {/* FILA 1 */}
+          <Grid size={{ xs: 12, md: 8 }}>
+            {/* ocupa el 70% */}
+            <Box sx={{ width: "100%", height: 400 }}>
+              {/* le paso los datos actuales y los switches del panel de control */}
+              <CamposAjustadosChart sensorId={sensorId} switches={switches} />
+            </Box>
+          </Grid>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Box sx={{ width: "100%", height: 400, bgcolor: "blue" }}>
+              Semáforo (placeholder)
+            </Box>
+          </Grid>
 
-            {/* 🟩 Fila 2 */}
-            <Grid size={{ xs: 12, md: 4 }}>
-              <Box sx={{ width: "100%", height: 400, bgcolor: "red" }}>
-                Temperatura y RPM (placeholder)
-              </Box>
-            </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <Box sx={{ width: "100%", height: 400, bgcolor: "green" }}>
-                Datos random no se (placeholder)
-              </Box>
-            </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
-              <Box
-                sx={{
-                  width: "100%",
-                  height: 400,
-                  //  bgcolor: "yellow"
-                }}
-              >
-                {/* Panel de control (placeholder) */}
-                <PanelDeControl switches={switches} setSwitches={setSwitches} />
-              </Box>
-            </Grid>
-            {/* <Grid item xs={12} md={3}>
+          {/* 🟩 Fila 2 */}
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Box sx={{ width: "100%", height: 400, bgcolor: "red" }}>
+              Temperatura y RPM (placeholder)
+            </Box>
+          </Grid>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Box sx={{ width: "100%", height: 400, bgcolor: "green" }}>
+              Datos random no se (placeholder)
+            </Box>
+          </Grid>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Box
+              sx={{
+                width: "100%",
+                height: 400,
+                //  bgcolor: "yellow"
+              }}
+            >
+              {/* Panel de control (placeholder) */}
+              <PanelDeControl switches={switches} setSwitches={setSwitches} />
+            </Box>
+          </Grid>
+          {/* <Grid item xs={12} md={3}>
               <Item>Item 6 (25%)</Item>
             </Grid> */}
-          </Grid>
-        </Box>
-      )}
+        </Grid>
+      </Box>
+      )
     </div>
   );
 };

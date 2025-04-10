@@ -10,14 +10,159 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import Slider from "@mui/material/Slider";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, memo } from "react";
+import { API_ENDPOINT_HOURS, API_ENDPOINT_DESDE } from "../../utils/ApiTypes";
+import axios from "axios";
 
-const CamposAjustadosChart = ({ data, switches }) => {
+const CamposAjustadosChart = ({ sensorId, switches }) => {
   const { ajustar, signo, descargas } = switches;
 
+  // Inicialización de datos
+  const [data, setData] = useState([]);
+  // Declaro la referencia de los indices del brush
+  // la inicializacion se encuentra en el primer request
+  const brushIndexesRef = useRef();
+
+  // ---------- EMPIEZA BLOQUE DE REQUEST A API ------------------
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Referencia para guardar el último timestamp
+  const lastTimestampRef = useRef(null);
+
+  const API_SENSOR_HOURS = `${API_ENDPOINT_HOURS}/${sensorId}`;
+  const API_SENSOR_DESDE = `${API_ENDPOINT_DESDE}/${sensorId}`;
+
+  // REQUEST PARA DATOS INICIALES
+  useEffect(() => {
+    // hago un fetch inicial de los datos con el endpoint de última hora
+    // por ahora solo pide una horita
+    const fetchInitialData = async (hours) => {
+      setIsLoading(true);
+      try {
+        // Bloque try de probar hacer la request y una banda de cosas
+        const response = await axios.get(API_SENSOR_HOURS, {
+          params: {
+            last_hours: hours,
+          },
+        });
+        // uso una variable de datos iniciales por las dudis
+        const initialData = response.data;
+        setData(initialData);
+
+        // Inicializo los largos del brush con el tamaño de la data
+        brushIndexesRef.current = {
+          startIndex: 0,
+          endIndex: initialData.length - 1,
+        };
+
+        // Guardo la última fecha medida
+        if (initialData.length > 0) {
+          const lastTimestamp =
+            initialData[initialData.length - 1].fecha_medida;
+          lastTimestampRef.current = lastTimestamp;
+          console.log(lastTimestamp);
+        }
+      } catch (error) {
+        console.error("Error obteniendo datos:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchInitialData(1);
+    // sensorId en dependencia para los cambios de pagina creo
+  }, [sensorId]);
+
+  // Acá si inicializo los indices del brush
+
+  // FIN DE REQUEST INICIAL
+
+  // ---------- POLLING ----------------
+  //primero inicializo esta referencia para el brush
+  // porque? Es necesario tener el estado del brush para saber si el usuario
+  // esta haciendo zoom o no
+  // comento los comentarios por las dudas
+  // // en caso que este haciendo zoom -> no hacemos polling
+  // // si hace zoom pero endIndex=ultimo_dato -> hacemos polling
+  // ver bloque try
+
+  {
+    /* FUNCIONAMIENTO QUE ESPERAMOS (divido por casos)
+    NO hay ningún tipo de zoom -> La punta derecha se pega a la derecha y la izq a la izq
+    Hay zoom pero la derecha sigue pegada -> Der se pega pero izq no se mueve
+        //este caso no parece sencillo
+    Hay zoom sin que la derecha este pegada -> Se mantiene ese zoom 
+        Capaz no hacer polling    
+    
+    */
+  }
+
+  // 🔹 Obtener datos nuevos cada 5 segundos
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      try {
+        // console.log("Última hora ", lastTimestampRef.current);
+
+        // Manejo de polling segun el brush
+        console.log("El brush actual es ", brushIndexesRef.current);
+
+        // obtengo la cantidad de datos (para saber el maximo endIndex)
+        const oldtDataLength = data.length - 1;
+
+        // si el endIndex es undefined, me quedo con el final
+        const currentEndIndex = brushIndexesRef.current
+          ? brushIndexesRef.current.endIndex
+          : oldtDataLength;
+
+        console.log(
+          `oldDataLengt=${oldtDataLength} - currentEndIndex=${currentEndIndex}`
+        );
+
+        const response = await axios.get(API_SENSOR_DESDE, {
+          params: {
+            // Usar el último timestamp para obtener solo datos nuevos
+            hora_inicio: lastTimestampRef.current,
+          },
+        });
+
+        const newData = response.data;
+        console.log("Nuevos datos: ", newData);
+        if (newData.length > 0) {
+          // Actualizar el estado con los nuevos datos
+          const fusedData = [...data, ...newData];
+          const uniqueData = Array.from(
+            new Map(fusedData.map((item) => [item.fecha_medida, item])).values()
+          );
+          // const uniqueData = fusedData;
+          setData(uniqueData);
+
+          // Actualizar el último timestamp
+          lastTimestampRef.current = newData[newData.length - 1].fecha_medida; // Ajusta según tu API
+
+          //pongo el brush al final si ya estaba al final
+          if (currentEndIndex === oldtDataLength) {
+            console.log("Entre al if");
+            // Largo de la nueva data (es un solo -1 xd)
+            // const newLength = data.length + newData.length - 1;
+            const newLength = uniqueData.length - 1;
+            console.log("Nuevo largo ", newLength);
+            brushIndexesRef.current.endIndex = newLength;
+            console.log("Punta nueva = ", brushIndexesRef.current);
+          }
+        }
+        console.log("Últimos 10 datos:", data.slice(-10));
+      } catch (error) {
+        console.error("Error actualizando datos:", error);
+      }
+    }, 5000); // 5 segundos
+
+    return () => clearInterval(interval);
+  }, [sensorId, data]);
+
+  // --- BLOQUE DE MANEJO DE SWITCHES ---
   // acá voy a settear los diferentes parámetros del gráfico según
   // lo que me pasén los switches. En este primer caso es según ajustar
   // queda inconsistente porque el prettier se pone la gorra
+
   const dataKeyBueno = ajustar ? "tiempo_bueno_ajustado" : "tiempo_bueno";
   const dataKeyTormenta = ajustar
     ? "tiempo_tormenta_ajustado"
@@ -41,34 +186,6 @@ const CamposAjustadosChart = ({ data, switches }) => {
 
   const colorTormenta = "#FF0000";
   const colorBueno = "#0000FF";
-
-  // Tema del brush segundo intento
-  // const [minuteInterval, setMinuteInterval] = useState(60);
-  // const minuteIntervalRef = useRef(minuteInterval);
-
-  // const handleSliderChange = (newInterval) => {
-  //   // setMinuteInterval(newInterval); // Actualiza el estado (re-render)
-  //   minuteIntervalRef.current = newInterval;
-  //   // Acciones adicionales con el valor actualizado
-  //   getTickFormat(newInterval); // Usa el valor más reciente
-  //   // otherFunction(newInterval);
-  // };
-
-  // const getTickFormat = () => {
-  //   // console.log(minuteIntervalRef.current);
-  //   const minuteDiff = minuteIntervalRef.current;
-  //   console.log("Desde getTickFormat:", minuteDiff);
-
-  //   return (i_dato) =>
-  //     new Date(data[i_dato].fecha_medida).toLocaleTimeString([], {
-  //       hour: "2-digit",
-  //       minute: "2-digit",
-  //       second: minuteDiff < 5 ? "2-digit" : undefined,
-  //       hour12: false,
-  //     });
-
-  //   // if
-  // };
 
   const get10MinuteTicks = (data) => {
     return data
@@ -179,6 +296,21 @@ const CamposAjustadosChart = ({ data, switches }) => {
           //     handleSliderChange(diffMinutes);
           //   }
           // }}
+          // estas dos lineas mantienen los indices cuando hay polling
+          startIndex={
+            brushIndexesRef.current ? brushIndexesRef.current.startIndex : 0
+          }
+          endIndex={
+            brushIndexesRef.current
+              ? brushIndexesRef.current.endIndex
+              : data.length - 1
+          }
+          // endIndex={data.length - 1}
+          onChange={({ startIndex, endIndex }) => {
+            // console.log(startIndex, endIndex);
+            // setBrushIndexes({ startIndex, endIndex });
+            brushIndexesRef.current = { startIndex, endIndex };
+          }}
           tickFormatter={(i_dato) =>
             new Date(data[i_dato].fecha_medida).toLocaleTimeString([], {
               hour: "2-digit",
@@ -203,4 +335,5 @@ const CamposAjustadosChart = ({ data, switches }) => {
   );
 };
 
+// memo para evitar re-renders algo asi
 export default CamposAjustadosChart;
