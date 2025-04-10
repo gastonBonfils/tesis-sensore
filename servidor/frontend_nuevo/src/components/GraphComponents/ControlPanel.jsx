@@ -31,7 +31,7 @@ const PanelDeControl = ({ switches, setSwitches }) => {
               name="signo"
             />
           }
-          label="Invertir signo"
+          label="12hs/1hs"
         />
         <FormControlLabel
           control={

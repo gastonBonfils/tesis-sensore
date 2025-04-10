@@ -32,6 +32,20 @@ const CamposAjustadosChart = ({ sensorId, switches }) => {
   const API_SENSOR_HOURS = `${API_ENDPOINT_HOURS}/${sensorId}`;
   const API_SENSOR_DESDE = `${API_ENDPOINT_DESDE}/${sensorId}`;
 
+  const getLastHourIndex = (data) => {
+    if (!data || data.length === 0) return -1;
+
+    const oneHourAgo =
+      new Date(data[data.length - 1].fecha_medida).getTime() - 60 * 60 * 1000;
+    for (let i = data.length - 1; i >= 0; i--) {
+      const dataTime = new Date(data[i].fecha_medida).getTime();
+      if (dataTime < oneHourAgo) {
+        return i + 1; // Return the next index after the last one within the hour
+      }
+    }
+    return 0; // If all data points are within the last hour
+  };
+
   // REQUEST PARA DATOS INICIALES
   useEffect(() => {
     // hago un fetch inicial de los datos con el endpoint de última hora
@@ -51,7 +65,7 @@ const CamposAjustadosChart = ({ sensorId, switches }) => {
 
         // Inicializo los largos del brush con el tamaño de la data
         brushIndexesRef.current = {
-          startIndex: 0,
+          startIndex: getLastHourIndex(initialData),
           endIndex: initialData.length - 1,
         };
 
@@ -68,7 +82,7 @@ const CamposAjustadosChart = ({ sensorId, switches }) => {
         setIsLoading(false);
       }
     };
-    fetchInitialData(1);
+    fetchInitialData(12);
     // sensorId en dependencia para los cambios de pagina creo
   }, [sensorId]);
 
@@ -194,18 +208,25 @@ const CamposAjustadosChart = ({ sensorId, switches }) => {
   };
 
   // data "procesada" i.e. cambiada de signo si signo==tRue
-  const processedData = data.map((item) => {
-    if (!signo) return item;
+  // const processedData = data.map((item) => {
+  //   if (!signo) return item;
 
-    // Si signo es true, devolvemos el objeto con los valores invertidos
-    return {
-      ...item,
-      tiempo_bueno: -item.tiempo_bueno,
-      tiempo_bueno_ajustado: -item.tiempo_bueno_ajustado,
-      tiempo_tormenta: -item.tiempo_tormenta,
-      tiempo_tormenta_ajustado: -item.tiempo_tormenta_ajustado,
-    };
-  });
+  //   // Si signo es true, devolvemos el objeto con los valores invertidos
+  //   return {
+  //     ...item,
+  //     tiempo_bueno: -item.tiempo_bueno,
+  //     tiempo_bueno_ajustado: -item.tiempo_bueno_ajustado,
+  //     tiempo_tormenta: -item.tiempo_tormenta,
+  //     tiempo_tormenta_ajustado: -item.tiempo_tormenta_ajustado,
+  //   };
+  // });
+
+  // useEffect(() => {
+  //   brushIndexesRef.current = {
+  //     startIndex: !signo ? 0 : getLastHourIndex(data),
+  //     endIndex: data.length - 1,
+  //   };
+  // }, [signo]);
 
   return (
     <ResponsiveContainer width="100%" height={400}>
@@ -214,14 +235,15 @@ const CamposAjustadosChart = ({ sensorId, switches }) => {
         por RealTime.jsx después de hacer la request
       */}
       <LineChart
-        data={processedData}
+        data={data}
         margin={{ top: 50, right: 20, left: 20, bottom: 0 }}
       >
         {/* Eje X como tiempo */}
         <XAxis
           // xAxisId="time_axis"
           dataKey="fecha_medida"
-          ticks={get10MinuteTicks(data)}
+          // ticks={get10MinuteTicks(data)}
+          ticks={[null]}
           // ticks={shownTicks}
           tickFormatter={(ts) =>
             new Date(ts).toLocaleTimeString([], {
@@ -255,6 +277,7 @@ const CamposAjustadosChart = ({ sensorId, switches }) => {
           dot={false}
           yAxisId="right"
           name={`Tiempo Bueno ${nameSinAjuste}`}
+          isAnimationActive={false}
         />
         {/* FIN DE TIEMPO BUENO
         INICIO DE TIEMPO TORMENTA */}
@@ -276,6 +299,7 @@ const CamposAjustadosChart = ({ sensorId, switches }) => {
           dot={false}
           yAxisId="left"
           name={`Tiempo Tormenta ${nameSinAjuste}`}
+          isAnimationActive={false}
         />
         {/* /* Brush es lo que permite hacer zoom */}
         <Brush
