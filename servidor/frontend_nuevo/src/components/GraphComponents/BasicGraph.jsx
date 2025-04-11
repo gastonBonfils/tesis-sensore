@@ -82,7 +82,7 @@ const CamposAjustadosChart = ({ sensorId, switches }) => {
         setIsLoading(false);
       }
     };
-    fetchInitialData(12);
+    fetchInitialData(1);
     // sensorId en dependencia para los cambios de pagina creo
   }, [sensorId]);
 

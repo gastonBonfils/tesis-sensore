@@ -6,6 +6,7 @@ import { Box, Button, Grid } from "@mui/material";
 
 import { API_ENDPOINT_HOURS, API_ENDPOINT_DESDE } from "../utils/ApiTypes";
 import CamposAjustadosChart from "../components/GraphComponents/BasicGraph";
+import SuperChart from "../components/GraphComponents/BasicGraphRefactor";
 import Semaforos from "../components/GraphComponents/Semaforos"; // Asumiendo que este es tu componente
 import PanelDeControl from "../components/GraphComponents/ControlPanel";
 import { useEffect, useRef } from "react";
@@ -141,7 +142,7 @@ const RealTimeChart = () => {
             {/* ocupa el 70% */}
             <Box sx={{ width: "100%", height: 400 }}>
               {/* le paso los datos actuales y los switches del panel de control */}
-              <CamposAjustadosChart sensorId={sensorId} switches={switches} />
+              {/* <CamposAjustadosChart sensorId={sensorId} switches={switches} /> */}
             </Box>
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
@@ -151,16 +152,23 @@ const RealTimeChart = () => {
           </Grid>
 
           {/* 🟩 Fila 2 */}
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Box sx={{ width: "100%", height: 400, bgcolor: "red" }}>
-              Temperatura y RPM (placeholder)
+          <Grid size={{ xs: 12, md: 8 }}>
+            <Box
+              sx={{
+                width: "100%",
+                height: 400,
+                //  bgcolor: "red"
+              }}
+            >
+              {/* Temperatura y RPM (placeholder) */}
+              <SuperChart sensorId={sensorId} switches={switches} />
             </Box>
           </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
+          {/* <Grid size={{ xs: 12, md: 4 }}>
             <Box sx={{ width: "100%", height: 400, bgcolor: "green" }}>
               Datos random no se (placeholder)
             </Box>
-          </Grid>
+          </Grid> */}
           <Grid size={{ xs: 12, md: 4 }}>
             <Box
               sx={{
@@ -178,7 +186,6 @@ const RealTimeChart = () => {
             </Grid> */}
         </Grid>
       </Box>
-      )
     </div>
   );
 };
