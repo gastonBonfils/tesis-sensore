@@ -10,11 +10,11 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import Slider from "@mui/material/Slider";
-import { useRef, useState, useEffect, memo } from "react";
+import { useRef, useState, useEffect, memo, useImperativeHandle } from "react";
 import { API_ENDPOINT_HOURS, API_ENDPOINT_DESDE } from "../../utils/ApiTypes";
 import axios from "axios";
 
-const SuperChart = ({ sensorId, switches }) => {
+const SuperChart = ({ sensorId, switches, ref }) => {
   const { ajustar, signo, descargas } = switches;
 
   // Declaración de los endpoints
@@ -86,6 +86,10 @@ const SuperChart = ({ sensorId, switches }) => {
       changeBrushIndexes(0, slicedData.length - 1);
     }
   };
+
+  useImperativeHandle(ref, () => ({
+    changeShownData,
+  }));
 
   // bichito para cambiar los indices
   const changeBrushIndexes = (start, end) => {

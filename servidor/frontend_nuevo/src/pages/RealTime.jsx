@@ -102,6 +102,11 @@ const RealTimeChart = () => {
     signo: false,
   });
 
+  const chartRef = useRef();
+  const handleTimeRangeChange = (minutes) => {
+    chartRef.current?.changeShownData(minutes);
+  };
+
   return (
     <div
       style={{
@@ -161,7 +166,11 @@ const RealTimeChart = () => {
               }}
             >
               {/* Temperatura y RPM (placeholder) */}
-              <SuperChart sensorId={sensorId} switches={switches} />
+              <SuperChart
+                sensorId={sensorId}
+                switches={switches}
+                ref={chartRef}
+              />
             </Box>
           </Grid>
           {/* <Grid size={{ xs: 12, md: 4 }}>
@@ -178,7 +187,11 @@ const RealTimeChart = () => {
               }}
             >
               {/* Panel de control (placeholder) */}
-              <PanelDeControl switches={switches} setSwitches={setSwitches} />
+              <PanelDeControl
+                switches={switches}
+                setSwitches={setSwitches}
+                onTimeRangeChange={handleTimeRangeChange}
+              />
             </Box>
           </Grid>
           {/* <Grid item xs={12} md={3}>

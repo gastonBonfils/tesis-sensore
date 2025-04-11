@@ -8,7 +8,7 @@ import {
   Button,
 } from "@mui/material";
 
-const PanelDeControl = ({ switches, setSwitches }) => {
+const PanelDeControl = ({ switches, setSwitches, onTimeRangeChange }) => {
   const handleChange = (event) => {
     setSwitches({
       ...switches,
