@@ -9,6 +9,7 @@ import CamposAjustadosChart from "../components/GraphComponents/BasicGraph";
 import SuperChart from "../components/GraphComponents/BasicGraphRefactor";
 import Semaforos from "../components/GraphComponents/Semaforos"; // Asumiendo que este es tu componente
 import PanelDeControl from "../components/GraphComponents/ControlPanel";
+import NewChart from "../components/GraphComponents/GraphHighCharts";
 import { useEffect, useRef } from "react";
 
 // const API_URL = "http://200.16.17.18:8000/mediciones/fecha/3"; // 🔹 Cambia esto por la URL real de tu API
@@ -148,6 +149,7 @@ const RealTimeChart = () => {
             <Box sx={{ width: "100%", height: 400 }}>
               {/* le paso los datos actuales y los switches del panel de control */}
               {/* <CamposAjustadosChart sensorId={sensorId} switches={switches} /> */}
+              <NewChart sensorId={sensorId} />
             </Box>
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
@@ -166,11 +168,11 @@ const RealTimeChart = () => {
               }}
             >
               {/* Temperatura y RPM (placeholder) */}
-              <SuperChart
+              {/* <SuperChart
                 sensorId={sensorId}
                 switches={switches}
                 ref={chartRef}
-              />
+              /> */}
             </Box>
           </Grid>
           {/* <Grid size={{ xs: 12, md: 4 }}>

@@ -2,6 +2,12 @@
 
 PONGO LAS COSAS AL REVES AHORA PORQUE TIENE MAS SENTIDO CREO
 
+## 14/04
+
+Refactorizar, cambio de librería por cuestiones de performance  
+https://www.highcharts.com/blog/tutorials/highcharts-wrapper-for-react-101/  
+Na esto es otra cosa
+
 ## 10/04 a la tarde
 
 Los gráficos de 12 horas son bastante pesaditos para la página  
