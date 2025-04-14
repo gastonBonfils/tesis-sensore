@@ -8,6 +8,11 @@ Refactorizar, cambio de librería por cuestiones de performance
 https://www.highcharts.com/blog/tutorials/highcharts-wrapper-for-react-101/  
 Na esto es otra cosa
 
+Si usamos el chart de stock anda todo raro y la verdad que no me convence.  
+Por ahora queda con el zoom de selección con el mouse. Ver si implementar scrollbar abajo
+
+Tambien algo del stockchart hace que no anden bien los limites x e y. (o creo que era lo del stric mode de react)
+
 ## 10/04 a la tarde
 
 Los gráficos de 12 horas son bastante pesaditos para la página  

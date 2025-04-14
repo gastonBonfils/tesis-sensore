@@ -1,5 +1,5 @@
 // import React from "react";
-import Highcharts, { dateTimeFormat, format } from "highcharts/highstock";
+import Highcharts from "highcharts/highstock";
 import HighchartsReact from "highcharts-react-official";
 import { Box, Button } from "@mui/material";
 import axios from "axios";
@@ -24,6 +24,9 @@ const NewChart = ({ sensorId }) => {
   const [fechas, setFechas] = useState([]);
   const [tormenta, setTormenta] = useState([]);
   const [bueno, setBueno] = useState([]);
+
+  const [maxAbsBueno, setMaxAbsBueno] = useState(1000);
+
   /*Los datos son de la forma
   fechas = [fecha1, fecha2, ....]
   tormenta = [[fecha1, tormenta1], [fecha2, tormenta2], ...]
@@ -36,6 +39,10 @@ const NewChart = ({ sensorId }) => {
 
   Si esto funciona bien, no deberia haber problema con datos viejos
   */
+  const [timeRange, setTimeRange] = useState(60);
+  const handleTimeRangeChange = (newRange) => {
+    setTimeRange(newRange);
+  };
 
   // flags por las dudis
   const [isLoading, setIsLoading] = useState(true);
@@ -80,6 +87,12 @@ const NewChart = ({ sensorId }) => {
           buenoArray.push(item.tiempo_bueno_ajustado); // Guardar valor de "bueno"
         });
 
+        const maxAbsBuenoValue = Math.max(...buenoArray.map(Math.abs));
+        const roundedMaxAbsBuenoValue =
+          Math.round(maxAbsBuenoValue / 100) * 100;
+        console.log(roundedMaxAbsBuenoValue);
+        setMaxAbsBueno(roundedMaxAbsBuenoValue + 100);
+
         //las pasamos a formato fecha
         const fechasProcesadas = fechasArray.map((f) => new Date(f).getTime());
         // hacemos la "tupla" de los datos
@@ -110,9 +123,6 @@ const NewChart = ({ sensorId }) => {
   }, [sensorId]);
 
   // Calcular el valor absoluto máximo de "bueno"
-  const maxAbsBueno = Math.max(
-    ...bueno.map((value) => Math.abs(value[1] || 0))
-  );
 
   const options = {
     /**
@@ -120,18 +130,75 @@ const NewChart = ({ sensorId }) => {
      * es bastante mas ordenado que la otra libreria
      *
      */
+    // Con esto sacamos el charts.com horrible
+    credits: {
+      enabled: false,
+    },
     // Usamos hora local
     time: {
       useUTC: false,
+      // timezone: "America/Cordoba",
     },
 
     chart: {
       type: "line", //Tipo de grafico
-      zoomType: "xy", //en que ejes queremos zoom (mouse sombrando)
+      zoomType: "x", //en que ejes queremos zoom (mouse sombrando)
+
+      animation: false,
+      events: {
+        // evento que imprime el zoom
+        selection: function (event) {
+          if (event.xAxis) {
+            const min = event.xAxis[0].min;
+            const max = event.xAxis[0].max;
+            console.log("Zoom desde:", new Date(min), "hasta:", new Date(max));
+
+            // Acá podés hacer lo que quieras con esos valores
+          }
+        },
+      },
     },
     title: {
       text: `Sensor ${sensorId} - Tiempo por estado`,
     },
+    // rangeSelector: {
+    //   enabled: true,
+    //   allButtonsEnabled: true,
+    //   // preserveDataGrouping: true,
+    //   buttons: [
+    //     {
+    //       type: "hour",
+    //       count: 12,
+    //       text: "12hs",
+    //       title: "Ver 12 horas",
+    //       preserveDataGrouping: true,
+    //     },
+    //     {
+    //       type: "hour",
+    //       count: 1,
+    //       text: "1h",
+    //       title: "Ver una hora",
+    //       preserveDataGrouping: true,
+    //     },
+    //     {
+    //       type: "minute",
+    //       count: 10,
+    //       text: "10mins",
+    //       title: "Ver 10 minutos",
+    //       preserveDataGrouping: true,
+    //     },
+    //   ],
+    //   selected: 0, //boton de 1hs por default
+    //   // inputEnabled: false,
+    // },
+    // scrollbar: {
+    //   enabled: true,
+    //   liveRedraw: true,
+    // },
+    // navigator: {
+    //   enabled: true,
+    // },
+
     xAxis: [
       //eje del x de tiempo
       {
@@ -141,6 +208,18 @@ const NewChart = ({ sensorId }) => {
           text: "[hh:mm]",
         },
         labels: {
+          // formatter: function () {
+          //   const axis = this.axis;
+          //   const range = axis.max - axis.min;
+
+          //   const FIVE_MINUTES = 5 * 60 * 1000; // en milisegundos
+
+          //   if (range < FIVE_MINUTES) {
+          //     return Highcharts.dateFormat("%H:%M:%S", this.value);
+          //   } else {
+          //     return Highcharts.dateFormat("%H:%M", this.value);
+          //   }
+          // },
           format: "{value:%H:%M}",
         },
 
@@ -151,7 +230,7 @@ const NewChart = ({ sensorId }) => {
         // tickInterval: fechas.length / 10,
         //queda comentando para que no pierda tiempo al pedo
         // aaaaaaaaaaaaaaa
-        tickInterval: 10 * 60 * 1000,
+        // tickInterval: 10 * 60 * 1000,
       },
     ],
     yAxis: [
@@ -168,10 +247,10 @@ const NewChart = ({ sensorId }) => {
         //eje 1
         //eje izq TIEMPO TORMENTA
         labels: {
-          format: "{value} V/m",
+          format: "{value}",
         },
         title: {
-          text: "Tiempo tormenta ajustado [V/m]",
+          text: "Tiempo tormenta [V/m]",
         },
         min: -30000,
         max: 30000,
@@ -180,11 +259,11 @@ const NewChart = ({ sensorId }) => {
       {
         // Eje der
         labels: {
-          format: "{value} V/m",
+          format: "{value}",
         },
 
         title: {
-          text: "Tiempo bueno ajustadon",
+          text: "Tiempo bueno [V/m]",
         },
         min: -maxAbsBueno,
         max: maxAbsBueno,
