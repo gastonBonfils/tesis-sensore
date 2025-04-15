@@ -90,7 +90,7 @@ const NewChart = ({ sensorId }) => {
         const maxAbsBuenoValue = Math.max(...buenoArray.map(Math.abs));
         const roundedMaxAbsBuenoValue =
           Math.round(maxAbsBuenoValue / 100) * 100;
-        console.log(roundedMaxAbsBuenoValue);
+        console.log("Maximo absoluto bueno: ", roundedMaxAbsBuenoValue);
         setMaxAbsBueno(roundedMaxAbsBuenoValue + 100);
 
         //las pasamos a formato fecha
@@ -137,7 +137,7 @@ const NewChart = ({ sensorId }) => {
     // Usamos hora local
     time: {
       useUTC: false,
-      // timezone: "America/Cordoba",
+      timezone: "America/Argentina/Buenos_Aires", // Usar nombre oficial IANA
     },
 
     chart: {
@@ -161,42 +161,43 @@ const NewChart = ({ sensorId }) => {
     title: {
       text: `Sensor ${sensorId} - Tiempo por estado`,
     },
-    // rangeSelector: {
-    //   enabled: true,
-    //   allButtonsEnabled: true,
-    //   // preserveDataGrouping: true,
-    //   buttons: [
-    //     {
-    //       type: "hour",
-    //       count: 12,
-    //       text: "12hs",
-    //       title: "Ver 12 horas",
-    //       preserveDataGrouping: true,
-    //     },
-    //     {
-    //       type: "hour",
-    //       count: 1,
-    //       text: "1h",
-    //       title: "Ver una hora",
-    //       preserveDataGrouping: true,
-    //     },
-    //     {
-    //       type: "minute",
-    //       count: 10,
-    //       text: "10mins",
-    //       title: "Ver 10 minutos",
-    //       preserveDataGrouping: true,
-    //     },
-    //   ],
-    //   selected: 0, //boton de 1hs por default
-    //   // inputEnabled: false,
-    // },
-    // scrollbar: {
-    //   enabled: true,
-    //   liveRedraw: true,
-    // },
+    rangeSelector: {
+      enabled: true,
+      allButtonsEnabled: true,
+      // preserveDataGrouping: true,
+      buttons: [
+        {
+          type: "hour",
+          count: 12,
+          text: "12hs",
+          title: "Ver 12 horas",
+          preserveDataGrouping: true,
+        },
+        {
+          type: "hour",
+          count: 1,
+          text: "1h",
+          title: "Ver una hora",
+          preserveDataGrouping: true,
+        },
+        {
+          type: "minute",
+          count: 10,
+          text: "10mins",
+          title: "Ver 10 minutos",
+          preserveDataGrouping: true,
+        },
+      ],
+      selected: 1, //boton de 1hs por default
+      inputEnabled: false,
+    },
+    scrollbar: {
+      enabled: true,
+      liveRedraw: true,
+    },
     // navigator: {
     //   enabled: true,
+    //   // enabled: false,
     // },
 
     xAxis: [
@@ -208,19 +209,30 @@ const NewChart = ({ sensorId }) => {
           text: "[hh:mm]",
         },
         labels: {
-          // formatter: function () {
-          //   const axis = this.axis;
-          //   const range = axis.max - axis.min;
+          formatter: function () {
+            const axis = this.axis;
+            const range = axis.max - axis.min;
 
-          //   const FIVE_MINUTES = 5 * 60 * 1000; // en milisegundos
+            const FIVE_MINUTES = 5 * 60 * 1000; // en milisegundos
 
-          //   if (range < FIVE_MINUTES) {
-          //     return Highcharts.dateFormat("%H:%M:%S", this.value);
-          //   } else {
-          //     return Highcharts.dateFormat("%H:%M", this.value);
-          //   }
-          // },
-          format: "{value:%H:%M}",
+            if (range <= FIVE_MINUTES) {
+              return new Date(this.value).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false,
+              });
+            } else {
+              return new Date(this.value).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+                // second: "2-digit",
+                hour12: false,
+              });
+              // return Highcharts.time.dateFormat("%H:%M", this.value);
+            }
+          },
+          // format: "{value:%H:%M}",
         },
 
         // tickInterval sabe que es tiempo por lo que si queremos ticks cada
@@ -255,6 +267,7 @@ const NewChart = ({ sensorId }) => {
         min: -30000,
         max: 30000,
         opposite: false, // Eje izquierdo
+        alignTicks: false,
       },
       {
         // Eje der
@@ -268,6 +281,7 @@ const NewChart = ({ sensorId }) => {
         min: -maxAbsBueno,
         max: maxAbsBueno,
         opposite: true, // Eje derecho
+        alignTicks: false,
       },
     ],
     tooltip: {
@@ -298,6 +312,9 @@ const NewChart = ({ sensorId }) => {
     ],
   };
 
+  if (isLoading || fechas.length === 0) {
+    return <div>Loading...</div>;
+  }
   return (
     // acá simplemente devolvemos el bicho
     <Box>

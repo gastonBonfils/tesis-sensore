@@ -2,6 +2,18 @@
 
 PONGO LAS COSAS AL REVES AHORA PORQUE TIENE MAS SENTIDO CREO
 
+## 15/04
+
+```
+npm run dev -- --port 3000  --host
+```
+
+Pude hacer andar bien el formatter, era un problema de usar el de highcharts y no el de js normal.
+
+Ver el tema de los limites, son raros.
+
+Voy a pasar al tema del polling pero queda pendiente el tema de los ticks.
+
 ## 14/04
 
 Refactorizar, cambio de librería por cuestiones de performance  

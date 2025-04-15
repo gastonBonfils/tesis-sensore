@@ -177,16 +177,10 @@ const SuperChart = ({ sensorId, switches, ref }) => {
   //   }, 5000);
   // });
 
+  // cuando se cambia is loading, setea los datos en 60 mins
   useEffect(() => {
-    if (signo) {
-      // console.log()
-      changeShownData(60);
-    } else {
-      changeShownData(60 * 12);
-    }
-    // signo para el cambio del switch CAMBIAR CAMBIAR CAMBIAR
-    // isLoading para cuando estan listo los datos
-  }, [signo, isLoading]);
+    changeShownData(60);
+  }, [isLoading]);
 
   // SETEO DE LABELS SEGUN LOS SWITCHES
   const dataKeyBueno = ajustar ? "tiempo_bueno_ajustado" : "tiempo_bueno";
