@@ -24,6 +24,7 @@ const NewChart = ({ sensorId }) => {
   const [fechas, setFechas] = useState([]);
   const [tormenta, setTormenta] = useState([]);
   const [bueno, setBueno] = useState([]);
+  const [descargas, setDescargas] = useState([]);
 
   const [maxAbsBueno, setMaxAbsBueno] = useState(1000);
 
@@ -80,11 +81,13 @@ const NewChart = ({ sensorId }) => {
         const fechasArray = [];
         const tormentaArray = [];
         const buenoArray = [];
+        const descargasArray = [];
 
         initialData.forEach((item) => {
           fechasArray.push(item.fecha_medida); // Guardar fecha
           tormentaArray.push(item.tiempo_tormenta_ajustado); // Guardar valor de tormenta
           buenoArray.push(item.tiempo_bueno_ajustado); // Guardar valor de "bueno"
+          descargasArray.push(item.canal_descarga);
         });
 
         const maxAbsBuenoValue = Math.max(...buenoArray.map(Math.abs));
@@ -105,10 +108,17 @@ const NewChart = ({ sensorId }) => {
           buenoArray[i],
         ]);
 
+        const descargasSeries = fechasProcesadas.map((fecha, i) => [
+          fecha,
+          descargasArray[i],
+        ]);
+
         // Actualizar los estados
         setFechas(fechasProcesadas);
         setTormenta(tormentaSeries);
         setBueno(buenoSeries);
+        setDescargas(descargasSeries);
+
         setIsLoading(false);
       } catch (error) {
         // bloque de error por las dudas
@@ -122,7 +132,7 @@ const NewChart = ({ sensorId }) => {
     // su depdencia en sensorId para que se haga en los cambios de pag
   }, [sensorId]);
 
-  // Calcular el valor absoluto máximo de "bueno"
+  // useEffect del polling
 
   const options = {
     /**
@@ -162,6 +172,8 @@ const NewChart = ({ sensorId }) => {
       text: `Sensor ${sensorId} - Tiempo por estado`,
     },
     rangeSelector: {
+      //botones para selección de rango
+      // son los que se encuentra arriba a la izq del gráfico
       enabled: true,
       allButtonsEnabled: true,
       // preserveDataGrouping: true,
@@ -194,6 +206,9 @@ const NewChart = ({ sensorId }) => {
     scrollbar: {
       enabled: true,
       liveRedraw: true,
+      buttonsEnabled: true,
+      // minWidth: 20,
+      height: 20,
     },
     // navigator: {
     //   enabled: true,
@@ -267,7 +282,7 @@ const NewChart = ({ sensorId }) => {
         min: -30000,
         max: 30000,
         opposite: false, // Eje izquierdo
-        alignTicks: false,
+        // alignTicks: false,
       },
       {
         // Eje der
@@ -281,7 +296,19 @@ const NewChart = ({ sensorId }) => {
         min: -maxAbsBueno,
         max: maxAbsBueno,
         opposite: true, // Eje derecho
-        alignTicks: false,
+        // alignTicks: false,
+        showLastLabel: true,
+      },
+      {
+        //eje oculto descargas
+        labels: {
+          enabled: false,
+          // format: "",
+        },
+        title: {
+          text: null,
+        },
+        min: 400,
       },
     ],
     tooltip: {
@@ -298,16 +325,22 @@ const NewChart = ({ sensorId }) => {
        * Le pasamos nombre, data, colorcito y que eje usar
        */
       {
-        name: "Tiempo tormenta ajustado",
+        name: "Tiempo tormenta",
         data: tormenta,
         color: "#F44336",
         yAxis: 0,
       },
       {
-        name: "Tiempo bueno ajustado",
+        name: "Tiempo bueno",
         data: bueno,
         color: "#1111FF",
         yAxis: 1,
+      },
+      {
+        name: "Descargas",
+        data: descargas,
+        color: "#11FF11",
+        yAxis: 2,
       },
     ],
   };
