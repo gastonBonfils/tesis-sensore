@@ -14,6 +14,8 @@ Ver el tema de los limites, son raros.
 
 Voy a pasar al tema del polling pero queda pendiente el tema de los ticks.
 
+El polling anda pero rompe la barra y todo lo relacionado con el zoom
+
 ## 14/04
 
 Refactorizar, cambio de librería por cuestiones de performance  
@@ -24,6 +26,14 @@ Si usamos el chart de stock anda todo raro y la verdad que no me convence.
 Por ahora queda con el zoom de selección con el mouse. Ver si implementar scrollbar abajo
 
 Tambien algo del stockchart hace que no anden bien los limites x e y. (o creo que era lo del stric mode de react)
+
+### quilombo en detalle
+
+Por alguna razon suceden estas cosas
+
+- Los botones de selección de rango andan solo si le agregas un evento que no hace nada
+- El polling y el movimiento del grafico anda solo con el navigator
+  - si pones solo la scrollbar, no solo que no anda sino que la scrollbar tiende a suicidadarse
 
 ## 10/04 a la tarde
 

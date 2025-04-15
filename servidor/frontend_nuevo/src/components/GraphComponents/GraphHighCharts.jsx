@@ -14,10 +14,31 @@ import {
 import { API_ENDPOINT_HOURS, API_ENDPOINT_DESDE } from "../../utils/ApiTypes";
 import { data } from "react-router-dom";
 
+function procesarDatos(fechasArrayProcesadas, datosArray) {
+  /**
+   * Convierte los datos en forma
+   * [tormenta1, tormenta2, ...]
+   * a
+   * [[fecha1, tormenta1], [fecha2, tormenta2]]
+   *
+   *
+   */
+  const datosSeries = fechasArrayProcesadas.map((fecha, i) => [
+    fecha,
+    datosArray[i],
+  ]);
+
+  return datosSeries;
+}
+
 const NewChart = ({ sensorId }) => {
   // declaración de endpoitns
   const API_SENSOR_HOURS = `${API_ENDPOINT_HOURS}/${sensorId}`;
   const API_SENSOR_DESDE = `${API_ENDPOINT_DESDE}/${sensorId}`;
+
+  // Maxima horas de datos
+  const MAX_ALLOWED_HOURS = 1;
+  // cambiar esto te cambia las horas iniciales
 
   // declaracion de estados
   // estos bichitos son los que se le pasan a los graficos
@@ -25,6 +46,8 @@ const NewChart = ({ sensorId }) => {
   const [tormenta, setTormenta] = useState([]);
   const [bueno, setBueno] = useState([]);
   const [descargas, setDescargas] = useState([]);
+
+  const [ultimaFecha, setUltimaFecha] = useState(0);
 
   const [maxAbsBueno, setMaxAbsBueno] = useState(1000);
 
@@ -98,26 +121,18 @@ const NewChart = ({ sensorId }) => {
 
         //las pasamos a formato fecha
         const fechasProcesadas = fechasArray.map((f) => new Date(f).getTime());
-        // hacemos la "tupla" de los datos
-        const tormentaSeries = fechasProcesadas.map((fecha, i) => [
-          fecha,
-          tormentaArray[i],
-        ]);
-        const buenoSeries = fechasProcesadas.map((fecha, i) => [
-          fecha,
-          buenoArray[i],
-        ]);
-
-        const descargasSeries = fechasProcesadas.map((fecha, i) => [
-          fecha,
-          descargasArray[i],
-        ]);
+        // procesamos los datos al formato que le gusta al grafico
+        const tormentaSeries = procesarDatos(fechasProcesadas, tormentaArray);
+        const buenoSeries = procesarDatos(fechasProcesadas, buenoArray);
+        const descargasSeries = procesarDatos(fechasProcesadas, descargasArray);
 
         // Actualizar los estados
         setFechas(fechasProcesadas);
         setTormenta(tormentaSeries);
         setBueno(buenoSeries);
         setDescargas(descargasSeries);
+
+        setUltimaFecha(fechasProcesadas[fechasProcesadas.length - 1]);
 
         setIsLoading(false);
       } catch (error) {
@@ -128,11 +143,96 @@ const NewChart = ({ sensorId }) => {
       }
     };
 
-    fetchInitialData(12);
+    fetchInitialData(MAX_ALLOWED_HOURS);
     // su depdencia en sensorId para que se haga en los cambios de pag
   }, [sensorId]);
 
   // useEffect del polling
+
+  // // LOS DATOS VIENEN ORDENADOS JIJIJIJIJIIJI
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      console.log("Largo de fechas: ", fechas.length); //sacar
+
+      const nuevaFecha = ultimaFecha + 1000; //un sec para evitar datos repetidos
+      console.log("Última fecha registrada: ", nuevaFecha);
+      // console.log("Nueva fecha con un segundo más: ", nuevaFecha);
+
+      const response = await axios.get(API_SENSOR_DESDE, {
+        params: {
+          // Usar el último timestamp para obtener solo datos nuevos
+          // lo corregimos a nuestra zona horaria (-3UTC)
+          // muy trucho lo se pero es lo que hay
+          hora_inicio: nuevaFecha - 3 * 60 * 60 * 1000,
+        },
+      });
+
+      //en datosNueovs guardamos los datos nuevos, da!!!
+      const datosNuevos = response.data;
+      console.log("Nuevos datos: ", datosNuevos);
+
+      //CASO QUE LOS DATOS SEAN VACIAOS
+      if (datosNuevos.length === 0) {
+        console.log("No hay datos nuevos");
+        return;
+      }
+
+      // CASO QUE HAYA DATOS NUEVOS
+      // pasamos los datos nuevos a formato [[fecha, tormetnta]]
+      const fechasNuevas = [];
+      const tormentasNuevas = [];
+      const buenosNuevos = [];
+      const descargasNuevas = [];
+
+      datosNuevos.forEach((item) => {
+        fechasNuevas.push(item.fecha_medida); // Guardar fecha
+        tormentasNuevas.push(item.tiempo_tormenta_ajustado); // Guardar valor de tormenta
+        buenosNuevos.push(item.tiempo_bueno_ajustado); // Guardar valor de "bueno"
+        descargasNuevas.push(item.canal_descarga);
+      });
+
+      const fechasProcesadas = fechasNuevas.map((f) => new Date(f).getTime());
+      // const fechasProcesadas = fechasNuevas;
+
+      //ACTUALIZAMOS LA ULTIMA FECHA
+      // este oneliner horrible me lo tiró copilot, capaz cambiarlo
+      setUltimaFecha(
+        fechasProcesadas[fechasProcesadas.length - 1]
+          ? fechasProcesadas[fechasProcesadas.length - 1]
+          : fechas[fechas.length - 1]
+      );
+      // hacemos la "tupla" de los datos
+      const tormentaSeriesNuevas = procesarDatos(
+        fechasProcesadas,
+        tormentasNuevas
+      );
+      const buenoSeriesNuevas = procesarDatos(fechasProcesadas, buenosNuevos);
+      const descargasSeriesNuevas = procesarDatos(
+        fechasProcesadas,
+        descargasNuevas
+      );
+
+      const fechasViejas = fechas;
+      const tormentasViejas = tormenta;
+      const buenosViejos = bueno;
+      const descargasViejas = descargas;
+
+      // ELIMINAR LOS DATOS MAS VIEJOS QUE LA HORA MAXIMA PERMITIDA
+
+      // Actualizar los estados
+      setFechas([...fechasViejas, ...fechasProcesadas]);
+      setTormenta([...tormentasViejas, ...tormentaSeriesNuevas]);
+      setBueno([...buenosViejos, ...buenoSeriesNuevas]);
+      setDescargas([...descargasViejas, ...descargasSeriesNuevas]);
+    }, 5000); // 5 segundos
+
+    return () => clearInterval(interval);
+    // agregar isLoading hace que este efecto entre en juego cuando cambia
+    // el isLoading. esto capaz deberia ser mas cuidadoso
+    // fechas para que este bichito se actualize cuando hay cambio de datos
+  }, [isLoading, fechas]);
+
+  /****COMIENZO DE BLOQUE DE CONFIGURACIÓN DE GRÁFICO*****/
 
   const options = {
     /**
@@ -156,16 +256,19 @@ const NewChart = ({ sensorId }) => {
 
       animation: false,
       events: {
+        // load: function () {
+        //   setInterval(function() {
+        //   })
+        // }
         // evento que imprime el zoom
-        selection: function (event) {
-          if (event.xAxis) {
-            const min = event.xAxis[0].min;
-            const max = event.xAxis[0].max;
-            console.log("Zoom desde:", new Date(min), "hasta:", new Date(max));
-
-            // Acá podés hacer lo que quieras con esos valores
-          }
-        },
+        // selection: function (event) {
+        //   if (event.xAxis) {
+        //     const min = event.xAxis[0].min;
+        //     const max = event.xAxis[0].max;
+        //     console.log("Zoom desde:", new Date(min), "hasta:", new Date(max));
+        //     // Acá podés hacer lo que quieras con esos valores
+        //   }
+        // },
       },
     },
     title: {
@@ -179,41 +282,68 @@ const NewChart = ({ sensorId }) => {
       // preserveDataGrouping: true,
       buttons: [
         {
-          type: "hour",
-          count: 12,
+          type: "all",
+          // count: 12,
           text: "12hs",
           title: "Ver 12 horas",
-          preserveDataGrouping: true,
+          events: {
+            click: function () {
+              console.log("Click en 12h");
+              // handleTimeRangeChange(1);
+            },
+          },
+
+          // preserveDataGrouping: true,
         },
         {
           type: "hour",
           count: 1,
           text: "1h",
           title: "Ver una hora",
-          preserveDataGrouping: true,
+          events: {
+            click: function () {
+              console.log("Click en 1h");
+              // handleTimeRangeChange(1);
+            },
+          },
+          // preserveDataGrouping: true,
         },
         {
           type: "minute",
           count: 10,
           text: "10mins",
           title: "Ver 10 minutos",
-          preserveDataGrouping: true,
+          events: {
+            click: function () {
+              console.log("Click en 10mins");
+              // handleTimeRangeChange(1);
+            },
+          },
+          // preserveDataGrouping: true,
         },
       ],
       selected: 1, //boton de 1hs por default
       inputEnabled: false,
     },
+    /*
+    Por alguna razon suceden estas cosas
+    - Los botones de selección de rango andan solo si le agregas un evento que no hace nada
+    - El polling y el movimiento del grafico anda solo con el navigator
+      - si pones solo la scrollbar, no solo que no anda sino que la scrollbar tiende a suicidadarse
+    */
     scrollbar: {
-      enabled: true,
+      enabled: false,
       liveRedraw: true,
       buttonsEnabled: true,
-      // minWidth: 20,
+      // // minWidth: 20,
+      adaptToUpdatedData: true, //no hace nada esto creo
       height: 20,
     },
-    // navigator: {
-    //   enabled: true,
-    //   // enabled: false,
-    // },
+    navigator: {
+      enabled: true,
+      // enabled: false,
+      // height: 10,
+    },
 
     xAxis: [
       //eje del x de tiempo
@@ -353,7 +483,7 @@ const NewChart = ({ sensorId }) => {
     <Box>
       <HighchartsReact
         highcharts={Highcharts}
-        // constructorType={"stockChart"}
+        constructorType={"stockChart"}
         options={options}
       />
     </Box>
