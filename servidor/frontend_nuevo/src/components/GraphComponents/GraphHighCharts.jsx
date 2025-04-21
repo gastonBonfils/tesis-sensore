@@ -1,18 +1,25 @@
 // import React from "react";
 import Highcharts from "highcharts/highstock";
 import HighchartsReact from "highcharts-react-official";
-import { Box, Button } from "@mui/material";
+import { Box } from "@mui/material";
 import axios from "axios";
-import {
-  useRef,
-  useState,
-  useEffect,
-  memo,
-  useImperativeHandle,
-  use,
-} from "react";
+import { useState, useEffect } from "react";
 import { API_ENDPOINT_HOURS, API_ENDPOINT_DESDE } from "../../utils/ApiTypes";
-import { data } from "react-router-dom";
+
+/**
+ * La verdad que este archivo quedó medio un quilombo pero se puede entender
+ * si leido secuencialmente
+ * En que consiste este archivo? Acá se arma la componente del gráfico básico
+ * que muestra datos en tiempo real
+ * Las cosas que se hacen en este archivo (en orden de que se ven) son:
+ *  - fetch de datos iniciales
+ *  - fetch de datos nuevos
+ *  - opciones del grafico
+ *  - componente del grafico
+ * Si esto lo ve alguien en el futuro y pensas "que bosta de codigo por dios"
+ * y sabes que lo podes mejorar, entonces mejoralo porque yo medio que estoy
+ * aprendiendo sobre la marcha
+ */
 
 function procesarDatos(fechasArrayProcesadas, datosArray) {
   /**
@@ -37,7 +44,7 @@ const NewChart = ({ sensorId }) => {
   const API_SENSOR_DESDE = `${API_ENDPOINT_DESDE}/${sensorId}`;
 
   // Maxima horas de datos
-  const MAX_ALLOWED_HOURS = 1;
+  const MAX_ALLOWED_HOURS = 12;
   // cambiar esto te cambia las horas iniciales
 
   // declaracion de estados
@@ -80,6 +87,7 @@ const NewChart = ({ sensorId }) => {
 
       // declaro que se esta cargandando
       setIsLoading(true);
+      setFechas([]);
 
       try {
         // hago la request
@@ -151,13 +159,22 @@ const NewChart = ({ sensorId }) => {
 
   // // LOS DATOS VIENEN ORDENADOS JIJIJIJIJIIJI
   useEffect(() => {
+    // isFetching sirve para controlar que no se hagan requests mientras se
+    // esta eseperando otra
+    let isFetching = false;
     const interval = setInterval(async () => {
+      if (isFetching) return; // retorno si se esta haciendo uan request
+      if (fechas.length === 0) return; // retorno por las udas
+
+      //sacar en el futuro pero es de debu
       console.log("Largo de fechas: ", fechas.length); //sacar
 
       const nuevaFecha = ultimaFecha + 1000; //un sec para evitar datos repetidos
       console.log("Última fecha registrada: ", nuevaFecha);
-      // console.log("Nueva fecha con un segundo más: ", nuevaFecha);
 
+      isFetching = true;
+
+      //capaz deberia envolver todo en un try
       const response = await axios.get(API_SENSOR_DESDE, {
         params: {
           // Usar el último timestamp para obtener solo datos nuevos
@@ -212,18 +229,40 @@ const NewChart = ({ sensorId }) => {
         descargasNuevas
       );
 
+      const maxAbsBuenoValue = Math.max(...buenosNuevos.map(Math.abs));
+      const roundedMaxAbsBuenoValue = Math.round(maxAbsBuenoValue / 100) * 100;
+      console.log("Maximo bueno absoluto:", roundedMaxAbsBuenoValue);
+
+      setMaxAbsBueno(
+        Math.max(roundedMaxAbsBuenoValue + 100, roundedMaxAbsBuenoValue + 100)
+      );
+
       const fechasViejas = fechas;
       const tormentasViejas = tormenta;
       const buenosViejos = bueno;
       const descargasViejas = descargas;
 
       // ELIMINAR LOS DATOS MAS VIEJOS QUE LA HORA MAXIMA PERMITIDA
+      // con el estimado que tenemos 2 datos cada 3 secs (0.6666 datos/s)
+      // tenemos un "maximo teorico" de HORAS*60*60*0.666
+      // por ejemplo para 12 hs tenemos 28800 datos
+      // por ahora en vez de renegar borrando datos, directamente pongo un cap
+      // con un slice
+      const MAX_DATA = MAX_ALLOWED_HOURS * 60 * 40;
 
       // Actualizar los estados
-      setFechas([...fechasViejas, ...fechasProcesadas]);
-      setTormenta([...tormentasViejas, ...tormentaSeriesNuevas]);
-      setBueno([...buenosViejos, ...buenoSeriesNuevas]);
-      setDescargas([...descargasViejas, ...descargasSeriesNuevas]);
+      setFechas([...fechasViejas, ...fechasProcesadas].slice(-MAX_DATA));
+      setTormenta(
+        [...tormentasViejas, ...tormentaSeriesNuevas].slice(-MAX_DATA)
+      );
+      setBueno([...buenosViejos, ...buenoSeriesNuevas].slice(-MAX_DATA));
+      setDescargas(
+        [...descargasViejas, ...descargasSeriesNuevas].slice(-MAX_DATA)
+      );
+
+      //al formatter le gusta dejar el codigo de la manera mas fea posible que brocna
+
+      isFetching = false;
     }, 5000); // 5 segundos
 
     return () => clearInterval(interval);
@@ -252,24 +291,22 @@ const NewChart = ({ sensorId }) => {
 
     chart: {
       type: "line", //Tipo de grafico
-      zoomType: "x", //en que ejes queremos zoom (mouse sombrando)
+      // zoomType: "x", //en que ejes queremos zoom (mouse sombrando)
+
+      // dejar esto asi hace que ande el zoom con ruedita
+      zooming: {
+        //
+      },
+      // },
 
       animation: false,
-      events: {
-        // load: function () {
-        //   setInterval(function() {
-        //   })
-        // }
-        // evento que imprime el zoom
-        // selection: function (event) {
-        //   if (event.xAxis) {
-        //     const min = event.xAxis[0].min;
-        //     const max = event.xAxis[0].max;
-        //     console.log("Zoom desde:", new Date(min), "hasta:", new Date(max));
-        //     // Acá podés hacer lo que quieras con esos valores
-        //   }
-        // },
+
+      panning: {
+        enabled: true,
+        type: "x",
       },
+
+      // margin: [20, 20, 20, 200],
     },
     title: {
       text: `Sensor ${sensorId} - Tiempo por estado`,
@@ -297,6 +334,32 @@ const NewChart = ({ sensorId }) => {
         },
         {
           type: "hour",
+          count: 6,
+          text: "6h",
+          title: "Ver 6 horas",
+          events: {
+            click: function () {
+              console.log("Click en 6h");
+              // handleTimeRangeChange(1);
+            },
+          },
+          // preserveDataGrouping: true,
+        },
+        {
+          type: "hour",
+          count: 3,
+          text: "3h",
+          title: "Ver 3 horas",
+          events: {
+            click: function () {
+              console.log("Click en 3h");
+              // handleTimeRangeChange(1);
+            },
+          },
+          // preserveDataGrouping: true,
+        },
+        {
+          type: "hour",
           count: 1,
           text: "1h",
           title: "Ver una hora",
@@ -311,7 +374,7 @@ const NewChart = ({ sensorId }) => {
         {
           type: "minute",
           count: 10,
-          text: "10mins",
+          text: "10m",
           title: "Ver 10 minutos",
           events: {
             click: function () {
@@ -322,7 +385,7 @@ const NewChart = ({ sensorId }) => {
           // preserveDataGrouping: true,
         },
       ],
-      selected: 1, //boton de 1hs por default
+      selected: 3, //boton de 1hs por default
       inputEnabled: false,
     },
     /*
@@ -332,17 +395,26 @@ const NewChart = ({ sensorId }) => {
       - si pones solo la scrollbar, no solo que no anda sino que la scrollbar tiende a suicidadarse
     */
     scrollbar: {
-      enabled: false,
-      liveRedraw: true,
-      buttonsEnabled: true,
-      // // minWidth: 20,
-      adaptToUpdatedData: true, //no hace nada esto creo
-      height: 20,
+      /**
+       * Okay, desactivar la scrollbar hace que el navigator no se actualice
+       * cuando lo moves. Pero la scrollbar es al pedo si ya esta el navigator
+       * por lo que decidi hacerla de altura 0 para que nadie la use y para
+       * que ande el live update.
+       * Son esas cosas de la vida que uno no puede entender
+       */
+
+      height: 0,
     },
     navigator: {
       enabled: true,
-      // enabled: false,
-      // height: 10,
+
+      // la altura y el color es para sacar la linea porque no tiene sentido
+      // dejar la linea de tiempo bueno sola
+      // probé agregar la de tiempo tormenta y se bugeaba abuso
+      height: 20,
+      series: {
+        color: "#00000000",
+      },
     },
 
     xAxis: [
@@ -358,9 +430,9 @@ const NewChart = ({ sensorId }) => {
             const axis = this.axis;
             const range = axis.max - axis.min;
 
-            const FIVE_MINUTES = 5 * 60 * 1000; // en milisegundos
+            // const FIVE_MINUTES = 5 * 60 * 1000; // en milisegundos
 
-            if (range <= FIVE_MINUTES) {
+            if (range <= 8 * 60 * 1000) {
               return new Date(this.value).toLocaleTimeString([], {
                 hour: "2-digit",
                 minute: "2-digit",
@@ -371,23 +443,16 @@ const NewChart = ({ sensorId }) => {
               return new Date(this.value).toLocaleTimeString([], {
                 hour: "2-digit",
                 minute: "2-digit",
-                // second: "2-digit",
                 hour12: false,
               });
-              // return Highcharts.time.dateFormat("%H:%M", this.value);
             }
           },
-          // format: "{value:%H:%M}",
         },
-
-        // tickInterval sabe que es tiempo por lo que si queremos ticks cada
-        // 10 mins hacemos (10 mins * 60 secs * 1000 ms)
-        // tickPixelInterval no se si funciona como me gustaria
-        // pero quiero que como maximo haya 10 o 6 ticks en pantalla
-        // tickInterval: fechas.length / 10,
-        //queda comentando para que no pierda tiempo al pedo
-        // aaaaaaaaaaaaaaa
-        // tickInterval: 10 * 60 * 1000,
+        // este combo de lineas hace que el grafico (a veces) deje un espacio
+        // en blanco
+        // el "a veces" es por el polling medio que lo marea
+        // endOnTick: true,
+        maxPadding: 0.5,
       },
     ],
     yAxis: [
@@ -412,7 +477,9 @@ const NewChart = ({ sensorId }) => {
         min: -30000,
         max: 30000,
         opposite: false, // Eje izquierdo
+        // tickAmout: 5,
         // alignTicks: false,
+        // endOnTick: false,
       },
       {
         // Eje der
@@ -426,8 +493,11 @@ const NewChart = ({ sensorId }) => {
         min: -maxAbsBueno,
         max: maxAbsBueno,
         opposite: true, // Eje derecho
+        // tickAmout: 5,
         // alignTicks: false,
-        showLastLabel: true,
+        // endOnTick: false,
+        // gridLineWidth: 0,
+        // showLastLabel: true,
       },
       {
         //eje oculto descargas
@@ -480,6 +550,20 @@ const NewChart = ({ sensorId }) => {
   }
   return (
     // acá simplemente devolvemos el bicho
+    /**
+     * COMENTARIO IMPORTANTE
+     * La libreria Highcharts tiene varios tipos de gráficos ya preparados
+     * Para esto los que nos pueden servir principalmente son el normal y
+     * el stockChart.
+     * Mucho de probar se basaba en probar comentando o cambiando la linea
+     * constructorType={"stockChart"}
+     * Con esta linea presente, el grafico toma funcionalidad de stockChart
+     * y algunos de sus elementos que trae por defaul andan 1000 veces mejor
+     * por ejemplo el navigator empieza a tener la funcionalidad de actualizarse
+     * si esta pegado a la derecha del todo.
+     * A fecha de hoy (21/04) decido dejarlo en modo stockChart y trabajar sobre eso
+     *
+     *      */
     <Box>
       <HighchartsReact
         highcharts={Highcharts}

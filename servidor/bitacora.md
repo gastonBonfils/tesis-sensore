@@ -2,6 +2,30 @@
 
 PONGO LAS COSAS AL REVES AHORA PORQUE TIENE MAS SENTIDO CREO
 
+## 21/04
+
+Pauso del demonio del bufr para seguir con esto.
+
+Idealmente para los siguiente días tener listo:
+
+- gráfico básico (opcional con display de datos max-min abajo y jugar escalas)
+- gráfico de fechas viejas
+  - ver temp y rpm
+  - ver con o sin ajuste
+
+COSAS A HACER ANDAR (en prioridad):
+
+- escalas y ticks
+- borrar los datos viejos (capaz un slice bruto anda)
+
+Bueno me colgué haciendo otras cosas.
+
+- puse limite con slice para los datos
+- chequeo para no hacer polling cuando ya estas fetcheando
+- botones de 6 y 3 hs
+- zoom con ruedita y panning con mouse
+- mucho quilombo con el scrollbar y navigator
+
 ## 15/04
 
 ```
