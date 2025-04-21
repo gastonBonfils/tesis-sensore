@@ -70,10 +70,6 @@ const NewChart = ({ sensorId }) => {
 
   Si esto funciona bien, no deberia haber problema con datos viejos
   */
-  const [timeRange, setTimeRange] = useState(60);
-  const handleTimeRangeChange = (newRange) => {
-    setTimeRange(newRange);
-  };
 
   // flags por las dudis
   const [isLoading, setIsLoading] = useState(true);
@@ -170,7 +166,7 @@ const NewChart = ({ sensorId }) => {
       console.log("Largo de fechas: ", fechas.length); //sacar
 
       const nuevaFecha = ultimaFecha + 1000; //un sec para evitar datos repetidos
-      console.log("Última fecha registrada: ", nuevaFecha);
+      // console.log("Última fecha registrada: ", nuevaFecha);
 
       isFetching = true;
 
@@ -291,22 +287,61 @@ const NewChart = ({ sensorId }) => {
 
     chart: {
       type: "line", //Tipo de grafico
+      alignTicks: false,
       // zoomType: "x", //en que ejes queremos zoom (mouse sombrando)
 
       // dejar esto asi hace que ande el zoom con ruedita
-      zooming: {
-        //
-      },
+      // zooming: {
+      //   //
       // },
+      // },
+      zoomType: "xy",
+      events: {
+        selection: function (event) {
+          // const y1 = event.yAxis?.find(
+          //   (axis) => axis.axis?.options.index === 0
+          // );
+          // const y2 = event.yAxis?.find(
+          //   (axis) => axis.axis?.options.index === 1
+          // );
+
+          // console.log("prueba de zoom", y1, y2);
+
+          // if (y1) {
+          //   this.yAxis[0].setExtremes(y1.min, y1.max, true, false);
+          // }
+
+          // if (y2) {
+          //   this.yAxis[1].setExtremes(y2.min, y2.max, true, false);
+          // }
+          console.log(
+            "max y min de eje 0",
+            event.yAxis[0].min,
+            event.yAxis[0].max
+          );
+          console.log(
+            "max y min de eje 1",
+            event.yAxis[1].min,
+            event.yAxis[1].max
+          );
+
+          console.log("diff en eje x", event.xAxis[0].max - event.xAxis[0].min);
+
+          return false; // evita el zoom global
+        },
+      },
 
       animation: false,
 
-      panning: {
-        enabled: true,
-        type: "x",
-      },
+      // panning: {
+      //   enabled: true,
+      //   type: "x",
+      // },
 
-      // margin: [20, 20, 20, 200],
+      // margin: [20, 20, 20, 20],
+      // marginTop: 20,
+      // marginRight: 40,
+      // spacingTop: -20,
     },
     title: {
       text: `Sensor ${sensorId} - Tiempo por estado`,
@@ -468,8 +503,12 @@ const NewChart = ({ sensorId }) => {
       {
         //eje 1
         //eje izq TIEMPO TORMENTA
+        id: 0,
         labels: {
           format: "{value}",
+          style: {
+            color: "#f44336",
+          },
         },
         title: {
           text: "Tiempo tormenta [V/m]",
@@ -477,14 +516,21 @@ const NewChart = ({ sensorId }) => {
         min: -30000,
         max: 30000,
         opposite: false, // Eje izquierdo
+        tickInterval: 7500,
+        endOnTick: false,
+        startOnTick: false,
         // tickAmout: 5,
         // alignTicks: false,
         // endOnTick: false,
       },
       {
         // Eje der
+        id: 1,
         labels: {
           format: "{value}",
+          style: {
+            color: "#1111ff",
+          },
         },
 
         title: {
@@ -493,6 +539,9 @@ const NewChart = ({ sensorId }) => {
         min: -maxAbsBueno,
         max: maxAbsBueno,
         opposite: true, // Eje derecho
+        tickInterval: 1000,
+        endOnTick: false,
+        startOnTick: false,
         // tickAmout: 5,
         // alignTicks: false,
         // endOnTick: false,
@@ -501,6 +550,7 @@ const NewChart = ({ sensorId }) => {
       },
       {
         //eje oculto descargas
+        id: 2,
         labels: {
           enabled: false,
           // format: "",
