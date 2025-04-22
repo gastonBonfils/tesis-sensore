@@ -48,7 +48,7 @@ def getLastHourFormatted(molino_id, last_hours=1):
 
 def getBetweenHoursFormatted(molino_id, hora_inicio, hora_fin):
     full_data = getBetweenHours(
-        molino_id=molino_id, hora_inicio=hora_inicio, hora_final=hora_fin
+        molino_id=molino_id, hora_inicio=hora_inicio, hora_final=hora_fin, minimal=True
     )
 
     formatted_data = formatData(full_data)
