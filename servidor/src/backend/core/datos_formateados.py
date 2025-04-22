@@ -7,9 +7,49 @@ A highcharts le gustan los datos de la forma
 
 """
 
-from src.db.db_manager import getLastHoursMinimal
+from src.db.db_manager import getLastHours, getBetweenHours
 
 
-def getLastHourFormatted(molino_id, hours=1):
-    full_data = getLastHoursMinimal(molino_id=molino_id, last_hours=hours)
-    return full_data
+def formatData(full_data):
+    """
+    Formatea la data en listas
+    """
+    formatted_data = {
+        "fecha_medida": [],
+        "tiempo_bueno_ajustado": [],
+        "tiempo_tormenta_ajustado": [],
+        "canal_descargas": [],
+    }
+    for entry in full_data:
+        formatted_data["fecha_medida"].append(entry[0])
+        formatted_data["tiempo_bueno_ajustado"].append(entry[1])
+        formatted_data["tiempo_tormenta_ajustado"].append(entry[2])
+        formatted_data["canal_descargas"].append(entry[3])
+
+    return formatted_data
+
+
+def getLastHourFormatted(molino_id, last_hours=1):
+    """
+    Pasa los datos en formato
+    fecha_medida = [fecha1, fecha2, ...]
+    tiempo_bueno_ajustado = [dato1, dato2, ...]
+        ...
+
+    Luego en el frontend los acomodamos
+    Pasarlos de la otra manera hace que tengamos mucha redundancia
+
+    """
+    full_data = getLastHours(molino_id=molino_id, last_hours=last_hours, minimal=True)
+
+    formatted_data = formatData(full_data)
+    return formatted_data
+
+
+def getBetweenHoursFormatted(molino_id, hora_inicio, hora_fin):
+    full_data = getBetweenHours(
+        molino_id=molino_id, hora_inicio=hora_inicio, hora_final=hora_fin
+    )
+
+    formatted_data = formatData(full_data)
+    return formatted_data

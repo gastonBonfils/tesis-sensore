@@ -50,58 +50,6 @@ def uploadMedicion(
     session.commit()
 
 
-def getLastHours(molino_id, last_hours=12):
-    """
-    recibe:
-    molino_id (int)  : id del molino (por alguna razon anda con int nomas
-        a pesar de ser una string en la db)
-    last_hours (int) : ultimas horas que toma. Por default toma las ultimas 12 horas.
-
-    devuelve:
-    result (list de Medicion) : lista de Mediciones
-    """
-
-    time_threshold = datetime.now() - timedelta(hours=last_hours)
-    session = declarative_base.getSession()
-    result = (
-        session.query(Medicion)
-        .filter(
-            Medicion.fecha_medida >= time_threshold, Medicion.molino_id_bin == molino_id
-        )
-        .order_by(Medicion.fecha_medida)
-        .all()
-    )
-    session.close()
-    return result
-
-
-def getLastHoursMinimal(molino_id, last_hours=12):
-    """
-    Similar a getLastHours pero solo devuelve
-    fecha_medida
-    tb_ajustado
-    tt_ajustado
-    descargas
-    """
-    time_threshold = datetime.now() - timedelta(hours=last_hours)
-    session = declarative_base.getSession()
-    result = (
-        session.query(
-            Medicion.fecha_medida,
-            Medicion.tiempo_bueno_ajustado,
-            Medicion.tiempo_tormenta_ajustado,
-            Medicion.canal_descarga,
-        )
-        .filter(
-            Medicion.fecha_medida >= time_threshold, Medicion.molino_id_bin == molino_id
-        )
-        .order_by(Medicion.fecha_medida)
-        .all()
-    )
-    session.close()
-    return result
-
-
 def getLastMedicion(molino_id):
     """
         recibe:
@@ -123,43 +71,73 @@ def getLastMedicion(molino_id):
     return result
 
 
-def onlyHora(fechas_medidas):
-    """
-    Toma una lista de fechas medidas y las convierte en horas nomas
-
-    recibe:
-    fechas_medidas (Lista de fechas):
-
-    devuelve:
-    horas_medidas (Lista de horas)
-    """
-
-    horas_medidas = [fecha.strftime("%H:%M:%S") for fecha in fechas_medidas]
-    return horas_medidas
-
-
 # TODO: crear una funcion que devuelva las ultimas N horas y la ultima hora
 # dentro de la misma funcion, en vez de hacer dos consultas
 
 
-def getEntreHoras(molino_id, hora_inicio, hora_final):
+"""
+ZONA REFACTOR
+"""
+
+
+def getBetweenHours(molino_id, hora_inicio, hora_final, minimal=False):
     """
-    Devuelve los datos entre ciertas hora
-    recibe:
-        molino_id (int) : id del molino
-        hora_inicio (datetime) :
-        hora_final (datetime) :
+    Funcion que devuelve datos entre horas, será usada por las otras funciones
+    como wrapper
+    molino_id (int) : id del molino
+    hora_inicio
+    hora_fin
+    minimal (bool)  : devolver todos los datos o devolver solo los importantes
+        i.e. fecha_medida, tb_ajustado, tt_ajustado, canal_descargas
     """
-    session = declarative_base.getSession()
-    result = (
-        session.query(Medicion)
-        .filter(
-            Medicion.molino_id_bin == molino_id,
-            Medicion.fecha_medida >= hora_inicio,
-            Medicion.fecha_medida <= hora_final,
+    if not minimal:
+        session = declarative_base.getSession()
+        result = (
+            session.query(Medicion)
+            .filter(
+                Medicion.molino_id_bin == molino_id,
+                Medicion.fecha_medida >= hora_inicio,
+                Medicion.fecha_medida <= hora_final,
+            )
+            .order_by(Medicion.fecha_medida)
+            .all()
         )
-        .order_by(Medicion.fecha_medida)
-        .all()
+        session.close()
+        return result
+    else:  # caso que queremos datos minimos
+        # horrible esta estructura if else pero es lo que hay
+        session = declarative_base.getSession()
+        result = (
+            session.query(
+                Medicion.fecha_medida,
+                Medicion.tiempo_bueno_ajustado,
+                Medicion.tiempo_tormenta_ajustado,
+                Medicion.canal_descarga,
+            )
+            .filter(
+                Medicion.molino_id_bin == molino_id,
+                Medicion.fecha_medida >= hora_inicio,
+                Medicion.fecha_medida <= hora_final,
+            )
+            .order_by(Medicion.fecha_medida)
+            .all()
+        )
+        session.close()
+        return result
+
+
+def getLastHours(molino_id, last_hours, minimal=False):
+    """
+    toma molino_id
+    y last_hours
+    """
+
+    hora_final = datetime.now()
+    hora_inicio = hora_final - timedelta(hours=last_hours)
+
+    return getBetweenHours(
+        molino_id=molino_id,
+        hora_inicio=hora_inicio,
+        hora_final=hora_final,
+        minimal=minimal,
     )
-    session.close()
-    return result

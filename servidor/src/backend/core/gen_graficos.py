@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
 
-from src.db.db_manager import getLastHours, onlyHora, getEntreHoras
+from src.db.db_manager import getLastHours, getBetweenHours
 from src.backend.core.offsets_json import (
     aplicar_ambos_ajustes_tiempo_bueno,
     aplicar_ambos_ajustes_tormenta,
@@ -96,7 +96,7 @@ def superGrafico(
     titulo         (string)   :
     """
     # pido los datos en el rango de fechas
-    datos = getEntreHoras(
+    datos = getBetweenHours(
         molino_id=molino, hora_inicio=fecha_inicio, hora_final=fecha_fin
     )  # deberia cambiar su nombre en la funcion estas
 
@@ -186,9 +186,9 @@ def superGrafico(
     time_delta = fecha_fin - fecha_inicio
     ax1.set_xlim(
         fecha_inicio,
-        fecha_fin + time_delta*0.1,
+        fecha_fin + time_delta * 0.1,
     )
-    
+
     if time_delta < datetime.timedelta(minutes=5):
         ax1.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M:%S"))
         ax1.set_xlabel("Tiempo [hh:mm:ss]")
@@ -206,11 +206,11 @@ def superGrafico(
     else:
         # caso NO AJUSTE
         ax1.set_ylim(-3500, 3500)
-        
+
         ax1.set_ylabel("Tiempo tormenta $[mV]$", color=color1)
     ax1.plot(x_fechas, y_tiempo_tormenta, color=color1, label="Tiempo Tormenta")
     ax1.tick_params(axis="y", labelcolor=color1)
-    
+
     # graficamos tiempo bueno (ax2)
     color2 = "tab:blue"
     if ajustar:
@@ -235,7 +235,6 @@ def superGrafico(
 
     # este try es caso muy borde, actualizé la tabla quedaron datos null
     # en las columnas de ajustes, eso ya lo arreglé pero por las dudas queda
-
 
     # graficamos descarga (ax3)
     color3 = "tab:green"
