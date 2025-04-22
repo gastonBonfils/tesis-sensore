@@ -227,7 +227,7 @@ const NewChart = ({ sensorId }) => {
 
       const maxAbsBuenoValue = Math.max(...buenosNuevos.map(Math.abs));
       const roundedMaxAbsBuenoValue = Math.round(maxAbsBuenoValue / 100) * 100;
-      console.log("Maximo bueno absoluto:", roundedMaxAbsBuenoValue);
+      console.log("Maximo bueno absoluto:", roundedMaxAbsBuenoValue + 100);
 
       setMaxAbsBueno(
         Math.max(roundedMaxAbsBuenoValue + 100, roundedMaxAbsBuenoValue + 100)
@@ -326,6 +326,8 @@ const NewChart = ({ sensorId }) => {
           );
 
           console.log("diff en eje x", event.xAxis[0].max - event.xAxis[0].min);
+
+          // this.yAxis[0].setExtremes(-30000, 30000, true, false);
 
           return false; // evita el zoom global
         },
@@ -519,9 +521,8 @@ const NewChart = ({ sensorId }) => {
         tickInterval: 7500,
         endOnTick: false,
         startOnTick: false,
-        // tickAmout: 5,
-        // alignTicks: false,
-        // endOnTick: false,
+        gridLineWidth: 0,
+        showLastLabel: true,
       },
       {
         // Eje der
@@ -539,14 +540,11 @@ const NewChart = ({ sensorId }) => {
         min: -maxAbsBueno,
         max: maxAbsBueno,
         opposite: true, // Eje derecho
-        tickInterval: 1000,
+        tickInterval: Math.round((maxAbsBueno * 2) / 7 / 100) * 100,
         endOnTick: false,
         startOnTick: false,
-        // tickAmout: 5,
-        // alignTicks: false,
-        // endOnTick: false,
-        // gridLineWidth: 0,
-        // showLastLabel: true,
+        gridLineWidth: 0,
+        showLastLabel: true,
       },
       {
         //eje oculto descargas
