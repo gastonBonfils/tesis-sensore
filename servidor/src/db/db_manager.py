@@ -75,6 +75,33 @@ def getLastHours(molino_id, last_hours=12):
     return result
 
 
+def getLastHoursMinimal(molino_id, last_hours=12):
+    """
+    Similar a getLastHours pero solo devuelve
+    fecha_medida
+    tb_ajustado
+    tt_ajustado
+    descargas
+    """
+    time_threshold = datetime.now() - timedelta(hours=last_hours)
+    session = declarative_base.getSession()
+    result = (
+        session.query(
+            Medicion.fecha_medida,
+            Medicion.tiempo_bueno_ajustado,
+            Medicion.tiempo_tormenta_ajustado,
+            Medicion.canal_descarga,
+        )
+        .filter(
+            Medicion.fecha_medida >= time_threshold, Medicion.molino_id_bin == molino_id
+        )
+        .order_by(Medicion.fecha_medida)
+        .all()
+    )
+    session.close()
+    return result
+
+
 def getLastMedicion(molino_id):
     """
         recibe:
