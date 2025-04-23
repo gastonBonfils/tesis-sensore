@@ -513,12 +513,15 @@ const GraficoTiempoReal = ({ sensorId }) => {
        * Ahora que lo veo bien, la scrollbar hacia que el navigator
        * actualice el grafico mientras lo movias. Pero tenelos asi aumenta
        * bastante la performance
+       * AHORA DE VUELTA NO ANDA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
        */
       enabled: false,
-      // height: 0,
+      height: 0,
     },
     navigator: {
       enabled: true,
+      // stickToMax: true,
+      // adaptToUpdatedData: false, // esto hace que el
 
       // la altura y el color es para sacar la linea porque no tiene sentido
       // dejar la linea de tiempo bueno sola
@@ -564,7 +567,8 @@ const GraficoTiempoReal = ({ sensorId }) => {
         // en blanco
         // el "a veces" es por el polling medio que lo marea
         // endOnTick: true,
-        maxPadding: 0.5,
+        // maxPadding: 0.5,
+        // max: Date.now(),
       },
     ],
     yAxis: [
@@ -654,27 +658,27 @@ const GraficoTiempoReal = ({ sensorId }) => {
       {
         name: "Tiempo tormenta",
         data: tormenta,
-        dataGrouping: {
-          enabled: false,
-        },
+        // dataGrouping: {
+        //   enabled: false,
+        // },
         color: COLOR_TORMENTA,
         yAxis: 0,
       },
       {
         name: "Tiempo bueno",
         data: bueno,
-        dataGrouping: {
-          enabled: false,
-        },
+        // dataGrouping: {
+        //   enabled: false,
+        // },
         color: COLOR_BUENO,
         yAxis: 1,
       },
       {
         name: "Descargas",
         data: descargas,
-        dataGrouping: {
-          enabled: false,
-        },
+        // dataGrouping: {
+        //   enabled: false,
+        // },
         color: COLOR_DESCARGAS,
         yAxis: 2,
       },
