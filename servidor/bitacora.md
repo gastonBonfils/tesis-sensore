@@ -2,6 +2,18 @@
 
 PONGO LAS COSAS AL REVES AHORA PORQUE TIENE MAS SENTIDO CREO
 
+## 23/04
+
+Refactor listo  
+Ahora los botones de arriba cambiar el rango mostrado asi el navigator es mas fácil de usar
+Cosas que quedan pendientes
+
+- Ver tema de escalas
+- Comportamientos borde en los botones
+- Cambio del layout de la página principal
+- ver tema de performance
+- Ver el tema de feedback a usuario al usar los botones
+
 ## 21/04
 
 Pauso del demonio del bufr para seguir con esto.

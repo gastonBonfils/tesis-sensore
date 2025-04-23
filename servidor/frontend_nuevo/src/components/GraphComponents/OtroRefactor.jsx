@@ -5,8 +5,6 @@ import { Box } from "@mui/material";
 import axios from "axios";
 import { useState, useEffect } from "react";
 import {
-  API_ENDPOINT_HOURS,
-  API_ENDPOINT_DESDE,
   API_ENDPOINT_FORMATTED_DESDE,
   API_ENDPOINT_FORMATTED_HOURS,
 } from "../../utils/ApiTypes";
@@ -16,34 +14,20 @@ import {
  *
  */
 
-function procesarDatos(fechasArrayProcesadas, datosArray) {
-  /**
-   * Convierte los datos en forma
-   * [tormenta1, tormenta2, ...]
-   * a
-   * [[fecha1, tormenta1], [fecha2, tormenta2]]
-   *
-   *
-   */
-  const datosSeries = fechasArrayProcesadas.map((fecha, i) => [
-    fecha,
-    datosArray[i],
-  ]);
-
-  return datosSeries;
-}
-
 const OtroRefactor = ({ sensorId }) => {
   // declaración de endpoints
-  // const API_SENSOR_HOURS = `${API_ENDPOINT_HOURS}/${sensorId}`;
-  // const API_SENSOR_DESDE = `${API_ENDPOINT_DESDE}/${sensorId}`;
-
   const API_SENSOR_FORMATTED_HOURS = `${API_ENDPOINT_FORMATTED_HOURS}/${sensorId}`;
   const API_SENSOR_FORMATTED_DESDE = `${API_ENDPOINT_FORMATTED_DESDE}/${sensorId}`;
 
-  // Maxima horas de datos
+  // Maxima horas de datos  // cambiar esto te cambia las horas iniciales
   const MAX_ALLOWED_HOURS = 12;
-  // cambiar esto te cambia las horas iniciales
+  const EST_POR_MINUTO = 40;
+  const MAX_SLICE = MAX_ALLOWED_HOURS * 60 * EST_POR_MINUTO;
+
+  //COLOREEEEEEEEEEEES
+  const COLOR_TORMENTA = "#F44336";
+  const COLOR_BUENO = "#1111FF";
+  const COLOR_DESCARGAS = "#11FF11";
 
   /**
    * A los gráficos le gustan los datos en formato
@@ -62,7 +46,7 @@ const OtroRefactor = ({ sensorId }) => {
    * asi el navigator queda mas cómodo de usar
    */
 
-  // declaracion de estados
+  // ---------- declaracion de estados de full data -------------------------
   // estos son los que van a tener TODOS los datos (del maximo rango permitido)
   // en formato [[fecha1, tormenta1], [fecha2, tormenta2], ...]
   const [fullFechas, setFullFechas] = useState([]);
@@ -70,6 +54,10 @@ const OtroRefactor = ({ sensorId }) => {
   const [fullBueno, setFullBueno] = useState([]);
   const [fullDescargas, setFullDescargas] = useState([]);
 
+  // ultima fecha_medida
+  const [ultimaFecha, setUltimaFecha] = useState(0);
+
+  // ----------- declaracion de estaos de data que mostramos ---------------
   // mientras que estos bichitos son los que se le pasan a los graficos
   // los cuales van a ser slices de los anteriores (mismo formato)
   const [fechas, setFechas] = useState([]);
@@ -77,15 +65,70 @@ const OtroRefactor = ({ sensorId }) => {
   const [bueno, setBueno] = useState([]);
   const [descargas, setDescargas] = useState([]);
 
-  const [ultimaFecha, setUltimaFecha] = useState(0);
+  // cantidad de horas a mostrar (1 hora por defecto)
+  const [selectedHours, setSelectedHours] = useState(MAX_ALLOWED_HOURS);
+
+  // este bool lo queria usar para mostrar que se esta actualizando el rango
+  // pero queda medio feo asi que lo dejo sueltito por ahora
+  const [isUpdatingRange, setIsUpdatingRange] = useState(false);
+
+  // maximo absoluto de tiempo bueno (de los que estamos mostrando)
   const [maxAbsBueno, setMaxAbsBueno] = useState(1000);
+
+  // ---------------------------------------------------------
+  // -------------- FUNCION CAMBIO DE RANGO ------------------
+  // ---------------------------------------------------------
+  // funcion encargada de modificar los datos que se muestran en el gráfico
+  // dependiendo de la cantidad de horas que se le pase
+  const changeTimeRange = (hours) => {
+    // el total de datos permitidos es un estimado dado a que recibimos
+    // mas o menos 0.666 datos por segundo (40 datos en un minuto)
+    // (1 datos cada 1.5 secs)
+    // si en el futuro los sensores se ponen mas chetos, hay que cambiar el est
+
+    const maxAllowedSlice = hours * 60 * EST_POR_MINUTO;
+
+    setFechas(fullFechas.slice(-maxAllowedSlice));
+    setTormenta(fullTormenta.slice(-maxAllowedSlice));
+    setBueno(fullBueno.slice(-maxAllowedSlice));
+    setDescargas(fullDescargas.slice(-maxAllowedSlice));
+
+    // seteo el maximo absoluto de bueno
+    const maxAbs = getMaxAbsBueno(fullBueno.slice(-maxAllowedSlice));
+    setMaxAbsBueno(maxAbs);
+
+    // el timeout nos da la ilusion de que el gráfico se actualiza
+    // setTimeout(() => setIsUpdatingRange(false), hours * 10);
+  };
+
+  // funcion encarga de obtener el maximo absoluto de bueno
+  const getMaxAbsBueno = (buenoArray) => {
+    // Buscamos el valor máximo absoluto en el array de bueno
+    let maxAbs = 0;
+    for (let i = 0; i < buenoArray.length; i++) {
+      const value = Math.abs(buenoArray[i][1]);
+      if (value > maxAbs) {
+        maxAbs = value;
+      }
+    }
+    // Redondeamos al 100 más cercano
+    console.log("Maximo absoluto de bueno antes de redondeo: ", maxAbs);
+    maxAbs = Math.ceil(maxAbs / 100) * 100;
+    // Si el valor máximo es menor a 100, lo redondeamos a 100
+    // if (maxAbs < 100) {
+    //   maxAbs = 100;
+    // }
+
+    return maxAbs;
+  };
 
   // flags por las dudis
   const [isLoading, setIsLoading] = useState(true);
   const [errorRequest, setErrorRequest] = useState(false);
 
-  // --- DECLARACION DE useEffects ---
-  // useEffect que hace la request inicial (depende de sensorId)
+  // ---------------------------------------------------------
+  // ------------- useEffect de request inciial --------------
+  // ---------------------------------------------------------
   useEffect(() => {
     const fetchInitialData = async (hours) => {
       // función que hace la request de las últimas hours hs
@@ -108,7 +151,8 @@ const OtroRefactor = ({ sensorId }) => {
         // seteo acá la data inicial
         const initialData = response.data;
         console.log("Data recibida ", initialData);
-        // no debería suceder que la data sea vacía pero si que los datos internos lo sean
+        // no debería suceder que la data sea vacía pero si
+        // podría ser que los datos internos lo sean
         if (!initialData || initialData.length === 0) {
           setIsLoading(false);
           setErrorRequest(true);
@@ -183,35 +227,460 @@ const OtroRefactor = ({ sensorId }) => {
     // su depdencia en sensorId para que se haga en los cambios de pag
   }, [sensorId]);
 
-  // useEffect del polling
+  // ----------------------------------------------------------
+  // - useEffect que actualiza las horas visibles del grafico -
+  // ----------------------------------------------------------
+  useEffect(() => {
+    // si no hay datos, no se hace nada
+    if (fullFechas.length === 0) {
+      return;
+    }
+    // seteo los datos que se muestran en el gráfico
+    changeTimeRange(selectedHours);
+    // depende de selectedHours (o sea de los botones)
+    // y de full fechas (o sea de los datos que se van actualizando)
+  }, [selectedHours, fullFechas]);
 
-  // if (isLoading || fechas.length === 0) {
-  return <div>Loading...</div>;
-  // }
-  // return (
-  //   // acá simplemente devolvemos el bicho
-  //   /**
-  //    * COMENTARIO IMPORTANTE
-  //    * La libreria Highcharts tiene varios tipos de gráficos ya preparados
-  //    * Para esto los que nos pueden servir principalmente son el normal y
-  //    * el stockChart.
-  //    * Mucho de probar se basaba en probar comentando o cambiando la linea
-  //    * constructorType={"stockChart"}
-  //    * Con esta linea presente, el grafico toma funcionalidad de stockChart
-  //    * y algunos de sus elementos que trae por defaul andan 1000 veces mejor
-  //    * por ejemplo el navigator empieza a tener la funcionalidad de actualizarse
-  //    * si esta pegado a la derecha del todo.
-  //    * A fecha de hoy (21/04) decido dejarlo en modo stockChart y trabajar sobre eso
-  //    *
-  //    *      */
-  //   <Box>
-  //     <HighchartsReact
-  //       highcharts={Highcharts}
-  //       constructorType={"stockChart"}
-  //       options={options}
-  //     />
-  //   </Box>
-  // );
+  // --------------------------------------------
+  // --------  useEffect del polling ------------
+  // --------------------------------------------
+  useEffect(() => {
+    // flag para que no se hagan request cuando ya tamos esperando otra
+    let isFetching = false;
+    const interval = setInterval(async () => {
+      if (isFetching) {
+        console.log("Se apuró el polling, cortando...");
+        return; // Si ya estamos esperando una respuesta, no hacemos otra request
+      }
+      if (isLoading) {
+        return; // Si todavía esta cargando (no hay daatos), no hacemos nada
+      }
+
+      // console.log para debugear que hay nuevos datos
+      console.log("Cantidad de datos", fullFechas.length);
+
+      const fechaOriginal = new Date(ultimaFecha);
+      const fechaAPedir = new Date(fechaOriginal.getTime() + 1000); // Agregamos 1 segundo a la última fecha
+      // console.log("Ultima fecha a pedir", fechaAPedir);
+
+      isFetching = true; // Marcamos que estamos esperando una respuesta
+
+      try {
+        console.log(
+          `Polling de molino ${sensorId} desde ${fechaAPedir.toISOString()} RESTAR 3 HORAS`
+        );
+        const response = await axios.get(API_SENSOR_FORMATTED_DESDE, {
+          params: {
+            // Usar el último timestamp para obtener solo datos nuevos
+            // lo corregimos a nuestra zona horaria (-3UTC)
+            // muy trucho lo se pero es lo que hay
+            hora_inicio: fechaAPedir - 3 * 60 * 60 * 1000,
+          },
+        });
+        const nuevosDatos = response.data;
+        console.log("Nuevos datos recibidos", nuevosDatos);
+
+        const nuevasFechas = nuevosDatos.fecha_medida;
+        // verificamos que no sean vaci
+        if (!nuevasFechas || nuevasFechas.length === 0) {
+          console.warn("No hay nuevos datos");
+          return;
+        }
+
+        const nuevasTormenta = nuevosDatos.tiempo_tormenta_ajustado;
+        const nuevasBueno = nuevosDatos.tiempo_bueno_ajustado;
+        const nuevasDescargas = nuevosDatos.canal_descargas;
+
+        // procesamos los nuevos datos
+        const tormentaArrayProcesadas = nuevasFechas.map((fecha, i) => [
+          fecha,
+          nuevasTormenta[i],
+        ]);
+        const buenoArrayProcesadas = nuevasFechas.map((fecha, i) => [
+          fecha,
+          nuevasBueno[i],
+        ]);
+        const descargasArrayProcesadas = nuevasFechas.map((fecha, i) => [
+          fecha,
+          nuevasDescargas[i],
+        ]);
+
+        // seteo los estados de los arrays completos y siempre limitandolos
+        // al MAX_SLICE
+        setFullFechas((prevFechas) =>
+          [...prevFechas, ...nuevasFechas].slice(-MAX_SLICE)
+        );
+        setFullTormenta((prevTormenta) =>
+          [...prevTormenta, ...tormentaArrayProcesadas].slice(-MAX_SLICE)
+        );
+        setFullBueno((prevBueno) =>
+          [...prevBueno, ...buenoArrayProcesadas].slice(-MAX_SLICE)
+        );
+        setFullDescargas((prevDescargas) =>
+          [...prevDescargas, ...descargasArrayProcesadas].slice(-MAX_SLICE)
+        );
+
+        setUltimaFecha(nuevasFechas[nuevasFechas.length - 1]);
+
+        /**
+         * Por como esta hecho el codigo, las lineas anteriores
+         * setean un cambio sobre fullFechas lo cual es una dependencia
+         * del useEffect del cambio de rango por lo que (si yo entiendob bien)
+         * Polling -> cambio en fechas -> cambio en rango ->
+         * -> cambio en los arreglos a mostrar -> actualizacion en el grafico
+         */
+      } catch (error) {
+        console.error("Error en el polling:", error);
+        setErrorRequest(true);
+      } finally {
+        isFetching = false;
+      }
+    }, 5000);
+
+    return () => clearInterval(interval); // Limpiamos el intervalo al desmontar el componente
+  }, [isLoading, fullFechas]);
+
+  // ---------------------------------------------------------
+  // ----------------- CONFIG DEL GRAFICO --------------------
+  // ---------------------------------------------------------
+  const options = {
+    /**
+     * Para la config del grafico se pasa todo por options
+     * es bastante mas ordenado que la otra libreria
+     *
+     */
+    // Con esto sacamos el charts.com horrible
+    credits: {
+      enabled: false,
+    },
+    // Usamos hora local
+    time: {
+      useUTC: false,
+      timezone: "America/Argentina/Buenos_Aires", // Usar nombre oficial IANA
+    },
+
+    chart: {
+      type: "line", //Tipo de grafico
+      alignTicks: false,
+      zoomType: "x", //en que ejes queremos zoom (mouse sombrando)
+
+      // dejar esto asi hace que ande el zoom con ruedita
+      // zooming: {
+      //   //
+      // },
+      // },
+      // zoomType: "xy",
+      // esto queda comentado porque me interesa capaz trabarjlo en el futuro
+      // events: {
+      //   selection: function (event) {
+      //     // const y1 = event.yAxis?.find(
+      //     //   (axis) => axis.axis?.options.index === 0
+      //     // );
+      //     // const y2 = event.yAxis?.find(
+      //     //   (axis) => axis.axis?.options.index === 1
+      //     // );
+
+      //     // console.log("prueba de zoom", y1, y2);
+
+      //     // if (y1) {
+      //     //   this.yAxis[0].setExtremes(y1.min, y1.max, true, false);
+      //     // }
+
+      //     // if (y2) {
+      //     //   this.yAxis[1].setExtremes(y2.min, y2.max, true, false);
+      //     // }
+      //     console.log(
+      //       "max y min de eje 0",
+      //       event.yAxis[0].min,
+      //       event.yAxis[0].max
+      //     );
+      //     console.log(
+      //       "max y min de eje 1",
+      //       event.yAxis[1].min,
+      //       event.yAxis[1].max
+      //     );
+
+      //     console.log("diff en eje x", event.xAxis[0].max - event.xAxis[0].min);
+
+      //     // this.yAxis[0].setExtremes(-30000, 30000, true, false);
+
+      //     return false; // evita el zoom global
+      //   },
+      // },
+
+      animation: false,
+    },
+    title: {
+      text: `Sensor ${sensorId} - Tiempo bueno y tormenta`,
+    },
+    rangeSelector: {
+      //botones para selección de rango
+      // son los que se encuentra arriba a la izq del gráfico
+      // estos botones normalmente son para hacer zoom pero en este caso
+      // los cambiamos para seleccionar el rango de tiempo visible, por lo que
+      // en vez de "hacer zoom en la barra", hacer que la barra "ocupe el maximo rango"
+      // de esta manera el navigator se vuelve mas usable
+      enabled: true,
+      allButtonsEnabled: true,
+
+      buttons: [
+        {
+          text: "12hs",
+          title: "Ver 12 horas",
+          events: {
+            click: function () {
+              console.log("Click en 12h");
+              setSelectedHours(12);
+            },
+          },
+        },
+        {
+          text: "6h",
+          title: "Ver 6 horas",
+          events: {
+            click: function () {
+              console.log("Click en 6h");
+              setSelectedHours(6);
+            },
+          },
+        },
+        {
+          type: "hour",
+          count: 3,
+          text: "3h",
+          title: "Ver 3 horas",
+          events: {
+            click: function () {
+              console.log("Click en 3h");
+              setSelectedHours(3);
+            },
+          },
+        },
+        {
+          text: "1h",
+          title: "Ver una hora",
+          events: {
+            click: function () {
+              console.log("Click en 1h");
+              setSelectedHours(1);
+            },
+          },
+        },
+        {
+          text: "10m",
+          title: "Ver 10 minutos",
+          events: {
+            click: function () {
+              console.log("Click en 10mins");
+              setSelectedHours(10 / 60);
+            },
+          },
+        },
+      ],
+      selected: 3, //boton de 1hs por default
+      inputEnabled: false, //con esto te muestra fechas
+    },
+    /*
+    Por alguna razon suceden estas cosas
+    - Los botones de selección de rango andan solo si le agregas un evento que no hace nada
+    - El polling y el movimiento del grafico anda solo con el navigator
+      - si pones solo la scrollbar, no solo que no anda sino que la scrollbar tiende a suicidadarse
+    */
+    scrollbar: {
+      /**
+       * Okay, desactivar la scrollbar hace que el navigator no se actualice
+       * cuando lo moves. Pero la scrollbar es al pedo si ya esta el navigator
+       * por lo que decidi hacerla de altura 0 para que nadie la use y para
+       * que ande el live update.
+       * Son esas cosas de la vida que uno no puede entender
+       * El drama de hacerla altura 0 es la consola escupe un error molesto
+       * aaaaaaAaaaaaaaaaaaaaarg
+       * NO SE COMO ESE ERROR MALIGNO DESAPARECIÓ AAAAAAAAAAAAAAAAA
+       */
+      enabled: false,
+      // height: 0,
+    },
+    navigator: {
+      enabled: true,
+
+      // la altura y el color es para sacar la linea porque no tiene sentido
+      // dejar la linea de tiempo bueno sola
+      // probé agregar la de tiempo tormenta y se bugeaba abuso
+      height: 20,
+      series: {
+        color: "#00000000",
+      },
+    },
+
+    xAxis: [
+      //eje del x de tiempo
+      {
+        type: "datetime",
+        // categories: fechas, //queda comentado
+        title: {
+          text: "[hh:mm]",
+        },
+        labels: {
+          formatter: function () {
+            const axis = this.axis;
+            const range = axis.max - axis.min;
+
+            // const FIVE_MINUTES = 5 * 60 * 1000; // en milisegundos
+
+            if (range <= 8 * 60 * 1000) {
+              return new Date(this.value).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false,
+              });
+            } else {
+              return new Date(this.value).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+              });
+            }
+          },
+        },
+        // este combo de lineas hace que el grafico (a veces) deje un espacio
+        // en blanco
+        // el "a veces" es por el polling medio que lo marea
+        // endOnTick: true,
+        maxPadding: 0.5,
+      },
+    ],
+    yAxis: [
+      /**
+       * EJE Y Y EL DOBLE EJE
+       * Para que hay un doble eje andando se declaran dos yAxis
+       * Este primer yAxis es el del tiempo tormenta
+       * Esto es la config del eje por lo que solo se configuran cosas como
+       * labels
+       * texto
+       * min y max
+       */
+      {
+        //eje 1
+        //eje izq TIEMPO TORMENTA
+        id: 0,
+        labels: {
+          format: "{value}",
+          style: {
+            color: COLOR_TORMENTA,
+          },
+        },
+        title: {
+          text: "Tiempo tormenta [V/m]",
+        },
+        min: -30000,
+        max: 30000,
+        opposite: false, // Eje izquierdo
+        tickInterval: 7500,
+        endOnTick: false,
+        startOnTick: false,
+        gridLineWidth: 0,
+        showLastLabel: true,
+      },
+      {
+        // Eje der
+        id: 1,
+        labels: {
+          format: "{value}",
+          style: {
+            color: COLOR_BUENO,
+          },
+        },
+
+        title: {
+          text: "Tiempo bueno [V/m]",
+        },
+        min: -maxAbsBueno,
+        max: maxAbsBueno,
+        opposite: true, // Eje derecho
+        tickInterval: Math.round((maxAbsBueno * 2) / 7 / 100) * 100,
+        endOnTick: false,
+        startOnTick: false,
+        gridLineWidth: 0,
+        showLastLabel: true,
+      },
+      {
+        //eje oculto descargas
+        id: 2,
+        labels: {
+          enabled: false,
+          // format: "",
+        },
+        title: {
+          text: null,
+        },
+        min: 400,
+      },
+    ],
+    tooltip: {
+      //tooltip creo que es cuando le pasas la manito por encima
+      // que sea shared creo que hace que siga las dos lineas
+      shared: true,
+    },
+    legend: {
+      enabled: true,
+    },
+
+    series: [
+      /**
+       * Acá declaramos "las lineas"
+       * La primera es el tiempo tormenta ajustado (SACAR EL AJUSTADO)
+       * y le decimos que tome la data que declaramos arriba en los useEffect
+       * Le pasamos nombre, data, colorcito y que eje usar
+       */
+      {
+        name: "Tiempo tormenta",
+        data: tormenta,
+        color: COLOR_TORMENTA,
+        yAxis: 0,
+      },
+      {
+        name: "Tiempo bueno",
+        data: bueno,
+        color: COLOR_BUENO,
+        yAxis: 1,
+      },
+      {
+        name: "Descargas",
+        data: descargas,
+        color: COLOR_DESCARGAS,
+        yAxis: 2,
+      },
+    ],
+  };
+
+  if (isLoading || fechas.length === 0) {
+    return <div>Loading...</div>;
+  }
+  return (
+    // acá simplemente devolvemos el bicho
+    /**
+     * COMENTARIO IMPORTANTE
+     * La libreria Highcharts tiene varios tipos de gráficos ya preparados
+     * Para esto los que nos pueden servir principalmente son el normal y
+     * el stockChart.
+     * Mucho de probar se basaba en probar comentando o cambiando la linea
+     * constructorType={"stockChart"}
+     * Con esta linea presente, el grafico toma funcionalidad de stockChart
+     * y algunos de sus elementos que trae por defaul andan 1000 veces mejor
+     * por ejemplo el navigator empieza a tener la funcionalidad de actualizarse
+     * si esta pegado a la derecha del todo.
+     * A fecha de hoy (21/04) decido dejarlo en modo stockChart y trabajar sobre eso
+     *
+     *      */
+    <Box>
+      <HighchartsReact
+        highcharts={Highcharts}
+        constructorType={"stockChart"}
+        options={options}
+      />
+    </Box>
+  );
 };
 
 export default OtroRefactor;
