@@ -11,10 +11,21 @@ import {
 
 /**
  * La verdad que este archivo quedó medio un quilombo pero se puede entender
- *
+ * si leido secuencialmente
+ * En que consiste este archivo? Acá se arma la componente del gráfico básico
+ * que muestra datos en tiempo real
+ * Las cosas que se hacen en este archivo (en orden de que se ven) son:
+ *  - fetch de datos iniciales
+ *  - funcion de cambio de rango
+ *  - fetch de datos nuevos
+ *  - opciones del grafico
+ *  - componente del grafico
+ * Si esto lo ve alguien en el futuro y pensas "que bosta de codigo por dios"
+ * y sabes que lo podes mejorar, entonces mejoralo porque yo medio que estoy
+ * aprendiendo sobre la marcha
  */
 
-const OtroRefactor = ({ sensorId }) => {
+const GraficoTiempoReal = ({ sensorId }) => {
   // declaración de endpoints
   const API_SENSOR_FORMATTED_HOURS = `${API_ENDPOINT_FORMATTED_HOURS}/${sensorId}`;
   const API_SENSOR_FORMATTED_DESDE = `${API_ENDPOINT_FORMATTED_DESDE}/${sensorId}`;
@@ -358,6 +369,9 @@ const OtroRefactor = ({ sensorId }) => {
       useUTC: false,
       timezone: "America/Argentina/Buenos_Aires", // Usar nombre oficial IANA
     },
+    exporting: {
+      enabled: true, // Desactivar la opción de exportar
+    },
 
     chart: {
       type: "line", //Tipo de grafico
@@ -496,6 +510,9 @@ const OtroRefactor = ({ sensorId }) => {
        * El drama de hacerla altura 0 es la consola escupe un error molesto
        * aaaaaaAaaaaaaaaaaaaaarg
        * NO SE COMO ESE ERROR MALIGNO DESAPARECIÓ AAAAAAAAAAAAAAAAA
+       * Ahora que lo veo bien, la scrollbar hacia que el navigator
+       * actualice el grafico mientras lo movias. Pero tenelos asi aumenta
+       * bastante la performance
        */
       enabled: false,
       // height: 0,
@@ -621,6 +638,7 @@ const OtroRefactor = ({ sensorId }) => {
       //tooltip creo que es cuando le pasas la manito por encima
       // que sea shared creo que hace que siga las dos lineas
       shared: true,
+      split: false, //  split:false pone el tooltip en una misma cajita
     },
     legend: {
       enabled: true,
@@ -683,4 +701,4 @@ const OtroRefactor = ({ sensorId }) => {
   );
 };
 
-export default OtroRefactor;
+export default GraficoTiempoReal;

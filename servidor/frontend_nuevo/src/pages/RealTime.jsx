@@ -4,110 +4,15 @@ import { useParams } from "react-router-dom";
 import axios from "axios";
 import { Box, Button, Grid } from "@mui/material";
 
-import { API_ENDPOINT_HOURS, API_ENDPOINT_DESDE } from "../utils/ApiTypes";
-import CamposAjustadosChart from "../components/GraphComponents/BasicGraph";
-import SuperChart from "../components/GraphComponents/BasicGraphRefactor";
-import Semaforos from "../components/GraphComponents/Semaforos";
-import PanelDeControl from "../components/GraphComponents/ControlPanel";
-import NewChart from "../components/GraphComponents/GraphHighCharts";
-import OtroRefactor from "../components/GraphComponents/OtroRefactor";
 import { useEffect, useRef } from "react";
 
-// const API_URL = "http://200.16.17.18:8000/mediciones/fecha/3"; // 🔹 Cambia esto por la URL real de tu API
-// const API_URL = 'https://sensores-lrsr.duckdns.org/mediciones/fechas/1?hora_inicio=2025-03-11T18%3A00%3A00&hora_fin=2025-03-11T18%3A10%3A00';
+import GraficoTiempoReal from "../components/GraphComponents/RealTimeGraph";
 
 // Esto sería la pagina invocando al componente de grafico
 const RealTimeChart = () => {
   const { sensorId } = useParams(); // esto te da la ID desde la URL
 
-  // // Data es el bicho que tiene toda la data de la request
-  // // SI por ejemplo pido 1hs de datos entonces haciendo
-  // // data.tiempo_tormenta tengo esos datos
-  // // creo
-  // // const [data, setData] = useState([]);
-  // // const [initialData, setInitialData] = useState([]);
-
-  // // 🔹 Función para obtener datos de la API
-  // const [isLoading, setIsLoading] = useState(false);
-
-  // // Referencia para guardar el último timestamp
-  // const lastTimestampRef = useRef(null);
-
-  // const API_SENSOR_HOURS = `${API_ENDPOINT_HOURS}/${sensorId}`;
-  // const API_SENSOR_DESDE = `${API_ENDPOINT_DESDE}/${sensorId}`;
-
-  // useEffect(() => {
-  //   // hago un fetch inicial de los datos con el endpoint de última hora
-  //   const fetchInitialData = async (hours) => {
-  //     setIsLoading(true);
-  //     try {
-  //       const response = await axios.get(API_SENSOR_HOURS, {
-  //         params: {
-  //           last_hours: hours,
-  //         },
-  //       });
-  //       // uso una variable de datos iniciales por las dudis
-  //       const initialData = response.data;
-  //       setData(initialData);
-
-  //       // Guardo la última fecha medida
-  //       if (initialData.length > 0) {
-  //         const lastTimestamp =
-  //           initialData[initialData.length - 1].fecha_medida; // Ajusta según tu API
-  //         lastTimestampRef.current = lastTimestamp;
-  //         console.log(lastTimestamp);
-  //       }
-  //     } catch (error) {
-  //       console.error("Error obteniendo datos:", error);
-  //     } finally {
-  //       setIsLoading(false);
-  //     }
-  //   };
-  //   fetchInitialData(1);
-  //   // sensorId en dependencia para los cambios de pagina creo
-  // }, [sensorId]);
-
-  // // 🔹 Obtener datos nuevos cada 5 segundos
-  // useEffect(() => {
-  //   const interval = setInterval(async () => {
-  //     try {
-  //       console.log("Última hora ", lastTimestampRef.current);
-  //       // esto por ahora lo comento porque todavía no está andando la api de "desde"
-  //       const response = await axios.get(API_SENSOR_DESDE, {
-  //         params: {
-  //           // Usar el último timestamp para obtener solo datos nuevos
-  //           hora_inicio: lastTimestampRef.current,
-  //         },
-  //       });
-
-  //       const newData = response.data;
-  //       console.log("Nuevos datos: ", newData);
-  //       if (newData.length > 0) {
-  //         // Actualizar el estado con los nuevos datos
-  //         setData((prev) => [...prev, ...newData]);
-
-  //         // Actualizar el último timestamp
-  //         lastTimestampRef.current = newData[newData.length - 1].fecha_medida; // Ajusta según tu API
-  //       }
-  //     } catch (error) {
-  //       console.error("Error actualizando datos:", error);
-  //     }
-  //   }, 5000); // 5 segundos
-
-  //   return () => clearInterval(interval);
-  // }, [sensorId]);
-
-  // switches del panel de control
-  const [switches, setSwitches] = useState({
-    ajustar: true,
-    temperatura: true,
-    signo: false,
-  });
-
   const chartRef = useRef();
-  const handleTimeRangeChange = (minutes) => {
-    chartRef.current?.changeShownData(minutes);
-  };
 
   return (
     <div
@@ -148,9 +53,8 @@ const RealTimeChart = () => {
           <Grid size={{ xs: 12, md: 8 }}>
             {/* ocupa el 70% */}
             <Box sx={{ width: "100%", height: 400 }}>
-              {/* le paso los datos actuales y los switches del panel de control */}
-              {/* <CamposAjustadosChart sensorId={sensorId} switches={switches} /> */}
-              {/* <NewChart sensorId={sensorId} /> */}
+              {/* acá ta el gráfico */}
+              <GraficoTiempoReal sensorId={sensorId} />
             </Box>
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
@@ -169,11 +73,6 @@ const RealTimeChart = () => {
               }}
             >
               {/* Temperatura y RPM (placeholder) */}
-              <OtroRefactor
-                sensorId={sensorId}
-                // switches={switches}
-                // ref={chartRef}
-              />
             </Box>
           </Grid>
           {/* <Grid size={{ xs: 12, md: 4 }}>
@@ -190,11 +89,6 @@ const RealTimeChart = () => {
               }}
             >
               {/* Panel de control (placeholder) */}
-              <PanelDeControl
-                switches={switches}
-                setSwitches={setSwitches}
-                onTimeRangeChange={handleTimeRangeChange}
-              />
             </Box>
           </Grid>
           {/* <Grid item xs={12} md={3}>
