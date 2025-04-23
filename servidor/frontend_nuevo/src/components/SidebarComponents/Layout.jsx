@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar"; // Asume que creaste este componente
-import { Toolbar } from '@mui/material';
+import { Toolbar } from "@mui/material";
 
 const Layout = () => {
   return (
