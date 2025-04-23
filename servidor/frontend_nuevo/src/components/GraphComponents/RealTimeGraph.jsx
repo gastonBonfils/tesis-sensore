@@ -654,18 +654,27 @@ const GraficoTiempoReal = ({ sensorId }) => {
       {
         name: "Tiempo tormenta",
         data: tormenta,
+        dataGrouping: {
+          enabled: false,
+        },
         color: COLOR_TORMENTA,
         yAxis: 0,
       },
       {
         name: "Tiempo bueno",
         data: bueno,
+        dataGrouping: {
+          enabled: false,
+        },
         color: COLOR_BUENO,
         yAxis: 1,
       },
       {
         name: "Descargas",
         data: descargas,
+        dataGrouping: {
+          enabled: false,
+        },
         color: COLOR_DESCARGAS,
         yAxis: 2,
       },
