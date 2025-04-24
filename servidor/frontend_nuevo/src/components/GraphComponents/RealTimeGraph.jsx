@@ -3,7 +3,7 @@ import Highcharts from "highcharts/highstock";
 import HighchartsReact from "highcharts-react-official";
 import { Box } from "@mui/material";
 import axios from "axios";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   API_ENDPOINT_FORMATTED_DESDE,
   API_ENDPOINT_FORMATTED_HOURS,
@@ -85,6 +85,8 @@ const GraficoTiempoReal = ({ sensorId }) => {
 
   // maximo absoluto de tiempo bueno (de los que estamos mostrando)
   const [maxAbsBueno, setMaxAbsBueno] = useState(1000);
+
+  const chartRef = useRef(null);
 
   // ---------------------------------------------------------
   // -------------- FUNCION CAMBIO DE RANGO ------------------
@@ -500,37 +502,41 @@ const GraficoTiempoReal = ({ sensorId }) => {
     - El polling y el movimiento del grafico anda solo con el navigator
       - si pones solo la scrollbar, no solo que no anda sino que la scrollbar tiende a suicidadarse
     */
-    scrollbar: {
-      /**
-       * Okay, desactivar la scrollbar hace que el navigator no se actualice
-       * cuando lo moves. Pero la scrollbar es al pedo si ya esta el navigator
-       * por lo que decidi hacerla de altura 0 para que nadie la use y para
-       * que ande el live update.
-       * Son esas cosas de la vida que uno no puede entender
-       * El drama de hacerla altura 0 es la consola escupe un error molesto
-       * aaaaaaAaaaaaaaaaaaaaarg
-       * NO SE COMO ESE ERROR MALIGNO DESAPARECIÓ AAAAAAAAAAAAAAAAA
-       * Ahora que lo veo bien, la scrollbar hacia que el navigator
-       * actualice el grafico mientras lo movias. Pero tenelos asi aumenta
-       * bastante la performance
-       * AHORA DE VUELTA NO ANDA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-       */
-      enabled: false,
-      height: 0,
-    },
-    navigator: {
-      enabled: true,
-      // stickToMax: true,
-      // adaptToUpdatedData: false, // esto hace que el
+    // scrollbar: {
+    //   /**
+    //    * Okay, desactivar la scrollbar hace que el navigator no se actualice
+    //    * cuando lo moves. Pero la scrollbar es al pedo si ya esta el navigator
+    //    * por lo que decidi hacerla de altura 0 para que nadie la use y para
+    //    * que ande el live update.
+    //    * Son esas cosas de la vida que uno no puede entender
+    //    * El drama de hacerla altura 0 es la consola escupe un error molesto
+    //    * aaaaaaAaaaaaaaaaaaaaarg
+    //    * NO SE COMO ESE ERROR MALIGNO DESAPARECIÓ AAAAAAAAAAAAAAAAA
+    //    * Ahora que lo veo bien, la scrollbar hacia que el navigator
+    //    * actualice el grafico mientras lo movias. Pero tenelos asi aumenta
+    //    * bastante la performance
+    //    * AHORA DE VUELTA NO ANDA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+    //    */
+    //   enabled: false,
+    //   height: 0,
+    // },
+    // navigator: {
+    //   enabled: true,
+    //   stickToMax: true,
+    //   // adaptToUpdatedData: false,
 
-      // la altura y el color es para sacar la linea porque no tiene sentido
-      // dejar la linea de tiempo bueno sola
-      // probé agregar la de tiempo tormenta y se bugeaba abuso
-      height: 20,
-      series: {
-        color: "#00000000",
-      },
-    },
+    //   // la altura y el color es para sacar la linea porque no tiene sentido
+    //   // dejar la linea de tiempo bueno sola
+    //   // probé agregar la de tiempo tormenta y se bugeaba abuso
+    //   height: 20,
+    //   series: {
+    //     dataGrouping: {
+    //       enabled: false,
+    //     },
+    //     color: "#00000000",
+    //     // data: descargas,
+    //   },
+    // },
 
     xAxis: [
       //eje del x de tiempo
@@ -616,8 +622,8 @@ const GraficoTiempoReal = ({ sensorId }) => {
         title: {
           text: "Tiempo bueno [V/m]",
         },
-        min: -maxAbsBueno,
-        max: maxAbsBueno,
+        min: Math.min(-maxAbsBueno, -200),
+        max: Math.max(maxAbsBueno, 200),
         opposite: true, // Eje derecho
         tickInterval: Math.round((maxAbsBueno * 2) / 7 / 100) * 100,
         endOnTick: false,
@@ -658,27 +664,27 @@ const GraficoTiempoReal = ({ sensorId }) => {
       {
         name: "Tiempo tormenta",
         data: tormenta,
-        // dataGrouping: {
-        //   enabled: false,
-        // },
+        dataGrouping: {
+          enabled: false,
+        },
         color: COLOR_TORMENTA,
         yAxis: 0,
       },
       {
         name: "Tiempo bueno",
         data: bueno,
-        // dataGrouping: {
-        //   enabled: false,
-        // },
+        dataGrouping: {
+          enabled: false,
+        },
         color: COLOR_BUENO,
         yAxis: 1,
       },
       {
         name: "Descargas",
         data: descargas,
-        // dataGrouping: {
-        //   enabled: false,
-        // },
+        dataGrouping: {
+          enabled: false,
+        },
         color: COLOR_DESCARGAS,
         yAxis: 2,
       },
@@ -709,6 +715,7 @@ const GraficoTiempoReal = ({ sensorId }) => {
         highcharts={Highcharts}
         constructorType={"stockChart"}
         options={options}
+        ref={chartRef}
       />
     </Box>
   );

@@ -6,7 +6,7 @@ import { Box, Button, Grid } from "@mui/material";
 
 import { useEffect, useRef } from "react";
 
-import GraficoTiempoReal from "../components/GraphComponents/RealTimeGraph";
+import GraficoTiempoReal from "../components/GraphComponents/OTROREFACTOR";
 
 // Esto sería la pagina invocando al componente de grafico
 const RealTimeChart = () => {
