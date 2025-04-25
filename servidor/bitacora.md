@@ -2,6 +2,21 @@
 
 PONGO LAS COSAS AL REVES AHORA PORQUE TIENE MAS SENTIDO CREO
 
+## 25/04
+
+Cambios en como se actualizan los datos
+
+- el problema de antes era que dos cosas podian meter mano sobre los datos a la vez
+- ahora esta restringido a solo una
+  el flujo es algo de la forma  
+  polling -> (changeTimeRange -> actualizar datos -> redraw)  
+  y si tocas el boton, POR AHORA no hace nada si estas en un polling  
+  Eso lo desactivé porque sino "rebotaba" el gráfico porque actualizaba incluso cuando isPolling pasaba de true a false.
+  Para arreglarlo debería verficiar si el
+
+Hay un problema y es que cuando se hace el polling, el grafico se pone con los datos iniciales.  
+No se porque sucedé esto pero sucede
+
 ## 23/04
 
 Refactor listo  

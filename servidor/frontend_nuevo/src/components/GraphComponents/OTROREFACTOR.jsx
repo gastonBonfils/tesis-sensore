@@ -96,9 +96,14 @@ const GraficoTiempoReal = ({ sensorId }) => {
 
   // este bool lo queria usar para mostrar que se esta actualizando el rango
   // pero queda medio feo asi que lo dejo sueltito por ahora
-  const [isUpdatingRange, setIsUpdatingRange] = useState(false);
+
   const [isPolling, setIsPolling] = useState(false);
-  const [pendingRangeChange, setPendingRangeChange] = useState(null);
+  const [redrawTrigger, setRedrawTrigger] = useState(false);
+
+  const [isChangingRange, setIsChangingRange] = useState(false);
+  // const [pendingRangeChange, setPendingRangeChange] = useState(null);
+  const [currentRange, setCurrentRange] = useState(12); // rango actual en horas
+  // const currentRangeRef = useRef(12);
 
   // maximo absoluto de tiempo bueno (de los que estamos mostrando)
   const [maxAbsBueno, setMaxAbsBueno] = useState(3500);
@@ -106,42 +111,23 @@ const GraficoTiempoReal = ({ sensorId }) => {
   const chartRef = useRef(null);
 
   // ---------------------------------------------------------
-  // ----------FUNCION DE ESPERAR POLLING --------------------
-  // ---------------------------------------------------------
-  const waitForPollingToFinish = () => {
-    return new Promise((resolve) => {
-      const check = () => {
-        if (!isPolling) {
-          resolve();
-        } else {
-          setTimeout(check, 50); // chequea cada 50ms
-        }
-      };
-      check();
-    });
-  };
-
-  // ---------------------------------------------------------
   // -------------- FUNCION CAMBIO DE RANGO ------------------
   // ---------------------------------------------------------
   // funcion encargada de modificar los datos que se muestran en el gráfico
   // dependiendo de la cantidad de horas que se le pase
 
-  const changeTimeRange = async (hours) => {
+  const changeTimeRange = (hours) => {
     // el total de datos permitidos es un estimado dado a que recibimos
     // mas o menos 0.666 datos por segundo (40 datos en un minuto)
     // (1 datos cada 1.5 secs)
     // si en el futuro los sensores se ponen mas chetos, hay que cambiar el est
 
     // await waitForPollingToFinish();
+    // if (isPolling) {
+    //   return;
+    // }
+    setIsChangingRange(true);
 
-    if (isPolling) {
-      console.log(`Polling en curso, dejamos ${hours} hs pendientes`);
-      setPendingRangeChange(hours);
-      console.log("ESTO NO HACE NADA, CAMBIAR AAA");
-      return;
-    }
-    //sino cambiamos directo
     console.log(`Cambiando rango a ${hours} hs`);
 
     const maxAllowedSlice = hours * 60 * EST_POR_MINUTO;
@@ -151,17 +137,17 @@ const GraficoTiempoReal = ({ sensorId }) => {
       chart.series[0].setData(fullTormenta.slice(-maxAllowedSlice), false);
       chart.series[1].setData(fullBueno.slice(-maxAllowedSlice), false);
       chart.series[2].setData(fullDescargas.slice(-maxAllowedSlice), false);
-
       // tambien deberia actualizar el maximo absoluto
       // const maxAbsBueno = getMaxAbsBueno(fullBueno.slice(-maxAllowedSlice));
       // chart.yAxis[1].setExtremes(
-      //
-      //
+      //   Math.min(-maxAbsBueno, -200),
+      //   Math.max(maxAbsBueno, 200),
       //   false
       // );
 
       chart.redraw();
     }
+    setIsChangingRange(false);
   };
 
   // funcion encarga de obtener el maximo absoluto de bueno
@@ -175,7 +161,7 @@ const GraficoTiempoReal = ({ sensorId }) => {
       }
     }
     // Redondeamos al 100 más cercano
-    console.log("Maximo absoluto de bueno antes de redondeo: ", maxAbs);
+    // console.log("Maximo absoluto de bueno antes de redondeo: ", maxAbs);
     maxAbs = Math.ceil(maxAbs / 100) * 100;
 
     return maxAbs;
@@ -283,7 +269,7 @@ const GraficoTiempoReal = ({ sensorId }) => {
     // flag para que no se hagan request cuando ya tamos esperando otra
     // let isFetching = false;
     const interval = setInterval(async () => {
-      if (isPolling) {
+      if (isPolling || isChangingRange) {
         console.log("Se apuró el polling, cortando...");
         return; // Si ya estamos esperando una respuesta, no hacemos otra request
       }
@@ -327,6 +313,7 @@ const GraficoTiempoReal = ({ sensorId }) => {
         const nuevasDescargas = nuevosDatos.canal_descargas;
 
         // procesamos los nuevos datos
+        console.log("PROCESANDO DATOS NUEVOS");
         const tormentaArrayProcesadas = nuevasFechas.map((fecha, i) => [
           fecha,
           nuevasTormenta[i],
@@ -342,6 +329,7 @@ const GraficoTiempoReal = ({ sensorId }) => {
 
         // seteo los estados de los arrays completos y siempre limitandolos
         // al MAX_SLICE
+        console.log("ACTUALIZANDO ESTADOS");
         setFullFechas((prevFechas) =>
           [...prevFechas, ...nuevasFechas].slice(-MAX_SLICE)
         );
@@ -356,36 +344,10 @@ const GraficoTiempoReal = ({ sensorId }) => {
         );
 
         setUltimaFecha(nuevasFechas[nuevasFechas.length - 1]);
-
-        const chart = chartRef.current?.chart;
-
-        if (chart) {
-          /** ESto agrega los nuevos puntos al grafico de una manera "imperativa"
-           * i.e. es una manera mas optimizada y eficiente de agregar puntos que
-           * andar renegando con un useState
-           *
-           */
-
-          for (let i = 0; i < tormentaArrayProcesadas.length; i++) {
-            chart.series[0].addPoint(tormentaArrayProcesadas[i], false, true);
-            chart.series[1].addPoint(buenoArrayProcesadas[i], false, true);
-            chart.series[2].addPoint(descargasArrayProcesadas[i], false, true);
-          }
-
-          // Redibuja el gráfico para mostrar los nuevos datos
-          chart.redraw();
-          // console.log("Redibujo de polling")
-        }
+        console.log("FIN DE ACTUALIZACION DE ESTADOS");
 
         setIsPolling(false);
-
-        /**
-         * Por como esta hecho el codigo, las lineas anteriores
-         * setean un cambio sobre fullFechas lo cual es una dependencia
-         * del useEffect del cambio de rango por lo que (si yo entiendob bien)
-         * Polling -> cambio en fechas -> cambio en rango ->
-         * -> cambio en los arreglos a mostrar -> actualizacion en el grafico
-         */
+        setRedrawTrigger((prev) => !prev); // Trigger para forzar el redraw
       } catch (error) {
         console.error("Error en el polling:", error);
         setErrorRequest(true);
@@ -396,9 +358,14 @@ const GraficoTiempoReal = ({ sensorId }) => {
     return () => clearInterval(interval); // Limpiamos el intervalo al desmontar el componente
   }, [isLoading, fullFechas]);
 
+  const prevIsPolling = useRef(isPolling);
   useEffect(() => {
-    console.log("Polling", isPolling);
-  }, [isPolling]);
+    // tenerlo asi hace que "rebote" el grafico
+    // pero las otras opciones no andan como quisiera
+    // console.log("Polling", isPolling);
+    console.log("Se activa el useEffect con, ", currentRange);
+    changeTimeRange(currentRange);
+  }, [redrawTrigger, currentRange]);
   // ---------------------------------------------------------
   // ----------------- CONFIG DEL GRAFICO --------------------
   // ---------------------------------------------------------
@@ -425,50 +392,11 @@ const GraficoTiempoReal = ({ sensorId }) => {
       type: "line", //Tipo de grafico
       alignTicks: false,
       zoomType: "x", //en que ejes queremos zoom (mouse sombrando)
-
-      // dejar esto asi hace que ande el zoom con ruedita
-      // zooming: {
-      //   //
-      // },
-      // },
-      // zoomType: "xy",
-      // esto queda comentado porque me interesa capaz trabarjlo en el futuro
-      // events: {
-      //   selection: function (event) {
-      //     // const y1 = event.yAxis?.find(
-      //     //   (axis) => axis.axis?.options.index === 0
-      //     // );
-      //     // const y2 = event.yAxis?.find(
-      //     //   (axis) => axis.axis?.options.index === 1
-      //     // );
-
-      //     // console.log("prueba de zoom", y1, y2);
-
-      //     // if (y1) {
-      //     //   this.yAxis[0].setExtremes(y1.min, y1.max, true, false);
-      //     // }
-
-      //     // if (y2) {
-      //     //   this.yAxis[1].setExtremes(y2.min, y2.max, true, false);
-      //     // }
-      //     console.log(
-      //       "max y min de eje 0",
-      //       event.yAxis[0].min,
-      //       event.yAxis[0].max
-      //     );
-      //     console.log(
-      //       "max y min de eje 1",
-      //       event.yAxis[1].min,
-      //       event.yAxis[1].max
-      //     );
-
-      //     console.log("diff en eje x", event.xAxis[0].max - event.xAxis[0].min);
-
-      //     // this.yAxis[0].setExtremes(-30000, 30000, true, false);
-
-      //     return false; // evita el zoom global
-      //   },
-      // },
+      events: {
+        redraw: function () {
+          console.log("Chart redrawn");
+        },
+      },
 
       animation: false,
     },
@@ -492,7 +420,9 @@ const GraficoTiempoReal = ({ sensorId }) => {
           events: {
             click: function () {
               console.log("Click en 12h");
-              changeTimeRange(12);
+              // changeTimeRange(12);
+              // currentRangeRef.current = 12;
+              setCurrentRange(12);
             },
           },
         },
@@ -502,7 +432,9 @@ const GraficoTiempoReal = ({ sensorId }) => {
           events: {
             click: function () {
               console.log("Click en 6h");
-              changeTimeRange(6);
+              // changeTimeRange(6);
+              // currentRangeRef.current = 6;
+              setCurrentRange(6);
             },
           },
         },
@@ -514,7 +446,9 @@ const GraficoTiempoReal = ({ sensorId }) => {
           events: {
             click: function () {
               console.log("Click en 3h");
-              changeTimeRange(3);
+              // changeTimeRange(3);
+              // currentRangeRef.current = 3;
+              setCurrentRange(3);
             },
           },
         },
@@ -524,7 +458,9 @@ const GraficoTiempoReal = ({ sensorId }) => {
           events: {
             click: function () {
               console.log("Click en 1h");
-              changeTimeRange(1);
+              // changeTimeRange(1);
+              // currentRangeRef.current = 1;
+              setCurrentRange(1);
             },
           },
         },
@@ -534,7 +470,9 @@ const GraficoTiempoReal = ({ sensorId }) => {
           events: {
             click: function () {
               console.log("Click en 10mins");
-              changeTimeRange(10 / 60);
+              // changeTimeRange(10 / 60);
+              // currentRangeRef.current = 10 / 60;
+              setCurrentRange(10 / 60);
             },
           },
         },
@@ -542,35 +480,14 @@ const GraficoTiempoReal = ({ sensorId }) => {
       selected: 3, //boton de 1hs por default
       inputEnabled: false, //con esto te muestra fechas
     },
-    /*
-    Por alguna razon suceden estas cosas
-    - Los botones de selección de rango andan solo si le agregas un evento que no hace nada
-    - El polling y el movimiento del grafico anda solo con el navigator
-      - si pones solo la scrollbar, no solo que no anda sino que la scrollbar tiende a suicidadarse
-    */
+
     scrollbar: {
-      /**
-       * Okay, desactivar la scrollbar hace que el navigator no se actualice
-       * cuando lo moves. Pero la scrollbar es al pedo si ya esta el navigator
-       * por lo que decidi hacerla de altura 0 para que nadie la use y para
-       * que ande el live update.
-       * Son esas cosas de la vida que uno no puede entender
-       * El drama de hacerla altura 0 es la consola escupe un error molesto
-       * aaaaaaAaaaaaaaaaaaaaarg
-       * NO SE COMO ESE ERROR MALIGNO DESAPARECIÓ AAAAAAAAAAAAAAAAA
-       * Ahora que lo veo bien, la scrollbar hacia que el navigator
-       * actualice el grafico mientras lo movias. Pero tenelos asi aumenta
-       * bastante la performance
-       * AHORA DE VUELTA NO ANDA AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-       */
+      // esto queda desactivado porque es feo
       enabled: false,
       height: 0,
     },
     navigator: {
       enabled: true,
-      // stickToMax: true,
-      // adaptToUpdatedData: false,
-
       // la altura y el color es para sacar la linea porque no tiene sentido
       // dejar la linea de tiempo bueno sola
       // probé agregar la de tiempo tormenta y se bugeaba abuso
@@ -580,7 +497,6 @@ const GraficoTiempoReal = ({ sensorId }) => {
           enabled: false,
         },
         color: "#00000000",
-        // data: descargas,
       },
     },
 
@@ -590,7 +506,7 @@ const GraficoTiempoReal = ({ sensorId }) => {
         type: "datetime",
         // categories: fechas, //queda comentado
         title: {
-          text: "[hh:mm]",
+          text: "Fecha medida [hh:mm]",
         },
         labels: {
           formatter: function () {
