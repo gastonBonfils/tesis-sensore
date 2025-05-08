@@ -178,16 +178,24 @@ def uploadData(data, address):
         fecha_medida,
     ) = data
 
-    tiempo_bueno_ajustado = aplicar_ambos_ajustes_tiempo_bueno(
-        x_canal_bueno=float(tiempo_bueno), temperatura=float(temp_interna), molino=id
-    ) * -1
-    tiempo_tormenta_ajustado = aplicar_ambos_ajustes_tormenta(
-        x_canal_tormenta=float(tiempo_tormenta),
-        temperatura=float(temp_interna),
-        molino=id,
-    ) * -1
+    tiempo_bueno_ajustado = (
+        aplicar_ambos_ajustes_tiempo_bueno(
+            x_canal_bueno=float(tiempo_bueno),
+            temperatura=float(temp_interna),
+            molino=id,
+        )
+        * -1
+    )
+    tiempo_tormenta_ajustado = (
+        aplicar_ambos_ajustes_tormenta(
+            x_canal_tormenta=float(tiempo_tormenta),
+            temperatura=float(temp_interna),
+            molino=id,
+        )
+        * -1
+    )
     try:
-        uploadMedicion(
+        excepcion = uploadMedicion(
             fecha_recibido,
             id,
             id_hex,
@@ -202,6 +210,8 @@ def uploadData(data, address):
             tiempo_tormenta_ajustado,
             tiempo_bueno_ajustado,
         )
+        if excepcion is not None:
+            logging.error(f"{address} Error manejado al subir medición: {excepcion}")
     except:
         # error grave
         logging.exception(f"{address} Error al subir medición: {data}")
@@ -259,7 +269,8 @@ def handleClient(conn, address):
                 # ** procesamiento desempaquetado del mensaje **
                 print_counter -= 1
                 err_data = processMsg(msg, address, print_counter=print_counter)
-                if print_counter == 0:
+                # resetamos el contador de prints si llega a 0 o hubo un error
+                if print_counter == 0 or err_data != 0:
                     print_counter = max_print_delay
 
                 # el err_data no tiene uso todavia

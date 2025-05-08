@@ -8,6 +8,7 @@ Capaz no es muy extenso
 from datetime import datetime, timedelta
 from . import declarative_base
 from .models import Medicion
+from sqlalchemy.exc import SQLAlchemyError
 
 
 def uploadMedicion(
@@ -45,9 +46,17 @@ def uploadMedicion(
     )
 
     session = declarative_base.getSession()
-
-    session.add(nueva_medicion)
-    session.commit()
+    # error = 0
+    try:
+        session.add(nueva_medicion)
+        session.commit()
+        # error = 0
+    except SQLAlchemyError as e:
+        session.rollback()
+        # error = 1
+    finally:
+        session.close()
+    return e
 
 
 def getLastMedicion(molino_id):
