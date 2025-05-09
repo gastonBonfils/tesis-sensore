@@ -50,13 +50,17 @@ def uploadMedicion(
     try:
         session.add(nueva_medicion)
         session.commit()
+        
         # error = 0
+        return None
     except SQLAlchemyError as e:
         session.rollback()
         # error = 1
-    finally:
         session.close()
-    return e
+        return e
+    
+        
+    
 
 
 def getLastMedicion(molino_id):

@@ -17,6 +17,12 @@ services:
      # estas dos lineas en teoria son para rediccionar automaticamente a https
      # el drama que por alguna razon no permitian que se haga el lets encrypt challenge
 
+      # 09/05 LO COMENTO BIEN ACA
+      # comentar estas dos lineas permite que el lets encrypt adne
+      # es medio trucho pero cada vez que se vence el cerficiado, con comentar
+      # estas dos lineas y tirar correr ya estamos
+      # Lo que hacen estos bichitos es lo de redirigte al puerto 433 cuando 
+      # entras al link de la pag
       - "--entrypoints.web.http.redirections.entryPoint.to=websecure"
       - "--entrypoints.web.http.redirections.entryPoint.scheme=https"
        # lineas relacionadas a https
@@ -56,7 +62,7 @@ services:
       # el segundo es por el localhost
       # - "traefik.http.routers.backend.rule=Host(`www.sensore.lrsr.ohmc.ar`) || Host(`backend.localhost`)"
       # - "traefik.http.routers.backend.rule=Host(`www.sensore.lrsr.ohmc.ar`) || Host(`sensores-lrsr.duckdns.org`)"
-      - "traefik.http.routers.backend.rule=Host(`sensores-lrsr.duckdns.org`) || Host(`backend.localhost`)"
+      - "traefik.http.routers.backend.rule=Host(`sensores-lrsr.duckdns.org`)"
       - "traefik.http.services.backend.loadbalancer.server.port=8000"
       # cosas https
       - "traefik.http.routers.backend.entrypoints=websecure"  # Usar HTTPS
@@ -116,7 +122,7 @@ services:
 
 volumes:
   my-db-volume:  # volumen de db
-    external: true  
+    # external: true  
   letsencrypt:  # volumen de certificado https
 
 
