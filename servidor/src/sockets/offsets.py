@@ -47,8 +47,13 @@ def cargar_ajustes(molino):
     # lo casteo a int para que el input sea consistente
     molino = int(molino)
     ruta_final = os.path.join(RUTA_JSONS, f"offset_{molino}.json")
-    with open(ruta_final, "r") as archivo:
-        return json.load(archivo)
+    try:
+        with open(ruta_final, "r") as archivo:
+            return json.load(archivo)
+    except:
+        ruta_respaldo = os.path.join(RUTA_JSONS, f"offset_1.json")
+        with open(ruta_respaldo, "r") as archivo:
+            return json.load(archivo)
 
 
 def aplicar_ajuste_temperatura(x_canal, temperatura, ajustes_json, caso):

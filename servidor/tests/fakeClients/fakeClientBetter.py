@@ -1,0 +1,85 @@
+import socket
+import random
+import datetime
+import time
+
+
+def formatearMsg(defectuoso=False, full_msg_template=""):
+    fecha_actual = datetime.datetime.now().strftime("%Y-%m-%d - %H:%M:%S")
+    tt = random.normalvariate(500, 150)
+    if defectuoso:
+        tt = 0.0
+    nuevo_msg = (
+        full_msg_template.format(
+            tt,
+            random.normalvariate(100, 15),
+            random.normalvariate(40, 10),
+            random.uniform(100, 200),
+            random.uniform(0, 3000),
+            random.randint(0, 1),
+            random.uniform(10, 15),
+        )
+        + fecha_actual  # concateno la fecha acá
+    )
+
+    return nuevo_msg
+
+
+def manualMsg(manual=True):
+    s = socket.socket()
+    # address = input("Dir del host: ")
+    address = "127.0.0.1"
+    port = 45000
+
+    delay = 1
+    s.connect((address, port))
+
+    id_input = input("Elegir id (formato) 0X: ")
+    full_msg_template = (
+        f"{id_input}"
+        + " | abbaffffabbaffffabbaffff | {:9.2f} | {:9.2f} | {:4.1f} | {:9.2f} | {:4.0f} | {:1.0f} | {:4.2f} | "
+    )
+
+    while True:
+        entrada = int(
+            input(
+                """
+        1. Mandar mensajes automaticos normales
+        6. Mandar un solo mensaje normal
+        2. Mandar mensaje defectuoso (con campos mal) (NO ANDA BIEN)
+        3. Mandar mensaje sin campos
+        4. Mandar automaticos random
+        5. Mandar mensaje a mano
+        """
+            )
+        )
+        message = ""
+
+        if entrada == 1:
+            while True:
+                message = formatearMsg(
+                    defectuoso=False, full_msg_template=full_msg_template
+                )
+                print("Enviando ", message)
+                time.sleep(delay)
+                s.sendall(message.encode("utf8"))
+
+        elif entrada == 2:
+            message = formatearMsg(defectuoso=True, full_msg_template=full_msg_template)
+        elif entrada == 3:
+            message = formatearMsg(
+                defectuoso=False, full_msg_template=full_msg_template
+            )
+            message = message[: random.randint(100, 114)]
+
+        else:
+            message = formatearMsg(
+                defectuoso=False, full_msg_template=full_msg_template
+            )
+
+        print("Enviando ", message)
+        s.sendall(message.encode("utf8"))
+        time.sleep(delay)
+
+
+manualMsg()

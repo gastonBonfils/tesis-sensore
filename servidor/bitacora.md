@@ -2,6 +2,16 @@
 
 PONGO LAS COSAS AL REVES AHORA PORQUE TIENE MAS SENTIDO CREO
 
+## 12/05
+
+Capaz hoy empiezo con la tabla de control del back.
+
+Hice un sistema de control para como se reciben los mensajes. El siguiente diagrama ayuda a entender
+
+https://excalidraw.com/#json=-1KRqGxYoV-3DpBmZCoyw,lSW1pgcYIklm9PURNi6HDA
+
+Quedaría diseñar la tabla de control y usarla.
+
 ## 25/04
 
 Cambios en como se actualizan los datos
