@@ -8,6 +8,7 @@ import multiprocessing
 import time
 import os
 from db.db_manager import uploadMedicion
+from db.db_control_manager import initControlRow
 
 from sockets.offsets import (
     aplicar_ambos_ajustes_tiempo_bueno,
@@ -16,6 +17,7 @@ from sockets.offsets import (
 
 from sockets.error_handler import (
     handle_errors,
+    handle_disconnect,
     NO_ERRORS,
     DEFECTIVE_MSG_ERROR,
     TIMEOUT_ERROR,
@@ -301,7 +303,10 @@ def getId(address):
     """
     with lock_dict:
         # logging.debug(f"{address} (getId) el diccionario es {address_id_dict}")
-        return address_id_dict[address]
+        try:
+            return address_id_dict[address]
+        except:
+            return None
 
 
 def rescueId(msg, address):
@@ -380,7 +385,9 @@ def handleFirstMsg(conn, address):
                 logging.critical(
                     f"{address} EL MOLINO CON id_hex={data_tuple[2]} TIENE ID YA USADA {msg_id}"
                 )
-                handle_errors(molino_id=msg_id, error_type=ID_CLASH_ERROR)
+                handle_errors(
+                    molino_id=msg_id, error_type=ID_CLASH_ERROR, msg=first_msg
+                )
                 return not SUCCESS_FIRST_MESSAGE
 
             # Ahora subimos la data (viendo si hay error)
@@ -389,7 +396,9 @@ def handleFirstMsg(conn, address):
             if error_upload == UPLOAD_ERROR:
                 # Si hay error acá, volvemos a probar con otro mensaje
                 logging.warning(f"{address} Error al intetar subir primer dato")
-                handle_errors(molino_id=data_tuple[1], error_type=error_upload)
+                handle_errors(
+                    molino_id=data_tuple[1], error_type=error_upload, msg=first_msg
+                )
                 errors_counter -= 1
                 continue
 
@@ -401,7 +410,7 @@ def handleFirstMsg(conn, address):
         # Caso con errores (dentro del Proccess mensaje)
         else:
             id = rescueId(msg=first_msg, address=address)
-            handle_errors(molino_id=id, error_type=error)
+            handle_errors(molino_id=id, error_type=error, msg=first_msg)
             errors_counter -= 1
             continue
 
@@ -438,7 +447,15 @@ def handleClient(conn, address):
     # no anda como uno esperaria
 
     first_msg_success = handleFirstMsg(conn, address)
+    # Si hubo un error, el id seria None. No deberia suceder eso
     this_id = getId(address=address)
+
+    # Este if es como medio "redudante" pero es el tipico chequeo por las dudas
+    if first_msg_success and this_id is not None:
+        try:
+            initControlRow(molino_id=this_id)
+        except Exception as e:
+            logging.exception(f"{address} Error al inicializar control row: {e}")
 
     """
     El manejo de expceciones dentro de la lógica del bucle while funciona 
@@ -484,7 +501,7 @@ def handleClient(conn, address):
                     else:
                         error_counter = 0
                 else:
-                    handle_errors(molino_id=this_id, error_type=err_data)
+                    handle_errors(molino_id=this_id, error_type=err_data, msg=msg)
 
             # Excepcion de Timeout (el cliente no se desconectó pero no manda data)
             except TimeoutError as to:  # no se que es el to
@@ -505,7 +522,7 @@ def handleClient(conn, address):
                 # si se excedió la cantidad de timeouts lo desconectamos
                 if timeout_err >= max_timeout_errors:
                     logging.warning(f"{address} Demasiados errores de timeout")
-                    handle_errors(molino_id=this_id, error_type=TIMEOUT_ERROR)
+                    handle_errors(molino_id=this_id, error_type=TIMEOUT_ERROR, msg=msg)
                     break
 
                 # sino se excede volvemos a probar si sigue vivo
@@ -525,6 +542,7 @@ def handleClient(conn, address):
     # fuera del while
     logging.warning(f"{address} Finalizando conexión con el cliente")
     removeIdIpEntry(this_id, address)
+    handle_disconnect(molino_id=this_id)
     conn.close()
 
 

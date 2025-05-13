@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, Float, PrimaryKeyConstraint
+from sqlalchemy import Column, Integer, String, DateTime, Float, JSON
 
 # from sqlalchemy.ext.declarative import declarative_base
 from .declarative_base import Base, engine
@@ -104,6 +104,95 @@ class Medicion(Base):
             f"voltaje_bateria={self.voltaje_bateria}, tiempo_tormenta_ajustado={self.tiempo_tormenta_ajustado}, "
             f"tiempo_bueno_ajustado={self.tiempo_bueno_ajustado}, fecha_medida={self.fecha_medida})>"
         )
+
+
+class Control(Base):
+    """
+    Una tabla de ejemplo sería
+
+    | id  | hora_arranque       | error_id_clash      | error_tiempo_bueno  | ... | error_temperatura   | ... |
+    | --- | ------------------- | ------------------- | ------------------- | --- | ------------------- | --- |
+    | 1   | 2025-05-13T10:00:00 | null                | 2025-05-13T13:45:00 | ... | null                | ... |
+    | 2   | null                | 2025-05-13T12:30:22 | null                | ... | 2025-04-11T09:00:00 | ... |
+    | 3   | null                | 2025-04-11T10:00:00 | null                | ... | null                | ... |
+
+    La manera de interpretar la tabla es (suponiendo que hoy es 2025-05-13T14:00:00):
+    Para el molino id=1
+
+    - Esta prendido andando hace 4 hs
+    - Nunca tuvo error de id_clash
+    - Hace 15 minutos tuvo un error de medicion tiempo_bueno, por lo que es relevante
+
+    Para el molino id=2
+
+    - Esta apagado (mejor dicho, esta desconectado)
+    - Tuvo un error de clash de id hoy
+    - Tuvo un error de medicion temperatura hace un mes, por lo que no es relevante
+
+    Para el molino id=3
+
+    - está apagado
+    - tuvo un error de id_clash hace unos meses, no es relevante
+    - No tuvo errores de malas mediciones
+
+    Luego a esta tabla la consultariamos por id del molino y obtendriamos su estado actual
+
+    En las consultas extras se tiene que agregar el campo de ultimo dato recibido
+
+
+    """
+
+    __tablename__ = "Control"
+
+    molino_id_bin = Column(String(8), primary_key=True)
+    hora_arranque = Column(DateTime, nullable=True)
+
+    error_id_clash = Column(DateTime, nullable=True)
+
+    # errores de medicion.
+    # Son una fecha o null
+    error_tiempo_tormenta = Column(DateTime, nullable=True)
+    error_tiempo_bueno = Column(DateTime, nullable=True)
+    error_temp_interna = Column(DateTime, nullable=True)
+    error_canal_descarga = Column(DateTime, nullable=True)
+    error_rpm = Column(DateTime, nullable=True)
+    error_status_sd = Column(DateTime, nullable=True)
+    error_voltaje_bateria = Column(DateTime, nullable=True)
+
+    def __init__(
+        self,
+        molino_id_bin,
+        hora_arranque,
+        error_id_clash,
+        error_tiempo_tormenta,
+        error_tiempo_bueno,
+        error_temp_interna,
+        error_canal_descarga,
+        error_rpm,
+        error_status_sd,
+        error_voltaje_bateria,
+    ):
+        self.molino_id_bin = molino_id_bin
+        self.hora_arranque = hora_arranque
+        self.error_id_clash = error_id_clash
+        self.error_tiempo_tormenta = error_tiempo_tormenta
+        self.error_tiempo_bueno = error_tiempo_bueno
+        self.error_temp_interna = error_temp_interna
+        self.error_canal_descarga = error_canal_descarga
+        self.error_rpm = error_rpm
+        self.error_status_sd = error_status_sd
+        self.error_voltaje_bateria = error_voltaje_bateria
+
+    def __repr__(self):
+        return f"""
+            <Control
+            (molino_id_bin={self.molino_id_bin}, hora_arranque={self.hora_arranque}, 
+            error_id_clash={self.error_id_clash}, error_tiempo_tormenta={self.error_tiempo_tormenta}, 
+            error_tiempo_bueno={self.error_tiempo_bueno}, error_temp_interna={self.error_temp_interna}, 
+            error_canal_descarga={self.error_canal_descarga}, error_rpm={self.error_rpm}, 
+            error_status_sd={self.error_status_sd}, error_voltaje_bateria={self.error_voltaje_bateria})
+            >
+            """
 
 
 Base.metadata.create_all(engine)

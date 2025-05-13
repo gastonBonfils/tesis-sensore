@@ -31,14 +31,13 @@ def manualMsg(manual=True):
     address = "127.0.0.1"
     port = 45000
 
-    delay = 1
-    s.connect((address, port))
-
     id_input = input("Elegir id (formato) 0X: ")
     full_msg_template = (
         f"{id_input}"
         + " | abbaffffabbaffffabbaffff | {:9.2f} | {:9.2f} | {:4.1f} | {:9.2f} | {:4.0f} | {:1.0f} | {:4.2f} | "
     )
+    delay = 1
+    s.connect((address, port))
 
     while True:
         entrada = int(

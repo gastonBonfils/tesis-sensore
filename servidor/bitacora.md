@@ -2,6 +2,50 @@
 
 PONGO LAS COSAS AL REVES AHORA PORQUE TIENE MAS SENTIDO CREO
 
+## 13/05 mas tarde
+
+### Idea final tabla
+
+NO SE. Capaz conviene hacer un error por dato.  
+Preguntar que datos tienen relevancia en tener malas mediciones.
+
+Una tabla de ejemplo sería
+
+| id  | hora_arranque       | error_id_clash      | error_tiempo_bueno  | ... | error_temperatura   | ... |
+| --- | ------------------- | ------------------- | ------------------- | --- | ------------------- | --- |
+| 1   | 2025-05-13T10:00:00 | null                | 2025-05-13T13:45:00 | ... | null                | ... |
+| 2   | null                | 2025-05-13T12:30:22 | null                | ... | 2025-04-11T09:00:00 | ... |
+| 3   | null                | 2025-04-11T10:00:00 | null                | ... | null                | ... |
+
+La manera de interpretar la tabla es (suponiendo que hoy es 2025-05-13T14:00:00):  
+Para el molino id=1
+
+- Esta prendido andando hace 4 hs
+- Nunca tuvo error de id_clash
+- Hace 15 minutos tuvo un error de medicion tiempo_bueno, por lo que es relevante
+
+Para el molino id=2
+
+- Esta apagado (mejor dicho, esta desconectado)
+- Tuvo un error de clash de id hoy
+- Tuvo un error de medicion temperatura hace un mes, por lo que no es relevante
+
+Para el molino id=3
+
+- está apagado
+- tuvo un error de id_clash hace unos meses, no es relevante
+- No tuvo errores de malas mediciones
+
+### Criterio para malas mediciones
+
+- tiempo_tormenta: de la forma `0.0` (distinto de `0.00`)
+- tiempo_bueno: de la forma `0.0` (distinto de `0.00`)
+- temp_interna: `0.0` (cualquiero tipo de `0`)
+- canal_descarga
+- rpm: cualquier tipo de `0`
+- status_sd: consultar
+- voltaje_bateria: consultar
+
 ## 13/05
 
 La tabla va tener la forma de  

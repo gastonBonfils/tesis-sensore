@@ -48,7 +48,7 @@ remove-old:
 
 # correr un cliente falso
 fake-client:
-	@python3 "tests/fakeClients/fakeClient.py"
+	@python3 "tests/fakeClients/fakeClientBetter.py"
 
 ## Comandos para ver logs
 # slow-logs:
