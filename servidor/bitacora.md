@@ -3,38 +3,58 @@
 PONGO LAS COSAS AL REVES AHORA PORQUE TIENE MAS SENTIDO CREO
 
 ## 13/05
+
 La tabla va tener la forma de  
 id | uptime | error0 | error1 | ...  
 Donde errorN es cada tipo de error por asi decirlo  
-Los errores capaz seran marcados por la hora en la que ocurrieron y luego desde el front deducimos que onda.    
+Los errores capaz seran marcados por la hora en la que ocurrieron y luego desde el front deducimos que onda.
 
 Ideas para la tabla de control:
+
 - Si tengo un mensaje defectuoso entonces tengo que ver que midio mal
   - Es decir, si un dato me llega con un 0.0 entonces es sospecha de mala medicion
   - Luego se deberia marcar la mala medicion y de que tipo de dato
   - Esto se puede hacer si el error handler en el caso de defectuoso divide el mensaje
 -
-- 
-
+-
 
 ### hora_arranque
+
 hora_arranque marcaria la hora de arranque (da) asi con esto podemos saber:
+
 - si el molino esta prendido (hora_arranque = null si no)
 - uptime (hora_actual - hora_arranque)
 
 ### hora_ultimo_dato? (posible view con la tabla principal)
+
 Marcaria la hora del ultimo dato recibido con el fin de deducir si esta caido o no.  
 Desde el frontend podemos deducir segun:
+
 - Si hora_arranque == null entonces podemos ver hace cuanto se cayo
 - Con esto definimos un criterio de pasar a mostrarlo como "caido" a "no mostrarlo"
   - por ejemplo si su ultimo dato fue hace al menos 24hs entonces esta "caido", sino no lo mostramos
 
 ### error_id_clash
-el id clash se marcaria como, por ejemplo si hay un clash con la id 2 entonces la tabla queda como 
+
+el id clash se marcaria como, por ejemplo si hay un clash con la id 2 entonces la tabla queda como
 2 | ... | 2025-05-13T10:33:03 | ...
 
-### error
+### error_mala_medicion
 
+Para mantener este error puedo hacer un json de la forma
+
+```{
+  "tiempo_bueno": FECHA_DE_ERROR
+  "tiempo_tormenta": FECHA_DE_ERROR
+  ...
+}
+```
+
+Inicializamos en null claramente.
+
+### Resto de errores
+
+El resto de errores capaz no tienen la misma relevancia, pero a cada uno le agregas una columna y marcas la hora.
 
 ## 12/05
 

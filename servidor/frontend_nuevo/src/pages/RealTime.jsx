@@ -58,8 +58,8 @@ const RealTimeChart = () => {
             </Box>
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
-            <Box sx={{ width: "100%", height: 400, bgcolor: "blue" }}>
-              Semáforo (placeholder)
+            <Box sx={{ width: "100%", height: 400 }}>
+              {/* Semáforo (placeholder) */}
             </Box>
           </Grid>
 
