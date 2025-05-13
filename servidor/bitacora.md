@@ -2,6 +2,10 @@
 
 PONGO LAS COSAS AL REVES AHORA PORQUE TIENE MAS SENTIDO CREO
 
+## 13/05 aun mas tarde
+
+AGREGAR COLUMNA DE TIMEOUT
+
 ## 13/05 mas tarde
 
 ### Idea final tabla

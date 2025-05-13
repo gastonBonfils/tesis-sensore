@@ -17,8 +17,28 @@ ID_CLASH_ERROR = 7
 SUCCESS_FIRST_MESSAGE = True
 
 
+def handle_anonymus_errors(error_type): ...
+
+
 def handle_errors(molino_id=None, error_type=None, msg=None):
-    print(f"Error de {error_type}, para id {molino_id}")
+    """Manejo de errores
+    Si no tenemos id, entonces marcamos el error como anonimo
+
+    Si Sabemos la id entonces nos salen los siguientes casos
+    - Error de timeout, no tiene msg -> marcamos error_timeout y listo
+    - Error de incompleto, tiene msg -> vemos que campo puede faltar
+    - Error defective, tiene msg -> vemos que datos tienen errores y
+        y los marcamos todos juntos
+    - Error de upload, similar a defective
+
+    - Error dividir msg, tiene msg -> lo marcamos
+
+
+    - Error de unpack, tiene msg -> error demasiado fiero.
+    """
+    if molino_id is None:
+        handle_anonymus_errors(error_type=error_type)
+    # else:
 
 
 def defective_error(molino_id): ...

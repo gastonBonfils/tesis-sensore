@@ -362,6 +362,8 @@ def handleFirstMsg(conn, address):
             # si se excedió la cantidad de timeouts lo desconectamos
             if timeout_counter >= max_timeout_errors:
                 logging.warning(f"{address} Demasiados errores de timeout")
+                # Levantamos error de timeout anónimo
+                handle_errors(molino_id=None, error_type=TIMEOUT_ERROR, msg=None)
                 return not SUCCESS_FIRST_MESSAGE
             # sino se excede volvemos a probar si sigue vivo
             continue
