@@ -62,3 +62,60 @@ def update_hora_arranque(molino_id, hora_nueva=None):
         session.rollback()
         session.close()
         return e
+
+
+def update_defective_errors(
+    molino_id,
+    error_tt=False,
+    error_tb=False,
+    error_ds=False,
+    error_temp=False,
+    error_rpm=False,
+):
+    """
+    Segun que sea true o false marca
+    """
+    hora_acutal = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    session = declarative_base.getSession()
+
+    try:
+        columna = session.query(Control).filter_by(molino_id_bin=molino_id).first()
+
+        if columna:
+            # vamos error por error y marcamos la hora actual si hubo error
+            # sino lo dejamos igual
+            columna.error_tiempo_tormenta = (
+                hora_acutal if error_tt else columna.error_tiempo_tormenta
+            )
+            columna.error_tiempo_bueno = (
+                hora_acutal if error_tb else columna.error_tiempo_bueno
+            )
+            session.commit()
+
+        return None
+    except SQLAlchemyError as e:
+        session.rollback()
+        session.close()
+        return e
+
+
+def update_timeout_error(molino_id):
+    hora_acutal = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    session = declarative_base.getSession()
+
+    try:
+        columna = session.query(Control).filter_by(molino_id_bin=molino_id).first()
+
+        if columna:
+            # vamos error por error y marcamos la hora actual si hubo error
+            # sino lo dejamos igual
+            columna.error_timeout = hora_acutal
+            session.commit()
+
+        return None
+    except SQLAlchemyError as e:
+        session.rollback()
+        session.close()
+        return e

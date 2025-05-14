@@ -17,6 +17,8 @@ from sockets.offsets import (
 
 from sockets.error_handler import (
     handle_errors,
+    timeout_error,
+    defective_error,
     NO_ERRORS,
     DEFECTIVE_MSG_ERROR,
     TIMEOUT_ERROR,
@@ -25,6 +27,7 @@ from sockets.error_handler import (
     DIVIDE_MSG_ERROR,
     UPLOAD_ERROR,
     ID_CLASH_ERROR,
+    SERVER_ERROR,
 )
 
 """ 
@@ -345,6 +348,10 @@ def handleFirstMsg(conn, address):
         # Probamos recibir el primer mensaje
         try:
             first_msg = conn.recv(max_data_size)
+            if not first_msg:
+                logging.info(f"{address} Conexión cerrada desde cliente (0 recibido)")
+                break
+
             logging.debug(f"{address} Procesando primer mensaje...")
             error, data_tuple = robutsProccessMsg(
                 msg=first_msg, address=address, print_counter=0
@@ -368,8 +375,8 @@ def handleFirstMsg(conn, address):
             continue
 
         # Este except maneja errores relacionados a sockets y conexiones
-        except:
-            logging.warning(f"{address} Error al procesar el primer mensaje")
+        except Exception as e:
+            logging.warning(f"{address} Error al procesar el primer mensaje {e}")
             errors_counter -= 1
             continue
 
@@ -404,6 +411,8 @@ def handleFirstMsg(conn, address):
                 continue
 
             else:
+                # Si o hubo error en subir ni en clash de id, entonces
+                # agregamos el bicho a al tabla y retornamos éxito
                 setIdIp(id_candidate=msg_id, address=address)
                 logging.debug(f"{address} Primer mensaje procesado con exito!")
                 return SUCCESS_FIRST_MESSAGE
@@ -502,13 +511,16 @@ def handleClient(conn, address):
                 if print_counter == 0 or NO_ERRORS != 0:
                     print_counter = max_print_delay
 
+                # Si no hubo errores, subimos los datos
                 if err_data == NO_ERRORS:
+                    # Pero antes chequeamos si hay un error de upload
                     upload_err = uploadData(data=data_tuple, address=address)
                     if upload_err == UPLOAD_ERROR:
-                        ...
+                        handle_errors(molino_id=this_id, error_type=upload_err, msg=msg)
                     else:
                         error_counter = 0
                 else:
+                    logging.debug(f"{address} Yendo al error handler con {err_data}")
                     handle_errors(molino_id=this_id, error_type=err_data, msg=msg)
 
             # Excepcion de Timeout (el cliente no se desconectó pero no manda data)
@@ -541,10 +553,13 @@ def handleClient(conn, address):
                 logging.critical(
                     f"{address} cliente desconectado sin cerrar socket correctamente, {e}"
                 )
+                handle_errors(molino_id=this_id, error_type=SERVER_ERROR, msg=None)
                 break
 
         except Exception as e:
             logging.exception(f"{address} Error desconocido {e}")
+            handle_errors(molino_id=this_id, error_type=SERVER_ERROR, msg=None)
+
             break
 
     # fuera del while

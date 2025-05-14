@@ -71,6 +71,18 @@ def manualMsg(manual=True):
             )
             message = message[: random.randint(100, 114)]
 
+        elif entrada == 5:
+            message = input(
+                "Pone tu msg desde el | id en hex hasta la | antes de la hora SIN LAS |: \n"
+            )
+            hora_acutal = datetime.datetime.now().strftime("%Y-%m-%d - %H:%M:%S")
+            message = f"{id_input} | {message} | {hora_acutal}"
+
+        elif entrada == 4:
+            bicho = "abbaffffabbaffffabbaffff |    0.0 |    106.25 | 20.5 |    146.02 | 2262 | 0 | 13.47"
+            hora_acutal = datetime.datetime.now().strftime("%Y-%m-%d - %H:%M:%S")
+            message = f"{id_input} | {bicho} | {hora_acutal}"
+
         else:
             message = formatearMsg(
                 defectuoso=False, full_msg_template=full_msg_template

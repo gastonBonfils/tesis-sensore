@@ -4,9 +4,21 @@
 
 Cosas hechas hoy:
 
-- Agregar columna de timeout
-  - Marcar si tuvo un error de timeout? o si desconectó por timeout?
-- Marcar horario de arranque y desmarcar cuando se deconecta
+- Agregado columna de timeout
+  - Se marca si hay desconexión por timeout
+- Marcado horario de arranque y desmarcado cuando se deconecta
+- Se maca si hay un error de tiempo tormenta o de tiempo bueno
+  - queda por ver los criterios de los otros canales
+
+Cosas para hacer:
+
+- Ordenar el codigo
+  - Sacar funciones que no hacen nada
+  - Reordenar socket_handler.py
+  - Ver de declarar el logger en otra funcion asi es importado por modulo
+- Ver los criterios de los otros canales
+- hacer los errores de servidor (errores anonimos)
+- Hacer endpoints
 
 Si el molino esta desconectado entonces tenes hora_arranque = null
 y para saber cuando se desconectó te fijas en la "view" de último mensaje
