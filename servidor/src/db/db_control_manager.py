@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from . import declarative_base
 from .models import Medicion, Control
+from sqlalchemy import func
 from sqlalchemy.exc import SQLAlchemyError
 
 
@@ -51,10 +52,10 @@ def update_hora_arranque(molino_id, hora_nueva=None):
     session = declarative_base.getSession()
 
     try:
-        columna = session.query(Control).filter_by(molino_id_bin=molino_id).first()
+        fila = session.query(Control).filter_by(molino_id_bin=molino_id).first()
 
-        if columna:
-            columna.hora_arranque = hora_nueva
+        if fila:
+            fila.hora_arranque = hora_nueva
             session.commit()
 
         return None
@@ -80,16 +81,16 @@ def update_defective_errors(
     session = declarative_base.getSession()
 
     try:
-        columna = session.query(Control).filter_by(molino_id_bin=molino_id).first()
+        fila = session.query(Control).filter_by(molino_id_bin=molino_id).first()
 
-        if columna:
+        if fila:
             # vamos error por error y marcamos la hora actual si hubo error
             # sino lo dejamos igual
-            columna.error_tiempo_tormenta = (
-                hora_acutal if error_tt else columna.error_tiempo_tormenta
+            fila.error_tiempo_tormenta = (
+                hora_acutal if error_tt else fila.error_tiempo_tormenta
             )
-            columna.error_tiempo_bueno = (
-                hora_acutal if error_tb else columna.error_tiempo_bueno
+            fila.error_tiempo_bueno = (
+                hora_acutal if error_tb else fila.error_tiempo_bueno
             )
             session.commit()
 
@@ -106,15 +107,47 @@ def update_timeout_error(molino_id):
     session = declarative_base.getSession()
 
     try:
-        columna = session.query(Control).filter_by(molino_id_bin=molino_id).first()
+        fila = session.query(Control).filter_by(molino_id_bin=molino_id).first()
 
-        if columna:
+        if fila:
             # vamos error por error y marcamos la hora actual si hubo error
             # sino lo dejamos igual
-            columna.error_timeout = hora_acutal
+            fila.error_timeout = hora_acutal
             session.commit()
 
         return None
+    except SQLAlchemyError as e:
+        session.rollback()
+        session.close()
+        return e
+
+
+def get_control_info(molino_id):
+    """
+    Dado un molino_id devuelve
+    La tabla de control + la fecha del ultimmo mensaje enviado por ese moli
+    """
+    session = declarative_base.getSession()
+
+    try:
+        fila = session.query(Control).filter_by(molino_id_bin=molino_id).first()
+
+        try:
+            ultima_fecha_recibida = (
+                session.query(func.max(Medicion.fecha_recibido))
+                .filter(Medicion.molino_id_bin == molino_id)
+                .scalar()
+            )
+        except:
+            ultima_fecha_recibida = None
+        # 3. Añadirla como atributo dinámico a `fila`
+        fila.ultima_fecha_recibida = (
+            ultima_fecha_recibida  # ¡Ahora parece parte del modelo!
+        )
+        session.close()
+
+        return fila  # Devuelve el objeto con el nuevo campo
+
     except SQLAlchemyError as e:
         session.rollback()
         session.close()

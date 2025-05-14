@@ -9,6 +9,7 @@ Cosas hechas hoy:
 - Marcado horario de arranque y desmarcado cuando se deconecta
 - Se maca si hay un error de tiempo tormenta o de tiempo bueno
   - queda por ver los criterios de los otros canales
+- Hacer endpoints de control
 
 Cosas para hacer:
 
@@ -18,7 +19,6 @@ Cosas para hacer:
   - Ver de declarar el logger en otra funcion asi es importado por modulo
 - Ver los criterios de los otros canales
 - hacer los errores de servidor (errores anonimos)
-- Hacer endpoints
 
 Si el molino esta desconectado entonces tenes hora_arranque = null
 y para saber cuando se desconectó te fijas en la "view" de último mensaje
