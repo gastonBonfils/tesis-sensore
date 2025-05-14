@@ -23,6 +23,7 @@ def initControlRow(molino_id):
             molino_id_bin=molino_id,
             hora_arranque=None,
             error_id_clash=None,
+            error_timeout=None,
             error_tiempo_tormenta=None,
             error_tiempo_bueno=None,
             error_temp_interna=None,
@@ -38,3 +39,26 @@ def initControlRow(molino_id):
             session.rollback()
             session.close()
             return e
+
+
+def update_hora_arranque(molino_id, hora_nueva=None):
+    """
+    Actualiza la hora de arranque en la tabla de control
+    Llamado con datetime.now() cuando se inicia el molino y
+    llamado con null cuando se desconecta
+    """
+
+    session = declarative_base.getSession()
+
+    try:
+        columna = session.query(Control).filter_by(molino_id_bin=molino_id).first()
+
+        if columna:
+            columna.hora_arranque = hora_nueva
+            session.commit()
+
+        return None
+    except SQLAlchemyError as e:
+        session.rollback()
+        session.close()
+        return e

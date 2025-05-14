@@ -8,7 +8,7 @@ import multiprocessing
 import time
 import os
 from db.db_manager import uploadMedicion
-from db.db_control_manager import initControlRow
+from db.db_control_manager import initControlRow, update_hora_arranque
 
 from sockets.offsets import (
     aplicar_ambos_ajustes_tiempo_bueno,
@@ -17,7 +17,6 @@ from sockets.offsets import (
 
 from sockets.error_handler import (
     handle_errors,
-    handle_disconnect,
     NO_ERRORS,
     DEFECTIVE_MSG_ERROR,
     TIMEOUT_ERROR,
@@ -455,7 +454,14 @@ def handleClient(conn, address):
     # Este if es como medio "redudante" pero es el tipico chequeo por las dudas
     if first_msg_success and this_id is not None:
         try:
+            # intentamos inicializar la columna de control
+            # y marcamos la hora de arranque
             initControlRow(molino_id=this_id)
+            update_hora_arranque(
+                molino_id=this_id,
+                hora_nueva=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            )
+
         except Exception as e:
             logging.exception(f"{address} Error al inicializar control row: {e}")
 
@@ -542,9 +548,11 @@ def handleClient(conn, address):
             break
 
     # fuera del while
+    # Cerramos la conexión con el cliente. Sacamos su entry en el dict
+    # y actualizamos su hora de arranque a null
     logging.warning(f"{address} Finalizando conexión con el cliente")
     removeIdIpEntry(this_id, address)
-    handle_disconnect(molino_id=this_id)
+    update_hora_arranque(molino_id=this_id, hora_nueva=None)
     conn.close()
 
 

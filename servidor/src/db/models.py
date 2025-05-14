@@ -148,6 +148,7 @@ class Control(Base):
     hora_arranque = Column(DateTime, nullable=True)
 
     error_id_clash = Column(DateTime, nullable=True)
+    error_timeout = Column(DateTime, nullable=True)
 
     # errores de medicion.
     # Son una fecha o null
@@ -164,6 +165,7 @@ class Control(Base):
         molino_id_bin,
         hora_arranque,
         error_id_clash,
+        error_timeout,
         error_tiempo_tormenta,
         error_tiempo_bueno,
         error_temp_interna,
@@ -175,6 +177,7 @@ class Control(Base):
         self.molino_id_bin = molino_id_bin
         self.hora_arranque = hora_arranque
         self.error_id_clash = error_id_clash
+        self.error_timeout = error_timeout
         self.error_tiempo_tormenta = error_tiempo_tormenta
         self.error_tiempo_bueno = error_tiempo_bueno
         self.error_temp_interna = error_temp_interna
@@ -187,7 +190,8 @@ class Control(Base):
         return f"""
             <Control
             (molino_id_bin={self.molino_id_bin}, hora_arranque={self.hora_arranque}, 
-            error_id_clash={self.error_id_clash}, error_tiempo_tormenta={self.error_tiempo_tormenta}, 
+            error_id_clash={self.error_id_clash}, error_timeout={self.error_timeout},
+            error_tiempo_tormenta={self.error_tiempo_tormenta}, 
             error_tiempo_bueno={self.error_tiempo_bueno}, error_temp_interna={self.error_temp_interna}, 
             error_canal_descarga={self.error_canal_descarga}, error_rpm={self.error_rpm}, 
             error_status_sd={self.error_status_sd}, error_voltaje_bateria={self.error_voltaje_bateria})

@@ -1,6 +1,15 @@
 # Bitacora
 
-PONGO LAS COSAS AL REVES AHORA PORQUE TIENE MAS SENTIDO CREO
+## 14/05
+
+Cosas hechas hoy:
+
+- Agregar columna de timeout
+  - Marcar si tuvo un error de timeout? o si desconectó por timeout?
+- Marcar horario de arranque y desmarcar cuando se deconecta
+
+Si el molino esta desconectado entonces tenes hora_arranque = null
+y para saber cuando se desconectó te fijas en la "view" de último mensaje
 
 ## 13/05 aun mas tarde
 
