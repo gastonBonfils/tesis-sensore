@@ -63,7 +63,8 @@ def criteria_tiempos(tiempo):
     """
     tiempo_float = float(tiempo)
 
-    mal_rango = True
+    # mal_rango seria caso que este midiendo fuera del rango previsto/estudiado
+    mal_rango = True 
 
     error_logger.debug(f"Viendo tiempo: {tiempo}")
     mala_precision = tiempo.strip() == "0.0"
@@ -79,5 +80,5 @@ def criteria_temp(temp_interna):
 def criteria_rmp(rpm):
     """ """
 
-    mala_medida = rpm == "0"
+    mala_medida = rpm.strip() == "0"
     return mala_medida

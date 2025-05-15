@@ -4,6 +4,8 @@
 Cosas para hacer hoy
 - Marcado de clash de id
 - Ver si es correcto no mandar el mensaje si se detecta una mala medicion
+  - Considerar si mide mal un campo -> no subo
+  - si mide mal temp o rpm -> subo con alerta
 - Ver errores de servidor
 
 

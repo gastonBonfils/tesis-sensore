@@ -237,7 +237,7 @@ def rescueId(msg, address):
     SIN IMPLEMENTAR
     """
     ...
-    
+
 
 def robutsProccessMsg(msg, address, print_counter):
     """
@@ -257,6 +257,7 @@ def robutsProccessMsg(msg, address, print_counter):
     # ----------- Bloque ver largo --------------
     # Los errores de este estilo ocurren cuando un campo del mensaje es 0.0
     # Lo cual (por lo observado) significa que esta midiendo mal
+    # Tambien pasa cuando llega cualquier cosa 
     msg_size = len(msg)
     if msg_size < 115:
         logging.warning(f"{address} | Defectuoso | RECV [{msg_size}]: {msg}")
@@ -531,7 +532,7 @@ def handleClient(conn, address):
                 # contamos un strike
                 timeout_err += 1
                 logging.info(
-                    f"{address} Timeout agotado. Quedan {max_timeout_errors - timeout_err} intentos"
+                    f"{address}, {this_id} Timeout agotado. Quedan {max_timeout_errors - timeout_err} intentos"
                 )
 
                 # IMPORTANTE este sleep creo que rompe todo che
@@ -543,7 +544,7 @@ def handleClient(conn, address):
 
                 # si se excedió la cantidad de timeouts lo desconectamos
                 if timeout_err >= max_timeout_errors:
-                    logging.warning(f"{address} Demasiados errores de timeout")
+                    logging.warning(f"{address}, {this_id} Demasiados errores de timeout")
                     handle_errors(molino_id=this_id, error_type=TIMEOUT_ERROR, msg=msg)
                     break
 
@@ -567,7 +568,7 @@ def handleClient(conn, address):
     # fuera del while
     # Cerramos la conexión con el cliente. Sacamos su entry en el dict
     # y actualizamos su hora de arranque a null
-    logging.warning(f"{address} Finalizando conexión con el cliente")
+    logging.warning(f"{address}, {this_id} Finalizando conexión con el cliente")
     removeIdIpEntry(this_id, address)
     update_hora_arranque(molino_id=this_id, hora_nueva=None)
     conn.close()

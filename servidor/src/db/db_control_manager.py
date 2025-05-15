@@ -92,6 +92,15 @@ def update_defective_errors(
             fila.error_tiempo_bueno = (
                 hora_acutal if error_tb else fila.error_tiempo_bueno
             )
+            fila.error_canal_descarga = (
+                hora_acutal if error_ds else fila.error_canal_descarga
+            )
+            fila.error_temp_interna = (
+                hora_acutal if error_temp else fila.error_temp_interna
+            )
+            fila.error_rpm = (
+                hora_acutal if error_rpm else fila.error_rpm
+            )
             session.commit()
 
         return None
