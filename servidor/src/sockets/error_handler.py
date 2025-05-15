@@ -18,7 +18,7 @@ Errores de servidor
 
 import struct
 from .defective_criteria import check_all_fields
-from db.db_control_manager import update_timeout_error
+from db.db_control_manager import update_timeout_error, update_id_clash_error
 
 # Los numeros no tienen nada de especial
 NO_ERRORS = 0
@@ -68,11 +68,13 @@ def handle_errors(molino_id=None, error_type=None, msg=None):
             # El unpack error es mas error de server que otra cosa
             server_error(molino_id=molino_id, msg=msg)
 
-        # Errores sin mensaje
+        # --- Errores sin mensaje ---
+        # Error de timeout, simplemente marcamos la hora en el id
         elif error_type == TIMEOUT_ERROR:
             update_timeout_error(molino_id=molino_id)
+        # Error de clash de id
         elif error_type == ID_CLASH_ERROR:
-            id_clash_error(molino_id=molino_id)
+            update_id_clash_error(molino_id=molino_id)
 
 
 def defective_error(molino_id, msg):
@@ -122,10 +124,6 @@ def defective_error(molino_id, msg):
     data_tuple = tuple(data)
     check_all_fields(molino_id=molino_id, data_tuple=data_tuple)
 
-
-def timeout_error(molino_id): ...
-
-
 def unpack_error(molino_id): ...
 
 
@@ -135,4 +133,3 @@ def incomplete_error(molino_id): ...
 def server_error(molino_id=None, msg=None): ...
 
 
-def id_clash_error(molino_id=None): ...

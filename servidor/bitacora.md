@@ -1,5 +1,12 @@
 # Bitacora
 
+## 15/05
+Cosas para hacer hoy
+- Marcado de clash de id
+- Ver si es correcto no mandar el mensaje si se detecta una mala medicion
+- Ver errores de servidor
+
+
 ## 14/05
 
 Cosas hechas hoy:

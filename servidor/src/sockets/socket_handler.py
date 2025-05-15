@@ -91,87 +91,6 @@ logger.addHandler(console_handler)
 
 SUCCESS_FIRST_MESSAGE = True
 
-
-def robutsProccessMsg(msg, address, print_counter):
-    """
-    Procesar los mensajes de manera mas robusta
-    Retorna la tupla (codigo de error, datos)
-
-    A dfierencia del processMsg anterior este devuelve un código de error
-    en cada situación de error. Este código de error después es usado por el
-    error_handler para marcar la tabla de control con el error correspondiente.
-
-    Ademas se retorna la tupla de datos para que el upload ocurra afuera.
-    Esto es por el manejo de primer mensaje. Ya que antes de subir datos hay
-    que chequear que no haya un clash de ids.
-
-    """
-
-    # ----------- Bloque ver largo --------------
-    # Los errores de este estilo ocurren cuando un campo del mensaje es 0.0
-    # Lo cual (por lo observado) significa que esta midiendo mal
-    msg_size = len(msg)
-    if msg_size < 115:
-        logging.warning(f"{address} | Defectuoso | RECV [{msg_size}]: {msg}")
-        return DEFECTIVE_MSG_ERROR, None
-
-    # ------------ Bloque desempaquetar ---------------
-    # que haya error acá es muy raro (nunca me pasó), por lo que es un por
-    # las dudas muy fuerte
-    format = str(msg_size) + "s"
-    try:
-        # unpack se encarga de "transformar" el dato a string
-        unpacked_msg = struct.unpack(format, msg)
-    except Exception as e:
-        # Caso de error en procesarlo
-        logging.warning(f"{address} Error en desempaquetar un mensaje {msg}, {e}")
-        return UNPACK_ERROR, None
-
-    # --------------Bloque separar ------------------
-    # Esto convierte el mensaje separado por | a una lista de datos
-    # que luego se convierte en tupla mas adelante
-    # Se chequea si es que fata un dato en la lista (se esperan 10 datos)
-    try:
-        data = msg.decode("utf-8").split("|")
-        # data es la tupla de datos
-        # si todo esta bien deberían ser 10 datos
-        # este tipo de msg se considera incompleto
-        if len(data) != 10:
-            logging.warning(
-                f"{address} | Incompleto | RECV [{msg_size}]: {str(unpacked_msg[0])}"
-            )
-
-            return INCOMPLETE_ERROR, None
-
-    except Exception as e:
-        # este error debería ocurrir cuando el cliente manda cualquier cosa
-        logging.warning(f"Error al dividir el mensaje: {msg}, {e}")
-        return DIVIDE_MSG_ERROR, None
-
-    # ------------- Bloque de "prints" ---------------
-    # este if se podría ver de hacer con bash scripting
-    # esto es medio una atada con alambres pero justificable
-    # if else para que los mensajes se impriman "lento"
-    if print_counter <= 0:
-        # este es el mensaje "lento"
-        logging.info(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
-    else:
-        # este se imprime "rapido"
-        logging.debug(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
-
-    # anexar fecha actual al inicio de la lista
-    # mysql sabe procesar la fecha en ese formato
-    current_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    data.insert(0, current_date)
-    # Convertir la lista de datos a una tupla
-    data_tuple = tuple(data)
-
-    # Los datos se suben por fuera para dividir caso de primer mensaje y
-    # el while infinito
-    # Si todo sale bienm devolvemos que no hubo errores y la tupla de datos
-    return NO_ERRORS, data_tuple
-
-
 def uploadData(data, address):
     """
     Sube los datos a la db.
@@ -318,6 +237,89 @@ def rescueId(msg, address):
     SIN IMPLEMENTAR
     """
     ...
+    
+
+def robutsProccessMsg(msg, address, print_counter):
+    """
+    Procesar los mensajes de manera mas robusta
+    Retorna la tupla (codigo de error, datos)
+
+    A dfierencia del processMsg anterior este devuelve un código de error
+    en cada situación de error. Este código de error después es usado por el
+    error_handler para marcar la tabla de control con el error correspondiente.
+
+    Ademas se retorna la tupla de datos para que el upload ocurra afuera.
+    Esto es por el manejo de primer mensaje. Ya que antes de subir datos hay
+    que chequear que no haya un clash de ids.
+
+    """
+
+    # ----------- Bloque ver largo --------------
+    # Los errores de este estilo ocurren cuando un campo del mensaje es 0.0
+    # Lo cual (por lo observado) significa que esta midiendo mal
+    msg_size = len(msg)
+    if msg_size < 115:
+        logging.warning(f"{address} | Defectuoso | RECV [{msg_size}]: {msg}")
+        return DEFECTIVE_MSG_ERROR, None
+
+    # ------------ Bloque desempaquetar ---------------
+    # que haya error acá es muy raro (nunca me pasó), por lo que es un por
+    # las dudas muy fuerte
+    format = str(msg_size) + "s"
+    try:
+        # unpack se encarga de "transformar" el dato a string
+        unpacked_msg = struct.unpack(format, msg)
+    except Exception as e:
+        # Caso de error en procesarlo
+        logging.warning(f"{address} Error en desempaquetar un mensaje {msg}, {e}")
+        return UNPACK_ERROR, None
+
+    # --------------Bloque separar ------------------
+    # Esto convierte el mensaje separado por | a una lista de datos
+    # que luego se convierte en tupla mas adelante
+    # Se chequea si es que fata un dato en la lista (se esperan 10 datos)
+    try:
+        data = msg.decode("utf-8").split("|")
+        # data es la tupla de datos
+        # si todo esta bien deberían ser 10 datos
+        # este tipo de msg se considera incompleto
+        if len(data) != 10:
+            logging.warning(
+                f"{address} | Incompleto | RECV [{msg_size}]: {str(unpacked_msg[0])}"
+            )
+
+            return INCOMPLETE_ERROR, None
+
+    except Exception as e:
+        # este error debería ocurrir cuando el cliente manda cualquier cosa
+        logging.warning(f"Error al dividir el mensaje: {msg}, {e}")
+        return DIVIDE_MSG_ERROR, None
+
+    # ------------- Bloque de "prints" ---------------
+    # este if se podría ver de hacer con bash scripting
+    # esto es medio una atada con alambres pero justificable
+    # if else para que los mensajes se impriman "lento"
+    if print_counter <= 0:
+        # este es el mensaje "lento"
+        logging.info(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
+    else:
+        # este se imprime "rapido"
+        logging.debug(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
+
+    # anexar fecha actual al inicio de la lista
+    # mysql sabe procesar la fecha en ese formato
+    current_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    data.insert(0, current_date)
+    # Convertir la lista de datos a una tupla
+    data_tuple = tuple(data)
+
+    # Los datos se suben por fuera para dividir caso de primer mensaje y
+    # el while infinito
+    # Si todo sale bienm devolvemos que no hubo errores y la tupla de datos
+    return NO_ERRORS, data_tuple
+
+
+
 
 
 def handleFirstMsg(conn, address):

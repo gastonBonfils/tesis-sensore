@@ -122,6 +122,26 @@ def update_timeout_error(molino_id):
         return e
 
 
+def update_id_clash_error(molino_id):
+    hora_acutal = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    session = declarative_base.getSession()
+
+    try:
+        fila = session.query(Control).filter_by(molino_id_bin=molino_id).first()
+
+        if fila:
+            # vamos error por error y marcamos la hora actual si hubo error
+            # sino lo dejamos igual
+            fila.error_id_clash = hora_acutal
+            session.commit()
+
+        return None
+    except SQLAlchemyError as e:
+        session.rollback()
+        session.close()
+        return e
+
 def get_control_info(molino_id):
     """
     Dado un molino_id devuelve
