@@ -17,8 +17,6 @@ from sockets.offsets import (
 
 from sockets.error_handler import (
     handle_errors,
-    timeout_error,
-    defective_error,
     NO_ERRORS,
     DEFECTIVE_MSG_ERROR,
     TIMEOUT_ERROR,

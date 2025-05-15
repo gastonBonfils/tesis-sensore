@@ -8,6 +8,55 @@ Cosas para hacer hoy
   - si mide mal temp o rpm -> subo con alerta
 - Ver errores de servidor
 
+### Posible nueva logica para mensajes defecutosos (< 115)
+Si llega un mensaje cuyo size < 115 se dan los siguientes casos
+- Es un mensaje ruido (por ejemplo cuando usas mal el telnet)
+- Hay un campo que no fue bien medido
+- El mensaje esta achurado
+
+1. Llega el mensaje de menos de 115
+2. Intentamos dividir el mensaje
+3. Si se divide mal: determinamos que es ruido
+  - Lo mas probable que este caso no se de con un molino, sino con un error anonimo
+  - Marcamos error de ruido en ese id o anon
+
+4. Si se divide bien pero len(data) != 10: el mensaje esta achurado o es ruido con una |
+  - Suponemos que esta achurado, si falla en cualquiera de las siguientes etapas determinamos que es ruido
+  - Intentamos recorrer el mensaje viendo hasta que dato se mandó
+  - Marcamos error de dividir? VER LA NATURALEZA DE ESTE ERROR
+  - Capaz esperar hasta el proximo mensaje para completar?
+
+5. Si se divide bien: el mensaje tiene una medición defectuosa
+  - OJO: medicion defectuosa en este caso solo cubre cuando manda datos con menor precision
+  - Determinamos cual es el dato que se mandó mal
+    - Si es un dato importante con error (tt, tb) no subimos
+    - Si es un dato no importante con error (temp, rpm) si subimos
+  - En ambos casos marcamos los campos con fallas
+  
+
+### Logica para mensajes len = 115 pero no correcots
+Casos:
+- Llega ruido
+- Llega un mensaje que (de alguna manera) le faltan campos
+Esto la verdad que lo tengo que ver pasar. Un posible caso es que un dato sea mas grande de lo esperado,
+por decir de alguna manera que se mida en un orden de magnitud mas grande.  
+Por lo que noto, el cliente maneja espacios extra para que siempre qeude de 115 caracteres.  
+
+
+- Llega un mensaje normal pero un dato tiene una mala medicion para un cierto criterio (CASO NORMAL)  
+Este caso capaz conviene ignorarlo y dejar el analisis de mala medicion para el frontend (o usuario final)
+
+
+1. Llega ruido sin un |
+  - Error al dividir -> tiramos el mensaje, marcamos ruido 
+2. Llega un mensaje que que len(msg) != 10
+  - Detectamos los campos, si hay un error entonces es ruido -> tiramos, marcamos ruido
+  - Si se detectan campos, marcamos (VER BIEN LA NATURALEZA DE ESTE ERROR)
+
+3. Llega un mensaje normal, 
+  - Cuando llega un mensaje normal, capaz hay que agregar un intermediario para verificar si tiene datos que se esten midiendo mal
+
+
 
 ## 14/05
 
