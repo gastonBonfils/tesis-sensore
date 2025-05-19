@@ -6,17 +6,17 @@ import time
 
 def formatearMsg(defectuoso=False, full_msg_template=""):
     fecha_actual = datetime.datetime.now().strftime("%Y-%m-%d - %H:%M:%S")
-    tt = random.normalvariate(500, 150)
+    tt = random.uniform(700, 800)
     if defectuoso:
         tt = 0.0
     nuevo_msg = (
         full_msg_template.format(
             tt,
-            random.normalvariate(100, 15),
+            random.uniform(200, 250),
             random.normalvariate(40, 10),
-            random.uniform(100, 200),
-            random.uniform(0, 3000),
-            random.randint(0, 1),
+            random.uniform(30, 40),
+            random.uniform(600, 700),
+            0,
             random.uniform(10, 15),
         )
         + fecha_actual  # concateno la fecha acá
