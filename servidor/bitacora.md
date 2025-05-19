@@ -2,8 +2,16 @@
 
 ## 19/05 frontend
 
-Cambio de libreria a Echarts para los graficos.  
-Es bastante similar a la anterior, con un par de cambios.
+QUe hice hoy:
+
+- Cambio de libreria a Echarts para los graficos.
+- Botones de cambio de rango
+
+Que queda pendiente:
+
+- Sliders de escala
+- Max y mins
+- Alertas
 
 ### Tema cambio de rango
 

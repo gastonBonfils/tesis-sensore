@@ -20,7 +20,7 @@ import {
  *  sensorId: id del bicho a monitorear
  *  max_hours: cantidad de horas maximas, se pasa a traves de los botones
  *    en BotonesHoras.jsx
- *  onReady: funcion? para manejar los botones habilitados. Se llama en el r
+ *  onReady: funcion? para manejar los botones habilitados. Se llama en el
  *    request inicial nomas
  *
  *
@@ -233,6 +233,7 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
   const options = {
     // Usamos hora local
 
+    // el title capaz lo pasamos a la sidebar
     title: {
       text: `Sensor ${sensorId} - Tiempo bueno y tormenta`,
     },
@@ -278,48 +279,35 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
        * min y max
        */
       {
-        //eje 1
+        //eje 0
         //eje izq TIEMPO TORMENTA
         id: 0,
-        labels: {
-          format: "{value}",
-          style: {
-            color: COLOR_TORMENTA,
-          },
+        name: "Tiempo tormenta [V/m]",
+        nameTextStyle: {
+          color: COLOR_TORMENTA,
         },
-        title: {
-          text: "Tiempo tormenta [V/m]",
+        axisLabel: {
+          formatter: `{value} V/m`,
+          color: COLOR_TORMENTA,
         },
         min: -30000,
         max: 30000,
         opposite: false, // Eje izquierdo
-        tickInterval: 7500,
-        endOnTick: false,
-        startOnTick: false,
-        gridLineWidth: 0,
-        showLastLabel: true,
       },
       {
         // Eje der
         id: 1,
-        labels: {
-          format: "{value}",
-          style: {
-            color: COLOR_BUENO,
-          },
+        name: "Tiempo bueno [V/m]",
+        nameTextStyle: {
+          color: COLOR_BUENO,
         },
-
-        title: {
-          text: "Tiempo bueno [V/m]",
+        axisLabel: {
+          formatter: `{value} V/m`,
+          color: COLOR_BUENO,
         },
         min: Math.min(-maxAbsBueno, -200),
         max: Math.max(maxAbsBueno, 200),
         opposite: true, // Eje derecho
-        tickInterval: Math.round((maxAbsBueno * 2) / 7 / 100) * 100,
-        endOnTick: false,
-        startOnTick: false,
-        gridLineWidth: 0,
-        showLastLabel: true,
       },
       {
         //eje oculto descargas
@@ -334,18 +322,23 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
         min: 400,
       },
     ],
+    // tooltip es lo que se muestra cuando pasas la manito
     tooltip: {
       trigger: "axis",
       // position: function (pt) {
       //   return [pt[0], "10%"];
       // },
     },
+
+    // toolbox son los botones de arriba a la derecha
     toolbox: {
       feature: {
-        dataZoom: {
-          yAxisIndex: "none",
+        // dataZoom: {
+        //   yAxisIndex: "none",
+        // },
+        restore: {
+          title: "reset zoom",
         },
-        restore: {},
         saveAsImage: {},
       },
     },
@@ -415,12 +408,14 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
   }
   return (
     // acá simplemente devolvemos el bicho
-    <Box>
+    /*Ocupa el 100% de su espacio disponible que este espacio
+     * Se lo damos bien en RealTime.jsx*/
+    <Box sx={{ width: "100%", height: "100%" }}>
       <ReactEcharts
         // ref={chartRef}
         option={options}
-        // style={{ height: "100%", width: "100%" }}
         className="react_for_echarts"
+        style={{ width: "100%", height: "100%" }}
       />
     </Box>
   );

@@ -2,7 +2,7 @@ import React from "react";
 import { Button, ButtonGroup } from "@mui/material";
 
 const opcionesHoras = [
-  { label: "10min", value: 0.167 },
+  { label: "10m", value: 0.167 },
   { label: "1h", value: 1 },
   { label: "3h", value: 3 },
   { label: "6h", value: 6 },
