@@ -30,10 +30,10 @@ const GraficoTiempoReal = ({ sensorId }) => {
 
   const [ultimaFecha, setUltimaFecha] = useState(0);
 
-  const [fechasIniciales, setFechasIniciales] = useState([]);
-  const [tormentaIniciales, setTormentaIniciales] = useState([]);
-  const [buenoIniciales, setBuenoIniciales] = useState([]);
-  const [descargasIniciales, setDescargasIniciales] = useState([]);
+  const [fullFechas, setFullFechas] = useState([]);
+  const [fullTormenta, setFullTormenta] = useState([]);
+  const [fullBueno, setFullBueno] = useState([]);
+  const [fullDescargas, setFullDescargas] = useState([]);
 
   const [isLoading, setIsLoading] = useState(true);
   const [errorRequest, setErrorRequest] = useState(false);
@@ -45,7 +45,7 @@ const GraficoTiempoReal = ({ sensorId }) => {
 
       // declaro que se esta cargandando
       setIsLoading(true);
-      setFechasIniciales([]);
+      setFullFechas([]);
 
       try {
         // hago la request
@@ -104,10 +104,10 @@ const GraficoTiempoReal = ({ sensorId }) => {
         setUltimaFecha(fechasArray[fechasArray.length - 1]);
 
         //y actualizo los bichitos iniciales
-        setFechasIniciales(fechasArray.slice(-MAX_SLICE));
-        setTormentaIniciales(tormentaArrayProcesadas.slice(-MAX_SLICE));
-        setBuenoIniciales(buenoArrayProcesadas.slice(-MAX_SLICE));
-        setDescargasIniciales(descargasArrayProcesadas.slice(-MAX_SLICE));
+        setFullFechas(fechasArray.slice(-MAX_SLICE));
+        setFullTormenta(tormentaArrayProcesadas.slice(-MAX_SLICE));
+        setFullBueno(buenoArrayProcesadas.slice(-MAX_SLICE));
+        setFullDescargas(descargasArrayProcesadas.slice(-MAX_SLICE));
         // esta deberia ser la unica y ultima vez que actualizamos las cosas
         // por set. Deberia renombrarlos a "data inicial"
 
@@ -122,13 +122,84 @@ const GraficoTiempoReal = ({ sensorId }) => {
       }
     };
 
+    // Llamamos a lo de arriba
     fetchInitialData(MAX_ALLOWED_HOURS);
+
     // su depdencia en sensorId para que se haga en los cambios de pag
   }, [sensorId]);
 
-  // ---------- declaracion de estados de full data -------------------------
-  // estos son los que van a tener TODOS los datos (del maximo rango permitido)
-  // en formato [[fecha1, tormenta1], [fecha2, tormenta2], ...]
+  //
+  useEffect(() => {
+    // Arrancamos el polling
+    const interval = setInterval(async () => {
+      console.log("por hacer polling");
+      const fechaOriginal = new Date(ultimaFecha);
+      // Agregamos 1 segundo a la última fecha
+      const fechaAPedir = new Date(fechaOriginal.getTime() + 1000);
+
+      try {
+        console.log(
+          `Polling de molino ${sensorId} desde ${fechaAPedir.toISOString()} RESTAR 3 HORAS`
+        );
+        const response = await axios.get(API_SENSOR_FORMATTED_DESDE, {
+          params: {
+            // Usar el último timestamp para obtener solo datos nuevos
+            // lo corregimos a nuestra zona horaria (-3UTC)
+            // muy trucho lo se pero es lo que hay
+            hora_inicio: fechaAPedir - 3 * 60 * 60 * 1000,
+          },
+        });
+
+        const nuevosDatos = response.data;
+        console.log("Nuevos datos recibidos", nuevosDatos);
+
+        const nuevasFechas = nuevosDatos.fecha_medida;
+        // verificamos que no sean vaci
+        if (!nuevasFechas || nuevasFechas.length === 0) {
+          console.warn("No hay nuevos datos");
+          return;
+        }
+
+        const nuevasTormenta = nuevosDatos.tiempo_tormenta_ajustado;
+        const nuevasBueno = nuevosDatos.tiempo_bueno_ajustado;
+        const nuevasDescargas = nuevosDatos.canal_descargas;
+
+        const tormentaArrayProcesadas = nuevasFechas.map((fecha, i) => [
+          fecha,
+          nuevasTormenta[i],
+        ]);
+        const buenoArrayProcesadas = nuevasFechas.map((fecha, i) => [
+          fecha,
+          nuevasBueno[i],
+        ]);
+        const descargasArrayProcesadas = nuevasFechas.map((fecha, i) => [
+          fecha,
+          nuevasDescargas[i],
+        ]);
+
+        setFullFechas((prevFechas) =>
+          [...prevFechas, ...nuevasFechas].slice(-MAX_SLICE)
+        );
+        setFullTormenta((prevTormenta) =>
+          [...prevTormenta, ...tormentaArrayProcesadas].slice(-MAX_SLICE)
+        );
+        setFullBueno((prevBueno) =>
+          [...prevBueno, ...buenoArrayProcesadas].slice(-MAX_SLICE)
+        );
+        setFullDescargas((prevDescargas) =>
+          [...prevDescargas, ...descargasArrayProcesadas].slice(-MAX_SLICE)
+        );
+
+        setUltimaFecha(nuevasFechas[nuevasFechas.length - 1]);
+      } catch (error) {
+        console.error("Error en el polling:", error);
+        setErrorRequest(true);
+        setIsPolling(false);
+      }
+    }, 5000);
+
+    return () => clearInterval(interval); // Limpiamos el intervalo al desmontar el componente
+  }, [fullFechas]);
 
   // ---------------------------------------------------------
   // ----------------- CONFIG DEL GRAFICO --------------------
@@ -279,7 +350,7 @@ const GraficoTiempoReal = ({ sensorId }) => {
         name: "Tiempo tormenta",
         type: "line",
         symbol: "none",
-        data: tormentaIniciales,
+        data: fullTormenta,
         dataGrouping: {
           enabled: false,
         },
@@ -291,7 +362,7 @@ const GraficoTiempoReal = ({ sensorId }) => {
         type: "line",
         symbol: "none",
 
-        data: buenoIniciales,
+        data: fullBueno,
         dataGrouping: {
           enabled: false,
         },
@@ -303,7 +374,7 @@ const GraficoTiempoReal = ({ sensorId }) => {
         type: "line",
         symbol: "none",
 
-        data: descargasIniciales,
+        data: fullDescargas,
         dataGrouping: {
           enabled: false,
         },
@@ -313,25 +384,11 @@ const GraficoTiempoReal = ({ sensorId }) => {
     ],
   };
 
-  if (isLoading || fechasIniciales.length === 0) {
+  if (isLoading || fullFechas.length === 0) {
     return <div>Loading...</div>;
   }
   return (
     // acá simplemente devolvemos el bicho
-    /**
-     * COMENTARIO IMPORTANTE
-     * La libreria Highcharts tiene varios tipos de gráficos ya preparados
-     * Para esto los que nos pueden servir principalmente son el normal y
-     * el stockChart.
-     * Mucho de probar se basaba en probar comentando o cambiando la linea
-     * constructorType={"stockChart"}
-     * Con esta linea presente, el grafico toma funcionalidad de stockChart
-     * y algunos de sus elementos que trae por defaul andan 1000 veces mejor
-     * por ejemplo el navigator empieza a tener la funcionalidad de actualizarse
-     * si esta pegado a la derecha del todo.
-     * A fecha de hoy (21/04) decido dejarlo en modo stockChart y trabajar sobre eso
-     *
-     *      */
     <Box>
       <ReactEcharts
         ref={chartRef}
