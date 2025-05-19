@@ -7,12 +7,25 @@ import { Box, Button, Grid } from "@mui/material";
 import { useEffect, useRef } from "react";
 
 import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
+import BotonesHoras from "../components/GraphComponents/BotonesHoras";
 
 // Esto sería la pagina invocando al componente de grafico
 const RealTimeChart = () => {
   const { sensorId } = useParams(); // esto te da la ID desde la URL
 
   const chartRef = useRef();
+
+  const [selectedHours, setSelectedHours] = useState(1); // valor por defecto
+  const [botonesDeshabilitados, setBotonesDeshabilitados] = useState(false);
+
+  const handleChangeHoras = (valor) => {
+    setSelectedHours(valor);
+    setBotonesDeshabilitados(true); // desactivar hasta que el gráfico diga "listo"
+  };
+
+  const handleGraficoListo = () => {
+    setBotonesDeshabilitados(false); // reactivar
+  };
 
   return (
     <div
@@ -54,7 +67,11 @@ const RealTimeChart = () => {
             {/* ocupa el 70% */}
             <Box sx={{ width: "100%", height: 400 }}>
               {/* acá ta el gráfico */}
-              <GraficoTiempoReal sensorId={sensorId} />
+              <GraficoTiempoReal
+                sensorId={sensorId}
+                max_hours={selectedHours}
+                disabled={botonesDeshabilitados}
+              />
             </Box>
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
@@ -72,7 +89,11 @@ const RealTimeChart = () => {
                 //  bgcolor: "red"
               }}
             >
-              {/* Temperatura y RPM (placeholder) */}
+              <BotonesHoras
+                selected={selectedHours}
+                onChange={setSelectedHours}
+                onReady={handleGraficoListo}
+              />
             </Box>
           </Grid>
           {/* <Grid size={{ xs: 12, md: 4 }}>

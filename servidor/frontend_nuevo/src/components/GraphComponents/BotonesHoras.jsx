@@ -1,0 +1,30 @@
+import React from "react";
+import { Button, ButtonGroup } from "@mui/material";
+
+const opcionesHoras = [
+  { label: "10min", value: 0.167 },
+  { label: "1h", value: 1 },
+  { label: "3h", value: 3 },
+  { label: "6h", value: 6 },
+  { label: "12h", value: 12 },
+  //   { label: "24h", value: 24 },
+];
+
+const BotonesHoras = ({ selected, onChange, disabled }) => {
+  return (
+    <ButtonGroup size="small" variant="outlined">
+      {opcionesHoras.map(({ label, value }) => (
+        <Button
+          key={label}
+          disabled={disabled}
+          variant={selected === value ? "contained" : "outlined"}
+          onClick={() => onChange(value)}
+        >
+          {label}
+        </Button>
+      ))}
+    </ButtonGroup>
+  );
+};
+
+export default BotonesHoras;

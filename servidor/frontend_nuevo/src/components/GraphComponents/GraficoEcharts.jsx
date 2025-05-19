@@ -7,17 +7,47 @@ import {
   API_ENDPOINT_FORMATTED_HOURS,
 } from "../../utils/ApiTypes";
 
-/**
-
+/** EXPLICACION FULL
+ * En este archivo se maneja el componente de gráfico a tiempo real
+ * Esto incluye
+ *  Request de datos iniciales
+ *  Polling de datos nuevos
+ *  Cualquier juguetito que le agregue al grafico
+ *
+ * Primero que todo, este grafico es llamado desde RealTime (que seria la vista
+ *  de todo lo relacionado al monitoreo de a tiempo real)
+ * Cuando es llamado se le pasan los props
+ *  sensorId: id del bicho a monitorear
+ *  max_hours: cantidad de horas maximas, se pasa a traves de los botones
+ *    en BotonesHoras.jsx
+ *  onReady: funcion? para manejar los botones habilitados. Se llama en el r
+ *    request inicial nomas
+ *
+ *
+ * El camino de los datos es
+ *  Declaro los arreglos fullDATA
+ *  Hago la request inicial, los escribo
+ *  En cada polling, le agrego los datos nuevos
+ *
+ * Si tocamos un boton de los de hora, el grafico se vuelve a dibujar
+ *  por lo que vuelve a pedir toda la data de nuevo
+ * No es demasiado eficiente pero es a solucion mas sencilla
+ *
  */
 
-const GraficoTiempoReal = ({ sensorId }) => {
+const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
   // declaración de endpoints
   const API_SENSOR_FORMATTED_HOURS = `${API_ENDPOINT_FORMATTED_HOURS}/${sensorId}`;
   const API_SENSOR_FORMATTED_DESDE = `${API_ENDPOINT_FORMATTED_DESDE}/${sensorId}`;
 
-  // Maxima horas de datos  // cambiar esto te cambia las horas iniciales
-  const MAX_ALLOWED_HOURS = 12;
+  /* Maxima horas de datos
+   * El valor se le pasa por prop, a traves de los botones en BotonesHoras.jsx
+   * Cuando se cambia max_hours, se hace de vuelta el grafico (ver dependecias)
+   * Con este dato definimos el maximo tamano del slice
+   * Esto lo obtenemos del estimado que me llegan 40 datos por minuto
+   */
+
+  const MAX_ALLOWED_HOURS = max_hours;
   const EST_POR_MINUTO = 40;
   const MAX_SLICE = MAX_ALLOWED_HOURS * 60 * EST_POR_MINUTO;
 
@@ -26,7 +56,7 @@ const GraficoTiempoReal = ({ sensorId }) => {
   const COLOR_BUENO = "#1111FF";
   const COLOR_DESCARGAS = "#11FF11";
 
-  const chartRef = useRef(null);
+  // const chartRef = useRef(null);
 
   const [ultimaFecha, setUltimaFecha] = useState(0);
 
@@ -95,12 +125,6 @@ const GraficoTiempoReal = ({ sensorId }) => {
           descargasArray[i],
         ]);
 
-        // seteo los estados de los arrays completos
-        // setFullFechas(fechasArray);
-        // setFullTormenta(tormentaArrayProcesadas);
-        // setFullBueno(buenoArrayProcesadas);
-        // setFullDescargas(descargasArrayProcesadas);
-
         setUltimaFecha(fechasArray[fechasArray.length - 1]);
 
         //y actualizo los bichitos iniciales
@@ -114,10 +138,12 @@ const GraficoTiempoReal = ({ sensorId }) => {
         setMaxAbsBueno(3000);
 
         setIsLoading(false);
+        onReady?.();
       } catch (error) {
         // bloque de error por las dudas
         setErrorRequest(true);
         setIsLoading(true);
+        onReady?.();
         console.error("Error fetching initial data:", error);
       }
     };
@@ -126,7 +152,7 @@ const GraficoTiempoReal = ({ sensorId }) => {
     fetchInitialData(MAX_ALLOWED_HOURS);
 
     // su depdencia en sensorId para que se haga en los cambios de pag
-  }, [sensorId]);
+  }, [sensorId, max_hours]);
 
   //
   useEffect(() => {
@@ -391,7 +417,7 @@ const GraficoTiempoReal = ({ sensorId }) => {
     // acá simplemente devolvemos el bicho
     <Box>
       <ReactEcharts
-        ref={chartRef}
+        // ref={chartRef}
         option={options}
         // style={{ height: "100%", width: "100%" }}
         className="react_for_echarts"

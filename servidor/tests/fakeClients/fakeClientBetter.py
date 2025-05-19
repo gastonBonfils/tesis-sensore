@@ -36,7 +36,7 @@ def manualMsg(manual=True):
         f"{id_input}"
         + " | abbaffffabbaffffabbaffff | {:9.2f} | {:9.2f} | {:4.1f} | {:9.2f} | {:4.0f} | {:1.0f} | {:4.2f} | "
     )
-    delay = 1
+    delay = 1.5
     s.connect((address, port))
 
     while True:
