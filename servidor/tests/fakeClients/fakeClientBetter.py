@@ -12,8 +12,8 @@ def formatearMsg(defectuoso=False, full_msg_template=""):
     nuevo_msg = (
         full_msg_template.format(
             tt,
-            random.uniform(200, 250),
-            random.normalvariate(40, 10),
+            random.uniform(-1000, -1200),
+            random.uniform(40, 10),
             random.uniform(30, 40),
             random.uniform(600, 700),
             0,

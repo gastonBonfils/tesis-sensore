@@ -15,18 +15,22 @@ def check_all_fields(molino_id, data_tuple):
     Cada chequeo devuelve True o falso
     Luego los que sean True se suben con el tiempo actual
     """
-    (
-        id,
-        id_hex,
-        tiempo_tormenta,
-        tiempo_bueno,
-        temp_interna,
-        canal_descarga,
-        rpm,
-        dato_placa,
-        voltaje_bateria,
-        fecha_medida,
-    ) = data_tuple
+    try:
+        (
+            id,
+            id_hex,
+            tiempo_tormenta,
+            tiempo_bueno,
+            temp_interna,
+            canal_descarga,
+            rpm,
+            dato_placa,
+            voltaje_bateria,
+            fecha_medida,
+        ) = data_tuple
+    except:
+        return
+        # Acá sería un error de incompleto, hay que tenelo en cuenta para despues
 
     error_tt = criteria_tiempos(tiempo_tormenta)
     error_tb = criteria_tiempos(tiempo_bueno)
@@ -64,7 +68,7 @@ def criteria_tiempos(tiempo):
     tiempo_float = float(tiempo)
 
     # mal_rango seria caso que este midiendo fuera del rango previsto/estudiado
-    mal_rango = True 
+    mal_rango = True
 
     error_logger.debug(f"Viendo tiempo: {tiempo}")
     mala_precision = tiempo.strip() == "0.0"

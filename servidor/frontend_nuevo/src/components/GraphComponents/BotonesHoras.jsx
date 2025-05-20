@@ -7,7 +7,7 @@ const opcionesHoras = [
   { label: "3h", value: 3 },
   { label: "6h", value: 6 },
   { label: "12h", value: 12 },
-  //   { label: "24h", value: 24 },
+  // { label: "24h", value: 24 },
 ];
 
 const BotonesHoras = ({ selected, onChange, disabled }) => {

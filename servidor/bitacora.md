@@ -1,5 +1,23 @@
 # Bitacora
 
+## 20/05 frontend
+
+Que toy haciendo:
+
+- Comentando bien el codigo de graficos
+- Corrigiendo el tema de las escalas (no me habia dado cuenta que todo estaba en la misma escala)
+
+Que hacer:
+
+- Hacer los sliders de escala y agregarlos a un componente de configuracion de grafico junto a los botones
+- Mejorar los returns de Loading.. y No hay datos
+
+### BACKEND
+
+habia un error sin chequear que cuanto tenes un mensaje defectuoso
+quie es incompleto (por ejemplo `"8"`), este hacia que explote el error handler  
+Despues verlo bien
+
 ## 19/05 frontend
 
 QUe hice hoy:

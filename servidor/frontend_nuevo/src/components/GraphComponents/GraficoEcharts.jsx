@@ -69,6 +69,12 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
   const [errorRequest, setErrorRequest] = useState(false);
 
   const [maxAbsBueno, setMaxAbsBueno] = useState(3500);
+
+  /** --------- useEffect para pedir los datos iniciales ---------
+   * Este use effect hace la request de los datos iniciales
+   * El endpoint te devuelve todos los datos de las ultimas N horas
+   * Este useEffect se llama cuando: se cambia el id o se cambian las horas
+   */
   useEffect(() => {
     const fetchInitialData = async (hours) => {
       // función que hace la request de las últimas hours hs
@@ -108,6 +114,12 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
 
         console.log("Largo de Fechas: ", fechasArray.length);
 
+        if (fechasArray.length === 0) {
+          console.warn("Data inicial vacia.");
+          setIsLoading(false);
+          return;
+        }
+
         // Ahora tengo la data inicial, hay pasarlas al formato [[]]
         // y ademas hacer el slice para los que se muestran en el gráfico
 
@@ -138,6 +150,8 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
         setMaxAbsBueno(3000);
 
         setIsLoading(false);
+
+        // llamo el onReady para volver a habilitar los botones
         onReady?.();
       } catch (error) {
         // bloque de error por las dudas
@@ -154,11 +168,20 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
     // su depdencia en sensorId para que se haga en los cambios de pag
   }, [sensorId, max_hours]);
 
-  //
+  /** --------------- useEffect del polling  -------------------
+   * Las dependencias no se si tan bien pero
+   * Este useEffect tiene la función de polling que se pide cada 5 secs
+   *  (podria ver de ajustar el tiempo segun la hora maxima que se esta viendo)
+   * El endpoint se que se usa te devuelve los datos desde una cierta hora,
+   * entonces si el ultimo dato qeu tenes es una medicion de las 12:30:00 entonces
+   * pide los datos desde las 12:30:01 y los concatena a los datos que tenemos
+   * Estos datos estan limitados al MAX_SLICE que es el maximo permitido
+   * asumiendo que nos llegan 40~ datos por minuto.
+   *
+   */
   useEffect(() => {
     // Arrancamos el polling
     const interval = setInterval(async () => {
-      console.log("por hacer polling");
       const fechaOriginal = new Date(ultimaFecha);
       // Agregamos 1 segundo a la última fecha
       const fechaAPedir = new Date(fechaOriginal.getTime() + 1000);
@@ -220,7 +243,6 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
       } catch (error) {
         console.error("Error en el polling:", error);
         setErrorRequest(true);
-        setIsPolling(false);
       }
     }, 5000);
 
@@ -231,11 +253,45 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
   // ----------------- CONFIG DEL GRAFICO --------------------
   // ---------------------------------------------------------
   const options = {
-    // Usamos hora local
-
     // el title capaz lo pasamos a la sidebar
     title: {
       text: `Sensor ${sensorId} - Tiempo bueno y tormenta`,
+    },
+
+    // toolbox son los botones de arriba a la derecha
+    toolbox: {
+      feature: {
+        // dataZoom: {
+        //   yAxisIndex: "none",
+        // },
+        restore: {
+          title: "reset zoom",
+        },
+        saveAsImage: {},
+      },
+    },
+    legend: {
+      // enabled: true,
+    },
+
+    // barrita de zoom
+    dataZoom: [
+      {
+        type: "slider",
+        // start: 0,
+        // end: 10,
+      },
+      {
+        // start: 0,
+        // end: 10,
+      },
+    ],
+    // tooltip es lo que se muestra cuando pasas la manito
+    tooltip: {
+      trigger: "axis",
+      // position: function (pt) {
+      //   return [pt[0], "10%"];
+      // },
     },
 
     xAxis: [
@@ -268,16 +324,16 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
         },
       },
     ],
+    /**
+     * EJE Y Y EL DOBLE EJE
+     * Para que hay un doble eje andando se declaran dos yAxis
+     * Este primer yAxis es el del tiempo tormenta
+     * Esto es la config del eje por lo que solo se configuran cosas como
+     * labels
+     * texto
+     * min y max
+     */
     yAxis: [
-      /**
-       * EJE Y Y EL DOBLE EJE
-       * Para que hay un doble eje andando se declaran dos yAxis
-       * Este primer yAxis es el del tiempo tormenta
-       * Esto es la config del eje por lo que solo se configuran cosas como
-       * labels
-       * texto
-       * min y max
-       */
       {
         //eje 0
         //eje izq TIEMPO TORMENTA
@@ -295,7 +351,7 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
         opposite: false, // Eje izquierdo
       },
       {
-        // Eje der
+        // Eje der, tiempo bueno
         id: 1,
         name: "Tiempo bueno [V/m]",
         nameTextStyle: {
@@ -312,49 +368,12 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
       {
         //eje oculto descargas
         id: 2,
-        labels: {
-          enabled: false,
-          // format: "",
-        },
+        show: false,
+
         title: {
           text: null,
         },
-        min: 400,
-      },
-    ],
-    // tooltip es lo que se muestra cuando pasas la manito
-    tooltip: {
-      trigger: "axis",
-      // position: function (pt) {
-      //   return [pt[0], "10%"];
-      // },
-    },
-
-    // toolbox son los botones de arriba a la derecha
-    toolbox: {
-      feature: {
-        // dataZoom: {
-        //   yAxisIndex: "none",
-        // },
-        restore: {
-          title: "reset zoom",
-        },
-        saveAsImage: {},
-      },
-    },
-    legend: {
-      enabled: true,
-    },
-
-    dataZoom: [
-      {
-        type: "slider",
-        // start: 0,
-        // end: 10,
-      },
-      {
-        // start: 0,
-        // end: 10,
+        startValue: 400, //esto no esta andando como esperado, ver bien dsp
       },
     ],
 
@@ -370,11 +389,9 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
         type: "line",
         symbol: "none",
         data: fullTormenta,
-        dataGrouping: {
-          enabled: false,
-        },
+
         color: COLOR_TORMENTA,
-        yAxis: 0,
+        yAxisIndex: 0,
       },
       {
         name: "Tiempo bueno",
@@ -382,11 +399,9 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
         symbol: "none",
 
         data: fullBueno,
-        dataGrouping: {
-          enabled: false,
-        },
+
         color: COLOR_BUENO,
-        yAxis: 1,
+        yAxisIndex: 1,
       },
       {
         name: "Descargas",
@@ -394,17 +409,20 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
         symbol: "none",
 
         data: fullDescargas,
-        dataGrouping: {
-          enabled: false,
-        },
+
         color: COLOR_DESCARGAS,
-        yAxis: 2,
+        yAxisIndex: 2,
       },
     ],
   };
 
-  if (isLoading || fullFechas.length === 0) {
+  // TODO: estos dos return, hacelos mas lindos (una cajita algo)
+  // (o un gif de loading algo algo algo)
+  if (isLoading) {
     return <div>Loading...</div>;
+  }
+  if (fullFechas.length === 0) {
+    return <div>No hay datos</div>;
   }
   return (
     // acá simplemente devolvemos el bicho
