@@ -1,5 +1,10 @@
 # Bitacora
 
+## 20/05 frontend fin de la jornada?
+
+Configure todo el RealTime.jsx para andar con bien con celulares. Capaz el detalle tenga que verlo bien  
+Ya estan todas las cajitas donde va a redicir cada dato
+
 ## 20/05 frontend
 
 Que toy haciendo:

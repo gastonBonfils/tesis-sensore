@@ -3,16 +3,24 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { Box, Grid } from "@mui/material";
+import { useTheme, useMediaQuery } from "@mui/material";
 
 import { useRef } from "react";
 
 import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
+import Semaforo from "../components/GraphComponents/SemaforoComponents/Semaforo";
 
 import ConfigGrafico from "../components/GraphComponents/ConfigGrafico";
+import IntervalInfo from "../components/GraphComponents/InfoComponents/IntervalInfo";
+import TempRpm from "../components/GraphComponents/InfoComponents/TempRpm";
+import ControlInfo from "../components/GraphComponents/InfoComponents/ControlInfo";
 
 // Esto sería la pagina invocando al componente de grafico
 const RealTimeChart = () => {
   const { sensorId } = useParams(); // esto te da la ID desde la URL
+
+  const theme = useTheme();
+  const isDesktop = useMediaQuery(theme.breakpoints.up("lg")); // lg y más grande
 
   const chartRef = useRef();
 
@@ -32,7 +40,29 @@ const RealTimeChart = () => {
   const handleGraficoListo = () => {
     setBotonesDeshabilitados(false); // reactivar
   };
+  {
+    /* 
+      Explicación de como entiendo yo la grilla
+      La grilla responde a si esta en celular o no
+      Por como entiendo MUI usa un sistema de 12 "columnas virtuales"
+      Es decir
+      si vos queres que algo ocupe el 50% de la pantalla pones 6
+      En este caso, la propiedad size={{}} toma varios bichitos
+      xs <- cuanto queres que ocupe en small (pantallas chicas)
+      md <- cuanto queres que ocupe en medium (pantallas medianas)
 
+      Por lo tanto el size va a cambiar segun si estas en celular o comptuadora
+
+      Por ejemplo
+      Todo tiene xs:12 por lo que en celular todo esta encima
+      del otro
+
+      Por ahora la grilla (modo compu) es así
+      70% GRAFICO | 30% SEMAFORO
+      33% ... lo otro
+      
+      */
+  }
   return (
     <div
       style={{
@@ -42,36 +72,24 @@ const RealTimeChart = () => {
         justifyContent: "center",
       }}
     >
-      {/* <Button onClick={fetchInitialData} sx={{ mb: 2 }}>
-        Consultar
-      </Button> */}
       <Box sx={{ flexGrow: 1 }}>
-        {/* 
-          Explicación de como entiendo yo la grilla
-          La grilla responde a si esta en celular o no
-          Por como entiendo MUI usa un sistema de 12 "columnas virtuales"
-          Es decir
-          si vos queres que algo ocupe el 50% de la pantalla pones 6
-          En este caso, la propiedad size={{}} toma varios bichitos
-          xs <- cuanto queres que ocupe en small (pantallas chicas)
-          md <- cuanto queres que ocupe en medium (pantallas medianas)
-
-          Por lo tanto el size va a cambiar segun si estas en celular o comptuadora
-
-          Por ejemplo
-          Todo tiene xs:12 por lo que en celular todo esta encima
-          del otro
-
-          Por ahora la grilla (modo compu) es así
-          70% GRAFICO | 30% SEMAFORO
-          33% ... lo otro
-          
-          */}
         <Grid container spacing={2}>
           {/* FILA 1 */}
-          <Grid size={{ xs: 12, md: 8 }}>
-            {/* ocupa el 70% */}
-            <Box sx={{ width: "100%", height: 500 }}>
+          {/* Para pantallas chicas, el grafico ocupa 100% del espacio horiz
+           * Mientras que para pantallas grandes ocupa el 8/12
+           */}
+          <Grid size={{ xs: 12, lg: 8 }}>
+            <Box
+              sx={{
+                /**El espacio horizontal queda definido del size de la grid
+                 * Mientras que el espacio vertical lo definimos como
+                 * 80% del display en pantalla chica y el 50% en grande
+                 * De esta manera siempre se ve el grafico en cualquier screen
+                 */
+                width: "100%",
+                height: { xs: "80dvh", lg: "50dvh" },
+              }}
+            >
               {/* acá ta el gráfico */}
               <GraficoTiempoReal
                 sensorId={sensorId}
@@ -84,21 +102,39 @@ const RealTimeChart = () => {
               />
             </Box>
           </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Box sx={{ width: "100%", height: 400 }}>
-              {/* Semáforo (placeholder) */}
+
+          {/* Semaforo. El semaforo se oculta si estamos en celular
+           * Si estamos en pc se muestra en los ultimos 4/12
+           * Si estamos en celular, no lo mostramos
+           */}
+          <Grid size={{ xs: 12, lg: 4 }}>
+            <Box
+              sx={{
+                // esta liniita me dice de esconder o no segun si celu o pc
+                display: { xs: "none", lg: "block" },
+                width: "100%",
+                height: { lg: "50dvh" },
+              }}
+            >
+              {/* le pasamos el isDesktop para cortar el polling */}
+              <Semaforo visible={isDesktop} />
             </Box>
           </Grid>
 
-          {/* 🟩 Fila 2 */}
-          <Grid size={{ xs: 12, md: 8 }}>
-            <Box
-              sx={{
-                width: "100%",
-                height: 500,
-                //  bgcolor: "red"
-              }}
-            >
+          {/* 🟩 Fila 2
+           * La idea por ahora es
+           * 3/12 Config grafico
+           * 3/12 Ultimos datos (ver de cambiar)
+           * 2/12 Tempertarura y rpm
+           * 4/12 Alertas
+           *
+           * ESto es sujeto a cambio pero los primeros elementos debe ser
+           * de 8 columnas para coordinar con el grafico
+           */}
+
+          {/* Configuracion de grafico */}
+          <Grid size={{ xs: 12, lg: 3 }}>
+            <Box sx={{ width: "100%", height: "100%" }}>
               <ConfigGrafico
                 selected={selectedHours}
                 onChange={setSelectedHours}
@@ -114,25 +150,26 @@ const RealTimeChart = () => {
               />
             </Box>
           </Grid>
-          {/* <Grid size={{ xs: 12, md: 4 }}>
-            <Box sx={{ width: "100%", height: 400, bgcolor: "green" }}>
-              Datos random no se (placeholder)
-            </Box>
-          </Grid> */}
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Box
-              sx={{
-                width: "100%",
-                height: 400,
-                //  bgcolor: "yellow"
-              }}
-            >
-              {/* Panel de control (placeholder) */}
+          {/* Info de tiempo */}
+          <Grid size={{ xs: 12, lg: 3 }}>
+            <Box sx={{ width: "100%", height: "100%" }}>
+              <IntervalInfo />
             </Box>
           </Grid>
-          {/* <Grid item xs={12} md={3}>
-              <Item>Item 6 (25%)</Item>
-            </Grid> */}
+          {/* Temperatura y rpm */}
+          <Grid size={{ xs: 12, lg: 2 }}>
+            <Box sx={{ width: "100%", height: "100%" }}>
+              <TempRpm />
+            </Box>
+          </Grid>
+          {/* Control y Alertas */}
+          <Grid size={{ xs: 12, lg: 4 }}>
+            <Box sx={{ width: "100%", height: "100%" }}>
+              <ControlInfo />
+            </Box>
+          </Grid>
+
+          {/* Fin de toda la grilla */}
         </Grid>
       </Box>
     </div>
