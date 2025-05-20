@@ -7,7 +7,9 @@ import { Box, Button, Grid } from "@mui/material";
 import { useEffect, useRef } from "react";
 
 import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
-import BotonesHoras from "../components/GraphComponents/BotonesHoras";
+import BotonesHoras from "../components/GraphComponents/ConfigComponents/BotonesHoras";
+import SliderTTTB from "../components/GraphComponents/ConfigComponents/SlidersEscalas";
+import ConfigGrafico from "../components/GraphComponents/ConfigGrafico";
 
 // Esto sería la pagina invocando al componente de grafico
 const RealTimeChart = () => {
@@ -17,6 +19,11 @@ const RealTimeChart = () => {
 
   const [selectedHours, setSelectedHours] = useState(1); // valor por defecto
   const [botonesDeshabilitados, setBotonesDeshabilitados] = useState(false);
+
+  const [minTT, setMinTT] = useState(-30000);
+  const [maxTT, setMaxTT] = useState(30000);
+  const [minTB, setMinTB] = useState(-3000);
+  const [maxTB, setMaxTB] = useState(3000);
 
   const handleChangeHoras = (valor) => {
     setSelectedHours(valor);
@@ -71,6 +78,10 @@ const RealTimeChart = () => {
                 sensorId={sensorId}
                 max_hours={selectedHours}
                 disabled={botonesDeshabilitados}
+                minTT={minTT}
+                maxTT={maxTT}
+                minTB={minTB}
+                maxTB={maxTB}
               />
             </Box>
           </Grid>
@@ -85,14 +96,22 @@ const RealTimeChart = () => {
             <Box
               sx={{
                 width: "100%",
-                height: 400,
+                height: 500,
                 //  bgcolor: "red"
               }}
             >
-              <BotonesHoras
+              <ConfigGrafico
                 selected={selectedHours}
                 onChange={setSelectedHours}
                 onReady={handleGraficoListo}
+                minTT={minTT}
+                maxTT={maxTT}
+                setMinTT={setMinTT}
+                setMaxTT={setMaxTT}
+                minTB={minTB}
+                maxTB={maxTB}
+                setMinTB={setMinTB}
+                setMaxTB={setMaxTB}
               />
             </Box>
           </Grid>

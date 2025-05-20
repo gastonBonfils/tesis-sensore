@@ -35,7 +35,15 @@ import {
  *
  */
 
-const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
+const GraficoTiempoReal = ({
+  sensorId,
+  max_hours,
+  onReady,
+  minTT,
+  maxTT,
+  minTB,
+  maxTB,
+}) => {
   // declaración de endpoints
   const API_SENSOR_FORMATTED_HOURS = `${API_ENDPOINT_FORMATTED_HOURS}/${sensorId}`;
   const API_SENSOR_FORMATTED_DESDE = `${API_ENDPOINT_FORMATTED_DESDE}/${sensorId}`;
@@ -68,7 +76,7 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [errorRequest, setErrorRequest] = useState(false);
 
-  const [maxAbsBueno, setMaxAbsBueno] = useState(3500);
+  // const [maxAbsBueno, setMaxAbsBueno] = useState(3500);
 
   /** --------- useEffect para pedir los datos iniciales ---------
    * Este use effect hace la request de los datos iniciales
@@ -147,7 +155,7 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
         // esta deberia ser la unica y ultima vez que actualizamos las cosas
         // por set. Deberia renombrarlos a "data inicial"
 
-        setMaxAbsBueno(3000);
+        // setMaxAbsBueno(3000);
 
         setIsLoading(false);
 
@@ -346,8 +354,10 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
           formatter: `{value} V/m`,
           color: COLOR_TORMENTA,
         },
-        min: -30000,
-        max: 30000,
+        // min: -30000,
+        // max: 30000,
+        min: minTT,
+        max: maxTT,
         opposite: false, // Eje izquierdo
       },
       {
@@ -361,8 +371,10 @@ const GraficoTiempoReal = ({ sensorId, max_hours, onReady }) => {
           formatter: `{value} V/m`,
           color: COLOR_BUENO,
         },
-        min: Math.min(-maxAbsBueno, -200),
-        max: Math.max(maxAbsBueno, 200),
+        // min: Math.min(-maxAbsBueno, -200),
+        // max: Math.max(maxAbsBueno, 200),
+        min: minTB,
+        max: maxTB,
         opposite: true, // Eje derecho
       },
       {
