@@ -1,14 +1,13 @@
 // Gráficos de los sensores a tiempo real
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import axios from "axios";
-import { Box, Button, Grid } from "@mui/material";
 
-import { useEffect, useRef } from "react";
+import { Box, Grid } from "@mui/material";
+
+import { useRef } from "react";
 
 import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
-import BotonesHoras from "../components/GraphComponents/ConfigComponents/BotonesHoras";
-import SliderTTTB from "../components/GraphComponents/ConfigComponents/SlidersEscalas";
+
 import ConfigGrafico from "../components/GraphComponents/ConfigGrafico";
 
 // Esto sería la pagina invocando al componente de grafico
@@ -72,7 +71,7 @@ const RealTimeChart = () => {
           {/* FILA 1 */}
           <Grid size={{ xs: 12, md: 8 }}>
             {/* ocupa el 70% */}
-            <Box sx={{ width: "100%", height: 400 }}>
+            <Box sx={{ width: "100%", height: 500 }}>
               {/* acá ta el gráfico */}
               <GraficoTiempoReal
                 sensorId={sensorId}

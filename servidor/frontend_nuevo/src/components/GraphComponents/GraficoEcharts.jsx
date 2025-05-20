@@ -7,6 +7,12 @@ import {
   API_ENDPOINT_FORMATTED_HOURS,
 } from "../../utils/ApiTypes";
 
+import {
+  COLOR_BUENO,
+  COLOR_DESCARGAS,
+  COLOR_TORMENTA,
+} from "../../utils/Colores";
+
 /** EXPLICACION FULL
  * En este archivo se maneja el componente de gráfico a tiempo real
  * Esto incluye
@@ -60,9 +66,6 @@ const GraficoTiempoReal = ({
   const MAX_SLICE = MAX_ALLOWED_HOURS * 60 * EST_POR_MINUTO;
 
   //COLOREEEEEEEEEEEES
-  const COLOR_TORMENTA = "#F44336";
-  const COLOR_BUENO = "#1111FF";
-  const COLOR_DESCARGAS = "#11FF11";
 
   // const chartRef = useRef(null);
 

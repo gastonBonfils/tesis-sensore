@@ -1,4 +1,5 @@
 import { Slider, Box, Typography } from "@mui/material";
+import { COLOR_TORMENTA, COLOR_BUENO } from "../../../utils/Colores";
 
 const SliderTTTB = ({
   minTT,
@@ -24,6 +25,9 @@ const SliderTTTB = ({
         step={5000}
         marks
         valueLabelDisplay="auto"
+        sx={{
+          color: COLOR_TORMENTA,
+        }}
       />
 
       <Typography align="center">Tiempo bueno</Typography>
@@ -38,6 +42,9 @@ const SliderTTTB = ({
         step={500}
         marks
         valueLabelDisplay="auto"
+        sx={{
+          color: COLOR_BUENO,
+        }}
       />
     </Box>
   );
