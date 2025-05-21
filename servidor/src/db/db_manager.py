@@ -50,7 +50,7 @@ def uploadMedicion(
     try:
         session.add(nueva_medicion)
         session.commit()
-        
+
         # error = 0
         return None
     except SQLAlchemyError as e:
@@ -58,9 +58,6 @@ def uploadMedicion(
         # error = 1
         session.close()
         return e
-    
-        
-    
 
 
 def getLastMedicion(molino_id):
@@ -154,3 +151,82 @@ def getLastHours(molino_id, last_hours, minimal=False):
         hora_final=hora_final,
         minimal=minimal,
     )
+
+
+def encontrar_max_min(mediciones):
+    """
+    Dada una lista de mediciones devuelve el maximo y el minimo
+    """
+    if not mediciones:
+        return None, None, None, None
+    # Si la lista está vacía, devuelve None para todos los valores
+    max_tb = max(dato.tiempo_bueno_ajustado for dato in mediciones)
+    min_tb = min(dato.tiempo_bueno_ajustado for dato in mediciones)
+    max_tt = max(dato.tiempo_tormenta_ajustado for dato in mediciones)
+    min_tt = min(dato.tiempo_tormenta_ajustado for dato in mediciones)
+    return max_tb, min_tb, max_tt, min_tt
+
+
+def get_interval_max_and_min(molino_id):
+    """
+    Dado el id del molino devuelve los maximos y los minimos de
+    Ultimos 10 mins
+    Ultima  1  hora
+    ultimas 12 horas
+
+    de tanto tiempo bueno como tormenta
+    """
+
+    fecha_acutal = datetime.now()
+    ultimas_12 = getLastHours(molino_id=molino_id, last_hours=12, minimal=True)
+
+    hace_una_hora = fecha_acutal - timedelta(hours=1)
+    ultima_hora = [dato for dato in ultimas_12 if hace_una_hora <= dato.fecha_medida]
+
+    hace_10_mins = fecha_acutal - timedelta(minutes=10)
+    ultimos_10_mins = [
+        dato for dato in ultima_hora if hace_10_mins <= dato.fecha_medida
+    ]
+
+    max_tb_12, min_tb_12, max_tt_12, min_tt_12 = encontrar_max_min(ultimas_12)
+    max_tb_1, min_tb_1, max_tt_1, min_tt_1 = encontrar_max_min(ultima_hora)
+    max_tb_10, min_tb_10, max_tt_10, min_tt_10 = encontrar_max_min(ultimos_10_mins)
+
+    return {
+        "horas_12": {
+            "max_tb": max_tb_12,
+            "min_tb": min_tb_12,
+            "max_tt": max_tt_12,
+            "min_tt": min_tt_12,
+        },
+        "hora_1": {
+            "max_tb": max_tb_1,
+            "min_tb": min_tb_1,
+            "max_tt": max_tt_1,
+            "min_tt": min_tt_1,
+        },
+        "mins_10": {
+            "max_tb": max_tb_10,
+            "min_tb": min_tb_10,
+            "max_tt": max_tt_10,
+            "min_tt": min_tt_10,
+        },
+    }
+
+
+def get_last_n_entries(molino_id, n):
+    """
+    Dado id y n, devuelve las ultimas n entradas
+
+    Se pretende usar para las mediciones de temp y rpm
+    """
+    session = declarative_base.getSession()
+    result = (
+        session.query(Medicion)
+        .filter(Medicion.molino_id_bin == molino_id)
+        .order_by(Medicion.fecha_medida.desc())
+        .limit(n)
+        .all()
+    )
+    session.close()
+    return result

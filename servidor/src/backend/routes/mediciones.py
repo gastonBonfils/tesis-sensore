@@ -1,5 +1,11 @@
 from fastapi import APIRouter
-from src.db.db_manager import getLastHours, getLastMedicion, getBetweenHours
+from src.db.db_manager import (
+    getLastHours,
+    getLastMedicion,
+    getBetweenHours,
+    get_interval_max_and_min,
+    get_last_n_entries,
+)
 from datetime import datetime
 
 router = APIRouter()
@@ -32,3 +38,20 @@ def get_mediciones_entre(molino: int, hora_inicio: datetime, hora_fin: datetime)
     return getBetweenHours(
         molino_id=molino, hora_inicio=hora_inicio, hora_final=hora_fin
     )
+
+
+@router.get("/mediciones/maxmin/{molino}", tags=["mediciones"])
+def get_max_min(molino: int):
+    """
+    Devuelve el maximo y el minimo de los ultimos 10 minutos
+    de la ultima hora y de las ultimas 12 horas
+    """
+    return get_interval_max_and_min(molino_id=molino)
+
+
+@router.get("/mediciones/n/{molino}", tags=["mediciones"])
+def get_n_mediciones(molino: int, n: int):
+    """
+    Devuelve las ultimas n mediciones
+    """
+    return get_last_n_entries(molino_id=molino, n=n)

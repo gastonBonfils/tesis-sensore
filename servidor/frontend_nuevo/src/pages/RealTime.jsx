@@ -153,7 +153,7 @@ const RealTimeChart = () => {
           {/* Info de tiempo */}
           <Grid size={{ xs: 12, lg: 3 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
-              <IntervalInfo />
+              <IntervalInfo sensorId={sensorId} />
             </Box>
           </Grid>
           {/* Temperatura y rpm */}

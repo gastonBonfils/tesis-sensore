@@ -1,8 +1,11 @@
-// import { Box, Paper } from "@mui/material";
+import { useEffect, useState } from "react";
 import { Paper } from "@mui/material";
 import PaperBox from "../../StyleComponentes/PaperBox";
+import axios from "axios";
 
 import { Box, Typography, Grid } from "@mui/material";
+
+import { API_ENDPOINT_MAXMIN } from "../../../utils/ApiTypes";
 
 const DatoCaja = ({ valor }) => (
   <Box
@@ -40,13 +43,50 @@ const DatosMinMax = ({ label, maxVal, minVal }) => (
   </Box>
 );
 
-const IntervalInfo = () => {
+const IntervalInfo = ({ sensorId }) => {
+  const API_MAXMIN_ID = `${API_ENDPOINT_MAXMIN}/${sensorId}`;
+
+  const [minTb12, setMinTb12] = useState(null);
+  const [maxTb12, setMaxTb12] = useState(null);
+  const [minTb1, setMinTb1] = useState(null);
+  const [maxTb1, setMaxTb1] = useState(null);
+  const [minTb10, setMinTb10] = useState(null);
+  const [maxTb10, setMaxTb10] = useState(null);
+
+  useEffect(() => {
+    // Arrancamos el polling
+    const interval = setInterval(async () => {
+      try {
+        console.log(`Hacinedo polling de INTERVALO para MOLINO 6... `);
+        const response = await axios.get(API_MAXMIN_ID, {});
+
+        const nuevosDatos = response.data;
+        console.log("Datos de INTERVALO recibidos", nuevosDatos);
+
+        setMaxTb12(nuevosDatos.horas_12.max_tb);
+        setMinTb12(nuevosDatos.horas_12.min_tb);
+        setMaxTb1(nuevosDatos.hora_1.max_tb);
+        setMinTb1(nuevosDatos.hora_1.min_tb);
+        setMaxTb10(nuevosDatos.mins_10.max_tb);
+        setMinTb10(nuevosDatos.mins_10.min_tb);
+      } catch (error) {
+        console.error("Error en el polling:", error);
+        // setErrorRequest(true);
+      }
+    }, 15000); // Polling cada 15 segundos
+
+    return () => clearInterval(interval); // Limpiamos el intervalo al desmontar el componente
+  }, [sensorId]);
   return (
     <PaperBox>
       <Box>
-        <DatosMinMax label="Last 10 min" maxVal="-0.020" minVal="-0.050" />
-        <DatosMinMax label="Last hour" maxVal="0.240" minVal="-0.100" />
-        <DatosMinMax label="From midnight" maxVal="0.780" minVal="-0.700" />
+        <DatosMinMax label="Últimos 10 min" maxVal={maxTb10} minVal={minTb10} />
+        <DatosMinMax label="Última hora" maxVal={maxTb1} minVal={minTb1} />
+        <DatosMinMax
+          label="Últimas 12 horas"
+          maxVal={maxTb12}
+          minVal={minTb12}
+        />
       </Box>
     </PaperBox>
   );
