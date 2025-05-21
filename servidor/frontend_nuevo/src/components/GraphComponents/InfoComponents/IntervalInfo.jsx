@@ -43,7 +43,13 @@ const DatosMinMax = ({ label, maxVal, minVal }) => (
   </Box>
 );
 
-const IntervalInfo = ({ sensorId }) => {
+const IntervalInfo = ({ visible, sensorId }) => {
+  if (!visible) {
+    // Esto es para el caso que estemos en celular
+    // Hacer esto evita el polling y el renderizado
+    return null;
+  }
+
   const API_MAXMIN_ID = `${API_ENDPOINT_MAXMIN}/${sensorId}`;
 
   const [minTb12, setMinTb12] = useState(null);
