@@ -60,10 +60,9 @@ const IntervalInfo = ({ visible, sensorId }) => {
   const [maxTb10, setMaxTb10] = useState(null);
 
   useEffect(() => {
-    // Arrancamos el polling
-    const interval = setInterval(async () => {
+    const fetchDatos = async () => {
       try {
-        console.log(`Hacinedo polling de INTERVALO para MOLINO 6... `);
+        console.log(`Haciendo polling de INTERVALO para MOLINO 6...`);
         const response = await axios.get(API_MAXMIN_ID, {});
 
         const nuevosDatos = response.data;
@@ -79,10 +78,17 @@ const IntervalInfo = ({ visible, sensorId }) => {
         console.error("Error en el polling:", error);
         // setErrorRequest(true);
       }
-    }, 15000); // Polling cada 15 segundos
+    };
 
-    return () => clearInterval(interval); // Limpiamos el intervalo al desmontar el componente
+    // Ejecutamos inmediatamente al montar
+    fetchDatos();
+
+    // Luego hacemos polling cada 15 segundos
+    const interval = setInterval(fetchDatos, 15000);
+
+    return () => clearInterval(interval); // Limpiar al desmontar
   }, [sensorId]);
+
   return (
     <PaperBox>
       <Box>

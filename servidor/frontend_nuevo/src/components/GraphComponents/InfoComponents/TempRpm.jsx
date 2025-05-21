@@ -32,10 +32,9 @@ const TempRpm = ({ visible, sensorId }) => {
   const [rpmList, setRpmList] = useState([]);
 
   useEffect(() => {
-    // Arrancamos el polling
-    const interval = setInterval(async () => {
+    const fetchDatos = async () => {
       try {
-        console.log(`Polling TEMP_RPM para MOLINO 6... `);
+        console.log(`Polling TEMP_RPM para MOLINO 6...`);
         const response = await axios.get(API_N_ID, {
           params: {
             n: 5,
@@ -45,24 +44,29 @@ const TempRpm = ({ visible, sensorId }) => {
         const nuevosDatos = response.data;
         // console.log("Datos de TEMP Y RPM recibidos", nuevosDatos);
 
-        // hacemos un map para obtener los valores de temp y rpm
         const temp = nuevosDatos.map((dato) => dato.temp_interna);
         const rpm = nuevosDatos.map((dato) => dato.rpm);
 
         console.log("Temp:", temp);
         console.log("RPM:", rpm);
 
-        // Actualizamos los estados
         setTempList(temp);
         setRpmList(rpm);
       } catch (error) {
         console.error("Error en el polling:", error);
         // setErrorRequest(true);
       }
-    }, 15000); // Polling cada 15 segundos
+    };
 
-    return () => clearInterval(interval); // Limpiamos el intervalo al desmontar el componente
+    // Llamamos a la función inmediatamente al montar
+    fetchDatos();
+
+    // Luego hacemos polling cada 15 segundos
+    const interval = setInterval(fetchDatos, 15000);
+
+    return () => clearInterval(interval); // Limpiamos el intervalo al desmontar
   }, [sensorId]);
+
   return (
     <PaperBox>
       <Box sx={{ flexGrow: 1 }}>

@@ -83,11 +83,11 @@ const RealTimeChart = () => {
               sx={{
                 /**El espacio horizontal queda definido del size de la grid
                  * Mientras que el espacio vertical lo definimos como
-                 * 80% del display en pantalla chica y el 50% en grande
+                 * 80% del display en pantalla chica
                  * De esta manera siempre se ve el grafico en cualquier screen
                  */
                 width: "100%",
-                height: { xs: "80dvh", lg: "50dvh" },
+                height: { xs: "80dvh", lg: "100%" },
               }}
             >
               {/* acá ta el gráfico */}
