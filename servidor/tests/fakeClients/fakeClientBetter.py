@@ -4,18 +4,19 @@ import datetime
 import time
 import datetime
 
+
 def formatearMsg(defectuoso=False, full_msg_template=""):
     fecha_actual = datetime.datetime.now().strftime("%Y-%m-%d - %H:%M:%S")
-    tt = random.uniform(700, 800) + datetime.datetime.now().minute*1.5
+    tt = random.uniform(700, 800) + datetime.datetime.now().minute * 3.0
     if defectuoso:
         tt = 0.0
     nuevo_msg = (
         full_msg_template.format(
             tt,
-            random.uniform(-1000, -1200)-datetime.datetime.now().hour * 1.5,
-            random.uniform(40, 10),
+            random.uniform(-1000, -1200) - datetime.datetime.now().hour * 1.5,
+            random.uniform(10, 40),
             random.uniform(30, 40),
-            random.uniform(600, 700),
+            random.uniform(2800, 3000),
             0,
             random.uniform(10, 15),
         )

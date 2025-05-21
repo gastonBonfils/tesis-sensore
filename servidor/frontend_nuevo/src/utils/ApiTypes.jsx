@@ -10,3 +10,5 @@ export const API_ENDPOINT_ULTIMAS_N = `${BASE_URL}/mediciones/n`;
 
 export const API_ENDPOINT_FORMATTED_HOURS = `${BASE_URL}/datos_formateados/horas`;
 export const API_ENDPOINT_FORMATTED_DESDE = `${BASE_URL}/datos_formateados/desde`;
+
+export const API_CONTROl = `${BASE_URL}/control`;

@@ -1,25 +1,13 @@
 import { useEffect, useState } from "react";
-import { Paper } from "@mui/material";
-import PaperBox from "../../StyleComponentes/PaperBox";
+
 import axios from "axios";
 
 import { Box, Typography, Grid } from "@mui/material";
 
-import { API_ENDPOINT_MAXMIN } from "../../../utils/ApiTypes";
+import PaperBox from "../../StyleComponentes/PaperBox";
+import DatoCaja from "../../StyleComponentes/DatoCaja";
 
-const DatoCaja = ({ valor }) => (
-  <Box
-    px={2}
-    py={1}
-    bgcolor="background.paper"
-    borderRadius={1}
-    boxShadow={3}
-    minWidth={60}
-    textAlign="center"
-  >
-    <Typography fontWeight="bold">{valor}</Typography>
-  </Box>
-);
+import { API_ENDPOINT_MAXMIN } from "../../../utils/ApiTypes";
 
 const DatosMinMax = ({ label, maxVal, minVal }) => (
   <Box mb={2}>

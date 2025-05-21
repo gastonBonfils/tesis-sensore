@@ -49,18 +49,12 @@ const RealTimeChart = () => {
       si vos queres que algo ocupe el 50% de la pantalla pones 6
       En este caso, la propiedad size={{}} toma varios bichitos
       xs <- cuanto queres que ocupe en small (pantallas chicas)
-      md <- cuanto queres que ocupe en medium (pantallas medianas)
+      lg <- cuanto queres que ocupe en large (pantallas de pc)
 
       Por lo tanto el size va a cambiar segun si estas en celular o comptuadora
 
       Por ejemplo
-      Todo tiene xs:12 por lo que en celular todo esta encima
-      del otro
-
-      Por ahora la grilla (modo compu) es así
-      70% GRAFICO | 30% SEMAFORO
-      33% ... lo otro
-      
+      Todo tiene xs:12 por lo que en celular todo esta encima del otro
       */
   }
   return (
@@ -165,7 +159,7 @@ const RealTimeChart = () => {
           {/* Control y Alertas */}
           <Grid size={{ xs: 12, lg: 4 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
-              <ControlInfo />
+              <ControlInfo visible={isDesktop} sensorId={sensorId} />
             </Box>
           </Grid>
 

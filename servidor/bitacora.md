@@ -1,5 +1,23 @@
 # Bitacora
 
+## 21/05 frontedn y tanto de backend
+
+- Ya hice los endpoints que devuelven los max y mins de los intervalos. Devuelven tanto tb y tt pero solo se muestra tb.
+- Similarmente, hice endpoint para ultimos n datos que se usa para temp vs rpm
+- Hice un mini control que solo marca la hora de arranque.
+
+Cosas pendientes:
+
+- Semaforos, toda su logica que incluye
+
+  - Diseñar los semaforos (css seguramente o capaz la puedo flashear con shaders)
+  - Charlar con denis la logica de los niveles
+  - el diseño de varios semaforos y poder seleccionarlso
+
+- Dashboard
+  - Diseñar la "caja"/"selector"/"algo" que es clickeable y muestra datos
+  - Diseñar el dashboard este
+
 ## 20/05 frontend fin de la jornada?
 
 Configure todo el RealTime.jsx para andar con bien con celulares. Capaz el detalle tenga que verlo bien  
