@@ -1,8 +1,20 @@
 import { Outlet } from "react-router-dom";
 import TopBar from "./TopBar"; // Componente con AppBar y Drawer
 import { Toolbar, Box } from "@mui/material";
+import { useTheme, useMediaQuery } from "@mui/material";
+
 
 const Layout = () => {
+
+
+  const theme = useTheme();
+  const isDesktop = useMediaQuery(theme.breakpoints.up("lg")); // lg y más grande
+
+  // Cambiamos el espacio que ocupa la "barra inivisble" segun si tamos en celu
+  // o no
+  const espacio = isDesktop ? "25px !important" : "0px !important"
+
+ 
   return (
     <Box sx={{ display: "flex" }}>
       <TopBar /> {/* Contiene AppBar  */}
@@ -11,10 +23,8 @@ const Layout = () => {
         {/* Hace espacio por la AppBar */}
             <Toolbar 
             sx={{
-             
-              minHeight: "25px !important", // esto es el espacio que se deja
+              minHeight: espacio, // esto es el espacio que se deja
               // entre la barra y la pag. Los misterios de js y el css 
-              
             }}></Toolbar>
       
         <Outlet />

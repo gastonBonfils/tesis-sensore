@@ -8,8 +8,56 @@ import useScrollTrigger from '@mui/material/useScrollTrigger';
 import Slide from '@mui/material/Slide';
 import { IconButton } from "@mui/material";
 import HomeIcon from '@mui/icons-material/Home';
+import Fab from "@mui/material/Fab";
 
 import { useNavigate } from "react-router-dom";
+import { useTheme, useMediaQuery } from "@mui/material";
+
+
+
+function Barra() {
+  const navigate = useNavigate();
+  return( 
+    <AppBar position="fixed" >
+      <Toolbar 
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          minHeight: "40px !important", // más finita
+          // px: 22, // padding horizontal opcional
+        }}>
+          <IconButton
+            size="large"
+            edge="start"
+            color="inherit"
+            aria-label="home"
+            sx={{ mr: 2 }}
+            onClick={() => navigate("/")}
+          >
+           <HomeIcon />
+          </IconButton>
+      </Toolbar>
+    </AppBar>)
+}
+
+function BotonFlotante() {
+  const navigate = useNavigate();
+  return (
+    <Fab
+      color="primary"
+      size="small"
+      onClick={() => navigate("/")}
+      sx={{
+        position: "fixed",
+        top: 10,
+        left: 10,
+        zIndex: 1500,
+      }}
+    >
+      <HomeIcon/>
+    </Fab>
+  )
+}
 
 
 function HideOnScroll(props) {
@@ -19,44 +67,33 @@ function HideOnScroll(props) {
   // This is only being set here because the demo is in an iframe.
   const trigger = useScrollTrigger({
     target: window ? window() : undefined,
+    threshold: 10,
   });
 
   return (
-    <Slide appear={false} direction="down" in={!trigger}>
-      {children ?? <div />}
+    <Slide appear={false} direction="down" in={!trigger} 
+      timeout={300} // 👈 controlás la duración (ms)
+    >
+      <div>{children}</div>
     </Slide>
+
   );
 }
 
 
 export default function TopBar(props) {
-  const navigate = useNavigate();
+  
+
+  const theme = useTheme();
+  const isDesktop = useMediaQuery(theme.breakpoints.up("lg")); // lg y más grande
+
+  
   return (
     <Box sx={{ display: "flex" }}>
       <CssBaseline />
-      <HideOnScroll {...props}>
-        <AppBar position="fixed" >
-          <Toolbar 
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              minHeight: "40px !important", // más finita
-              // px: 22, // padding horizontal opcional
-            }}>
-              <IconButton
-                size="large"
-                edge="start"
-                color="inherit"
-                aria-label="home"
-                sx={{ mr: 2 }}
-                onClick={() => navigate("/")}
-              >
-                <HomeIcon />
-              </IconButton>
-          </Toolbar>
-        </AppBar>
-      </HideOnScroll>
-
+        <HideOnScroll {...props}>
+          {isDesktop ? (<Barra/>): (<BotonFlotante/>)}
+        </HideOnScroll>
     </Box>
   );
 }
