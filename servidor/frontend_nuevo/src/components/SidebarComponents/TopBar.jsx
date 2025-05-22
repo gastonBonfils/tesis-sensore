@@ -36,6 +36,13 @@ function Barra() {
           >
            <HomeIcon />
           </IconButton>
+
+        {/* Puedes agregar otra imagen al lado derecho si querés */}
+        {/* <img
+          src="/avatar.png"
+          alt="Perfil"
+          style={{ height: 30, borderRadius: "50%" }}
+        /> */}
       </Toolbar>
     </AppBar>)
 }
