@@ -1,4 +1,11 @@
 # Bitacora
+
+## 22-05 cosas discutidas con denis
+- Barra mas chica, poner un home y logos
+- La caja de semaforos deberia ser plegable para que el grafico ocupe 100% del espacio horizontal
+- El fondo del grafico podria cambiar de color
+- El semaforo deberia mostrar: nombre, temp, rpm 
+
 ## 22/05 desde el server :o
 Arregle el probelma que habia en el docker-compose ocn el frontend. El drama era que para las cosas de frontend estaba escribiendo `,,,,.backend.,,,,` en vez de frontend. salamin.  
 

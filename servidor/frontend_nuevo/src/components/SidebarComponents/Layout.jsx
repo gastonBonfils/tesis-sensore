@@ -1,16 +1,25 @@
 import { Outlet } from "react-router-dom";
-import Sidebar from "./Sidebar"; // Asume que creaste este componente
-import { Toolbar } from "@mui/material";
+import TopBar from "./TopBar"; // Componente con AppBar y Drawer
+import { Toolbar, Box } from "@mui/material";
 
 const Layout = () => {
   return (
-    <div style={{ display: "flex" }}>
-      <Sidebar /> {/* Barra lateral fija */}
-      <div style={{ flex: 1, padding: "20px" }}>
-        <Toolbar /> {/* Esto automáticamente respeta la altura de la AppBar */}
-        <Outlet /> {/* Aquí se renderizan las páginas */}
-      </div>
-    </div>
+    <Box sx={{ display: "flex" }}>
+      <TopBar /> {/* Contiene AppBar  */}
+      
+      <Box component="main" sx={{ flexGrow: 1, p: 2 }}>
+        {/* Hace espacio por la AppBar */}
+            <Toolbar 
+            sx={{
+             
+              minHeight: "25px !important", // esto es el espacio que se deja
+              // entre la barra y la pag. Los misterios de js y el css 
+              
+            }}></Toolbar>
+      
+        <Outlet />
+      </Box>
+    </Box>
   );
 };
 

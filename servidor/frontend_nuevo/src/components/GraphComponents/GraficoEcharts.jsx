@@ -13,6 +13,8 @@ import {
   COLOR_TORMENTA,
 } from "../../utils/Colores";
 
+import PaperBox from "../StyleComponentes/PaperBox";
+
 /** EXPLICACION FULL
  * En este archivo se maneja el componente de gráfico a tiempo real
  * Esto incluye
@@ -358,7 +360,7 @@ const GraficoTiempoReal = ({
           color: COLOR_TORMENTA,
         },
         axisLabel: {
-          formatter: `{value} V/m`,
+          formatter: `{value}`,
           color: COLOR_TORMENTA,
         },
         // min: -30000,
@@ -375,7 +377,7 @@ const GraficoTiempoReal = ({
           color: COLOR_BUENO,
         },
         axisLabel: {
-          formatter: `{value} V/m`,
+          formatter: `{value}`,
           color: COLOR_BUENO,
         },
         // min: Math.min(-maxAbsBueno, -200),
@@ -447,6 +449,7 @@ const GraficoTiempoReal = ({
     // acá simplemente devolvemos el bicho
     /*Ocupa el 100% de su espacio disponible que este espacio
      * Se lo damos bien en RealTime.jsx*/
+    <PaperBox>
     <Box sx={{ width: "100%", height: "100%" }}>
       <ReactEcharts
         // ref={chartRef}
@@ -455,6 +458,7 @@ const GraficoTiempoReal = ({
         style={{ width: "100%", height: "100%" }}
       />
     </Box>
+    </PaperBox>
   );
 };
 

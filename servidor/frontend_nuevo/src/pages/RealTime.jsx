@@ -127,7 +127,7 @@ const RealTimeChart = () => {
            */}
 
           {/* Configuracion de grafico */}
-          <Grid size={{ xs: 12, lg: 3 }}>
+          <Grid size={{ xs: 12, lg: 2 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
               <ConfigGrafico
                 selected={selectedHours}
@@ -151,7 +151,7 @@ const RealTimeChart = () => {
             </Box>
           </Grid>
           {/* Temperatura y rpm */}
-          <Grid size={{ xs: 12, lg: 2 }}>
+          <Grid size={{ xs: 12, lg: 3 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
               <TempRpm visible={isDesktop} sensorId={sensorId} />
             </Box>
