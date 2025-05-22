@@ -3,6 +3,9 @@
 run-local:
 	python3 src/main_sockets.py
 
+
+### lo que esta comentado es que era cuando no usabamos docker compose
+### Lo ideal es ignorarlo, pero queda por las dudas
 # # comandos para sockets
 # remove-sockets:
 # 	@sudo docker remove --force sockets-cont
@@ -25,7 +28,7 @@ run-local:
 # 	@sudo docker run  --name back-cont  -d --network my-network  -p 8000:8000 sensore-back
 
 
-# # comandos para db
+# # comandos para db # este no se porque esta descomentado, pero qeuda por las duads
 old-remove-db:
 	@sudo docker remove --force my-mysql
 
@@ -50,19 +53,6 @@ remove-old:
 fake-client:
 	@python3 "tests/fakeClients/fakeClientBetter.py"
 
-## Comandos para ver logs
-# slow-logs:
-# 	@sudo docker logs -f --tail=1000 sockets-cont
-
-# back-logs:
-# 	@sudo docker logs -f --tail=1000 back-cont
-
-# logs:
-# 	@tail -f ~/Documentos/sockets_logs/socket_logger.log
-
-# levantar-pag:
-# 	@autossh -R lrsr-sensores:80:localhost:8080 serveo.net
-
 # molino-1:
 # 	@tail -f ~/Documentos/sockets_logs/socket_logger.log | grep -E "INFO.*b'01"
 
@@ -72,29 +62,30 @@ all:
 kill-all:
 	@sudo docker compose down
 
-back-logs:
-	@sudo docker logs -f --tail=1000 backend
-
+# Sockets
+compose-sock:
+	@sudo docker compose up --build -d socket
+	
 slow-logs:
 	@sudo docker logs -f --tail=1000 socket
 
 logs: 
 	@tail -f ./sockets_logs/socket_logger.log
 
-compose-build:
-	@sudo docker compose up --build -d
-
-compose-kill:
-	@sudo docker compose down
-
+# Back
 compose-back:
 	@sudo docker compose up --build -d backend
 
-compose-sock:
-	@sudo docker compose up --build -d socket
-	
-compose-back-logs:
-	@sudo docker logs -f backend
+back-logs:
+	@sudo docker logs -f --tail=1000 backend
 
-compose-sock-logs:
-	@sudo docker logs -f socket
+
+# Front
+compose-front:
+	@sudo docker compose up --build -d frontend
+
+front-logs:
+	@sudo docker logs -f frontend
+
+run-local-front: #3003 por las dudas para que no choque con el otro
+	@npm run dev -- --port 3003  --host

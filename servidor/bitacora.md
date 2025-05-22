@@ -1,4 +1,14 @@
 # Bitacora
+## 22/05 desde el server :o
+Arregle el probelma que habia en el docker-compose ocn el frontend. El drama era que para las cosas de frontend estaba escribiendo `,,,,.backend.,,,,` en vez de frontend. salamin.  
+
+Ademas cree nuevo dominio para el front pero hay que cruzarlo con el back.  (ahora el front es api-... pero deberia ser al reves!!!)  
+
+En el frontend estoy arreglando un bug con el tema de ultima fecha.  
+En detalle lo que sucedia era  
+Si me llegaban datos vacios -> ultimaFecha=0 -> pedia literal todos los datos (capeado al MAX_SLICE)
+
+De paso reordeno un poco el makefile  
 
 ## 21/05 frontedn y tanto de backend
 

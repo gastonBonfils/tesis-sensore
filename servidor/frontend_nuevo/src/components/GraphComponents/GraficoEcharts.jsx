@@ -128,8 +128,11 @@ const GraficoTiempoReal = ({
         if (fechasArray.length === 0) {
           console.warn("Data inicial vacia.");
           setIsLoading(false);
-          return;
-        }
+          const fecha_actual = new Date();
+          console.warn(`Defaulteando la fecha a `, fecha_actual.toISOString());
+          setUltimaFecha(fecha_actual.toISOString());
+          
+        } else { // este else capaz que se peude revertir
 
         // Ahora tengo la data inicial, hay pasarlas al formato [[]]
         // y ademas hacer el slice para los que se muestran en el gráfico
@@ -155,10 +158,9 @@ const GraficoTiempoReal = ({
         setFullTormenta(tormentaArrayProcesadas.slice(-MAX_SLICE));
         setFullBueno(buenoArrayProcesadas.slice(-MAX_SLICE));
         setFullDescargas(descargasArrayProcesadas.slice(-MAX_SLICE));
-        // esta deberia ser la unica y ultima vez que actualizamos las cosas
-        // por set. Deberia renombrarlos a "data inicial"
 
-        // setMaxAbsBueno(3000);
+
+      }
 
         setIsLoading(false);
 
@@ -193,6 +195,8 @@ const GraficoTiempoReal = ({
   useEffect(() => {
     // Arrancamos el polling
     const interval = setInterval(async () => {
+      // console.log("ULTIMA FECHA EN EL POLLING ", ultimaFecha);
+
       const fechaOriginal = new Date(ultimaFecha);
       // Agregamos 1 segundo a la última fecha
       const fechaAPedir = new Date(fechaOriginal.getTime() + 1000);
@@ -258,7 +262,7 @@ const GraficoTiempoReal = ({
     }, 5000);
 
     return () => clearInterval(interval); // Limpiamos el intervalo al desmontar el componente
-  }, [fullFechas]);
+  }, [fullFechas, ultimaFecha]);
 
   // ---------------------------------------------------------
   // ----------------- CONFIG DEL GRAFICO --------------------
