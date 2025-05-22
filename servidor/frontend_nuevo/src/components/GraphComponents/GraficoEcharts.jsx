@@ -272,7 +272,7 @@ const GraficoTiempoReal = ({
   const options = {
     // el title capaz lo pasamos a la sidebar
     title: {
-      text: `Sensor ${sensorId} - Tiempo bueno y tormenta`,
+      text: `Sensor ${sensorId}`,
     },
 
     // toolbox son los botones de arriba a la derecha

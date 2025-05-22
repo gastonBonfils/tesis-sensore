@@ -60,13 +60,15 @@ const RealTimeChart = () => {
   return (
     <div
       style={{
+        minHeight: "100vh", // Asegura que ocupa toda la altura de la ventana
         display: "flex",
         flexDirection: "column",
         // alignItems: "center",
         justifyContent: "center",
+        // overflow: "auto", // útil si el contenido es largo
       }}
     >
-      <Box sx={{ flexGrow: 1 }}>
+      <Box sx={{ flexGrow: 1, backgroundColor: "#e1f5fe", px: 2}}>
         <Grid container spacing={2}>
           {/* FILA 1 */}
           {/* Para pantallas chicas, el grafico ocupa 100% del espacio horiz
@@ -81,7 +83,10 @@ const RealTimeChart = () => {
                  * De esta manera siempre se ve el grafico en cualquier screen
                  */
                 width: "100%",
-                height: { xs: "80dvh", lg: "100%" },
+                // PORQUE lvh Y NO dvh. lvh usa el espacio mas mas grandecito
+                // entonces arregla un problema de que el grafico se achucaba
+                // cuando aparecia la barra del navegador, lo cual era MUY molesto
+                height: { xs: "80lvh", lg: "55dvh" },
               }}
             >
               {/* acá ta el gráfico */}
@@ -107,7 +112,7 @@ const RealTimeChart = () => {
                 // esta liniita me dice de esconder o no segun si celu o pc
                 display: { xs: "none", lg: "block" },
                 width: "100%",
-                height: { lg: "50dvh" },
+                height: { lg: "55dvh" },
               }}
             >
               {/* le pasamos el isDesktop para cortar el polling */}
@@ -144,18 +149,19 @@ const RealTimeChart = () => {
               />
             </Box>
           </Grid>
-          {/* Info de tiempo */}
-          <Grid size={{ xs: 12, lg: 3 }}>
-            <Box sx={{ width: "100%", height: "100%" }}>
-              <IntervalInfo visible={isDesktop} sensorId={sensorId} />
-            </Box>
-          </Grid>
           {/* Temperatura y rpm */}
-          <Grid size={{ xs: 12, lg: 3 }}>
+          <Grid size={{ xs: 12, lg: 2 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
               <TempRpm visible={isDesktop} sensorId={sensorId} />
             </Box>
           </Grid>
+          {/* Info de tiempo */}
+          <Grid size={{ xs: 12, lg: 4 }}>
+            <Box sx={{ width: "100%", height: "100%" }}>
+              <IntervalInfo visible={isDesktop} sensorId={sensorId} />
+            </Box>
+          </Grid>
+
           {/* Control y Alertas */}
           <Grid size={{ xs: 12, lg: 4 }}>
             <Box sx={{ width: "100%", height: "100%" }}>

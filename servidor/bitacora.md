@@ -6,6 +6,21 @@
 - El fondo del grafico podria cambiar de color
 - El semaforo deberia mostrar: nombre, temp, rpm 
 
+
+COSAS PENDIENTES:
+- Cambiar el loading del grafico (y de todos los componentes jaja)
+- Ver de hacer un fondo bonito y un theming
+  - por ahora lo que se me ocurre es una gradiente de celeste
+  - o capaz eso de la tormenta !!!!
+  - capaz celestito si ta todo bien y se va haciendo mas gris
+- Lo de que la caja sea plegable, duraso eso
+- Iconos de famaf y lab
+  - En modo desktop lo dejamos arriba
+  - En modo mobile los mandamos al fondo
+
+REVISAR BIEN EL REALTIMECHART NO MANDAR MOCO AAAAAAAAAAAAA
+VER EL TEMA DE SCROLLEAR OCN LA BARRA DE ARRIBA
+
 ## 22/05 desde el server :o
 Arregle el probelma que habia en el docker-compose ocn el frontend. El drama era que para las cosas de frontend estaba escribiendo `,,,,.backend.,,,,` en vez de frontend. salamin.  
 

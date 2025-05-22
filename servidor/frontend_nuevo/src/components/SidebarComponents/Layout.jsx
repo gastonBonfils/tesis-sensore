@@ -12,14 +12,14 @@ const Layout = () => {
 
   // Cambiamos el espacio que ocupa la "barra inivisble" segun si tamos en celu
   // o no
-  const espacio = isDesktop ? "25px !important" : "0px !important"
+  const espacio = isDesktop ? "40px !important" : "0px !important"
 
  
   return (
     <Box sx={{ display: "flex" }}>
       <TopBar /> {/* Contiene AppBar  */}
       
-      <Box component="main" sx={{ flexGrow: 1, p: 2 }}>
+      <Box component="main" sx={{ flexGrow: 1, padding:0 }}>
         {/* Hace espacio por la AppBar */}
             <Toolbar 
             sx={{
