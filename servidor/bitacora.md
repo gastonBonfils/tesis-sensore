@@ -2,8 +2,28 @@
 
 ## 23-05
 Quilombo el tema de los colores y la barra y el scroll y eso.  
-Por  ahora concentrarme en lo importante!!!
+Por  ahora concentrarme en lo importante!!!  
 
+
+Semaforo ahora toma bien el porcentaje. Preguntarle bien a denis el criterio de porcentaje.  
+
+Cosas para hacer: 
+- Hacer una componente que se encargue de las requests y pasarle los datos a cada componente, en vez de que cada componente haga su propia request. 
+  - Esto facilita el reutilizar los componentes, por ejemplo si es necesario hacer el grafico entre fechas
+- Ver el tema de la cajita del semaforo (lo de esconderla si no nos interesa)
+- Diseñar el GrupoSemaforos. Los requerimientos por ahora son 
+  - Mostrar el nombre (da)
+  - Ver la funcion de porcentaje
+  - Si la clickeas, vas a la data de ese molino
+  - Si le pasas la mano, te tira data extra
+  - Poder elegir que molinos queres ver 
+  - 
+
+
+Cosas qeu hice a ultimo momento:
+- Cambiar el home por el logo del lab
+- Ponerle color celestito cielo de fondo
+- Arreglar el home page (cosas de div y box no se)
 ## 22-05 cosas discutidas con denis
 - Barra mas chica, poner un home y logos
 - La caja de semaforos deberia ser plegable para que el grafico ocupe 100% del espacio horizontal

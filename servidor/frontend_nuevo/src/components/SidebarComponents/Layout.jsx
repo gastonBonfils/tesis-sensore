@@ -17,10 +17,13 @@ const Layout = () => {
 
  
   return (
-    <Box sx={{ display: "flex" }}>
+    <Box sx={{ display: "flex" , 
+    background: "linear-gradient(to bottom, #aaccff, #ddeeff)",
+    height: "100%"
+    }}>
       <TopBar /> {/* Contiene AppBar  */}
       
-      <Box component="main" sx={{ flexGrow: 1, padding:0 }}>
+      <Box component="main" sx={{ flexGrow: 1, padding:0, height:"100%" }}>
         {/* Hace espacio por la AppBar */}
         {/* Este Toolbar hace el espacio que necesita la toolbar para no tapar
         lo principal. No se no se nose, es de esos misterios intrinsicos de js. 

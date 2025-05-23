@@ -24,7 +24,7 @@ const Semaforo = ({ porcentaje }) => {
     <Box
       sx={{
         width: 30,
-        height: "80%", // el bicho completo va a ocupar el 80%% del contenedor en donde esta
+        height: "100%", // el bicho completo va a ocupar el 80%% del contenedor en donde esta
         border: "3px solid",
         borderColor: "black",
         display: "flex",
@@ -40,9 +40,9 @@ const Semaforo = ({ porcentaje }) => {
       Luego a esto se le hace un mapeo. Los porcentajes debemos obternerlos
       en funcion de la prop porcentaje */}
       {[
-        { color: "#ff0000", bgcolor: "#550000", height: porcentajeRojo },
-        { color: "#ffff00", bgcolor: "#555500", height: porcentajeAmarillo },
-        { color: "#00ff00", bgcolor: "#005500", height: porcentajeVerde },
+        { color: "#ff4444", bgcolor: "#550000", height: porcentajeRojo },
+        { color: "#ffff44", bgcolor: "#555500", height: porcentajeAmarillo },
+        { color: "#33ff33", bgcolor: "#005500", height: porcentajeVerde },
       ].map(({ color, bgcolor, height  }, idx) => (
         <Box
           key={idx}

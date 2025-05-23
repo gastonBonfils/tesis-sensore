@@ -3,14 +3,14 @@ import { createTheme } from "@mui/material/styles";
 
 const theme = createTheme({
   // Podés personalizar cosas acá si querés
-//   palette: {
-//     primary: {
-//       main: "#1976d2",
-//     },
-//     secondary: {
-//       main: "#dc004e",
-//     },
-//   },
+  palette: {
+    primary: {
+      main: "#1976d2",
+    },
+    secondary: {
+      main: "#dc004e",
+    },
+  },
   // Ejemplo: cambiar el tamaño de AppBar y mixin asociado
   mixins: {
     toolbar: {

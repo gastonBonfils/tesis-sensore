@@ -14,18 +14,21 @@ import { useNavigate } from "react-router-dom";
 import { useTheme, useMediaQuery } from "@mui/material";
 
 
+import logoLRSR from "../../assets/logoLRSR.png"
 
 function Barra() {
   const theme = useTheme();
 
   const navigate = useNavigate();
   return( 
-    <AppBar position="absolute" sx={{width:"100%"}}>
+    <AppBar position="absolute" 
+      sx={{width:"100%", bgcolor:"primary.main"}}>
       <Toolbar 
         sx={{
         display: "flex",
         justifyContent: "space-between",
         ...theme.mixins.toolbar, // ✅ Aplica todo lo que define el mixin
+        
       }}
       >
           <IconButton
@@ -36,7 +39,12 @@ function Barra() {
             sx={{ mr: 2 }}
             onClick={() => navigate("/")}
           >
-           <HomeIcon />
+          <Box
+            component="img"
+            src={logoLRSR}
+            alt="Home"
+            sx={{ width: 24, height: 24 }} // Ajustá el tamaño del ícono
+          />
           </IconButton>
 
         {/* Puedes agregar otra imagen al lado derecho si querés */}

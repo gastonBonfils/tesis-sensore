@@ -1,7 +1,7 @@
 // Pagina principal donde empieza el usuario
 // src/pages/Home.jsx
 import React from 'react';
-import { Button } from '@mui/material';
+import { Button, Box } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 
 
@@ -40,11 +40,24 @@ const Home = () => {
     </div>
   );
   return (
-    <div style={{ textAlign: 'center', marginTop: '50px' }}>
-      <h1>Welcome to the Sensor Dashboard</h1>
-      <p>Please enter a Sensor ID to view its details.</p>
-      {renderForm()}
-    </div>
+    // <div style={{ textAlign: 'center', marginTop: '50px' }}>
+<Box
+  sx={{
+    height: "100vh", // ocupa toda la pantalla
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center", // centra verticalmente
+    alignItems: "center",     // centra horizontalmente
+    textAlign: "center",      // opcional: centra el texto
+    px: 2,                    // opcional: padding horizontal para que no choque con los bordes
+  }}
+>
+  <h1>Welcome to the Sensor Dashboard</h1>
+  <p>Please enter a Sensor ID to view its details.</p>
+  {renderForm()}
+</Box>
+
+    // </div>
   );
 };
 // const Home = () => {
