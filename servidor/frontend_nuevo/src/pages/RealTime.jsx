@@ -8,7 +8,7 @@ import { useTheme, useMediaQuery } from "@mui/material";
 import { useRef } from "react";
 
 import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
-import Semaforo from "../components/GraphComponents/SemaforoComponents/Semaforo";
+import GrupoSemaforo from "../components/SemaforoComponents/GrupoSemaforos";
 
 import ConfigGrafico from "../components/GraphComponents/ConfigGrafico";
 import IntervalInfo from "../components/GraphComponents/InfoComponents/IntervalInfo";
@@ -116,7 +116,7 @@ const RealTimeChart = () => {
               }}
             >
               {/* le pasamos el isDesktop para cortar el polling */}
-              <Semaforo visible={isDesktop} />
+              <GrupoSemaforo visible={isDesktop} />
             </Box>
           </Grid>
 
@@ -132,7 +132,7 @@ const RealTimeChart = () => {
            */}
 
           {/* Configuracion de grafico */}
-          <Grid size={{ xs: 12, lg: 2 }}>
+          <Grid size={{ xs: 6, lg: 2 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
               <ConfigGrafico
                 selected={selectedHours}
@@ -150,9 +150,11 @@ const RealTimeChart = () => {
             </Box>
           </Grid>
           {/* Temperatura y rpm */}
-          <Grid size={{ xs: 12, lg: 2 }}>
+          <Grid size={{ xs: 6, lg: 2 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
-              <TempRpm visible={isDesktop} sensorId={sensorId} />
+              <TempRpm 
+               visible={true}
+               sensorId={sensorId} />
             </Box>
           </Grid>
           {/* Info de tiempo */}

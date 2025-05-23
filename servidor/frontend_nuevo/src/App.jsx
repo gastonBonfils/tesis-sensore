@@ -2,6 +2,7 @@ import React from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import SensorSelector from './pages/Home';
 import RealTimeChart from './pages/RealTime';
+import SemaforoTest from './pages/SemaforoTest';
 import Layout from './components/SidebarComponents/Layout';
 
 const router = createBrowserRouter([
@@ -19,6 +20,11 @@ const router = createBrowserRouter([
         path: "/sensor/:sensorId",
         element: <RealTimeChart />,
       },
+      {
+        name: "SemaforoTest",
+        path: "/semaforo",
+        element: <SemaforoTest/>
+      }
     ],
   },
 ]);
