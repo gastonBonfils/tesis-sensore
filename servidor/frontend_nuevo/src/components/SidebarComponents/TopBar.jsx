@@ -16,16 +16,18 @@ import { useTheme, useMediaQuery } from "@mui/material";
 
 
 function Barra() {
+  const theme = useTheme();
+
   const navigate = useNavigate();
   return( 
-    <AppBar position="fixed" >
+    <AppBar position="absolute" sx={{width:"100%"}}>
       <Toolbar 
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          minHeight: "40px !important", // más finita
-          // px: 22, // padding horizontal opcional
-        }}>
+        display: "flex",
+        justifyContent: "space-between",
+        ...theme.mixins.toolbar, // ✅ Aplica todo lo que define el mixin
+      }}
+      >
           <IconButton
             size="large"
             edge="start"
@@ -98,9 +100,10 @@ export default function TopBar(props) {
   return (
     <Box sx={{ display: "flex" }}>
       <CssBaseline />
-        <HideOnScroll {...props}>
-          {isDesktop ? (<Barra/>): (<BotonFlotante/>)}
-        </HideOnScroll>
+        {/* <HideOnScroll {...props}> */}
+          {/* {isDesktop ? (<Barra/>): (<BotonFlotante/>)} */}
+        {/* </HideOnScroll> */}
+        <Barra/>
     </Box>
   );
 }

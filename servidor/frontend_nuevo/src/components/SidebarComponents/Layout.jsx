@@ -12,7 +12,8 @@ const Layout = () => {
 
   // Cambiamos el espacio que ocupa la "barra inivisble" segun si tamos en celu
   // o no
-  const espacio = isDesktop ? "40px !important" : "0px !important"
+  // const espacio = isDesktop ? "40px !important" : "0px !important"
+  const espacio = "40px !important";
 
  
   return (
@@ -21,12 +22,14 @@ const Layout = () => {
       
       <Box component="main" sx={{ flexGrow: 1, padding:0 }}>
         {/* Hace espacio por la AppBar */}
-            <Toolbar 
-            sx={{
-              minHeight: espacio, // esto es el espacio que se deja
-              // entre la barra y la pag. Los misterios de js y el css 
-            }}></Toolbar>
-      
+        {/* Este Toolbar hace el espacio que necesita la toolbar para no tapar
+        lo principal. No se no se nose, es de esos misterios intrinsicos de js. 
+        El ...theme.mixins.toolbar es una definicion de altura minima en themes. 
+        Sirve como una constante global por asi decirlo */}
+            <Toolbar sx={{ ...theme.mixins.toolbar }} >
+            </Toolbar>
+            
+        
         <Outlet />
       </Box>
     </Box>

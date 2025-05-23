@@ -1,5 +1,9 @@
 # Bitacora
 
+## 23-05
+Quilombo el tema de los colores y la barra y el scroll y eso.  
+Por  ahora concentrarme en lo importante!!!
+
 ## 22-05 cosas discutidas con denis
 - Barra mas chica, poner un home y logos
 - La caja de semaforos deberia ser plegable para que el grafico ocupe 100% del espacio horizontal

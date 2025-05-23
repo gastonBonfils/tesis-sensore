@@ -68,8 +68,8 @@ const RealTimeChart = () => {
         // overflow: "auto", // útil si el contenido es largo
       }}
     >
-      <Box sx={{ flexGrow: 1, backgroundColor: "#e1f5fe", px: 2}}>
-        <Grid container spacing={2}>
+      <Box sx={{ flexGrow: 1, backgroundColor: "#eef7ff", px: 2, overflow:"auto"}}>
+        <Grid container spacing={1}>
           {/* FILA 1 */}
           {/* Para pantallas chicas, el grafico ocupa 100% del espacio horiz
            * Mientras que para pantallas grandes ocupa el 8/12
