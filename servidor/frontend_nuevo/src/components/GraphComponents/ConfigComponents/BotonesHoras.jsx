@@ -12,7 +12,7 @@ const opcionesHoras = [
 
 const BotonesHoras = ({ selected, onChange, disabled }) => {
   return (
-    <ButtonGroup size="small" variant="outlined">
+    <ButtonGroup size="small" variant="outlined" color="secondary">
       {opcionesHoras.map(({ label, value }) => (
         <Button
           key={label}

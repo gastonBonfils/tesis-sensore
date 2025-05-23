@@ -17,7 +17,7 @@ Cosas para hacer:
   - Si la clickeas, vas a la data de ese molino
   - Si le pasas la mano, te tira data extra
   - Poder elegir que molinos queres ver 
-  - 
+- Pasar las paperbox a la grilla
 
 
 Cosas qeu hice a ultimo momento:

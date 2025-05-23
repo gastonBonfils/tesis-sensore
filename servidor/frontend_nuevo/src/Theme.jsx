@@ -5,10 +5,12 @@ const theme = createTheme({
   // Podés personalizar cosas acá si querés
   palette: {
     primary: {
-      main: "#1976d2",
+      // main: "#1976d2",
+      main: "#b4acfa"
     },
     secondary: {
-      main: "#dc004e",
+      // main: "#dc004e",
+      main: "rgb(45, 85, 196)"
     },
   },
   // Ejemplo: cambiar el tamaño de AppBar y mixin asociado
