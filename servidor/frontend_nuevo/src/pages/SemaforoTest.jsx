@@ -3,11 +3,26 @@ import { Box, Slider, Typography, TextField } from "@mui/material";
 import Semaforo from "../components/SemaforoComponents/Semaforo";
 import { COLOR_BUENO, COLOR_TORMENTA } from "../utils/Colores";
 
+const calcularPorcentajeSemaforo = (tiempoBueno, tiempoTormenta) => {
+  // Lógica de cálculo de porcentaje (puede cambiar según lo que definas)
+  // Por ahora devuelve un número entre 0 y 100
+
+  // Ejemplo de fórmula temporal: porcentaje arbitrario
+  const total = tiempoBueno + tiempoTormenta;
+
+  // Normalizamos a 0–100 (esto es arbitrario, podés cambiarlo)
+  const porcentaje = Math.max(0, Math.min(100, (total+33000)/66000*100));
+
+  console.log("Porcentaje calculado = ", porcentaje)
+
+  return porcentaje;
+};
+
 const SemaforoTest = () => {
   const [tiempoBueno, setTiempoBueno] = useState(0);
   const [tiempoTormenta, setTiempoTormenta] = useState(0);
 
-  const porcentaje = Math.max(0, Math.min(100, (tiempoBueno / 3000) * 100));
+  const porcentaje = calcularPorcentajeSemaforo(tiempoBueno, tiempoTormenta);
   
 
   const handleInputChange = (setter, min, max) => (e) => {
@@ -18,10 +33,10 @@ const SemaforoTest = () => {
   };
 
   return (
-    <Box sx={{ display: "flex", gap: 4, alignItems: "center", p: 4 }}>
+    <Box sx={{height: "50dvh", width:"50%", border: "2px solid", display: "flex", gap: 4, alignItems: "center", p: 4 }}>
       <Semaforo porcentaje={porcentaje} />
 
-      <Box sx={{ width: 500, display: "flex", flexDirection: "column", gap: 4 }}>
+      <Box sx={{ width: 300  , display: "flex", flexDirection: "column", gap: 4 }}>
         <Box>
           <Typography gutterBottom>Tiempo Bueno</Typography>
           <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>

@@ -1,34 +1,56 @@
 import { Box } from "@mui/material";
 
-const Semaforo = ({ porcentajeVerde, porcentajeAmarillo, porcentajeRojo }) => {
+const Semaforo = ({ porcentaje }) => {
+  const porcentajePorTres = porcentaje * 3.0;
+  let porcentajeVerde = 0;
+  let porcentajeAmarillo = 0;
+  let porcentajeRojo = 0;
+
+  if (porcentajePorTres < 100.0) {
+    porcentajeVerde = porcentajePorTres;
+  } 
+  else if (100.0 <= porcentajePorTres && porcentajePorTres < 200.0) {
+    porcentajeVerde = 100.0;
+    porcentajeAmarillo = porcentajePorTres - 100.0;
+  } 
+  else {
+    porcentajeVerde = 100.0;
+    porcentajeAmarillo = 100.0;
+    porcentajeRojo = porcentajePorTres - 200.0
+  }
+  
+  
   return (
     <Box
       sx={{
-        width: 60,
-        height: 300,
-        border: "2px solid",
-        borderColor: "grey.800",
+        width: 30,
+        height: "80%", // el bicho completo va a ocupar el 80%% del contenedor en donde esta
+        border: "3px solid",
+        borderColor: "black",
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
         borderRadius: 1, // bordes redondeados
         boxShadow: 2,    // sombra como los Paper de MUI
-        bgcolor: "grey.100", // fondo claro estilo MUI
-        mt: 2,
+        // bgcolor: "grey.800", // fondo claro estilo MUI
+        mt: 0,
       }}
     >
+      {/* Armamos la lista/dicionario de color, color de fondo y altura
+      Luego a esto se le hace un mapeo. Los porcentajes debemos obternerlos
+      en funcion de la prop porcentaje */}
       {[
-        { color: "#0f0", height: porcentajeVerde },
-        { color: "#ff0", height: porcentajeAmarillo },
-        { color: "#f00", height: porcentajeRojo },
-      ].map(({ color, height }, idx) => (
+        { color: "#ff0000", bgcolor: "#550000", height: porcentajeRojo },
+        { color: "#ffff00", bgcolor: "#555500", height: porcentajeAmarillo },
+        { color: "#00ff00", bgcolor: "#005500", height: porcentajeVerde },
+      ].map(({ color, bgcolor, height  }, idx) => (
         <Box
           key={idx}
           sx={{
             position: "relative",
             height: "33.33%",
             width: "100%",
-            bgcolor: "#ccc", // fondo base del segmento
+            bgcolor: bgcolor, // fondo base del segmento
           }}
         >
           <Box
