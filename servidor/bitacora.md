@@ -1,37 +1,51 @@
 # Bitacora
 
+## 26/06
+
+Cosas que voy haciendo (o pretendo tener listo para hoy):
+
+- Pase las paperbox a la grilla -> tuve que cambiar la logica de si algo es visible o no
+- Bloque de semaforos,
+
+Bugs que observo:
+
+- hay dos scrollbars, no se que onda
+
 ## 23-05
+
 Quilombo el tema de los colores y la barra y el scroll y eso.  
-Por  ahora concentrarme en lo importante!!!  
+Por ahora concentrarme en lo importante!!!
 
+Semaforo ahora toma bien el porcentaje. Preguntarle bien a denis el criterio de porcentaje.
 
-Semaforo ahora toma bien el porcentaje. Preguntarle bien a denis el criterio de porcentaje.  
+Cosas para hacer:
 
-Cosas para hacer: 
-- Hacer una componente que se encargue de las requests y pasarle los datos a cada componente, en vez de que cada componente haga su propia request. 
+- Hacer una componente que se encargue de las requests y pasarle los datos a cada componente, en vez de que cada componente haga su propia request.
   - Esto facilita el reutilizar los componentes, por ejemplo si es necesario hacer el grafico entre fechas
 - Ver el tema de la cajita del semaforo (lo de esconderla si no nos interesa)
-- Diseñar el GrupoSemaforos. Los requerimientos por ahora son 
+- Diseñar el GrupoSemaforos. Los requerimientos por ahora son
   - Mostrar el nombre (da)
   - Ver la funcion de porcentaje
   - Si la clickeas, vas a la data de ese molino
   - Si le pasas la mano, te tira data extra
-  - Poder elegir que molinos queres ver 
+  - Poder elegir que molinos queres ver
 - Pasar las paperbox a la grilla
 
-
 Cosas qeu hice a ultimo momento:
+
 - Cambiar el home por el logo del lab
 - Ponerle color celestito cielo de fondo
 - Arreglar el home page (cosas de div y box no se)
+
 ## 22-05 cosas discutidas con denis
+
 - Barra mas chica, poner un home y logos
 - La caja de semaforos deberia ser plegable para que el grafico ocupe 100% del espacio horizontal
 - El fondo del grafico podria cambiar de color
-- El semaforo deberia mostrar: nombre, temp, rpm 
-
+- El semaforo deberia mostrar: nombre, temp, rpm
 
 COSAS PENDIENTES:
+
 - Cambiar el loading del grafico (y de todos los componentes jaja)
 - Ver de hacer un fondo bonito y un theming
   - por ahora lo que se me ocurre es una gradiente de celeste
@@ -46,15 +60,16 @@ REVISAR BIEN EL REALTIMECHART NO MANDAR MOCO AAAAAAAAAAAAA
 VER EL TEMA DE SCROLLEAR OCN LA BARRA DE ARRIBA
 
 ## 22/05 desde el server :o
-Arregle el probelma que habia en el docker-compose ocn el frontend. El drama era que para las cosas de frontend estaba escribiendo `,,,,.backend.,,,,` en vez de frontend. salamin.  
 
-Ademas cree nuevo dominio para el front pero hay que cruzarlo con el back.  (ahora el front es api-... pero deberia ser al reves!!!)  
+Arregle el probelma que habia en el docker-compose ocn el frontend. El drama era que para las cosas de frontend estaba escribiendo `,,,,.backend.,,,,` en vez de frontend. salamin.
+
+Ademas cree nuevo dominio para el front pero hay que cruzarlo con el back. (ahora el front es api-... pero deberia ser al reves!!!)
 
 En el frontend estoy arreglando un bug con el tema de ultima fecha.  
 En detalle lo que sucedia era  
 Si me llegaban datos vacios -> ultimaFecha=0 -> pedia literal todos los datos (capeado al MAX_SLICE)
 
-De paso reordeno un poco el makefile  
+De paso reordeno un poco el makefile
 
 ## 21/05 frontedn y tanto de backend
 

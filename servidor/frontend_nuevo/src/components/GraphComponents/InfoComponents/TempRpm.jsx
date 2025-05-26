@@ -7,13 +7,7 @@ import PaperBox from "../../StyleComponentes/PaperBox";
 import DatoCaja from "../../StyleComponentes/DatoCaja";
 import { API_ENDPOINT_ULTIMAS_N } from "../../../utils/ApiTypes";
 
-const TempRpm = ({ visible, sensorId }) => {
-  if (!visible) {
-    // Esto es para el caso que estemos en celular
-    // Hacer esto evita el polling y el renderizado
-    return null;
-  }
-
+const TempRpm = ({ sensorId }) => {
   const API_N_ID = `${API_ENDPOINT_ULTIMAS_N}/${sensorId}`;
   const [tempList, setTempList] = useState([]);
   const [rpmList, setRpmList] = useState([]);

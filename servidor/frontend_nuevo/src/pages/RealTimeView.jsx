@@ -117,21 +117,23 @@ const RealTimeChart = () => {
            * Si estamos en pc se muestra en los ultimos 4/12
            * Si estamos en celular, no lo mostramos
            */}
-          <Grid size={{ xs: 12, lg: 3 }}>
-            <Box
-              sx={{
-                // esta liniita me dice de esconder o no segun si celu o pc
-                display: { xs: "none", lg: "block" },
-                width: "100%",
-                height: { lg: "55dvh" },
-              }}
-            >
-              {/* le pasamos el isDesktop para cortar el polling */}
-              <PaperBox>
-                <GrupoSemaforo visible={isDesktop} />
-              </PaperBox>
-            </Box>
-          </Grid>
+          {isDesktop && (
+            <Grid size={{ xs: 12, lg: 3 }}>
+              <Box
+                sx={{
+                  // esta liniita me dice de esconder o no segun si celu o pc
+
+                  width: "100%",
+                  height: { lg: "55dvh" },
+                }}
+              >
+                {/* le pasamos el isDesktop para cortar el polling */}
+                <PaperBox>
+                  <GrupoSemaforo />
+                </PaperBox>
+              </Box>
+            </Grid>
+          )}
 
           {/* 🟩 Fila 2
            * La idea por ahora es
@@ -168,27 +170,30 @@ const RealTimeChart = () => {
           <Grid size={{ xs: 6, lg: 3 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
               <PaperBox>
-                <TempRpm visible={true} sensorId={sensorId} />
+                <TempRpm sensorId={sensorId} />
               </PaperBox>
             </Box>
           </Grid>
           {/* Info de tiempo */}
-          <Grid size={{ xs: 12, lg: 3 }}>
-            <Box sx={{ width: "100%", height: "100%" }}>
-              <PaperBox>
-                <IntervalInfo visible={isDesktop} sensorId={sensorId} />
-              </PaperBox>
-            </Box>
-          </Grid>
-
+          {isDesktop && (
+            <Grid size={{ xs: 12, lg: 3 }}>
+              <Box sx={{ width: "100%", height: "100%" }}>
+                <PaperBox>
+                  <IntervalInfo sensorId={sensorId} />
+                </PaperBox>
+              </Box>
+            </Grid>
+          )}
           {/* Control y Alertas */}
-          <Grid size={{ xs: 12, lg: 3 }}>
-            <Box sx={{ width: "100%", height: "100%" }}>
-              <PaperBox>
-                <ControlInfo visible={isDesktop} sensorId={sensorId} />
-              </PaperBox>
-            </Box>
-          </Grid>
+          {isDesktop && (
+            <Grid size={{ xs: 12, lg: 3 }}>
+              <Box sx={{ width: "100%", height: "100%" }}>
+                <PaperBox>
+                  <ControlInfo sensorId={sensorId} />
+                </PaperBox>
+              </Box>
+            </Grid>
+          )}
 
           {/* Fin de toda la grilla */}
         </Grid>

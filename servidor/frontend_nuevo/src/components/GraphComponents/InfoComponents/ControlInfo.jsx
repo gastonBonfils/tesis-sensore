@@ -6,13 +6,8 @@ import { Box, Typography, Tooltip } from "@mui/material";
 import PaperBox from "../../StyleComponentes/PaperBox";
 import DatoCaja from "../../StyleComponentes/DatoCaja";
 import { API_CONTROl } from "../../../utils/ApiTypes";
-const ControlInfo = ({ visible, sensorId }) => {
-  if (!visible) {
-    // Esto es para el caso que estemos en celular
-    // Hacer esto evita el polling y el renderizado
-    return null;
-  }
 
+const ControlInfo = ({ sensorId }) => {
   const API_CONTROl_ID = `${API_CONTROl}/${sensorId}`;
 
   const [horaArranque, setHoraArranque] = useState(null);

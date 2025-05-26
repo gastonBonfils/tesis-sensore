@@ -9,17 +9,21 @@ const datos = [
   { id: 5, tt: 23.8, tb: 19.9 },
 ];
 
-const GrupoSemaforo = ({ visible }) => {
+const GrupoSemaforo = () => {
   /**
    * Este componente es el grupo de semáforos que se renderiza en la pagina
    * de los semáforos. Es decir, el contenedor de los semáforos.
    * Este se debe componener de los diferentes semaforos, una checklist para
    * elegirlos
    *
+   * Este componente deberia hacer polling de los datos de semaforos.
+   * Devolverian un json? de id, tb y tt.
+   * Luego a estos elementos los mapeamos en componentes FullSemaforo
+   * y los pasamos a un stack horizontal?
    *
-   * @param {boolean} visible - Si es true, muestra los semáforos, si es false, no.
+   *
    */
-  // usar Visible para hacer un return en el polling
+
   return <FullSemaforo id={1} tiempo_bueno={3000} tiempo_tormenta={10000} />;
 };
 
