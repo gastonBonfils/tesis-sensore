@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Box, Slider, Typography, TextField } from "@mui/material";
-import Semaforo from "../components/SemaforoComponents/Semaforo";
+import Semaforo from "../components/SemaforoComponents/BarraSemaforo";
 import { COLOR_BUENO, COLOR_TORMENTA } from "../utils/Colores";
 
 const calcularPorcentajeSemaforo = (tiempoBueno, tiempoTormenta) => {

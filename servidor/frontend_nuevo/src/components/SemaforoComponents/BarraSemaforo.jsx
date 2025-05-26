@@ -1,6 +1,12 @@
 import { Box } from "@mui/material";
 
-const Semaforo = ({ porcentaje }) => {
+const BarraSemaforo = ({ porcentaje }) => {
+  /**
+   * Este componente se compone solo de la barra del semaforo.
+   * Toma el porcentaje (float de 0 a 100) y determina el porcentaje de
+   * la barra (o sea 50% --> 100% verde, 50% amarillo y 0% rojo).
+   * Este componente es parte de FullSemaforo.jsx
+   */
   const porcentajePorTres = porcentaje * 3.0;
   let porcentajeVerde = 0;
   let porcentajeAmarillo = 0;
@@ -65,4 +71,4 @@ const Semaforo = ({ porcentaje }) => {
   );
 };
 
-export default Semaforo;
+export default BarraSemaforo;
