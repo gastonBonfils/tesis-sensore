@@ -59,10 +59,11 @@ def get_n_mediciones(molino: int, n: int):
     return get_last_n_entries(molino_id=molino, n=n)
 
 
-@router.get("/mediciones/ultimas/{molinos}", tags=["mediciones"])
-def get_ultima_varios_molinos(molinos: List[int] = Query(...)):
+@router.get("/mediciones/ultimas", tags=["mediciones"])
+def get_info(molinos: List[int] = Query(...)):
     """
     Devuelve la ultima medicion de varios molinos
     """
     # molino_ids = [int(m) for m in molinos.split(",")]
-    return get_ultima_varios_molinos(molino_ids=molinos)
+    print(f"Molinos: {molinos}")
+    return get_ultima_varios_molinos(molinos_id=molinos)

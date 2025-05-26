@@ -268,9 +268,18 @@ def get_ultima_varios_molinos(molinos_id):
             fila_control = (
                 session.query(Control).filter_by(molino_id_bin=molino_id).first()
             )
-            if result:
-                result.control = fila_control
-                final_result.append(result)
+            if result and fila_control:
+                result_fusionado = {
+                    "molino_id": molino_id,
+                    "fecha_medida": result.fecha_medida,
+                    "tiempo_bueno_ajustado": result.tiempo_bueno_ajustado,
+                    "tiempo_tormenta_ajustado": result.tiempo_tormenta_ajustado,
+                    "canal_descarga": result.canal_descarga,
+                    "temp_interna": result.temp_interna,
+                    "rpm": result.rpm,
+                    "hora_arranque": fila_control.hora_arranque,
+                }
+                final_result.append(result_fusionado)
     except SQLAlchemyError as e:
         session.rollback()
         session.close()
