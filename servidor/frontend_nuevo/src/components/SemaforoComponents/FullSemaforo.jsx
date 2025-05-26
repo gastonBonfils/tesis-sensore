@@ -20,7 +20,15 @@ const funcionPorcentaje = (tiempo_bueno, tiempo_tormenta) => {
   return porcentaje;
 };
 
-const FullSemaforo = ({ id, tiempo_bueno, tiempo_tormenta }) => {
+const FullSemaforo = ({
+  id,
+  tiempo_bueno,
+  tiempo_tormenta,
+  temperatura,
+  rpm,
+  hora_arranque,
+  ultimo_dato,
+}) => {
   /**
    * Este componente es el semaforo completo. Es decir, la barra del semaforo
    * los labels, tooltips y el click para navegar a la pagina del molino.
@@ -38,18 +46,29 @@ const FullSemaforo = ({ id, tiempo_bueno, tiempo_tormenta }) => {
   return (
     <Tooltip
       title={
-        <>
-          {`Tiempo Tormenta: ${tiempo_tormenta}`} <br />
-          {`Tiempo bueno: ${tiempo_bueno}`} <br />
-        </>
+        hora_arranque === null ? (
+          <>
+            {`Molino apagado`} <br />
+            {`Último dato: ${ultimo_dato}`} <br />
+          </>
+        ) : (
+          <>
+            {`Tiempo Tormenta: ${tiempo_tormenta}`} <br />
+            {`Tiempo bueno: ${tiempo_bueno}`} <br />
+            {`Temperatura interna: ${temperatura}`} <br />
+            {`RPM: ${rpm}`} <br />
+            {`Hora de arranque: ${hora_arranque}`} <br />
+          </>
+        )
       }
       arrow
     >
       <Box
         onClick={clickSemaforo}
         sx={{
+          filter: hora_arranque === null ? "grayscale(100%)" : "none",
           cursor: "pointer",
-          height: "70%",
+          height: "80%",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -59,7 +78,7 @@ const FullSemaforo = ({ id, tiempo_bueno, tiempo_tormenta }) => {
           },
         }}
       >
-        <BarraSemaforo porcentaje={porcentaje} />
+        <BarraSemaforo porcentaje={hora_arranque === null ? 0 : porcentaje} />
         <Typography variant="body2">{id}</Typography>
       </Box>
     </Tooltip>

@@ -2,6 +2,18 @@
 
 ## 26/06
 
+CIERRO BOLICHE:
+Bloque de semaforos andando.
+
+- Ver bien el diseño/colores/etc.
+- Ver bien el comportamiento si no seleccionamos nada
+- Ver de achicar la caja esa (dificil)
+
+Cosas pendientes:
+
+- dashboard (home)
+- Ponerle logito de carga a todo
+
 Cosas que voy haciendo (o pretendo tener listo para hoy):
 
 - Pase las paperbox a la grilla -> tuve que cambiar la logica de si algo es visible o no
