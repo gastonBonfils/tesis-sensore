@@ -133,36 +133,34 @@ const GraficoTiempoReal = ({
           const fecha_actual = new Date();
           console.warn(`Defaulteando la fecha a `, fecha_actual.toISOString());
           setUltimaFecha(fecha_actual.toISOString());
-          
-        } else { // este else capaz que se peude revertir
+        } else {
+          // este else capaz que se peude revertir
 
-        // Ahora tengo la data inicial, hay pasarlas al formato [[]]
-        // y ademas hacer el slice para los que se muestran en el gráfico
+          // Ahora tengo la data inicial, hay pasarlas al formato [[]]
+          // y ademas hacer el slice para los que se muestran en el gráfico
 
-        // fechas se mantiene igual
-        const tormentaArrayProcesadas = fechasArray.map((fecha, i) => [
-          fecha,
-          tormentaArray[i],
-        ]);
-        const buenoArrayProcesadas = fechasArray.map((fecha, i) => [
-          fecha,
-          buenoArray[i],
-        ]);
-        const descargasArrayProcesadas = fechasArray.map((fecha, i) => [
-          fecha,
-          descargasArray[i],
-        ]);
+          // fechas se mantiene igual
+          const tormentaArrayProcesadas = fechasArray.map((fecha, i) => [
+            fecha,
+            tormentaArray[i],
+          ]);
+          const buenoArrayProcesadas = fechasArray.map((fecha, i) => [
+            fecha,
+            buenoArray[i],
+          ]);
+          const descargasArrayProcesadas = fechasArray.map((fecha, i) => [
+            fecha,
+            descargasArray[i],
+          ]);
 
-        setUltimaFecha(fechasArray[fechasArray.length - 1]);
+          setUltimaFecha(fechasArray[fechasArray.length - 1]);
 
-        //y actualizo los bichitos iniciales
-        setFullFechas(fechasArray.slice(-MAX_SLICE));
-        setFullTormenta(tormentaArrayProcesadas.slice(-MAX_SLICE));
-        setFullBueno(buenoArrayProcesadas.slice(-MAX_SLICE));
-        setFullDescargas(descargasArrayProcesadas.slice(-MAX_SLICE));
-
-
-      }
+          //y actualizo los bichitos iniciales
+          setFullFechas(fechasArray.slice(-MAX_SLICE));
+          setFullTormenta(tormentaArrayProcesadas.slice(-MAX_SLICE));
+          setFullBueno(buenoArrayProcesadas.slice(-MAX_SLICE));
+          setFullDescargas(descargasArrayProcesadas.slice(-MAX_SLICE));
+        }
 
         setIsLoading(false);
 
@@ -449,7 +447,7 @@ const GraficoTiempoReal = ({
     // acá simplemente devolvemos el bicho
     /*Ocupa el 100% de su espacio disponible que este espacio
      * Se lo damos bien en RealTime.jsx*/
-    <PaperBox>
+
     <Box sx={{ width: "100%", height: "100%" }}>
       <ReactEcharts
         // ref={chartRef}
@@ -458,7 +456,6 @@ const GraficoTiempoReal = ({
         style={{ width: "100%", height: "100%" }}
       />
     </Box>
-    </PaperBox>
   );
 };
 

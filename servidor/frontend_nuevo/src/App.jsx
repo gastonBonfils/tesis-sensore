@@ -1,9 +1,9 @@
-import React from 'react';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import SensorSelector from './pages/Home';
-import RealTimeChart from './pages/RealTime';
-import SemaforoTest from './pages/SemaforoTest';
-import Layout from './components/SidebarComponents/Layout';
+import React from "react";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import SensorSelector from "./pages/Home";
+import RealTimeChart from "./pages/RealTimeView";
+import SemaforoTest from "./pages/SemaforoTest";
+import Layout from "./components/SidebarComponents/Layout";
 
 const router = createBrowserRouter([
   {
@@ -23,8 +23,8 @@ const router = createBrowserRouter([
       {
         name: "SemaforoTest",
         path: "/semaforo",
-        element: <SemaforoTest/>
-      }
+        element: <SemaforoTest />,
+      },
     ],
   },
 ]);

@@ -19,7 +19,7 @@ const ConfigGrafico = ({
   setMaxTB,
 }) => {
   return (
-    <PaperBox>
+    <Box>
       <Box display="flex" justifyContent="center" width="100%" mb={2}>
         <BotonesHoras
           selected={selected}
@@ -38,7 +38,7 @@ const ConfigGrafico = ({
         setMinTB={setMinTB}
         setMaxTB={setMaxTB}
       />
-    </PaperBox>
+    </Box>
   );
 };
 

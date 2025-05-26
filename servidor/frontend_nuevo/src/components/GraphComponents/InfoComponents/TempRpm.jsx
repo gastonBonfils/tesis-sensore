@@ -55,30 +55,28 @@ const TempRpm = ({ visible, sensorId }) => {
   }, [sensorId]);
 
   return (
-    <PaperBox>
-      <Box sx={{ flexGrow: 1 }}>
-        {/* Bicho temperatura */}
-        <Typography variant="h6" fontWeight="bold" align="center" gutterBottom>
-          Temperatura
-        </Typography>
-        {/* Tooltip permite que si le pasemos la manito nos tira toda la lista */}
-        <Tooltip title={tempList.join(", ")} arrow>
-          <Box mb={3}>
-            <DatoCaja valor={tempList[tempList.length - 1]} />
-          </Box>
-        </Tooltip>
+    <Box sx={{ flexGrow: 1 }}>
+      {/* Bicho temperatura */}
+      <Typography variant="h6" fontWeight="bold" align="center" gutterBottom>
+        Temperatura
+      </Typography>
+      {/* Tooltip permite que si le pasemos la manito nos tira toda la lista */}
+      <Tooltip title={tempList.join(", ")} arrow>
+        <Box mb={3}>
+          <DatoCaja valor={tempList[tempList.length - 1]} />
+        </Box>
+      </Tooltip>
 
-        {/* Bicho RPM */}
-        <Typography variant="h6" fontWeight="bold" align="center" gutterBottom>
-          RPM
-        </Typography>
-        <Tooltip title={rpmList.join(", ")} arrow>
-          <Box>
-            <DatoCaja valor={rpmList[rpmList.length - 1]} />
-          </Box>
-        </Tooltip>
-      </Box>
-    </PaperBox>
+      {/* Bicho RPM */}
+      <Typography variant="h6" fontWeight="bold" align="center" gutterBottom>
+        RPM
+      </Typography>
+      <Tooltip title={rpmList.join(", ")} arrow>
+        <Box>
+          <DatoCaja valor={rpmList[rpmList.length - 1]} />
+        </Box>
+      </Tooltip>
+    </Box>
   );
 };
 

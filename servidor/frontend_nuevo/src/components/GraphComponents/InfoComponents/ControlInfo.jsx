@@ -46,7 +46,7 @@ const ControlInfo = ({ visible, sensorId }) => {
 
   // usar Visible para hacer un return en el polling
   return (
-    <PaperBox>
+    <Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
         <Typography fontWeight="bold" variant="h6">
           Hora de arranque
@@ -59,7 +59,7 @@ const ControlInfo = ({ visible, sensorId }) => {
           Alertas y controles....
         </Typography>
       </Box>
-    </PaperBox>
+    </Box>
   );
 };
 

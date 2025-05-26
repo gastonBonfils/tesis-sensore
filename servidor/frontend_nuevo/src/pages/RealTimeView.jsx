@@ -14,6 +14,7 @@ import ConfigGrafico from "../components/GraphComponents/ConfigGrafico";
 import IntervalInfo from "../components/GraphComponents/InfoComponents/IntervalInfo";
 import TempRpm from "../components/GraphComponents/InfoComponents/TempRpm";
 import ControlInfo from "../components/GraphComponents/InfoComponents/ControlInfo";
+import PaperBox from "../components/StyleComponentes/PaperBox";
 
 // Esto sería la pagina invocando al componente de grafico
 const RealTimeChart = () => {
@@ -68,10 +69,15 @@ const RealTimeChart = () => {
         // overflow: "auto", // útil si el contenido es largo
       }}
     >
-      <Box sx={{ flexGrow: 1, 
-        
-        // backgroundColor: "#eef7ff",
-         px: 2, overflow:"auto"}}>
+      <Box
+        sx={{
+          flexGrow: 1,
+
+          // backgroundColor: "#eef7ff",
+          px: 2,
+          overflow: "auto",
+        }}
+      >
         <Grid container spacing={2}>
           {/* FILA 1 */}
           {/* Para pantallas chicas, el grafico ocupa 100% del espacio horiz
@@ -93,15 +99,17 @@ const RealTimeChart = () => {
               }}
             >
               {/* acá ta el gráfico */}
-              <GraficoTiempoReal
-                sensorId={sensorId}
-                max_hours={selectedHours}
-                disabled={botonesDeshabilitados}
-                minTT={minTT}
-                maxTT={maxTT}
-                minTB={minTB}
-                maxTB={maxTB}
-              />
+              <PaperBox>
+                <GraficoTiempoReal
+                  sensorId={sensorId}
+                  max_hours={selectedHours}
+                  disabled={botonesDeshabilitados}
+                  minTT={minTT}
+                  maxTT={maxTT}
+                  minTB={minTB}
+                  maxTB={maxTB}
+                />
+              </PaperBox>
             </Box>
           </Grid>
 
@@ -119,7 +127,9 @@ const RealTimeChart = () => {
               }}
             >
               {/* le pasamos el isDesktop para cortar el polling */}
-              <GrupoSemaforo visible={isDesktop} />
+              <PaperBox>
+                <GrupoSemaforo visible={isDesktop} />
+              </PaperBox>
             </Box>
           </Grid>
 
@@ -137,40 +147,46 @@ const RealTimeChart = () => {
           {/* Configuracion de grafico */}
           <Grid size={{ xs: 6, lg: 3 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
-              <ConfigGrafico
-                selected={selectedHours}
-                onChange={setSelectedHours}
-                onReady={handleGraficoListo}
-                minTT={minTT}
-                maxTT={maxTT}
-                setMinTT={setMinTT}
-                setMaxTT={setMaxTT}
-                minTB={minTB}
-                maxTB={maxTB}
-                setMinTB={setMinTB}
-                setMaxTB={setMaxTB}
-              />
+              <PaperBox>
+                <ConfigGrafico
+                  selected={selectedHours}
+                  onChange={setSelectedHours}
+                  onReady={handleGraficoListo}
+                  minTT={minTT}
+                  maxTT={maxTT}
+                  setMinTT={setMinTT}
+                  setMaxTT={setMaxTT}
+                  minTB={minTB}
+                  maxTB={maxTB}
+                  setMinTB={setMinTB}
+                  setMaxTB={setMaxTB}
+                />
+              </PaperBox>
             </Box>
           </Grid>
           {/* Temperatura y rpm */}
           <Grid size={{ xs: 6, lg: 3 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
-              <TempRpm 
-               visible={true}
-               sensorId={sensorId} />
+              <PaperBox>
+                <TempRpm visible={true} sensorId={sensorId} />
+              </PaperBox>
             </Box>
           </Grid>
           {/* Info de tiempo */}
           <Grid size={{ xs: 12, lg: 3 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
-              <IntervalInfo visible={isDesktop} sensorId={sensorId} />
+              <PaperBox>
+                <IntervalInfo visible={isDesktop} sensorId={sensorId} />
+              </PaperBox>
             </Box>
           </Grid>
 
           {/* Control y Alertas */}
           <Grid size={{ xs: 12, lg: 3 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
-              <ControlInfo visible={isDesktop} sensorId={sensorId} />
+              <PaperBox>
+                <ControlInfo visible={isDesktop} sensorId={sensorId} />
+              </PaperBox>
             </Box>
           </Grid>
 

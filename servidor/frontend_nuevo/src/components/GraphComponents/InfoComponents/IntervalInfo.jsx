@@ -50,7 +50,7 @@ const IntervalInfo = ({ visible, sensorId }) => {
   useEffect(() => {
     const fetchDatos = async () => {
       try {
-        console.log(`Haciendo polling de INTERVALO para MOLINO 6...`);
+        console.log(`Haciendo polling de INTERVALO para MOLINO`, sensorId);
         const response = await axios.get(API_MAXMIN_ID, {});
 
         const nuevosDatos = response.data;
@@ -78,17 +78,11 @@ const IntervalInfo = ({ visible, sensorId }) => {
   }, [sensorId]);
 
   return (
-    <PaperBox>
-      <Box>
-        <DatosMinMax label="Últimos 10 min" maxVal={maxTb10} minVal={minTb10} />
-        <DatosMinMax label="Última hora" maxVal={maxTb1} minVal={minTb1} />
-        <DatosMinMax
-          label="Últimas 12 horas"
-          maxVal={maxTb12}
-          minVal={minTb12}
-        />
-      </Box>
-    </PaperBox>
+    <Box>
+      <DatosMinMax label="Últimos 10 min" maxVal={maxTb10} minVal={minTb10} />
+      <DatosMinMax label="Última hora" maxVal={maxTb1} minVal={minTb1} />
+      <DatosMinMax label="Últimas 12 horas" maxVal={maxTb12} minVal={minTb12} />
+    </Box>
   );
 };
 
