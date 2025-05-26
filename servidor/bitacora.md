@@ -11,6 +11,29 @@ Bugs que observo:
 
 - hay dos scrollbars, no se que onda
 
+### Logica grupo semaforos
+
+Yo quiero ver semaforos 6, 7 y 8. Sus estados actuales son
+
+- 6 y 7 andan bien, mandan datos
+- 8 esta caido chau chau
+
+Los datos que me intersan de cada uno son:
+
+- tt, tb para la logica del semaforo
+- Temperatura y rpm para la manito
+- Hora de arranque para la manito
+- Capaz descargas
+
+Si esta caido,
+
+- mostrarlo gris y con la manito tenemos ultimo dato enviado
+
+Por lo tanto los datos que deberian mandar son:
+
+- tt, tb, temp, rpm, ultimo dato. de tabla medicion
+- hora_arranque de tabla Control
+
 ## 23-05
 
 Quilombo el tema de los colores y la barra y el scroll y eso.  

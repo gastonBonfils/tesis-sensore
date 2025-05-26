@@ -7,7 +7,7 @@ Capaz no es muy extenso
 # from db.models import Medicion
 from datetime import datetime, timedelta
 from . import declarative_base
-from .models import Medicion
+from .models import Medicion, Control
 from sqlalchemy.exc import SQLAlchemyError
 
 
@@ -230,3 +230,51 @@ def get_last_n_entries(molino_id, n):
     )
     session.close()
     return result
+
+
+def get_ultima_varios_molinos(molinos_id):
+    """
+    Dado una lista de molinos_id, devuelve la ultima medicion de cada uno
+    con agregados
+
+    El proposito es para los semaforos y dashboard. Por lo que devuelve
+    mediciones importantes como:
+    - fecha_medida
+    - tiempo_tormenta_ajustado
+    - tiempo_bueno_ajustado
+    - canal_descarga ??
+    - temp_interna
+    - rpm
+
+    Y adjunta la tabla de control de cada molino
+    """
+    final_result = []
+    session = declarative_base.getSession()
+    try:
+        for molino_id in molinos_id:
+            result = (
+                session.query(
+                    Medicion.fecha_medida,
+                    Medicion.tiempo_bueno_ajustado,
+                    Medicion.tiempo_tormenta_ajustado,
+                    Medicion.canal_descarga,
+                    Medicion.temp_interna,
+                    Medicion.rpm,
+                )
+                .filter(Medicion.molino_id_bin == molino_id)
+                .order_by(Medicion.fecha_medida.desc())
+                .first()
+            )
+            fila_control = (
+                session.query(Control).filter_by(molino_id_bin=molino_id).first()
+            )
+            if result:
+                result.control = fila_control
+                final_result.append(result)
+    except SQLAlchemyError as e:
+        session.rollback()
+        session.close()
+        return e
+
+    session.close()
+    return final_result

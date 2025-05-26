@@ -1,12 +1,14 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from src.db.db_manager import (
     getLastHours,
     getLastMedicion,
     getBetweenHours,
     get_interval_max_and_min,
     get_last_n_entries,
+    get_ultima_varios_molinos,
 )
 from datetime import datetime
+from typing import List
 
 router = APIRouter()
 
@@ -55,3 +57,12 @@ def get_n_mediciones(molino: int, n: int):
     Devuelve las ultimas n mediciones
     """
     return get_last_n_entries(molino_id=molino, n=n)
+
+
+@router.get("/mediciones/ultimas/{molinos}", tags=["mediciones"])
+def get_ultima_varios_molinos(molinos: List[int] = Query(...)):
+    """
+    Devuelve la ultima medicion de varios molinos
+    """
+    # molino_ids = [int(m) for m in molinos.split(",")]
+    return get_ultima_varios_molinos(molino_ids=molinos)
