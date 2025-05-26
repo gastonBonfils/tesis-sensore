@@ -5,7 +5,9 @@ const BarraCarga = () => {
   const [porcentaje, setPorcentaje] = useState(45);
 
   const calcularAlturas = (porcentaje) => {
-    let verde = 0, amarillo = 0, rojo = 0;
+    let verde = 0,
+      amarillo = 0,
+      rojo = 0;
 
     if (porcentaje <= 33.33) {
       verde = (porcentaje / 33.33) * 100;
@@ -39,7 +41,10 @@ const BarraCarga = () => {
           <div className="relleno rojo" style={{ height: `${rojo}%` }}></div>
         </div>
         <div className="segmento fondo-amarillo">
-          <div className="relleno amarillo" style={{ height: `${amarillo}%` }}></div>
+          <div
+            className="relleno amarillo"
+            style={{ height: `${amarillo}%` }}
+          ></div>
         </div>
         <div className="segmento fondo-verde">
           <div className="relleno verde" style={{ height: `${verde}%` }}></div>

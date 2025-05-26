@@ -8,18 +8,15 @@ const Semaforo = ({ porcentaje }) => {
 
   if (porcentajePorTres < 100.0) {
     porcentajeVerde = porcentajePorTres;
-  } 
-  else if (100.0 <= porcentajePorTres && porcentajePorTres < 200.0) {
+  } else if (100.0 <= porcentajePorTres && porcentajePorTres < 200.0) {
     porcentajeVerde = 100.0;
     porcentajeAmarillo = porcentajePorTres - 100.0;
-  } 
-  else {
+  } else {
     porcentajeVerde = 100.0;
     porcentajeAmarillo = 100.0;
-    porcentajeRojo = porcentajePorTres - 200.0
+    porcentajeRojo = porcentajePorTres - 200.0;
   }
-  
-  
+
   return (
     <Box
       sx={{
@@ -31,7 +28,7 @@ const Semaforo = ({ porcentaje }) => {
         flexDirection: "column",
         overflow: "hidden",
         borderRadius: 1, // bordes redondeados
-        boxShadow: 2,    // sombra como los Paper de MUI
+        boxShadow: 2, // sombra como los Paper de MUI
         // bgcolor: "grey.800", // fondo claro estilo MUI
         mt: 0,
       }}
@@ -43,7 +40,7 @@ const Semaforo = ({ porcentaje }) => {
         { color: "#ff4444", bgcolor: "#550000", height: porcentajeRojo },
         { color: "#ffff44", bgcolor: "#555500", height: porcentajeAmarillo },
         { color: "#33ff33", bgcolor: "#005500", height: porcentajeVerde },
-      ].map(({ color, bgcolor, height  }, idx) => (
+      ].map(({ color, bgcolor, height }, idx) => (
         <Box
           key={idx}
           sx={{
@@ -67,6 +64,5 @@ const Semaforo = ({ porcentaje }) => {
     </Box>
   );
 };
-
 
 export default Semaforo;

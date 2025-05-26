@@ -9,8 +9,8 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   // <React.StrictMode>
   //   <App />
   // </React.StrictMode>
-    <ThemeProvider theme={theme}>
-      <CssBaseline /> {/* Resetea estilos base del navegador */}
-      <App />
-    </ThemeProvider>
+  <ThemeProvider theme={theme}>
+    <CssBaseline /> {/* Resetea estilos base del navegador */}
+    <App />
+  </ThemeProvider>
 );

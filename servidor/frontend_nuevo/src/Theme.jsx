@@ -6,18 +6,18 @@ const theme = createTheme({
   palette: {
     primary: {
       // main: "#1976d2",
-      main: "#b4acfa"
+      main: "#b4acfa",
     },
     secondary: {
       // main: "#dc004e",
-      main: "rgb(45, 85, 196)"
+      main: "rgb(45, 85, 196)",
     },
   },
   // Ejemplo: cambiar el tamaño de AppBar y mixin asociado
   mixins: {
     toolbar: {
       minHeight: 40, // escritorio
-      '@media (max-width:600px)': {
+      "@media (max-width:600px)": {
         minHeight: 20, // móvil
       },
     },

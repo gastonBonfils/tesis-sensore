@@ -11,9 +11,12 @@ const calcularPorcentajeSemaforo = (tiempoBueno, tiempoTormenta) => {
   const total = tiempoBueno + tiempoTormenta;
 
   // Normalizamos a 0–100 (esto es arbitrario, podés cambiarlo)
-  const porcentaje = Math.max(0, Math.min(100, (total+33000)/66000*100));
+  const porcentaje = Math.max(
+    0,
+    Math.min(100, ((total + 33000) / 66000) * 100)
+  );
 
-  console.log("Porcentaje calculado = ", porcentaje)
+  console.log("Porcentaje calculado = ", porcentaje);
 
   return porcentaje;
 };
@@ -23,7 +26,6 @@ const SemaforoTest = () => {
   const [tiempoTormenta, setTiempoTormenta] = useState(0);
 
   const porcentaje = calcularPorcentajeSemaforo(tiempoBueno, tiempoTormenta);
-  
 
   const handleInputChange = (setter, min, max) => (e) => {
     const val = parseInt(e.target.value, 10);
@@ -33,10 +35,22 @@ const SemaforoTest = () => {
   };
 
   return (
-    <Box sx={{height: "50dvh", width:"50%", border: "2px solid", display: "flex", gap: 4, alignItems: "center", p: 4 }}>
+    <Box
+      sx={{
+        height: "50dvh",
+        width: "50%",
+        border: "2px solid",
+        display: "flex",
+        gap: 4,
+        alignItems: "center",
+        p: 4,
+      }}
+    >
       <Semaforo porcentaje={porcentaje} />
 
-      <Box sx={{ width: 300  , display: "flex", flexDirection: "column", gap: 4 }}>
+      <Box
+        sx={{ width: 300, display: "flex", flexDirection: "column", gap: 4 }}
+      >
         <Box>
           <Typography gutterBottom>Tiempo Bueno</Typography>
           <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
@@ -45,7 +59,7 @@ const SemaforoTest = () => {
               min={-3000}
               max={3000}
               step={50}
-            //   marks
+              //   marks
               valueLabelDisplay="auto"
               onChange={(_, val) => setTiempoBueno(val)}
               sx={{ color: COLOR_BUENO, flex: 1 }}
@@ -55,7 +69,7 @@ const SemaforoTest = () => {
               value={tiempoBueno}
               onChange={handleInputChange(setTiempoBueno, -3000, 3000)}
               size="small"
-            //   inputProps={{ min: -3000, max: 3000 }}
+              //   inputProps={{ min: -3000, max: 3000 }}
               sx={{ width: 100 }}
             />
           </Box>
@@ -69,7 +83,7 @@ const SemaforoTest = () => {
               min={-30000}
               max={30000}
               step={500}
-            //   marks
+              //   marks
               valueLabelDisplay="auto"
               onChange={(_, val) => setTiempoTormenta(val)}
               sx={{ color: COLOR_TORMENTA, flex: 1 }}
@@ -79,7 +93,7 @@ const SemaforoTest = () => {
               value={tiempoTormenta}
               onChange={handleInputChange(setTiempoTormenta, -30000, 30000)}
               size="small"
-            //   inputProps={{ min: -30000, max: 30000 }}
+              //   inputProps={{ min: -30000, max: 30000 }}
               sx={{ width: 100 }}
             />
           </Box>
