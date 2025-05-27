@@ -2,11 +2,34 @@
 
 ## 27/06
 
+Cosas pendientes para la prox:
+
+Generales:
+
+- Cambiar los colores
+- VER EL TEMA DE LA BARRA DE ARRIBA Y EL SCROLL INNECESARIO
+- Ver de pasarle los datos al grafico
+
+Dasboard/home:
+
+- Hacer lindo el dashboard
+- Agregar boton de refresh
+
+Vista de graficos:
+
+- Arreglar un poco el diseño
+  - cambiar la cajita temp rpm
+  - cambiar la cajita de intervalos
+  - cambiar la cajita de alertas y controles
+- Ver el tema de que los colores cambien como advertencia
+  - rpm bajo -> color mas rojo
+  - temperatura rara -> color mas raro
+
 Cosas a hacer
 
 - [x] endpoint dashboard
-- [ ] cajita de dashboard
-- [ ] layout de dashboard
+- [x] cajita de dashboard
+- [x] layout de dashboard
 
 DASHBOARD!!!
 Es decir, la pag home donde podes seleccionar que sensor queres ver.

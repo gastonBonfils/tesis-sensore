@@ -339,7 +339,7 @@ def get_all_molinos_activos(last_hours=12):
 
                 # armamos el objeto a devolver
                 result_fusionado = {
-                    "molino_id": molino_id,
+                    "molino_id": fila_medicion.molino_id_bin,
                     "fecha_medida": fila_medicion.fecha_medida,
                     "tiempo_bueno_ajustado": fila_medicion.tiempo_bueno_ajustado,
                     "tiempo_tormenta_ajustado": fila_medicion.tiempo_tormenta_ajustado,
