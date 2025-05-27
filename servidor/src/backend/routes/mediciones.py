@@ -6,6 +6,7 @@ from src.db.db_manager import (
     get_interval_max_and_min,
     get_last_n_entries,
     get_ultima_varios_molinos,
+    get_all_molinos_activos,
 )
 from datetime import datetime
 from typing import List
@@ -62,8 +63,17 @@ def get_n_mediciones(molino: int, n: int):
 @router.get("/mediciones/ultimas", tags=["mediciones"])
 def get_info(molinos: List[int] = Query(...)):
     """
-    Devuelve la ultima medicion de varios molinos
+    Devuelve la ultima medicion de varios molinos.
+    Usado por los semaforos
     """
     # molino_ids = [int(m) for m in molinos.split(",")]
     print(f"Molinos: {molinos}")
     return get_ultima_varios_molinos(molinos_id=molinos)
+
+
+@router.get("/mediciones/dashboard", tags=["mediciones"])
+def get_all_info(last_hours: int = 12):
+    """
+    Devuelve los datos de todos los molinos activos
+    """
+    return get_all_molinos_activos(last_hours=last_hours)

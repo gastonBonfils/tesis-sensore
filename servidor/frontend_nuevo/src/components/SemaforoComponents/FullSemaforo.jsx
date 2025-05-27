@@ -9,13 +9,15 @@ const funcionPorcentaje = (tiempo_bueno, tiempo_tormenta) => {
   // Por ahora devuelve un número entre 0 y 100
 
   // Ejemplo de fórmula temporal: porcentaje arbitrario
-  const total = tiempo_bueno + tiempo_tormenta;
+  // const total = tiempo_bueno + tiempo_tormenta;
 
   // Normalizamos a 0–100 (esto es arbitrario, podés cambiarlo)
-  const porcentaje = Math.max(
-    0,
-    Math.min(100, ((total + 33000) / 66000) * 100)
-  );
+  // const porcentaje = Math.max(
+  //   0,
+  //   Math.min(100, ((total + 33000) / 66000) * 100)
+  // );
+
+  const porcentaje = (Math.abs(tiempo_tormenta) / 30000) * 100;
 
   return porcentaje;
 };

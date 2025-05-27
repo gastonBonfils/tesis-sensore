@@ -1,5 +1,34 @@
 # Bitacora
 
+## 27/06
+
+Cosas a hacer
+
+- [x] endpoint dashboard
+- [ ] cajita de dashboard
+- [ ] layout de dashboard
+
+DASHBOARD!!!
+Es decir, la pag home donde podes seleccionar que sensor queres ver.
+
+Info a mostrar:
+
+- tt, tb
+- descargas?
+- temp, rpm
+- Tema Color, hay dos opciones de como usar el color
+  - que vaya de la mano con la función de porcentaje de semaforo (blanco a amarillo a rojo?)
+  - que salte segun las alertas
+- Alertas: capaz mostrar un (!) de un color segun la gravedad y cuando le pases la mano te diga
+
+Logica de como mandar la info:
+
+- endpoint da, polling lento y boton de refresh
+- Devolver solo los molinos que estuvieron activos en las últimas 12 hs
+- Una columna por id
+
+Estetica del bicho mmm:
+
 ## 26/06
 
 CIERRO BOLICHE:

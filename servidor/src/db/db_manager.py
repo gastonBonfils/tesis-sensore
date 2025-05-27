@@ -287,3 +287,76 @@ def get_ultima_varios_molinos(molinos_id):
 
     session.close()
     return final_result
+
+
+def get_all_molinos_activos(last_hours=12):
+    """
+    Devuelve la ultima info de todos los molinos activos
+    Lo hace obteniendo que molinos tienen su ultimo dato hace menos de 12hs
+
+    """
+
+    # molinos_activos = []
+
+    resultado_final = []
+    fecha_actual = datetime.now()
+    session = declarative_base.getSession()
+
+    try:
+        datos_control = session.query(Control).all()
+        ids_existentes = [r.molino_id_bin for r in datos_control]
+        # print("Datos control", datos_control)
+
+        # print("Ids existenes, ", ids_existentes)
+
+        for molino_id in ids_existentes:
+            fila_medicion = (
+                session.query(Medicion)
+                .filter(Medicion.molino_id_bin == molino_id)
+                .order_by(Medicion.fecha_medida.desc())
+                .first()
+            )
+            # print(f"fila medicion de id {molino_id}, {fila_medicion}")
+            # si no existe una medicion de ese molino (por alguna razon mistica)
+            # seguimos al siguiente
+            if not fila_medicion:
+                # print("pasando por el continue")
+                continue
+
+            # Verificamos si el ultimo dato fue en el rango de las ultimas horas
+            # para saber si lo devolvemos o no
+            if fila_medicion.fecha_medida > fecha_actual - timedelta(hours=last_hours):
+                # print("Adentro del if")
+                # claramente existe  una mejor forma para hacer eso
+                # obtenemos su fila de control
+                # mi_control = session.query(Control).filter_by(id=molino_id).first()
+                # mi_control = datos_control
+                mi_control = next(
+                    (c for c in datos_control if c.molino_id_bin == molino_id), None
+                )
+
+                # print("mi_control: ", mi_control)
+
+                # armamos el objeto a devolver
+                result_fusionado = {
+                    "molino_id": molino_id,
+                    "fecha_medida": fila_medicion.fecha_medida,
+                    "tiempo_bueno_ajustado": fila_medicion.tiempo_bueno_ajustado,
+                    "tiempo_tormenta_ajustado": fila_medicion.tiempo_tormenta_ajustado,
+                    "canal_descarga": fila_medicion.canal_descarga,
+                    "temp_interna": fila_medicion.temp_interna,
+                    "rpm": fila_medicion.rpm,
+                    "hora_arranque": mi_control.hora_arranque,
+                }
+
+                # print("reuslt_fusionado", result_fusionado)
+
+                resultado_final.append(result_fusionado)
+
+    except SQLAlchemyError as e:
+        session.rollback()
+        session.close()
+        return e
+
+    session.close()
+    return resultado_final
