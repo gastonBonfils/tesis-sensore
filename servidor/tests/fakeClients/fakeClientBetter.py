@@ -13,7 +13,7 @@ def formatearMsg(defectuoso=False, full_msg_template=""):
     nuevo_msg = (
         full_msg_template.format(
             tt,
-            random.uniform(-1000, -1200) - datetime.datetime.now().hour * 1.5,
+            random.uniform(-1000, -1200) - datetime.datetime.now().hour * 10,
             random.uniform(10, 40),
             random.uniform(30, 40),
             random.uniform(2800, 3000),

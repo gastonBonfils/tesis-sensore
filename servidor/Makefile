@@ -53,8 +53,8 @@ remove-old:
 fake-client:
 	@python3 "tests/fakeClients/fakeClientBetter.py"
 
-# molino-1:
-# 	@tail -f ~/Documentos/sockets_logs/socket_logger.log | grep -E "INFO.*b'01"
+molino-1:
+	@tail -f ./sockets_logs/socket_logger.log | grep -E "b'01"
 
 all:
 	@sudo docker compose up --build -d
