@@ -12,6 +12,9 @@ const theme = createTheme({
       // main: "#dc004e",
       main: "rgb(45, 85, 196)",
     },
+    background: {
+      default: "linear-gradient(to bottom, #aaccff, #ddeeff)", // ✅ agregado acá
+    },
   },
   // Ejemplo: cambiar el tamaño de AppBar y mixin asociado
   mixins: {

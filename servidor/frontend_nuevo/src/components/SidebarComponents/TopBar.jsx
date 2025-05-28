@@ -1,51 +1,47 @@
-
 import Box from "@mui/material/Box";
 
 import AppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
 import CssBaseline from "@mui/material/CssBaseline";
-import useScrollTrigger from '@mui/material/useScrollTrigger';
-import Slide from '@mui/material/Slide';
+import useScrollTrigger from "@mui/material/useScrollTrigger";
+import Slide from "@mui/material/Slide";
 import { IconButton } from "@mui/material";
-import HomeIcon from '@mui/icons-material/Home';
+import HomeIcon from "@mui/icons-material/Home";
 import Fab from "@mui/material/Fab";
 
 import { useNavigate } from "react-router-dom";
 import { useTheme, useMediaQuery } from "@mui/material";
 
-
-import logoLRSR from "../../assets/logoLRSR.png"
+import logoLRSR from "../../assets/logoLRSR.png";
 
 function Barra() {
   const theme = useTheme();
 
   const navigate = useNavigate();
-  return( 
-    <AppBar position="absolute" 
-      sx={{width:"100%", bgcolor:"primary.main"}}>
-      <Toolbar 
+  return (
+    <AppBar position="static" sx={{ width: "100%", bgcolor: "primary.main" }}>
+      <Toolbar
         sx={{
-        display: "flex",
-        justifyContent: "space-between",
-        ...theme.mixins.toolbar, // ✅ Aplica todo lo que define el mixin
-        
-      }}
+          display: "flex",
+          justifyContent: "space-between",
+          // ...theme.mixins.toolbar, // ✅ Aplica todo lo que define el mixin
+        }}
       >
-          <IconButton
-            size="large"
-            edge="start"
-            color="inherit"
-            aria-label="home"
-            sx={{ mr: 2 }}
-            onClick={() => navigate("/")}
-          >
+        <IconButton
+          size="large"
+          edge="start"
+          color="inherit"
+          aria-label="home"
+          sx={{ mr: 2 }}
+          onClick={() => navigate("/")}
+        >
           <Box
             component="img"
             src={logoLRSR}
             alt="Home"
             sx={{ width: 24, height: 24 }} // Ajustá el tamaño del ícono
           />
-          </IconButton>
+        </IconButton>
 
         {/* Puedes agregar otra imagen al lado derecho si querés */}
         {/* <img
@@ -54,7 +50,8 @@ function Barra() {
           style={{ height: 30, borderRadius: "50%" }}
         /> */}
       </Toolbar>
-    </AppBar>)
+    </AppBar>
+  );
 }
 
 function BotonFlotante() {
@@ -71,11 +68,10 @@ function BotonFlotante() {
         zIndex: 1500,
       }}
     >
-      <HomeIcon/>
+      <HomeIcon />
     </Fab>
-  )
+  );
 }
-
 
 function HideOnScroll(props) {
   const { children, window } = props;
@@ -88,30 +84,28 @@ function HideOnScroll(props) {
   });
 
   return (
-    <Slide appear={false} direction="down" in={!trigger} 
+    <Slide
+      appear={false}
+      direction="down"
+      in={!trigger}
       timeout={300} // 👈 controlás la duración (ms)
     >
       <div>{children}</div>
     </Slide>
-
   );
 }
 
-
 export default function TopBar(props) {
-  
-
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("lg")); // lg y más grande
 
-  
   return (
     <Box sx={{ display: "flex" }}>
       <CssBaseline />
-        {/* <HideOnScroll {...props}> */}
-          {/* {isDesktop ? (<Barra/>): (<BotonFlotante/>)} */}
-        {/* </HideOnScroll> */}
-        <Barra/>
+      {/* <HideOnScroll {...props}> */}
+      {/* {isDesktop ? (<Barra/>): (<BotonFlotante/>)} */}
+      {/* </HideOnScroll> */}
+      <Barra />
     </Box>
   );
 }

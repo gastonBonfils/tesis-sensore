@@ -15,6 +15,7 @@ import IntervalInfo from "../components/GraphComponents/InfoComponents/IntervalI
 import TempRpm from "../components/GraphComponents/InfoComponents/TempRpm";
 import ControlInfo from "../components/GraphComponents/InfoComponents/ControlInfo";
 import PaperBox from "../components/StyleComponentes/PaperBox";
+import SuperCaja from "../components/StyleComponentes/SuperCaja";
 
 // Esto sería la pagina invocando al componente de grafico
 const RealTimeChart = () => {
@@ -59,23 +60,11 @@ const RealTimeChart = () => {
       */
   }
   return (
-    <div
-      style={{
-        minHeight: "100vh", // Asegura que ocupa toda la altura de la ventana
-        display: "flex",
-        flexDirection: "column",
-        // alignItems: "center",
-        justifyContent: "center",
-        // overflow: "auto", // útil si el contenido es largo
-      }}
-    >
+    <SuperCaja>
       <Box
         sx={{
           flexGrow: 1,
-
-          // backgroundColor: "#eef7ff",
           px: 2,
-          overflow: "auto",
         }}
       >
         <Grid container spacing={2}>
@@ -198,7 +187,7 @@ const RealTimeChart = () => {
           {/* Fin de toda la grilla */}
         </Grid>
       </Box>
-    </div>
+    </SuperCaja>
   );
 };
 

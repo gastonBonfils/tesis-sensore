@@ -1,5 +1,25 @@
 # Bitacora
 
+## 28/06
+
+Cosas para hacer:
+
+- [x] Loading y error en home
+- [ ] Loading y error en vista grafico (y en cada componente)
+- [x] arreglar el tema del layout y doble scroll
+- [ ] Ver el tema de centralizar la request de la vista de los gráficos
+- [ ] Mejorar la usabilidad de los semaforos
+- [ ] Rework visual (muy amplio este)
+
+SUPERCAJA AL RESCATE
+
+En vez de hacer bien las cosas decidi crear la componente SuperCaja que rodea a toda view
+y lo hace de manera consistente y mantiene el fondo gradiente celeste que tanto me gusta.
+
+La super caja compone la topbar y a una caja que mantiene consistentes las cosas.
+
+El layout es para volarlo a la bosta
+
 ## 27/06
 
 Cosas pendientes para la prox:
