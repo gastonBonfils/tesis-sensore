@@ -6,7 +6,7 @@ const theme = createTheme({
   palette: {
     primary: {
       // main: "#1976d2",
-      main: "#b4acfa",
+      main: "rgb(228, 221, 206)",
     },
     secondary: {
       // main: "#dc004e",

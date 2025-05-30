@@ -16,6 +16,7 @@ Cosas para hacer:
 - [ ] Mejorar la usabilidad de los semaforos
   - [ ] mostrar para elegir solo molinos que tengan sentido
   - [ ] si yo estoy en s1 y hago click a s2 me manda a s2 y me deja a s1 en el semaforo
+  - [ ] temp rpm en vivo (que se vea)
 - [ ] Rework visual (muy amplio este)
 - [ ] Cuestiones visuales del home
 
