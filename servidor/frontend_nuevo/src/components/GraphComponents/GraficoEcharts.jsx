@@ -1,5 +1,5 @@
 import ReactEcharts from "echarts-for-react";
-import { Box } from "@mui/material";
+import { Box, CircularProgress, Typography } from "@mui/material";
 import axios from "axios";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -43,6 +43,43 @@ import PaperBox from "../StyleComponentes/PaperBox";
  *
  */
 
+const LoadingComponent = () => {
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        alignContent: "center",
+        justifyContent: "center",
+        flexDirection: "column",
+        alignItems: "center",
+      }}
+    >
+      {/* <PaperBox> */}
+      <Typography variant="h5">Obteniendo datos...</Typography>
+      {/* <CircularProgress /> */}
+      {/* </PaperBox> */}
+    </Box>
+  );
+};
+
+const ErrorComponent = ({ message }) => {
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        alignContent: "center",
+        justifyContent: "center",
+        flexDirection: "column",
+        alignItems: "center",
+      }}
+    >
+      {/* <PaperBox> */}
+      <Typography variant="h5"> {message} </Typography>
+      {/* <CircularProgress /> */}
+      {/* </PaperBox> */}
+    </Box>
+  );
+};
 const GraficoTiempoReal = ({
   sensorId,
   max_hours,
@@ -438,10 +475,15 @@ const GraficoTiempoReal = ({
   // TODO: estos dos return, hacelos mas lindos (una cajita algo)
   // (o un gif de loading algo algo algo)
   if (isLoading) {
-    return <div>Loading...</div>;
+    // return <div>Loading...</div>;
+    return <LoadingComponent />;
   }
   if (fullFechas.length === 0) {
-    return <div>No hay datos</div>;
+    const msgVacio =
+      max_hours === 1
+        ? `No hay datos en la última hora`
+        : `No hay datos en las últimas ${max_hours} horas`;
+    return <ErrorComponent message={msgVacio} />;
   }
   return (
     // acá simplemente devolvemos el bicho
