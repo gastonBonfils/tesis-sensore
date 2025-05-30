@@ -21,8 +21,16 @@ import axios from "axios";
 
 const LoadingComponent = () => {
   return (
-    <Box sx={{ display: "flex" }}>
-      <PaperBox>
+    <Box>
+      <PaperBox
+        sx={{
+          display: "flex",
+          alignContent: "center",
+          justifyContent: "center",
+          flexDirection: "column",
+          alignItems: "center",
+        }}
+      >
         <Typography variant="h5">Obteniendo sensores activos...</Typography>
         <CircularProgress />
       </PaperBox>
