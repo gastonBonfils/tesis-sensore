@@ -61,7 +61,7 @@ services:
       # el segundo es por el localhost
       # - "traefik.http.routers.backend.rule=Host(`www.sensore.lrsr.ohmc.ar`) || Host(`backend.localhost`)"
       # - "traefik.http.routers.backend.rule=Host(`www.sensore.lrsr.ohmc.ar`) || Host(`sensores-lrsr.duckdns.org`)"
-      - "traefik.http.routers.backend.rule=Host(`sensores-lrsr.duckdns.org`)"
+      - "traefik.http.routers.backend.rule=Host(`api-sensores-lrsr.duckdns.org`)"
       - "traefik.http.services.backend.loadbalancer.server.port=8000"
       # cosas https
       - "traefik.http.routers.backend.entrypoints=websecure" # Usar HTTPS
@@ -138,7 +138,7 @@ services:
       # hosts en los cuales redirigirse
       # el primero es para cuando tengamos el dominio
       # el segundo es por el localhost
-      - "traefik.http.routers.frontend.rule=Host(`api-sensores-lrsr.duckdns.org`)"
+      - "traefik.http.routers.frontend.rule=Host(`sensores-lrsr.duckdns.org`)"
       - "traefik.http.services.frontend.loadbalancer.server.port=3000"
       # cosas https
       - "traefik.http.routers.frontend.entrypoints=websecure" # Usar HTTPS
