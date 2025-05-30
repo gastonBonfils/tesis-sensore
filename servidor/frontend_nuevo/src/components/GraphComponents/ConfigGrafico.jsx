@@ -1,7 +1,23 @@
 import BotonesHoras from "./ConfigComponents/BotonesHoras";
 import SliderTTTB from "./ConfigComponents/SlidersEscalas";
 import { Box, Paper } from "@mui/material";
-import PaperBox from "../StyleComponentes/PaperBox";
+
+/** componets/GraphComponets/ConfigGrafico.jsx
+ * Este componete es el que se ve abajo a la izquierda
+ * Contiene los "interactuables" de configuración de gráfico.
+ * Eso incluye (Por ahora)
+ * - Botones de seleccion de hora
+ *  selected: horas seleccionadas
+ *  onChange: funcion para el cambio de horas
+ *  onReady: funcion para saber cuando esta listo el boton
+ *  > yo la verdad que esto me lo hizo chatgpt, capaz ta raro peor anda!!!
+ *
+ *
+ * - Sliders de ajuste de escala
+ * min/max setmin/max
+ * Son las props que se "comparten" para el grafico
+ *
+ */
 
 const ConfigGrafico = ({
   // botones

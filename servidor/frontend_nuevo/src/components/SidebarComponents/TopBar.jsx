@@ -15,6 +15,17 @@ import { useTheme, useMediaQuery } from "@mui/material";
 import logoLRSR from "../../assets/logoLRSR.png";
 import logoLRSR_grande from "../../assets/logoLRSR_grande.png";
 
+/** Este bicho entero es la barra de arriba
+ * En un principio era parte de Layout y lo pasabas despues por el app.jsx
+ * el tema que se hizo un re quilombo de doble scroll y cosas raras
+ * asi que el componete este se fue a SuperCaja que rodea a toda view grande
+ * Es la mejor solucion? No creo
+ * Es la funciona? Si
+ *
+ * Barra es... una barra
+ * y abajo comentado esta un FAB que usaba por si era mobile pero era feo
+ */
+
 function Barra() {
   const theme = useTheme();
 

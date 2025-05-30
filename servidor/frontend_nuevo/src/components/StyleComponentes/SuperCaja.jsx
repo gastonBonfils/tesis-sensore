@@ -1,6 +1,12 @@
 import { Box, useTheme } from "@mui/material";
 import TopBar from "../SidebarComponents/TopBar";
 
+/**SuperCaja es un bicho que envuelve a todas las views princiales
+ * Lo que tiene de espacial es el fondo y la TopBar
+ * La logica esa rara que tiene la hizo chatgpt que es para que el fondo
+ * este bien cuando cambias a modo celu
+ */
+
 const SuperCaja = ({ children, background }) => {
   const theme = useTheme();
   return (

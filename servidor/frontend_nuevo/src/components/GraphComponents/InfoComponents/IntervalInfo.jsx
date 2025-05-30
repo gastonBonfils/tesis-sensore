@@ -4,10 +4,14 @@ import axios from "axios";
 
 import { Box, Typography, Grid } from "@mui/material";
 
-import PaperBox from "../../StyleComponentes/PaperBox";
 import DatoCaja from "../../StyleComponentes/DatoCaja";
 
 import { API_ENDPOINT_MAXMIN } from "../../../utils/ApiTypes";
+
+/** IntervalInfo.jsx
+ * Devuelve los datos de intervalo
+ * Habria que reordenar esto
+ */
 
 const DatosMinMax = ({ label, maxVal, minVal }) => (
   <Box mb={2}>

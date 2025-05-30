@@ -1,6 +1,10 @@
 import React from "react";
 import { Button, ButtonGroup } from "@mui/material";
 
+/**
+ * Para detalle full ver ConfigGrafico.jsx
+ */
+
 const opcionesHoras = [
   { label: "10m", value: 0.167 },
   { label: "1h", value: 1 },

@@ -1,6 +1,10 @@
 import { Slider, Box, Typography } from "@mui/material";
 import { COLOR_TORMENTA, COLOR_BUENO } from "../../../utils/Colores";
 
+/**
+ * Para detalle full ver ConfigGrafico.jsx
+ */
+
 const SliderTTTB = ({
   minTT,
   maxTT,
