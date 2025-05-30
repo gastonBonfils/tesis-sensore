@@ -56,7 +56,7 @@ const LoadingComponent = () => {
     >
       {/* <PaperBox> */}
       <Typography variant="h5">Obteniendo datos...</Typography>
-      {/* <CircularProgress /> */}
+      <CircularProgress />
       {/* </PaperBox> */}
     </Box>
   );
