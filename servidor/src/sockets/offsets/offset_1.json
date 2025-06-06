@@ -1,63 +1,118 @@
 {
     "ajuste_temperatura_tormenta": [
         {
-            "rango": [33.8, 69.0],
+            "rango": [
+                26.5,
+                70.0
+            ],
             "parametros": [
-                -6.16e-05,
-                 1.11e-02,
-                -8.35e-01,
-                 2.90e01,
-                -3.80e02
+                2.82e-06,
+                -0.000532,
+                0.0416,
+                -1.38,
+                20.1
             ]
         }
     ],
-    "ajuste_temperatura_tiempo_bueno" : [
+    "ajuste_temperatura_tiempo_bueno": [
         {
-            "rango": [33.8, 69.0],
+            "rango": [
+                26.5,
+                70.0
+            ],
             "parametros": [
-                -4.57e-04,
-                 7.76e-02,
-                -5.93e00,
-                 2.15e02,
-                -2.97e03
+                2.14e-05,
+                -0.00425,
+                365.0,
+                -12.9,
+                214.0
             ]
         }
     ],
-    "ajuste_canal_tormenta" : [
-
+    "ajuste_canal_tormenta": [
         {
-            "rango": [0.93,193.55],
-            "parametros": [1.17e01, 9.81e01]
+            "rango": [
+                -200.64,
+                -9.28
+            ],
+            "parametros": [
+                11.732,
+                3.676
+            ]
         },
         {
-            "rango" : [-11.94, -202.61],
-            "parametros": [1.18e01, 2.80e01]
+            "rango": [
+                9.06,
+                200.0
+            ],
+            "parametros": [
+                11.732,
+                3.676
+            ]
         },
         {
-            "rango": [193.55, 2147.78],
-            "parametros": [1.60e01, -4.22e02]
+            "rango": [
+                -1386.0,
+                -200.64
+            ],
+            "parametros": [
+                15.209,
+                18.915
+            ]
         },
         {
-            "rango": [-202.61, -2140.09],
-            "parametros": [1.61e01, 5.56e02]
+            "rango": [
+                200.0,
+                1386.0
+            ],
+            "parametros": [
+                15.209,
+                18.915
+            ]
         },
         {
-            "rango": [2147.78, 2442.30],
-            "parametros": [5.26e-02, -2.15e02, 2.55e05]
+            "rango": [
+                1386.0,
+                Infinity
+            ],
+            "parametros": [
+                0.0839,
+                -231.0,
+                181000.0
+            ]
         },
         {
-            "rango" : [-2140.09, -2437.63],
-            "parametros": [-5.38e-02, -2.19e02, -2.56e05]
+            "rango": [
+                -Infinity,
+                -1386.0
+            ],
+            "parametros": [
+                -0.0884,
+                -245.0,
+                -192000.0
+            ]
         }
     ],
-    "ajuste_canal_tiempo_bueno" : [
+    "ajuste_canal_tiempo_bueno": [
         {
-            "rango": [13.87, 1983.51],
-            "parametros": [1.09e00, 7.44e01]
+            "rango": [
+                -Infinity,
+                -200.0
+            ],
+            "parametros": [
+                1.054,
+                3.909
+            ]
         },
         {
-            "rango": [-129.22, -2066.32],
-            "parametros": [1.11e00, 6.06e01]
+            "rango": [
+                9.06,
+                Infinity
+            ],
+            "parametros": [
+                1.054,
+                3.909
+            ]
         }
     ]
 }

@@ -5,6 +5,8 @@
 ,,              ,[-202.61] - [-2140.09] ,Y=A*X + B       ,-1.61e+01,-5.56e+02,
 ,,              ,[2147.78] - [2442.40]  ,Y=A*X² + B*X + C,5.26e-02,-2.15e+02,2.55e+05
 ,,              ,[-2140.09] - [-2437.63],Y=A*X² + B*X + C,5.38e-02,2.19e+02,2.56e+05
+
+la pisada de rangos no afecta el resultado (parece quedarse con el segundo)
 """
 
 import csv
@@ -14,6 +16,8 @@ import json
 
 import numpy as np
 import matplotlib.pyplot as plt
+
+import pdb
 
 RUTA_ACTUAL = os.path.dirname(os.path.abspath(__file__))
 print(RUTA_ACTUAL)
@@ -98,12 +102,20 @@ def lista_to_datos(lista_datos):
         rango_lista = []
         rango_string = caso[1]
         # usamos regex para obtener el rango
-        match = re.findall(r"[-+]?\d*\.\d+|\d+", rango_string)
+        # pattern = pattern = r"\[\s*(-?inf|-?\d+(?:\.\d+)?)\s*-\s*(-?inf|-?\d+(?:\.\d+)?)\s*\]"
+        # patron = r"\[\d| \]"
+        match = re.findall(r"(?:[-]?inf)|(?:[-]?\d*\.\d+|-?\d+)", rango_string)
+
+        print(match)
+
+        input("pausa")
 
         if match and len(match) == 2:
             rango_inicio = float(match[0])
             rango_fin = float(match[1])
-            # print(f"[{rango_inicio}, {rango_fin}]")
+            print(f"[{rango_inicio}, {rango_fin}]")
+
+            input("otra pausa \n")
             rango_lista = [rango_inicio, rango_fin]
         else:
             print("Error en el parseo de rango")
@@ -240,6 +252,9 @@ def aplicar_ajuste(x_canal, ajustes_json, caso):
     """
     ajuste_mv_a_v = ajustes_json.get(f"ajuste_canal_{caso}", {})
 
+    # PDB start for debugging
+    # pdb.set_trace()
+
     # lo inicializo como None para hacer un checkeo post bucle
     x_final = None
 
@@ -358,7 +373,7 @@ def test_grafico(nombre_json):
 # print(lista_to_datos(tiempo_bueno))
 
 
-def main():
+def main_generar():
     """
     El main consiste en ver que archivos .csv se encuentran
     en la carpeta actual
@@ -387,11 +402,71 @@ def main():
 
     nombre_json = armar_json(ruta_archivo)
 
+    print("Generando graficos...")
     test_grafico(nombre_json=nombre_json)
 
 
+def probar_grafico(): ...
+
+
+def probar_valores():
+    # Buscar todos los archivos .csv en el directorio actual
+    archivos_json = [f for f in os.listdir(RUTA_ACTUAL) if f.endswith(".json")]
+
+    if not archivos_json:
+        print("No se encontraron archivos .json en el directorio actual.")
+        return
+
+    # Crear un diccionario que mapea cada archivo .csv a un número
+    archivos_dict = {i + 1: archivo for i, archivo in enumerate(archivos_json)}
+
+    # Imprimir el diccionario
+    print("Archivos disponibles:")
+    for numero, archivo in archivos_dict.items():
+        print(f"{numero}: {archivo}")
+
+    numero = int(input("Ponga el numero del archivo que quiere usar: "))
+
+    nombre_archivo = archivos_dict[numero]
+    print(nombre_archivo)
+    # ruta_archivo = os.path.join(RUTA_ACTUAL, nombre_archivo)
+
+    # print(ruta_archivo)
+
+    # ajustes_json = cargar_ajustes(nombre_json=nombre_archivo)
+
+    while True:
+        numerito = input("Valor a probar: ")
+        # numerito = "0"
+        # pdb.set_trace()
+        try:
+            numerito = float(numerito)
+        except:
+            print("Error de hacerlo float. Ponelo con . tipo 3.4, 3, 2.1")
+            continue
+
+        ajustado_bueno = aplicar_ajuste_tiempo_bueno(numerito, nombre_archivo)
+        ajustado_tormenta = aplicar_ajuste_tormenta(numerito, nombre_archivo)
+
+        print(f"Ajuste tiempo bueno: {ajustado_bueno}")
+        print(f"Ajuste tiempo tormenta: {ajustado_tormenta}")
+
+    # nombre_json = armar_json(ruta_archivo)
+
+    # print("Generando graficos...")
+    # test_grafico(nombre_json=nombre_json)
+
+
 if __name__ == "__main__":
-    main()
+    entrada = input(
+        "Que queres?\n1. Generar csv\n2. Probar grafico\n3. Probar valores\n"
+    )
+    if entrada == "1":
+        main_generar()
+    elif entrada == "2":
+        probar_grafico()
+    elif entrada == "3":
+        probar_valores()
     # entrada = input("1 Para parsear archivo\nt Para recorrer csv ")
     # armar_json(ruta_csv=archivo)
 
