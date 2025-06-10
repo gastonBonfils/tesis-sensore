@@ -89,6 +89,7 @@ logger.addHandler(console_handler)
 
 SUCCESS_FIRST_MESSAGE = True
 
+
 def uploadData(data, address):
     """
     Sube los datos a la db.
@@ -255,7 +256,7 @@ def robutsProccessMsg(msg, address, print_counter):
     # ----------- Bloque ver largo --------------
     # Los errores de este estilo ocurren cuando un campo del mensaje es 0.0
     # Lo cual (por lo observado) significa que esta midiendo mal
-    # Tambien pasa cuando llega cualquier cosa 
+    # Tambien pasa cuando llega cualquier cosa
     msg_size = len(msg)
     if msg_size < 115:
         logging.warning(f"{address} | Defectuoso | RECV [{msg_size}]: {msg}")
@@ -316,9 +317,6 @@ def robutsProccessMsg(msg, address, print_counter):
     # el while infinito
     # Si todo sale bienm devolvemos que no hubo errores y la tupla de datos
     return NO_ERRORS, data_tuple
-
-
-
 
 
 def handleFirstMsg(conn, address):
@@ -542,7 +540,9 @@ def handleClient(conn, address):
 
                 # si se excedió la cantidad de timeouts lo desconectamos
                 if timeout_err >= max_timeout_errors:
-                    logging.warning(f"{address}, {this_id} Demasiados errores de timeout")
+                    logging.warning(
+                        f"{address}, {this_id} Demasiados errores de timeout"
+                    )
                     handle_errors(molino_id=this_id, error_type=TIMEOUT_ERROR, msg=msg)
                     break
 

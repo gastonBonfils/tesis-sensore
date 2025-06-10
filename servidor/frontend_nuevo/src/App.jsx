@@ -3,6 +3,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Home from "./pages/Home";
 import RealTimeChart from "./pages/RealTimeView";
 import SemaforoTest from "./pages/SemaforoTest";
+import StoreTest from "./testPages/StoreTest";
 
 const router = createBrowserRouter([
   {
@@ -19,6 +20,11 @@ const router = createBrowserRouter([
     name: "SemaforoTest",
     path: "/semaforo",
     element: <SemaforoTest />,
+  },
+  {
+    name: "StoreTest",
+    path: "/test",
+    element: <StoreTest />,
   },
 ]);
 

@@ -1,5 +1,5 @@
 // Gráficos de los sensores a tiempo real
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { Box, Grid } from "@mui/material";
@@ -17,6 +17,7 @@ import ControlInfo from "../components/GraphComponents/InfoComponents/ControlInf
 import PaperBox from "../components/StyleComponentes/PaperBox";
 import SuperCaja from "../components/StyleComponentes/SuperCaja";
 
+import useSensorDatosStore from "../api/apiStore";
 // Esto sería la pagina invocando al componente de grafico
 const RealTimeChart = () => {
   const { sensorId } = useParams(); // esto te da la ID desde la URL
@@ -42,6 +43,16 @@ const RealTimeChart = () => {
   const handleGraficoListo = () => {
     setBotonesDeshabilitados(false); // reactivar
   };
+
+  // // -------- logica del store de datos -----------------------
+  // const { dataGrafico, isLoading, fetchInitialData } = useSensorDatosStore();
+  // useEffect(() => {
+  //   if (sensorId) {
+  //     fetchInitialData(sensorId, selectedHours);
+  //   }
+  //   // return () => cleanup()
+  // }, [sensorId, fetchInitialData]);
+
   {
     /* 
       Explicación de como entiendo yo la grilla
