@@ -12,7 +12,7 @@ const useSensorDatosStore = create((set, get) => ({
   // "configuracion del store"
   // Setear las horas cuando hay que "resetear" el store
   selectedHours: 12,
-  MAX_SLICE: selectedHours * 60 * EST_POR_MINUTO,
+  // MAX_SLICE: get({ selectedHours }) * 60 * EST_POR_MINUTO,
 
   //
   selectedSensorId: null,
@@ -34,10 +34,19 @@ const useSensorDatosStore = create((set, get) => ({
     listaRpm: [],
   },
 
+  dataInterval: {
+    minMax10minsBueno: [],
+    minMax1hsBueno: [],
+    minMax12hsMalo: [],
+    minMax10minsTormenta: [],
+    minMax1hsTormenta: [],
+    minMax12hsTormenta: [],
+  },
+
   // Ultima fecha para el polling
   ultimaFecha: null,
-  // Flag de isLoading
-  isLoading: false,
+  // Flag de isLoadingAPI
+  isLoadingAPI: false,
   errorRequest: false,
 
   fetchInitialData: async (sensorId, hours) => {
@@ -45,17 +54,25 @@ const useSensorDatosStore = create((set, get) => ({
 
     // restemaos los datos y seteamos para el fetch
     set({
-      isLoading: true,
+      // Control
+      isLoadingAPI: true,
       errorRequest: false,
+      // Datos
       rawData: [],
       dataGrafico: [],
       dataTempRpm: [],
+      // Datos para polling
+      selectedHours: hours,
+      selectedSensorId: sensorId,
     });
     // console.log("data pedida?");
 
+    // Seteo de constantes de hora
+    const MAX_SLICE = hours * 60 * EST_POR_MINUTO;
+
     try {
       // Request\
-      console.log(`Store: Request inicial m ${sensorId} de ${hours}hs`);
+      console.log(`Store> Request inicial m ${sensorId} de ${hours}hs`);
 
       const response = await axios.get(API_SENSOR_FORMATTED_HOURS, {
         params: {
@@ -65,14 +82,14 @@ const useSensorDatosStore = create((set, get) => ({
 
       // seteo acá la data inicial
       const initialData = response.data;
-      console.log("Data recibida ", initialData);
+      console.log("Store> Data INICIAL recibida ", initialData);
       // no debería suceder que la data sea vacía pero si
       // podría ser que los datos internos lo sean
       if (!initialData || initialData.length === 0) {
-        // setIsLoading(false);
+        // setisLoadingAPI(false);
         // setErrorRequest(true);
         set({
-          isLoading: false,
+          isLoadingAPI: false,
           errorRequest: false,
         });
         console.warn("Initial data is empty or undefined.");
@@ -84,16 +101,20 @@ const useSensorDatosStore = create((set, get) => ({
       const buenoArray = initialData.tiempo_bueno_ajustado;
       const descargasArray = initialData.canal_descargas;
 
-      console.log("Largo de Fechas: ", fechasArray.length);
+      // FALTA: temperatura, rpm y control capaz
+
+      console.log("Store> Largo de Fechas: ", fechasArray.length);
 
       //   Caso que la data inical sea vacia
       if (fechasArray.length === 0) {
         console.warn("Data inicial vacia.");
-        // setIsLoading(false);
-        set({ isLoading: false });
+
+        set({ isLoadingAPI: false });
+
+        // Actualizamos la ultima fecha a la fecha actual
+        // ya que la data es vacia
         const fecha_actual = new Date();
         console.warn(`Defaulteando la fecha a `, fecha_actual.toISOString());
-        // setUltimaFecha(fecha_actual.toISOString());
         set({ ultimaFecha: fecha_actual.toISOString() });
 
         //  Caso que tengo datos
@@ -116,7 +137,7 @@ const useSensorDatosStore = create((set, get) => ({
           fecha,
           descargasArray[i],
         ]);
-        // aca hacer lo mismo con temperatura y rpm
+        // FALTA: aca hacer lo mismo con temperatura y rpm
 
         // Actualizo los estados
         set({
@@ -127,19 +148,119 @@ const useSensorDatosStore = create((set, get) => ({
             listaTiempoTormenta: tormentaArrayProcesadas.slice(-MAX_SLICE),
             listaDescargas: descargasArrayProcesadas.slice(-MAX_SLICE),
           },
+          // FALTA: acutalizar temp rpm
         });
       }
-      setIsLoading(false);
+      // setisLoadingAPI(false);
+      set({ isLoadingAPI: false });
 
       // llamo el onReady para volver a habilitar los botones
       // onReady?.();
     } catch (error) {
       // setErrorRequest(true);
-      // setIsLoading(false);
+      // setisLoadingAPI(false);
       // onReady?.();
       console.error("Error fetching initial data:", error);
     }
-    console.log("Store: datos nuevos:");
+    // console.log("Store: datos nuevos:");
+  },
+
+  /** ZONA DE POLLING */
+  pollingIntervalId: null,
+  startPolling: (sensorId) => {
+    const intervalId = setInterval(async () => {
+      //DECLARO ENDPOINT
+      const API_SENSOR_FORMATTED_DESDE = `${API_ENDPOINT_FORMATTED_DESDE}/${sensorId}`;
+
+      // Calculamos el max slice, donde selectedHours es la hora que le
+      // pasamos por el fetch inicial, las cuales son las horas
+      //  "maximas que estamos viendo"
+      const { selectedHours } = get();
+      const MAX_SLICE = selectedHours * 60 * EST_POR_MINUTO;
+
+      //obtenemos ultima fecha.
+      // Si es el primer polling será la obtenida en el fetch inicial
+      // // (si la data era vacia entonces es la fecha "actual")
+      // Si no, será la obtenida por el polling anterior
+      const { ultimaFecha, dataGrafico } = get();
+
+      // if (!ultimaFecha) return;
+
+      // La pasamos a formato
+      const fechaOriginal = new Date(ultimaFecha);
+      const fechaAPedir = new Date(fechaOriginal.getTime() + 1000); // +1 seg
+
+      try {
+        console.log(
+          `Store> Polling de molino ${sensorId} desde ${fechaAPedir.toISOString()} RESTAR 3 HORAS`
+        );
+        // Hacemos la request con la truchada de restarle 3 hs
+        const response = await axios.get(API_SENSOR_FORMATTED_DESDE, {
+          params: {
+            hora_inicio: fechaAPedir - 3 * 60 * 60 * 1000,
+          },
+        });
+
+        const nuevosDatos = response.data;
+
+        console.log("Store> Datos de Polling:  ", nuevosDatos);
+
+        const nuevasFechas = nuevosDatos.fecha_medida;
+
+        if (!nuevasFechas || nuevasFechas.length === 0) {
+          console.warn("No hay nuevos datos");
+          return;
+        }
+
+        const tormentaArray = nuevasFechas.map((fecha, i) => [
+          fecha,
+          nuevosDatos.tiempo_tormenta_ajustado[i],
+        ]);
+        const buenoArray = nuevasFechas.map((fecha, i) => [
+          fecha,
+          nuevosDatos.tiempo_bueno_ajustado[i],
+        ]);
+        const descargasArray = nuevasFechas.map((fecha, i) => [
+          fecha,
+          nuevosDatos.canal_descargas[i],
+        ]);
+        // FALTA: hacer lo mismo con temp y rpm
+
+        set((state) => ({
+          ultimaFecha: nuevasFechas[nuevasFechas.length - 1],
+          dataGrafico: {
+            listaFechas: [
+              ...state.dataGrafico.listaFechas,
+              ...nuevasFechas,
+            ].slice(-MAX_SLICE),
+            listaTiempoBueno: [
+              ...state.dataGrafico.listaTiempoBueno,
+              ...buenoArray,
+            ].slice(-MAX_SLICE),
+            listaTiempoTormenta: [
+              ...state.dataGrafico.listaTiempoTormenta,
+              ...tormentaArray,
+            ].slice(-MAX_SLICE),
+            listaDescargas: [
+              ...state.dataGrafico.listaDescargas,
+              ...descargasArray,
+            ].slice(-MAX_SLICE),
+          },
+          // FALTA: hacer lo mismo com temp y rpm
+        }));
+      } catch (err) {
+        console.error("Error en polling:", err);
+      }
+    }, 5000); // cada 5 segundos
+
+    set({ pollingIntervalId: intervalId });
+  },
+  stopPolling: () => {
+    const { pollingIntervalId } = get();
+    if (pollingIntervalId) {
+      clearInterval(pollingIntervalId);
+      set({ pollingIntervalId: null });
+    }
   },
 }));
 

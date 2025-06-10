@@ -45,13 +45,24 @@ const RealTimeChart = () => {
   };
 
   // // -------- logica del store de datos -----------------------
-  // const { dataGrafico, isLoading, fetchInitialData } = useSensorDatosStore();
-  // useEffect(() => {
-  //   if (sensorId) {
-  //     fetchInitialData(sensorId, selectedHours);
-  //   }
-  //   // return () => cleanup()
-  // }, [sensorId, fetchInitialData]);
+  const {
+    dataGrafico,
+    isLoadingAPI,
+    fetchInitialData,
+    startPolling,
+    stopPolling,
+  } = useSensorDatosStore();
+
+  useEffect(() => {
+    if (sensorId) {
+      fetchInitialData(sensorId, selectedHours);
+      startPolling(sensorId);
+    }
+
+    return () => {
+      stopPolling();
+    };
+  }, [sensorId, selectedHours]); // agregamos selectedHours como dependencia
 
   {
     /* 
@@ -101,6 +112,8 @@ const RealTimeChart = () => {
               {/* acá ta el gráfico */}
               <PaperBox>
                 <GraficoTiempoReal
+                  dataGrafico={dataGrafico}
+                  isLoadingAPI={isLoadingAPI}
                   sensorId={sensorId}
                   max_hours={selectedHours}
                   disabled={botonesDeshabilitados}

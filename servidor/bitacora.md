@@ -7,6 +7,16 @@ Me di cuenta que mandé mocaso con el tema de los ajustes culpa del excel (!!!)
 Me puse a ver el tema de centralizar la request de los datos pero la verdad que el diseño de eso es muy estresandte
 y me esta poniendo bastante nervioso, sumado a los martillazos de arriba.
 
+Me voy a poner a ver el redondeo
+LISTO
+
+TEMA API CENTRALIZADA:
+Ya deberia andar, pero faltaria los datos de temperatura, rpm y calcular el max y min
+
+Dejé preparado la variable donde poner el dato de intervalos
+
+Manana expandir la API (o sea tocar el back) y completar con los nuevos datos
+
 ## 28/05
 
 Cosas para hacer:
