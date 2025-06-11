@@ -24,12 +24,12 @@ const DatosMinMax = ({ label, maxVal, minVal }) => (
       </Grid>
       <Tooltip title={maxVal[1]} arrow>
         <Grid>
-          <DatoCaja valor={maxVal[0]} />
+          <DatoCaja valor={maxVal[0] !== null ? Math.round(maxVal[0]) : null} />
         </Grid>
       </Tooltip>
       <Tooltip title={minVal[1]} arrow>
         <Grid>
-          <DatoCaja valor={minVal[0]} />
+          <DatoCaja valor={minVal[0] !== null ? Math.round(minVal[0]) : null} />
         </Grid>
       </Tooltip>
       <Grid>

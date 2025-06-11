@@ -138,7 +138,8 @@ const GraficoTiempoReal = ({
 
         params.forEach((serie) => {
           const valor = Math.round(serie.data[1]); // redondea el segundo elemento del array [fecha, valor]
-          texto += `${serie.marker} ${serie.seriesName}: ${valor} V/m <br/>`;
+          const unidad = serie.seriesName === "Descargas" ? "mV" : "V/m";
+          texto += `${serie.marker} ${serie.seriesName}: ${valor} ${unidad} <br/>`;
         });
 
         return texto;
