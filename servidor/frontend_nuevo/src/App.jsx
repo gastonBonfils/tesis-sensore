@@ -2,7 +2,7 @@ import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Home from "./pages/Home";
 import RealTimeChart from "./pages/RealTimeView";
-import SemaforoTest from "./pages/SemaforoTest";
+import SemaforoTest from "./testPages/SemaforoTest";
 import StoreTest from "./testPages/StoreTest";
 
 const router = createBrowserRouter([
