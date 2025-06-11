@@ -19,12 +19,16 @@ def formatData(full_data):
         "tiempo_bueno_ajustado": [],
         "tiempo_tormenta_ajustado": [],
         "canal_descargas": [],
+        "temp_interna": [],
+        "rpm": [],
     }
     for entry in full_data:
         formatted_data["fecha_medida"].append(entry[0])
         formatted_data["tiempo_bueno_ajustado"].append(entry[1])
         formatted_data["tiempo_tormenta_ajustado"].append(entry[2])
         formatted_data["canal_descargas"].append(entry[3])
+        formatted_data["temp_interna"].append(entry[4])
+        formatted_data["rpm"].append(entry[5])
 
     return formatted_data
 

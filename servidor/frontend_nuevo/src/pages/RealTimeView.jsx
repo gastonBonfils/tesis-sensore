@@ -47,6 +47,7 @@ const RealTimeChart = () => {
   // // -------- logica del store de datos -----------------------
   const {
     dataGrafico,
+    dataTempRpm,
     isLoadingAPI,
     fetchInitialData,
     startPolling,
@@ -183,7 +184,11 @@ const RealTimeChart = () => {
           <Grid size={{ xs: 6, lg: 3 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
               <PaperBox>
-                <TempRpm sensorId={sensorId} />
+                <TempRpm
+                  dataTempRpm={dataTempRpm}
+                  isLoadingAPI={isLoadingAPI}
+                  sensorId={sensorId}
+                />
               </PaperBox>
             </Box>
           </Grid>

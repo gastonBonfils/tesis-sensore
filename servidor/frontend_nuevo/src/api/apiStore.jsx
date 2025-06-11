@@ -100,8 +100,10 @@ const useSensorDatosStore = create((set, get) => ({
       const tormentaArray = initialData.tiempo_tormenta_ajustado;
       const buenoArray = initialData.tiempo_bueno_ajustado;
       const descargasArray = initialData.canal_descargas;
+      const tempArray = initialData.temp_interna;
+      const rpmArray = initialData.rpm;
 
-      // FALTA: temperatura, rpm y control capaz
+      // FALTA: control capaz
 
       console.log("Store> Largo de Fechas: ", fechasArray.length);
 
@@ -137,29 +139,46 @@ const useSensorDatosStore = create((set, get) => ({
           fecha,
           descargasArray[i],
         ]);
-        // FALTA: aca hacer lo mismo con temperatura y rpm
+        const tempArrayProcesadas = fechasArray.map((fecha, i) => [
+          fecha,
+          tempArray[i],
+        ]);
+        const rpmArrayProcesadas = fechasArray.map((fecha, i) => [
+          fecha,
+          rpmArray[i],
+        ]);
+        // FALTA: control capaz
 
         // Actualizo los estados
         set({
           ultimaFecha: fechasArray[fechasArray.length - 1],
+          // Actualizo data de grafico
           dataGrafico: {
             listaFechas: fechasArray.slice(-MAX_SLICE),
             listaTiempoBueno: buenoArrayProcesadas.slice(-MAX_SLICE),
             listaTiempoTormenta: tormentaArrayProcesadas.slice(-MAX_SLICE),
             listaDescargas: descargasArrayProcesadas.slice(-MAX_SLICE),
           },
-          // FALTA: acutalizar temp rpm
+          // Actualizo data de temp y rpm
+          dataTempRpm: {
+            listaTemp: tempArrayProcesadas.slice(-MAX_SLICE),
+            listaRpm: rpmArrayProcesadas.slice(-MAX_SLICE),
+          },
         });
       }
-      // setisLoadingAPI(false);
       set({ isLoadingAPI: false });
 
       // llamo el onReady para volver a habilitar los botones
+      // ESTO SE PUEDE CAMBIAR CON EL ISLOADING Y UN POCO DE LOGICA
       // onReady?.();
     } catch (error) {
       // setErrorRequest(true);
       // setisLoadingAPI(false);
       // onReady?.();
+      set({
+        isLoadingAPI: false,
+        errorRequest: true,
+      });
       console.error("Error fetching initial data:", error);
     }
     // console.log("Store: datos nuevos:");
@@ -212,6 +231,7 @@ const useSensorDatosStore = create((set, get) => ({
           return;
         }
 
+        // Procesamos los nuevos datos para extraer fechas y valores
         const tormentaArray = nuevasFechas.map((fecha, i) => [
           fecha,
           nuevosDatos.tiempo_tormenta_ajustado[i],
@@ -224,10 +244,19 @@ const useSensorDatosStore = create((set, get) => ({
           fecha,
           nuevosDatos.canal_descargas[i],
         ]);
-        // FALTA: hacer lo mismo con temp y rpm
+        const tempArray = nuevasFechas.map((fecha, i) => [
+          fecha,
+          nuevosDatos.temp_interna[i],
+        ]);
+        const rpmArray = nuevasFechas.map((fecha, i) => [
+          fecha,
+          nuevosDatos.rpm[i],
+        ]);
 
+        // actualizamos el store con los nuevos datos
         set((state) => ({
           ultimaFecha: nuevasFechas[nuevasFechas.length - 1],
+          // Actualizamos data de grafico
           dataGrafico: {
             listaFechas: [
               ...state.dataGrafico.listaFechas,
@@ -246,7 +275,15 @@ const useSensorDatosStore = create((set, get) => ({
               ...descargasArray,
             ].slice(-MAX_SLICE),
           },
-          // FALTA: hacer lo mismo com temp y rpm
+          // Actualizamos data de temp y rpm
+          dataTempRpm: {
+            listaTemp: [...state.dataTempRpm.listaTemp, ...tempArray].slice(
+              -MAX_SLICE
+            ),
+            listaRpm: [...state.dataTempRpm.listaRpm, ...rpmArray].slice(
+              -MAX_SLICE
+            ),
+          },
         }));
       } catch (err) {
         console.error("Error en polling:", err);

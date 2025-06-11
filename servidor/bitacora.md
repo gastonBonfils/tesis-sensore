@@ -1,5 +1,11 @@
 # Bitacora
 
+## 11/06
+
+Termino de centralizar la api y me pongo con cosas mas detalle
+
+Listo temp y rpm sincronizado. Esto incluye cambio en el back
+
 ## 10/06
 
 Me di cuenta que mandé mocaso con el tema de los ajustes culpa del excel (!!!)

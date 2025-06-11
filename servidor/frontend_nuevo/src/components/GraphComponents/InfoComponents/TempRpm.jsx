@@ -6,58 +6,34 @@ import { Box, Typography, Tooltip } from "@mui/material";
 import PaperBox from "../../StyleComponentes/PaperBox";
 import DatoCaja from "../../StyleComponentes/DatoCaja";
 import { API_ENDPOINT_ULTIMAS_N } from "../../../utils/ApiTypes";
+import { Route } from "react-router-dom";
 
-const TempRpm = ({ sensorId }) => {
+const TempRpm = ({ dataTempRpm, isLoadingAPI, sensorId }) => {
   const API_N_ID = `${API_ENDPOINT_ULTIMAS_N}/${sensorId}`;
-  const [tempList, setTempList] = useState([]);
-  const [rpmList, setRpmList] = useState([]);
-
-  useEffect(() => {
-    const fetchDatos = async () => {
-      try {
-        console.log(`Polling TEMP_RPM para MOLINO 6...`);
-        const response = await axios.get(API_N_ID, {
-          params: {
-            n: 5,
-          },
-        });
-
-        const nuevosDatos = response.data;
-        // console.log("Datos de TEMP Y RPM recibidos", nuevosDatos);
-
-        const temp = nuevosDatos.map((dato) => dato.temp_interna);
-        const rpm = nuevosDatos.map((dato) => dato.rpm);
-
-        console.log("Temp:", temp);
-        console.log("RPM:", rpm);
-
-        setTempList(temp);
-        setRpmList(rpm);
-      } catch (error) {
-        console.error("Error en el polling:", error);
-        // setErrorRequest(true);
-      }
-    };
-
-    // Llamamos a la función inmediatamente al montar
-    fetchDatos();
-
-    // Luego hacemos polling cada 15 segundos
-    const interval = setInterval(fetchDatos, 15000);
-
-    return () => clearInterval(interval); // Limpiamos el intervalo al desmontar
-  }, [sensorId]);
+  // const [tempList, setTempList] = useState([]);
+  const tempList = dataTempRpm.listaTemp || [];
+  const rpmList = dataTempRpm.listaRpm || [];
 
   return (
     <Box sx={{ flexGrow: 1 }}>
       {/* Bicho temperatura */}
       <Typography variant="h6" fontWeight="bold" align="center" gutterBottom>
-        Temperatura
+        Temperatura interna
       </Typography>
       {/* Tooltip permite que si le pasemos la manito nos tira toda la lista */}
-      <Tooltip title={tempList.join(", ")} arrow>
+      <Tooltip
+        title={
+          Array.isArray(tempList)
+            ? tempList
+                .slice(-5)
+                .map((t) => t[1])
+                .join(", ")
+            : "-"
+        }
+        arrow
+      >
         <Box mb={3}>
-          <DatoCaja valor={tempList[tempList.length - 1]} />
+          <DatoCaja valor={tempList.at(-1)?.[1] ?? "—"} />
         </Box>
       </Tooltip>
 
@@ -65,9 +41,19 @@ const TempRpm = ({ sensorId }) => {
       <Typography variant="h6" fontWeight="bold" align="center" gutterBottom>
         RPM
       </Typography>
-      <Tooltip title={rpmList.join(", ")} arrow>
+      <Tooltip
+        title={
+          Array.isArray(rpmList)
+            ? rpmList
+                .slice(-5)
+                .map((t) => t[1])
+                .join(", ")
+            : "-"
+        }
+        arrow
+      >
         <Box>
-          <DatoCaja valor={rpmList[rpmList.length - 1]} />
+          <DatoCaja valor={rpmList.at(-1)?.[1] ?? "—"} />
         </Box>
       </Tooltip>
     </Box>

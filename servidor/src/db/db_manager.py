@@ -123,6 +123,8 @@ def getBetweenHours(molino_id, hora_inicio, hora_final, minimal=False):
                 Medicion.tiempo_bueno_ajustado,
                 Medicion.tiempo_tormenta_ajustado,
                 Medicion.canal_descarga,
+                Medicion.temp_interna,
+                Medicion.rpm,
             )
             .filter(
                 Medicion.molino_id_bin == molino_id,
