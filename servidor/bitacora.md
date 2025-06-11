@@ -44,6 +44,11 @@ un "interval_data" en la request principal.
 
 Los datos de intervalos estan listos. Deberia ponerme a hacer una reorganizacion del back y las rutas que tan full desastre
 
+### LOGICA DE LOS NULLS.
+
+Dentro de GraficoEcharts.jsx se declara la funcion rellenarNulls. Lo que hace es tomar los datos y ver si la diferencia es mayor a un min entonces agrega nulls ahi. Esto anda bien.  
+El problema es cuando se cae para datos actuales. En este caso se agregan nulls hasta la fecha actual + 5 mins (dependendiendo de las horas que veamos) pero cuando el polling no devuelve nada, el grafico no se actualiza ∴ no se va corriendo el gráfico con espacios vacios. Una posible solucion es pasar el rellenado de nulls a otra parte, de manera tal que al grafico le llegen "nuevos datos" y se vea obligado a actualizarse.
+
 ## 10/06
 
 Me di cuenta que mandé mocaso con el tema de los ajustes culpa del excel (!!!)

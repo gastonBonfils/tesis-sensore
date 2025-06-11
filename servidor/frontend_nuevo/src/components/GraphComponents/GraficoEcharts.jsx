@@ -6,6 +6,7 @@ import {
   COLOR_DESCARGAS,
   COLOR_TORMENTA,
 } from "../../utils/Colores";
+import { connect } from "echarts";
 
 /** EXPLICACION FULL
  * En este archivo se maneja el componente de gráfico a tiempo real
@@ -34,6 +35,64 @@ import {
  * No es demasiado eficiente pero es a solucion mas sencilla
  *
  */
+
+const rellenarNulls = ({ listaDatos, hours } = {}) => {
+  if (!listaDatos || listaDatos.length === 0) {
+    return [];
+  }
+  const listaRellena = [];
+  let fecha_i = null;
+  let fecha_imas1 = null;
+  for (let i = 0; i < listaDatos.length - 1; i++) {
+    const dato = listaDatos[i];
+    fecha_i = new Date(dato[0]); // fecha del dato actual
+    fecha_imas1 = new Date(listaDatos[i + 1][0]); // fecha del siguiente dato
+
+    // ponemos el dato en lista rellena
+    listaRellena.push(dato);
+
+    // fecha_i = dato[][0];
+    // fecha_imas1 = listaDatos[i + 1][0];
+    // si su difrerencia es mayor a 1 minuto, rellenamos con nulls
+    const diff = fecha_imas1 - fecha_i;
+    if (diff > 60 * 1000) {
+      // console.log(`Nulls> rellenando nulls entre ${fecha_i} y ${fecha_imas1}`);
+      // rellenamos con nulls
+      const cantidadNulls = Math.floor(diff / (30 * 1000)) - 1; // -1 porque ya agregamos el dato actual
+      for (let j = 0; j < cantidadNulls; j++) {
+        // agregamos un null
+        const fechaRellena = new Date(fecha_i.getTime() + (j + 1) * 60 * 1000);
+        listaRellena.push([fechaRellena, null]);
+      }
+    }
+
+    //seguimos con el siguiente dato
+  }
+  // Agregamos el último dato real
+  const ultimoDato = listaDatos[listaDatos.length - 1];
+  listaRellena.push(ultimoDato);
+
+  /**Agregamos nulls desde
+   * ultima fecha
+   * + idle time
+   * + 1/6 de tiempo seleccionado (1 h -> 10 mins, 10 mins -> 60 secs) de nulls
+   *
+   */
+
+  // Primero agregamos tiempo de idle
+  const fechaUltimoDato = new Date(ultimoDato[0]);
+  const ahora = new Date();
+  const diffFinal = ahora - fechaUltimoDato;
+  // console.log(`Diferencia final: ${diffFinal} ms`);
+  // if (diffFinal > 10 * 1000) {
+  console.log(`Nulls> rellenando nulls hasta ahora`);
+  //si la diferencia final es de mas de 30 segundos
+  const fechaRellenaFinal = new Date(ahora.getTime() + (hours / 6) * 1000);
+  listaRellena.push([fechaRellenaFinal, null]);
+  // }
+
+  return listaRellena;
+};
 
 const LoadingComponent = () => {
   return (
@@ -84,9 +143,20 @@ const GraficoTiempoReal = ({
   maxTB,
 }) => {
   const fullFechas = dataGrafico.listaFechas;
-  const fullTormenta = dataGrafico.listaTiempoTormenta;
-  const fullBueno = dataGrafico.listaTiempoBueno;
-  const fullDescargas = dataGrafico.listaDescargas;
+  const dataTormenta = dataGrafico.listaTiempoTormenta;
+  const dataBueno = dataGrafico.listaTiempoBueno;
+  const dataDescargas = dataGrafico.listaDescargas;
+
+  // const fullFechas = ({ listaDatos: dataFechas });
+  const fullTormenta = rellenarNulls({
+    listaDatos: dataTormenta,
+    hours: max_hours,
+  });
+  const fullBueno = rellenarNulls({ listaDatos: dataBueno, hours: max_hours });
+  const fullDescargas = rellenarNulls({
+    listaDatos: dataDescargas,
+    hours: max_hours,
+  });
   // const
 
   // ---------------------------------------------------------
@@ -248,6 +318,8 @@ const GraficoTiempoReal = ({
 
         color: COLOR_TORMENTA,
         yAxisIndex: 0,
+
+        connectNulls: false,
       },
       {
         name: "Tiempo bueno",
@@ -258,6 +330,8 @@ const GraficoTiempoReal = ({
 
         color: COLOR_BUENO,
         yAxisIndex: 1,
+
+        connectNulls: false,
       },
       {
         name: "Descargas",
@@ -268,6 +342,8 @@ const GraficoTiempoReal = ({
 
         color: COLOR_DESCARGAS,
         yAxisIndex: 2,
+
+        connectNulls: false,
       },
     ],
   };
