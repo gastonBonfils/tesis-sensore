@@ -3,6 +3,13 @@ import { Button, ButtonGroup } from "@mui/material";
 
 /**
  * Para detalle full ver ConfigGrafico.jsx
+ *
+ * selected: horas seleccionadas
+ * onChange: funcion para el cambio de horas
+ * isLoadingAPI: funcion para saber cuando esta listo el boton
+ *
+ * Para agregar mas botones, agregar al arreglo opcionesHoras
+ * con el label y el value correspondiente.
  */
 
 const opcionesHoras = [
@@ -14,13 +21,13 @@ const opcionesHoras = [
   // { label: "24h", value: 24 },
 ];
 
-const BotonesHoras = ({ selected, onChange, disabled }) => {
+const BotonesHoras = ({ selected, onChange, isLoadingAPI }) => {
   return (
     <ButtonGroup size="small" variant="outlined" color="secondary">
       {opcionesHoras.map(({ label, value }) => (
         <Button
           key={label}
-          disabled={disabled}
+          disabled={isLoadingAPI}
           variant={selected === value ? "contained" : "outlined"}
           onClick={() => onChange(value)}
         >

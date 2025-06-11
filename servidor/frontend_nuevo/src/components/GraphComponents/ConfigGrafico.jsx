@@ -9,7 +9,7 @@ import { Box, Paper } from "@mui/material";
  * - Botones de seleccion de hora
  *  selected: horas seleccionadas
  *  onChange: funcion para el cambio de horas
- *  onReady: funcion para saber cuando esta listo el boton
+ *  isLoadingAPI: funcion para saber cuando esta listo el boton
  *  > yo la verdad que esto me lo hizo chatgpt, capaz ta raro peor anda!!!
  *
  *
@@ -23,7 +23,8 @@ const ConfigGrafico = ({
   // botones
   selected,
   onChange,
-  onReady,
+  // onReady,
+  isLoadingAPI,
   // sliders
   minTT,
   maxTT,
@@ -40,7 +41,8 @@ const ConfigGrafico = ({
         <BotonesHoras
           selected={selected}
           onChange={onChange}
-          onReady={onReady}
+          // onReady={onReady}
+          isLoadingAPI={isLoadingAPI}
         />
       </Box>
 
