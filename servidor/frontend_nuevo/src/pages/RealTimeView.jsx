@@ -49,6 +49,7 @@ const RealTimeChart = () => {
     dataTempRpm,
     dataInterval,
     isLoadingAPI,
+    errorRequest,
     fetchInitialData,
     startPolling,
     stopPolling,

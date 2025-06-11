@@ -9,6 +9,16 @@ import {
 const EST_POR_MINUTO = 40;
 
 const useSensorDatosStore = create((set, get) => ({
+  /** Que es este modulo y como funciona???
+   * Este archivo usa la libreria zustand para "centralizar" los datos
+   * de manera tal que en RealTimeView.jsx use el fetch inicial
+   * y el polling para pedir todos los datos de pecho y pasarlos a cada componete
+   * que lo necesite.
+   *
+   *
+   *
+   */
+
   // "configuracion del store"
   // Setear las horas cuando hay que "resetear" el store
   selectedHours: 12,
@@ -98,8 +108,6 @@ const useSensorDatosStore = create((set, get) => ({
       // no debería suceder que la data sea vacía pero si
       // podría ser que los datos internos lo sean
       if (!initialData || initialData.length === 0) {
-        // setisLoadingAPI(false);
-        // setErrorRequest(true);
         set({
           isLoadingAPI: false,
           errorRequest: false,
@@ -272,6 +280,7 @@ const useSensorDatosStore = create((set, get) => ({
 
         // actualizamos el store con los nuevos datos
         set((state) => ({
+          errorRequest: false,
           ultimaFecha: nuevasFechas[nuevasFechas.length - 1],
           // Actualizamos data de grafico
           dataGrafico: {
@@ -305,6 +314,10 @@ const useSensorDatosStore = create((set, get) => ({
           dataInterval: intervalData,
         }));
       } catch (err) {
+        set({
+          // isLoadingAPI: false,
+          errorRequest: true,
+        });
         console.error("Error en polling:", err);
       }
     }, 5000); // cada 5 segundos

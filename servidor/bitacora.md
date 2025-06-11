@@ -1,5 +1,37 @@
 # Bitacora
 
+## LISTA TAREAS DE JUNIO
+
+Cosas para hacer:
+
+- [x] Loading y error en home
+- [ ] Loading y error en vista grafico (y en cada componente)
+  - [x] grafico
+  - [ ] temp rpm
+  - [ ] max y min
+  - [ ] control
+- [x] arreglar el tema del layout y doble scroll
+- [x] Ver el tema de centralizar la request de la vista de los gráficos
+  - es posible que no se pueda por la cuestión de los datos nuevos, no se
+- [ ] Mejorar la usabilidad de los semaforos
+  - [ ] mostrar para elegir solo molinos que tengan sentido
+  - [ ] si yo estoy en s1 y hago click a s2 me manda a s2 y me deja a s1 en el semaforo
+  - [ ] temp rpm en vivo (que se vea)
+- [ ] Rework visual (muy amplio este)
+- [ ] Cuestiones visuales del home
+
+  - [ ] Decidir bien que datos mostrar y como
+  - [ ] Mejorar la estetica general
+    - [ ] Organizar mejor los datos
+    - [ ] Poner en gris los molinos apagados
+    - [ ] Hover de la manito jij
+
+- [ ] comentar mejor todo
+
+- [ ] Capaz hacer el grafico "pro" (preguntar a leandro sus necesidades y la aprobación de denis)
+
+- [ ] en la pag vieja, ver el tema de hacer un ajuste post-subida de datos. Es decir, tener tanto la posibilidad de ver el grafico: sin ajuste, con ajuste con los datos ya ajustados o ajustar datos viejos
+
 ## 11/06
 
 Termino de centralizar la api y me pongo con cosas mas detalle
@@ -30,34 +62,6 @@ Dejé preparado la variable donde poner el dato de intervalos
 Manana expandir la API (o sea tocar el back) y completar con los nuevos datos
 
 ## 28/05
-
-Cosas para hacer:
-
-- [x] Loading y error en home
-- [ ] Loading y error en vista grafico (y en cada componente)
-  - [x] grafico
-  - [ ] temp rpm
-  - [ ] max y min
-  - [ ] control
-- [x] arreglar el tema del layout y doble scroll
-- [ ] Ver el tema de centralizar la request de la vista de los gráficos
-  - es posible que no se pueda por la cuestión de los datos nuevos, no se
-- [ ] Mejorar la usabilidad de los semaforos
-  - [ ] mostrar para elegir solo molinos que tengan sentido
-  - [ ] si yo estoy en s1 y hago click a s2 me manda a s2 y me deja a s1 en el semaforo
-  - [ ] temp rpm en vivo (que se vea)
-- [ ] Rework visual (muy amplio este)
-- [ ] Cuestiones visuales del home
-
-  - [ ] Decidir bien que datos mostrar y como
-  - [ ] Mejorar la estetica general
-    - [ ] Organizar mejor los datos
-    - [ ] Poner en gris los molinos apagados
-    - [ ] Hover de la manito jij
-
-- [ ] comentar mejor todo
-
-- [ ] Capaz hacer el grafico "pro" (preguntar a leandro sus necesidades y la aprobación de denis)
 
 SUPERCAJA AL RESCATE
 
