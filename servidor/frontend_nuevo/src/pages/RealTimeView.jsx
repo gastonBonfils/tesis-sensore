@@ -48,6 +48,7 @@ const RealTimeChart = () => {
   const {
     dataGrafico,
     dataTempRpm,
+    dataInterval,
     isLoadingAPI,
     fetchInitialData,
     startPolling,
@@ -197,7 +198,11 @@ const RealTimeChart = () => {
             <Grid size={{ xs: 12, lg: 3 }}>
               <Box sx={{ width: "100%", height: "100%" }}>
                 <PaperBox>
-                  <IntervalInfo sensorId={sensorId} />
+                  <IntervalInfo
+                    dataInterval={dataInterval}
+                    isLoadingAPI={isLoadingAPI}
+                    sensorId={sensorId}
+                  />
                 </PaperBox>
               </Box>
             </Grid>

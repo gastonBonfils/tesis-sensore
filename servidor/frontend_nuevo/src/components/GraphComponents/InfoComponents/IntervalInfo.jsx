@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import axios from "axios";
 
-import { Box, Typography, Grid } from "@mui/material";
+import { Box, Typography, Grid, Tooltip } from "@mui/material";
 
 import DatoCaja from "../../StyleComponentes/DatoCaja";
 
@@ -19,67 +19,49 @@ const DatosMinMax = ({ label, maxVal, minVal }) => (
       {label}
     </Typography>
     <Grid container alignItems="center" justifyContent="center" spacing={2}>
-      <Grid item>
+      <Grid>
         <Typography fontWeight="bold">Max</Typography>
       </Grid>
-      <Grid item>
-        <DatoCaja valor={maxVal} />
-      </Grid>
-      <Grid item>
-        <DatoCaja valor={minVal} />
-      </Grid>
-      <Grid item>
+      <Tooltip title={maxVal[1]} arrow>
+        <Grid>
+          <DatoCaja valor={maxVal[0]} />
+        </Grid>
+      </Tooltip>
+      <Tooltip title={minVal[1]} arrow>
+        <Grid>
+          <DatoCaja valor={minVal[0]} />
+        </Grid>
+      </Tooltip>
+      <Grid>
         <Typography fontWeight="bold">Min</Typography>
       </Grid>
     </Grid>
   </Box>
 );
 
-const IntervalInfo = ({ sensorId }) => {
+const IntervalInfo = ({ dataInterval, isLoadingAPI, sensorId }) => {
   // if (!visible) {
   //   // Esto es para el caso que estemos en celular
   //   // Hacer esto evita el polling y el renderizado
   //   return null;
   // }
+  console.log("IntervalInfo.jsx", dataInterval);
 
-  const API_MAXMIN_ID = `${API_ENDPOINT_MAXMIN}/${sensorId}`;
+  // const API_MAXMIN_ID = `${API_ENDPOINT_MAXMIN}/${sensorId}`;
 
-  const [minTb12, setMinTb12] = useState(null);
-  const [maxTb12, setMaxTb12] = useState(null);
-  const [minTb1, setMinTb1] = useState(null);
-  const [maxTb1, setMaxTb1] = useState(null);
-  const [minTb10, setMinTb10] = useState(null);
-  const [maxTb10, setMaxTb10] = useState(null);
+  // const [minTb12, setMinTb12] = useState(null);
+  // const [maxTb12, setMaxTb12] = useState(null);
+  // const [minTb1, setMinTb1] = useState(null);
+  // const [maxTb1, setMaxTb1] = useState(null);
+  // const [minTb10, setMinTb10] = useState(null);
+  // const [maxTb10, setMaxTb10] = useState(null);
 
-  useEffect(() => {
-    const fetchDatos = async () => {
-      try {
-        console.log(`Haciendo polling de INTERVALO para MOLINO`, sensorId);
-        const response = await axios.get(API_MAXMIN_ID, {});
-
-        const nuevosDatos = response.data;
-        console.log("Datos de INTERVALO recibidos", nuevosDatos);
-
-        setMaxTb12(nuevosDatos.horas_12.max_tb);
-        setMinTb12(nuevosDatos.horas_12.min_tb);
-        setMaxTb1(nuevosDatos.hora_1.max_tb);
-        setMinTb1(nuevosDatos.hora_1.min_tb);
-        setMaxTb10(nuevosDatos.mins_10.max_tb);
-        setMinTb10(nuevosDatos.mins_10.min_tb);
-      } catch (error) {
-        console.error("Error en el polling:", error);
-        // setErrorRequest(true);
-      }
-    };
-
-    // Ejecutamos inmediatamente al montar
-    fetchDatos();
-
-    // Luego hacemos polling cada 15 segundos
-    const interval = setInterval(fetchDatos, 15000);
-
-    return () => clearInterval(interval); // Limpiar al desmontar
-  }, [sensorId]);
+  const minTb12 = dataInterval?.horas_12?.min_tb || [null, null];
+  const maxTb12 = dataInterval?.horas_12?.max_tb || [null, null];
+  const minTb1 = dataInterval?.hora_1?.min_tb || [null, null];
+  const maxTb1 = dataInterval?.hora_1?.max_tb || [null, null];
+  const minTb10 = dataInterval?.mins_10?.min_tb || [null, null];
+  const maxTb10 = dataInterval?.mins_10?.max_tb || [null, null];
 
   return (
     <Box>

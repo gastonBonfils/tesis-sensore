@@ -6,6 +6,12 @@ Termino de centralizar la api y me pongo con cosas mas detalle
 
 Listo temp y rpm sincronizado. Esto incluye cambio en el back
 
+La logica de los datos de intervalos se tiene que hacer si o si en el back, ya que
+el front solo tiene los datos de las horas que seleccionemos ∴ es necesario paasar
+un "interval_data" en la request principal.
+
+Los datos de intervalos estan listos. Deberia ponerme a hacer una reorganizacion del back y las rutas que tan full desastre
+
 ## 10/06
 
 Me di cuenta que mandé mocaso con el tema de los ajustes culpa del excel (!!!)

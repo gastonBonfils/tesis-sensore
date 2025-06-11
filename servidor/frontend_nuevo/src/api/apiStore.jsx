@@ -35,12 +35,24 @@ const useSensorDatosStore = create((set, get) => ({
   },
 
   dataInterval: {
-    minMax10minsBueno: [],
-    minMax1hsBueno: [],
-    minMax12hsMalo: [],
-    minMax10minsTormenta: [],
-    minMax1hsTormenta: [],
-    minMax12hsTormenta: [],
+    // hora_1: {
+    //   max_tb: null,
+    //   max_tt: null,
+    //   min_tb: null,
+    //   min_tt: null,
+    // },
+    // horas_12: {
+    //   max_tb: null,
+    //   max_tt: null,
+    //   min_tb: null,
+    //   min_tt: null,
+    // },
+    // mins_10: {
+    //   max_tb: null,
+    //   max_tt: null,
+    //   min_tb: null,
+    //   min_tt: null,
+    // },
   },
 
   // Ultima fecha para el polling
@@ -102,6 +114,7 @@ const useSensorDatosStore = create((set, get) => ({
       const descargasArray = initialData.canal_descargas;
       const tempArray = initialData.temp_interna;
       const rpmArray = initialData.rpm;
+      const intervalData = initialData.interval_data;
 
       // FALTA: control capaz
 
@@ -164,6 +177,8 @@ const useSensorDatosStore = create((set, get) => ({
             listaTemp: tempArrayProcesadas.slice(-MAX_SLICE),
             listaRpm: rpmArrayProcesadas.slice(-MAX_SLICE),
           },
+          // data intervalo
+          dataInterval: intervalData, //esto de tener los nombrees al reves...
         });
       }
       set({ isLoadingAPI: false });
@@ -253,6 +268,8 @@ const useSensorDatosStore = create((set, get) => ({
           nuevosDatos.rpm[i],
         ]);
 
+        const intervalData = nuevosDatos.interval_data;
+
         // actualizamos el store con los nuevos datos
         set((state) => ({
           ultimaFecha: nuevasFechas[nuevasFechas.length - 1],
@@ -284,6 +301,8 @@ const useSensorDatosStore = create((set, get) => ({
               -MAX_SLICE
             ),
           },
+          // Actualizamos data de intervalo
+          dataInterval: intervalData,
         }));
       } catch (err) {
         console.error("Error en polling:", err);
