@@ -1,11 +1,9 @@
 // Gráficos de los sensores a tiempo real
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { Box, Grid } from "@mui/material";
 import { useTheme, useMediaQuery } from "@mui/material";
-
-import { useRef } from "react";
 
 import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
 import GrupoSemaforo from "../components/SemaforoComponents/GrupoSemaforos";
@@ -17,6 +15,7 @@ import ControlInfo from "../components/GraphComponents/InfoComponents/ControlInf
 import PaperBox from "../components/StyleComponentes/PaperBox";
 import SuperCaja from "../components/StyleComponentes/SuperCaja";
 
+import useSensorDatosStore from "../api/apiStore";
 // Esto sería la pagina invocando al componente de grafico
 const RealTimeChart = () => {
   const { sensorId } = useParams(); // esto te da la ID desde la URL
@@ -24,24 +23,49 @@ const RealTimeChart = () => {
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("lg")); // lg y más grande
 
-  const chartRef = useRef();
+  // Estado para manejar la cantidad de horas seleccionadas
+  const [selectedHours, setSelectedHours] = useState(1);
 
-  const [selectedHours, setSelectedHours] = useState(1); // valor por defecto
-  const [botonesDeshabilitados, setBotonesDeshabilitados] = useState(false);
-
+  // Estados para los sliders del gráfico
   const [minTT, setMinTT] = useState(-30000);
   const [maxTT, setMaxTT] = useState(30000);
   const [minTB, setMinTB] = useState(-3000);
   const [maxTB, setMaxTB] = useState(3000);
 
-  const handleChangeHoras = (valor) => {
-    setSelectedHours(valor);
-    setBotonesDeshabilitados(true); // desactivar hasta que el gráfico diga "listo"
-  };
+  /** -------- logica del store de datos -----------------------
+   * El store es como un bicho que maneja los datos del molino actual
+   * Para usarlo llamamos a useSensorDatsoStore y declaramos como const
+   * los datos/funciones que querramos usar
+   * Acá por ejemplo le pedimos casi todo (FALTA MANEJO DE ERROR)
+   * En particular, le pedimos las funciones de request (fetchInitialData y
+   * start/stop Polling) las cuales usamos para iniciar el polling.
+   * Este store de datos se va actualizando a su ritmo (actualiza todos los data)
+   * y los pasamos a los disintos componentes para que lo usen.
+   * Esto es un golazo porque permite reutilizar las componentes sin ligarlas
+   * a las request y eso
+   *  */
+  const {
+    dataGrafico,
+    dataTempRpm,
+    dataInterval,
+    isLoadingAPI,
+    errorRequest,
+    fetchInitialData,
+    startPolling,
+    stopPolling,
+  } = useSensorDatosStore();
 
-  const handleGraficoListo = () => {
-    setBotonesDeshabilitados(false); // reactivar
-  };
+  useEffect(() => {
+    if (sensorId) {
+      fetchInitialData(sensorId, selectedHours);
+      startPolling(sensorId);
+    }
+
+    return () => {
+      stopPolling();
+    };
+  }, [sensorId, selectedHours]); // agregamos selectedHours como dependencia
+
   {
     /* 
       Explicación de como entiendo yo la grilla
@@ -90,9 +114,11 @@ const RealTimeChart = () => {
               {/* acá ta el gráfico */}
               <PaperBox>
                 <GraficoTiempoReal
+                  dataGrafico={dataGrafico}
+                  isLoading={isLoadingAPI}
                   sensorId={sensorId}
                   max_hours={selectedHours}
-                  disabled={botonesDeshabilitados}
+                  // disabled={botonesDeshabilitados}
                   minTT={minTT}
                   maxTT={maxTT}
                   minTB={minTB}
@@ -140,9 +166,12 @@ const RealTimeChart = () => {
             <Box sx={{ width: "100%", height: "100%" }}>
               <PaperBox>
                 <ConfigGrafico
+                  // Cosas de los botones
                   selected={selectedHours}
                   onChange={setSelectedHours}
-                  onReady={handleGraficoListo}
+                  // Este es para que queden desactivados
+                  isLoadingAPI={isLoadingAPI}
+                  // Cosas de los sliders
                   minTT={minTT}
                   maxTT={maxTT}
                   setMinTT={setMinTT}
@@ -159,7 +188,11 @@ const RealTimeChart = () => {
           <Grid size={{ xs: 6, lg: 3 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
               <PaperBox>
-                <TempRpm sensorId={sensorId} />
+                <TempRpm
+                  dataTempRpm={dataTempRpm}
+                  isLoadingAPI={isLoadingAPI}
+                  sensorId={sensorId}
+                />
               </PaperBox>
             </Box>
           </Grid>
@@ -168,7 +201,11 @@ const RealTimeChart = () => {
             <Grid size={{ xs: 12, lg: 3 }}>
               <Box sx={{ width: "100%", height: "100%" }}>
                 <PaperBox>
-                  <IntervalInfo sensorId={sensorId} />
+                  <IntervalInfo
+                    dataInterval={dataInterval}
+                    isLoadingAPI={isLoadingAPI}
+                    sensorId={sensorId}
+                  />
                 </PaperBox>
               </Box>
             </Grid>

@@ -1,6 +1,6 @@
 # Bitacora
 
-## 28/06
+## LISTA TAREAS DE JUNIO
 
 Cosas para hacer:
 
@@ -11,7 +11,7 @@ Cosas para hacer:
   - [ ] max y min
   - [ ] control
 - [x] arreglar el tema del layout y doble scroll
-- [ ] Ver el tema de centralizar la request de la vista de los gráficos
+- [x] Ver el tema de centralizar la request de la vista de los gráficos
   - es posible que no se pueda por la cuestión de los datos nuevos, no se
 - [ ] Mejorar la usabilidad de los semaforos
   - [ ] mostrar para elegir solo molinos que tengan sentido
@@ -29,6 +29,44 @@ Cosas para hacer:
 - [ ] comentar mejor todo
 
 - [ ] Capaz hacer el grafico "pro" (preguntar a leandro sus necesidades y la aprobación de denis)
+
+- [ ] en la pag vieja, ver el tema de hacer un ajuste post-subida de datos. Es decir, tener tanto la posibilidad de ver el grafico: sin ajuste, con ajuste con los datos ya ajustados o ajustar datos viejos
+
+## 11/06
+
+Termino de centralizar la api y me pongo con cosas mas detalle
+
+Listo temp y rpm sincronizado. Esto incluye cambio en el back
+
+La logica de los datos de intervalos se tiene que hacer si o si en el back, ya que
+el front solo tiene los datos de las horas que seleccionemos ∴ es necesario paasar
+un "interval_data" en la request principal.
+
+Los datos de intervalos estan listos. Deberia ponerme a hacer una reorganizacion del back y las rutas que tan full desastre
+
+### LOGICA DE LOS NULLS.
+
+Dentro de GraficoEcharts.jsx se declara la funcion rellenarNulls. Lo que hace es tomar los datos y ver si la diferencia es mayor a un min entonces agrega nulls ahi. Esto anda bien.  
+El problema es cuando se cae para datos actuales. En este caso se agregan nulls hasta la fecha actual + 5 mins (dependendiendo de las horas que veamos) pero cuando el polling no devuelve nada, el grafico no se actualiza ∴ no se va corriendo el gráfico con espacios vacios. Una posible solucion es pasar el rellenado de nulls a otra parte, de manera tal que al grafico le llegen "nuevos datos" y se vea obligado a actualizarse.
+
+## 10/06
+
+Me di cuenta que mandé mocaso con el tema de los ajustes culpa del excel (!!!)
+
+Me puse a ver el tema de centralizar la request de los datos pero la verdad que el diseño de eso es muy estresandte
+y me esta poniendo bastante nervioso, sumado a los martillazos de arriba.
+
+Me voy a poner a ver el redondeo
+LISTO
+
+TEMA API CENTRALIZADA:
+Ya deberia andar, pero faltaria los datos de temperatura, rpm y calcular el max y min
+
+Dejé preparado la variable donde poner el dato de intervalos
+
+Manana expandir la API (o sea tocar el back) y completar con los nuevos datos
+
+## 28/05
 
 SUPERCAJA AL RESCATE
 

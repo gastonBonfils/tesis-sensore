@@ -1,19 +1,12 @@
 import ReactEcharts from "echarts-for-react";
 import { Box, CircularProgress, Typography } from "@mui/material";
-import axios from "axios";
-import { useState, useEffect, useRef } from "react";
-import {
-  API_ENDPOINT_FORMATTED_DESDE,
-  API_ENDPOINT_FORMATTED_HOURS,
-} from "../../utils/ApiTypes";
 
 import {
   COLOR_BUENO,
   COLOR_DESCARGAS,
   COLOR_TORMENTA,
 } from "../../utils/Colores";
-
-import PaperBox from "../StyleComponentes/PaperBox";
+import { connect } from "echarts";
 
 /** EXPLICACION FULL
  * En este archivo se maneja el componente de gráfico a tiempo real
@@ -42,6 +35,64 @@ import PaperBox from "../StyleComponentes/PaperBox";
  * No es demasiado eficiente pero es a solucion mas sencilla
  *
  */
+
+const rellenarNulls = ({ listaDatos, hours } = {}) => {
+  if (!listaDatos || listaDatos.length === 0) {
+    return [];
+  }
+  const listaRellena = [];
+  let fecha_i = null;
+  let fecha_imas1 = null;
+  for (let i = 0; i < listaDatos.length - 1; i++) {
+    const dato = listaDatos[i];
+    fecha_i = new Date(dato[0]); // fecha del dato actual
+    fecha_imas1 = new Date(listaDatos[i + 1][0]); // fecha del siguiente dato
+
+    // ponemos el dato en lista rellena
+    listaRellena.push(dato);
+
+    // fecha_i = dato[][0];
+    // fecha_imas1 = listaDatos[i + 1][0];
+    // si su difrerencia es mayor a 1 minuto, rellenamos con nulls
+    const diff = fecha_imas1 - fecha_i;
+    if (diff > 60 * 1000) {
+      // console.log(`Nulls> rellenando nulls entre ${fecha_i} y ${fecha_imas1}`);
+      // rellenamos con nulls
+      const cantidadNulls = Math.floor(diff / (30 * 1000)) - 1; // -1 porque ya agregamos el dato actual
+      for (let j = 0; j < cantidadNulls; j++) {
+        // agregamos un null
+        const fechaRellena = new Date(fecha_i.getTime() + (j + 1) * 60 * 1000);
+        listaRellena.push([fechaRellena, null]);
+      }
+    }
+
+    //seguimos con el siguiente dato
+  }
+  // Agregamos el último dato real
+  const ultimoDato = listaDatos[listaDatos.length - 1];
+  listaRellena.push(ultimoDato);
+
+  /**Agregamos nulls desde
+   * ultima fecha
+   * + idle time
+   * + 1/6 de tiempo seleccionado (1 h -> 10 mins, 10 mins -> 60 secs) de nulls
+   *
+   */
+
+  // Primero agregamos tiempo de idle
+  const fechaUltimoDato = new Date(ultimoDato[0]);
+  const ahora = new Date();
+  const diffFinal = ahora - fechaUltimoDato;
+  // console.log(`Diferencia final: ${diffFinal} ms`);
+  // if (diffFinal > 10 * 1000) {
+  console.log(`Nulls> rellenando nulls hasta ahora`);
+  //si la diferencia final es de mas de 30 segundos
+  const fechaRellenaFinal = new Date(ahora.getTime() + (hours / 6) * 1000);
+  listaRellena.push([fechaRellenaFinal, null]);
+  // }
+
+  return listaRellena;
+};
 
 const LoadingComponent = () => {
   return (
@@ -81,225 +132,32 @@ const ErrorComponent = ({ message }) => {
   );
 };
 const GraficoTiempoReal = ({
+  dataGrafico,
+  isLoading,
   sensorId,
   max_hours,
-  onReady,
+  // onReady,
   minTT,
   maxTT,
   minTB,
   maxTB,
 }) => {
-  // declaración de endpoints
-  const API_SENSOR_FORMATTED_HOURS = `${API_ENDPOINT_FORMATTED_HOURS}/${sensorId}`;
-  const API_SENSOR_FORMATTED_DESDE = `${API_ENDPOINT_FORMATTED_DESDE}/${sensorId}`;
+  const fullFechas = dataGrafico.listaFechas;
+  const dataTormenta = dataGrafico.listaTiempoTormenta;
+  const dataBueno = dataGrafico.listaTiempoBueno;
+  const dataDescargas = dataGrafico.listaDescargas;
 
-  /* Maxima horas de datos
-   * El valor se le pasa por prop, a traves de los botones en BotonesHoras.jsx
-   * Cuando se cambia max_hours, se hace de vuelta el grafico (ver dependecias)
-   * Con este dato definimos el maximo tamano del slice
-   * Esto lo obtenemos del estimado que me llegan 40 datos por minuto
-   */
-
-  const MAX_ALLOWED_HOURS = max_hours;
-  const EST_POR_MINUTO = 40;
-  const MAX_SLICE = MAX_ALLOWED_HOURS * 60 * EST_POR_MINUTO;
-
-  //COLOREEEEEEEEEEEES
-
-  // const chartRef = useRef(null);
-
-  const [ultimaFecha, setUltimaFecha] = useState(0);
-
-  const [fullFechas, setFullFechas] = useState([]);
-  const [fullTormenta, setFullTormenta] = useState([]);
-  const [fullBueno, setFullBueno] = useState([]);
-  const [fullDescargas, setFullDescargas] = useState([]);
-
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorRequest, setErrorRequest] = useState(false);
-
-  // const [maxAbsBueno, setMaxAbsBueno] = useState(3500);
-
-  /** --------- useEffect para pedir los datos iniciales ---------
-   * Este use effect hace la request de los datos iniciales
-   * El endpoint te devuelve todos los datos de las ultimas N horas
-   * Este useEffect se llama cuando: se cambia el id o se cambian las horas
-   */
-  useEffect(() => {
-    const fetchInitialData = async (hours) => {
-      // función que hace la request de las últimas hours hs
-
-      // declaro que se esta cargandando
-      setIsLoading(true);
-      setFullFechas([]);
-
-      try {
-        // hago la request
-        console.log(
-          `Haciendo request inicial de molino ${sensorId} de ${hours} horas`
-        );
-        const response = await axios.get(API_SENSOR_FORMATTED_HOURS, {
-          params: {
-            last_hours: hours,
-          },
-        });
-
-        // seteo acá la data inicial
-        const initialData = response.data;
-        console.log("Data recibida ", initialData);
-        // no debería suceder que la data sea vacía pero si
-        // podría ser que los datos internos lo sean
-        if (!initialData || initialData.length === 0) {
-          setIsLoading(false);
-          setErrorRequest(true);
-          console.warn("Initial data is empty or undefined.");
-          return;
-        }
-
-        // Procesar los datos para extraer fechas y valores
-        const fechasArray = initialData.fecha_medida;
-        const tormentaArray = initialData.tiempo_tormenta_ajustado;
-        const buenoArray = initialData.tiempo_bueno_ajustado;
-        const descargasArray = initialData.canal_descargas;
-
-        console.log("Largo de Fechas: ", fechasArray.length);
-
-        if (fechasArray.length === 0) {
-          console.warn("Data inicial vacia.");
-          setIsLoading(false);
-          const fecha_actual = new Date();
-          console.warn(`Defaulteando la fecha a `, fecha_actual.toISOString());
-          setUltimaFecha(fecha_actual.toISOString());
-        } else {
-          // este else capaz que se peude revertir
-
-          // Ahora tengo la data inicial, hay pasarlas al formato [[]]
-          // y ademas hacer el slice para los que se muestran en el gráfico
-
-          // fechas se mantiene igual
-          const tormentaArrayProcesadas = fechasArray.map((fecha, i) => [
-            fecha,
-            tormentaArray[i],
-          ]);
-          const buenoArrayProcesadas = fechasArray.map((fecha, i) => [
-            fecha,
-            buenoArray[i],
-          ]);
-          const descargasArrayProcesadas = fechasArray.map((fecha, i) => [
-            fecha,
-            descargasArray[i],
-          ]);
-
-          setUltimaFecha(fechasArray[fechasArray.length - 1]);
-
-          //y actualizo los bichitos iniciales
-          setFullFechas(fechasArray.slice(-MAX_SLICE));
-          setFullTormenta(tormentaArrayProcesadas.slice(-MAX_SLICE));
-          setFullBueno(buenoArrayProcesadas.slice(-MAX_SLICE));
-          setFullDescargas(descargasArrayProcesadas.slice(-MAX_SLICE));
-        }
-
-        setIsLoading(false);
-
-        // llamo el onReady para volver a habilitar los botones
-        onReady?.();
-      } catch (error) {
-        // bloque de error por las dudas
-        setErrorRequest(true);
-        setIsLoading(true);
-        onReady?.();
-        console.error("Error fetching initial data:", error);
-      }
-    };
-
-    // Llamamos a lo de arriba
-    fetchInitialData(MAX_ALLOWED_HOURS);
-
-    // su depdencia en sensorId para que se haga en los cambios de pag
-  }, [sensorId, max_hours]);
-
-  /** --------------- useEffect del polling  -------------------
-   * Las dependencias no se si tan bien pero
-   * Este useEffect tiene la función de polling que se pide cada 5 secs
-   *  (podria ver de ajustar el tiempo segun la hora maxima que se esta viendo)
-   * El endpoint se que se usa te devuelve los datos desde una cierta hora,
-   * entonces si el ultimo dato qeu tenes es una medicion de las 12:30:00 entonces
-   * pide los datos desde las 12:30:01 y los concatena a los datos que tenemos
-   * Estos datos estan limitados al MAX_SLICE que es el maximo permitido
-   * asumiendo que nos llegan 40~ datos por minuto.
-   *
-   */
-  useEffect(() => {
-    // Arrancamos el polling
-    const interval = setInterval(async () => {
-      // console.log("ULTIMA FECHA EN EL POLLING ", ultimaFecha);
-
-      const fechaOriginal = new Date(ultimaFecha);
-      // Agregamos 1 segundo a la última fecha
-      const fechaAPedir = new Date(fechaOriginal.getTime() + 1000);
-
-      try {
-        console.log(
-          `Polling de molino ${sensorId} desde ${fechaAPedir.toISOString()} RESTAR 3 HORAS`
-        );
-        const response = await axios.get(API_SENSOR_FORMATTED_DESDE, {
-          params: {
-            // Usar el último timestamp para obtener solo datos nuevos
-            // lo corregimos a nuestra zona horaria (-3UTC)
-            // muy trucho lo se pero es lo que hay
-            hora_inicio: fechaAPedir - 3 * 60 * 60 * 1000,
-          },
-        });
-
-        const nuevosDatos = response.data;
-        console.log("Nuevos datos recibidos", nuevosDatos);
-
-        const nuevasFechas = nuevosDatos.fecha_medida;
-        // verificamos que no sean vaci
-        if (!nuevasFechas || nuevasFechas.length === 0) {
-          console.warn("No hay nuevos datos");
-          return;
-        }
-
-        const nuevasTormenta = nuevosDatos.tiempo_tormenta_ajustado;
-        const nuevasBueno = nuevosDatos.tiempo_bueno_ajustado;
-        const nuevasDescargas = nuevosDatos.canal_descargas;
-
-        const tormentaArrayProcesadas = nuevasFechas.map((fecha, i) => [
-          fecha,
-          nuevasTormenta[i],
-        ]);
-        const buenoArrayProcesadas = nuevasFechas.map((fecha, i) => [
-          fecha,
-          nuevasBueno[i],
-        ]);
-        const descargasArrayProcesadas = nuevasFechas.map((fecha, i) => [
-          fecha,
-          nuevasDescargas[i],
-        ]);
-
-        setFullFechas((prevFechas) =>
-          [...prevFechas, ...nuevasFechas].slice(-MAX_SLICE)
-        );
-        setFullTormenta((prevTormenta) =>
-          [...prevTormenta, ...tormentaArrayProcesadas].slice(-MAX_SLICE)
-        );
-        setFullBueno((prevBueno) =>
-          [...prevBueno, ...buenoArrayProcesadas].slice(-MAX_SLICE)
-        );
-        setFullDescargas((prevDescargas) =>
-          [...prevDescargas, ...descargasArrayProcesadas].slice(-MAX_SLICE)
-        );
-
-        setUltimaFecha(nuevasFechas[nuevasFechas.length - 1]);
-      } catch (error) {
-        console.error("Error en el polling:", error);
-        setErrorRequest(true);
-      }
-    }, 5000);
-
-    return () => clearInterval(interval); // Limpiamos el intervalo al desmontar el componente
-  }, [fullFechas, ultimaFecha]);
+  // const fullFechas = ({ listaDatos: dataFechas });
+  const fullTormenta = rellenarNulls({
+    listaDatos: dataTormenta,
+    hours: max_hours,
+  });
+  const fullBueno = rellenarNulls({ listaDatos: dataBueno, hours: max_hours });
+  const fullDescargas = rellenarNulls({
+    listaDatos: dataDescargas,
+    hours: max_hours,
+  });
+  // const
 
   // ---------------------------------------------------------
   // ----------------- CONFIG DEL GRAFICO --------------------
@@ -344,6 +202,18 @@ const GraficoTiempoReal = ({
       // position: function (pt) {
       //   return [pt[0], "10%"];
       // },
+      formatter: function (params) {
+        let fecha = params[0].axisValueLabel;
+        let texto = `${fecha}<br/>`;
+
+        params.forEach((serie) => {
+          const valor = Math.round(serie.data[1]); // redondea el segundo elemento del array [fecha, valor]
+          const unidad = serie.seriesName === "Descargas" ? "mV" : "V/m";
+          texto += `${serie.marker} ${serie.seriesName}: ${valor} ${unidad} <br/>`;
+        });
+
+        return texto;
+      },
     },
 
     xAxis: [
@@ -448,6 +318,8 @@ const GraficoTiempoReal = ({
 
         color: COLOR_TORMENTA,
         yAxisIndex: 0,
+
+        connectNulls: false,
       },
       {
         name: "Tiempo bueno",
@@ -458,6 +330,8 @@ const GraficoTiempoReal = ({
 
         color: COLOR_BUENO,
         yAxisIndex: 1,
+
+        connectNulls: false,
       },
       {
         name: "Descargas",
@@ -468,17 +342,19 @@ const GraficoTiempoReal = ({
 
         color: COLOR_DESCARGAS,
         yAxisIndex: 2,
+
+        connectNulls: false,
       },
     ],
   };
 
   // TODO: estos dos return, hacelos mas lindos (una cajita algo)
   // (o un gif de loading algo algo algo)
-  if (isLoading) {
+  if (isLoading || !fullFechas) {
     // return <div>Loading...</div>;
     return <LoadingComponent />;
   }
-  if (fullFechas.length === 0) {
+  if (fullFechas && fullFechas.length === 0) {
     const msgVacio =
       max_hours === 1
         ? `No hay datos en la última hora`
