@@ -116,6 +116,7 @@ def uploadData(data, address):
             molino=id,
         )
         * -1
+        #  queremos que el campo en tb sea positivo
     )
     tiempo_tormenta_ajustado = (
         aplicar_ambos_ajustes_tormenta(
@@ -124,6 +125,7 @@ def uploadData(data, address):
             molino=id,
         )
         * -1
+        # idem. 
     )
     try:
         excepcion = uploadMedicion(
@@ -441,7 +443,7 @@ def handleClient(conn, address):
 
     """
     # Timeout en segundos para considerar un microcorte
-    conn.settimeout(5)
+    conn.settimeout(10)
 
     # contador de errores de timeouts
     timeout_err = 0
