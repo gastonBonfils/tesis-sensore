@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import RealTimeChart from "./pages/RealTimeView";
 import SemaforoTest from "./testPages/SemaforoTest";
 import StoreTest from "./testPages/StoreTest";
+import AjustesView from "./pages/AjustesView";
 
 const router = createBrowserRouter([
   {
@@ -25,6 +26,11 @@ const router = createBrowserRouter([
     name: "StoreTest",
     path: "/test/:sensorId",
     element: <StoreTest />,
+  },
+  {
+    name: "Ajustes",
+    path: "/ajustes",
+    element: <AjustesView />,
   },
 ]);
 

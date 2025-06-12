@@ -32,6 +32,10 @@ Cosas para hacer:
 
 - [ ] en la pag vieja, ver el tema de hacer un ajuste post-subida de datos. Es decir, tener tanto la posibilidad de ver el grafico: sin ajuste, con ajuste con los datos ya ajustados o ajustar datos viejos
 
+## 12/06
+
+Empiezo con la pagina para cargar los ajustes de molino.
+
 ## 11/06
 
 Termino de centralizar la api y me pongo con cosas mas detalle
