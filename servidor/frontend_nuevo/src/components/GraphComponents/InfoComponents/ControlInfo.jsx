@@ -30,16 +30,16 @@ const msToLejible = (tiempo_ms) => {
 };
 
 const ApagadoComponent = ({ horaUltimoDato }) => {
-  const ultima_formateado = new Date(horaUltimoDato);
-  const ahora = new Date();
-  const diff = ahora - ultima_formateado;
+  // const ultima_formateado = new Date(horaUltimoDato);
+  // const ahora = new Date();
+  // const diff = ahora - ultima_formateado;
 
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
       <Typography fontWeight="bold" variant="h6">
-        Apagado hace
+        Ultimo dato
       </Typography>
-      <DatoCaja valor={msToLejible(diff)} />
+      <DatoCaja valor={horaUltimoDato} />
     </Box>
   );
 };

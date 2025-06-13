@@ -51,17 +51,19 @@ const rellenarNulls = ({ listaDatos, hours } = {}) => {
     // ponemos el dato en lista rellena
     listaRellena.push(dato);
 
-    // fecha_i = dato[][0];
-    // fecha_imas1 = listaDatos[i + 1][0];
+    // Diferencia que toleramos en secs
+    const DIFF_TOLREADA = 60;
     // si su difrerencia es mayor a 1 minuto, rellenamos con nulls
     const diff = fecha_imas1 - fecha_i;
-    if (diff > 60 * 1000) {
+    if (diff > DIFF_TOLREADA * 1000) {
       // console.log(`Nulls> rellenando nulls entre ${fecha_i} y ${fecha_imas1}`);
       // rellenamos con nulls
-      const cantidadNulls = Math.floor(diff / (30 * 1000)) - 1; // -1 porque ya agregamos el dato actual
+      const cantidadNulls = Math.floor(diff / (DIFF_TOLREADA * 1000)) - 1; // -1 porque ya agregamos el dato actual
       for (let j = 0; j < cantidadNulls; j++) {
         // agregamos un null
-        const fechaRellena = new Date(fecha_i.getTime() + (j + 1) * 60 * 1000);
+        const fechaRellena = new Date(
+          fecha_i.getTime() + (j + 1) * DIFF_TOLREADA * 1000
+        );
         listaRellena.push([fechaRellena, null]);
       }
     }
@@ -80,14 +82,15 @@ const rellenarNulls = ({ listaDatos, hours } = {}) => {
    */
 
   // Primero agregamos tiempo de idle
-  const fechaUltimoDato = new Date(ultimoDato[0]);
+  // const fechaUltimoDato = new Date(ultimoDato[0]);
   const ahora = new Date();
-  const diffFinal = ahora - fechaUltimoDato;
-  // console.log(`Diferencia final: ${diffFinal} ms`);
-  // if (diffFinal > 10 * 1000) {
-  console.log(`Nulls> rellenando nulls hasta ahora`);
-  //si la diferencia final es de mas de 30 segundos
-  const fechaRellenaFinal = new Date(ahora.getTime() + (hours / 6) * 1000);
+  // const diffFinal = ahora - fechaUltimoDato;
+
+  // Subimos un null al final
+  // el divisor determina que tan lejos va ese dato
+  const fechaRellenaFinal = new Date(
+    ahora.getTime() + (hours / 20) * 60 * 60 * 1000
+  );
   listaRellena.push([fechaRellenaFinal, null]);
   // }
 

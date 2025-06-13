@@ -31,11 +31,13 @@ const GrupoSemaforo = () => {
   useEffect(() => {
     const fetchDatos = async () => {
       if (listaIds.length === 0) {
-        console.log("No hay IDs seleccionados, no se realizará el polling.");
+        console.log(
+          "Semaforo> No hay IDs seleccionados, no se realizará el polling."
+        );
         return; // Si no hay IDs, no hacemos la petición
       }
       try {
-        console.log(`Polling de semaforos...`);
+        console.log(`Semaforo> Polling de semaforos...`);
         const response = await axios.get(API_SEMAFOROS, {
           params: {
             molinos: listaIds,
@@ -47,12 +49,12 @@ const GrupoSemaforo = () => {
 
         const nuevosDatos = response.data;
 
-        console.log("Datos de semáforos recibidos:", nuevosDatos);
+        console.log("Semaforo> Datos de semáforos recibidos:", nuevosDatos);
 
         // Actualizamos el estado con los nuevos datos
         setListaDatos(nuevosDatos);
       } catch (error) {
-        console.error("Error en el polling:", error);
+        console.error("Semaforo> Error en el polling:", error);
         // setErrorRequest(true);
       }
     };

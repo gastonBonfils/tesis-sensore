@@ -19,7 +19,8 @@ Cosas para hacer:
   - [ ] temp rpm en vivo (que se vea)
 - [ ] Rework visual (muy amplio este)
 - [ ] Cuestiones visuales del home
-    - [ ] Agreagr un "no hay bichos" si la request es vacia
+
+  - [ ] Agreagr un "no hay bichos" si la request es vacia
 
   - [ ] Decidir bien que datos mostrar y como
   - [ ] Mejorar la estetica general
@@ -35,6 +36,7 @@ Cosas para hacer:
 
 ## 13/06
 
+Los datos de control llegan por el store. Ahora vemos uptime y se pone gris el grafico si esta apagado
 
 ## 12/06
 

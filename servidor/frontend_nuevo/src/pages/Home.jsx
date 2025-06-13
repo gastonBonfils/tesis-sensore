@@ -82,7 +82,7 @@ const Home = () => {
   useEffect(() => {
     const fetchDatos = async () => {
       try {
-        console.log(`Polling de dashboard...`);
+        console.log(`Dashboard> Polling de dashboard...`);
         const response = await axios.get(API_DASHBOARD, {
           params: {
             last_hours: 12,
@@ -91,12 +91,12 @@ const Home = () => {
 
         const nuevosDatos = response.data;
 
-        console.log("Datos de dashboards recibidos:", nuevosDatos);
+        console.log("Dashboard> Datos de dashboards recibidos:", nuevosDatos);
 
         // Actualizamos el estado con los nuevos datos
         setListaDatos(nuevosDatos);
       } catch (error) {
-        console.error("Error en el polling:", error);
+        console.error("Dashboard> Error en el polling:", error);
         setErrorRequest(true);
       }
       setIsLoading(false);
