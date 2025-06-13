@@ -70,6 +70,9 @@ const RealTimeChart = () => {
     };
   }, [sensorId, selectedHours]); // agregamos selectedHours como dependencia
 
+  // bool para saber si el molino ta apagado
+  const molinoApagado = hora_arranque === null;
+
   {
     /* 
       Explicación de como entiendo yo la grilla
@@ -197,6 +200,7 @@ const RealTimeChart = () => {
                   dataTempRpm={dataTempRpm}
                   isLoadingAPI={isLoadingAPI}
                   sensorId={sensorId}
+                  molinoApagado={molinoApagado}
                 />
               </PaperBox>
             </Box>

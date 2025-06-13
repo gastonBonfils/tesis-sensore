@@ -8,11 +8,16 @@ import DatoCaja from "../../StyleComponentes/DatoCaja";
 import { API_ENDPOINT_ULTIMAS_N } from "../../../utils/ApiTypes";
 import { Route } from "react-router-dom";
 
-const TempRpm = ({ dataTempRpm, isLoadingAPI, sensorId }) => {
-  const API_N_ID = `${API_ENDPOINT_ULTIMAS_N}/${sensorId}`;
+const TempRpm = ({ dataTempRpm, isLoadingAPI, sensorId, molinoApagado }) => {
+  // const API_N_ID = `${API_ENDPOINT_ULTIMAS_N}/${sensorId}`;
   // const [tempList, setTempList] = useState([]);
-  const tempList = dataTempRpm.listaTemp || [];
-  const rpmList = dataTempRpm.listaRpm || [];
+  let tempList = dataTempRpm.listaTemp || [];
+  let rpmList = dataTempRpm.listaRpm || [];
+
+  if (molinoApagado) {
+    tempList = [];
+    rpmList = [];
+  }
 
   return (
     <Box sx={{ flexGrow: 1 }}>
