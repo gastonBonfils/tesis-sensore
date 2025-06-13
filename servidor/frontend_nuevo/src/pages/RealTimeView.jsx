@@ -1,6 +1,6 @@
 // Gráficos de los sensores a tiempo real
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { data, useParams } from "react-router-dom";
 
 import { Box, Grid } from "@mui/material";
 import { useTheme, useMediaQuery } from "@mui/material";
@@ -201,6 +201,8 @@ const RealTimeChart = () => {
                   isLoadingAPI={isLoadingAPI}
                   sensorId={sensorId}
                   molinoApagado={molinoApagado}
+                  // info control
+                  dataControl={dataControl}
                 />
               </PaperBox>
             </Box>
