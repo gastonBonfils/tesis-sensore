@@ -19,6 +19,7 @@ Cosas para hacer:
   - [ ] temp rpm en vivo (que se vea)
 - [ ] Rework visual (muy amplio este)
 - [ ] Cuestiones visuales del home
+    - [ ] Agreagr un "no hay bichos" si la request es vacia
 
   - [ ] Decidir bien que datos mostrar y como
   - [ ] Mejorar la estetica general
@@ -31,6 +32,9 @@ Cosas para hacer:
 - [ ] Capaz hacer el grafico "pro" (preguntar a leandro sus necesidades y la aprobación de denis)
 
 - [ ] en la pag vieja, ver el tema de hacer un ajuste post-subida de datos. Es decir, tener tanto la posibilidad de ver el grafico: sin ajuste, con ajuste con los datos ya ajustados o ajustar datos viejos
+
+## 13/06
+
 
 ## 12/06
 

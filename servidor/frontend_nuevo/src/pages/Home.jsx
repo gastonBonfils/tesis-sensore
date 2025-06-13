@@ -43,7 +43,16 @@ const ErrorComponent = () => {
     <Box sx={{ display: "flex" }}>
       <PaperBox>
         <Typography variant="h5"> Hubo un error en la request</Typography>
-        {/* <CircularProgress /> */}
+      </PaperBox>
+    </Box>
+  );
+};
+
+const EmptyDataComponent = () => {
+  return (
+    <Box sx={{ display: "flex" }}>
+      <PaperBox>
+        <Typography variant="h5">No se encontraron sensores activos</Typography>
       </PaperBox>
     </Box>
   );
@@ -115,10 +124,12 @@ const Home = () => {
           <LoadingComponent />
         ) : errorRequest ? (
           <ErrorComponent />
+        ) : !isLoading && listaDatos.length === 0 ? (
+          <EmptyDataComponent />
         ) : (
           <Grid container spacing={2}>
             {listaDatos.map((item, index) => (
-              <Grid size={{ xs: 6, lg: 6 }} key={index}>
+              <Grid size={{ xs: 12, lg: 6 }} key={index}>
                 <PaperBox
                   sx={{
                     "&:hover": {
