@@ -136,6 +136,7 @@ const GraficoTiempoReal = ({
   isLoading,
   sensorId,
   max_hours,
+  hora_arranque,
   // onReady,
   minTT,
   maxTT,
@@ -366,7 +367,15 @@ const GraficoTiempoReal = ({
     /*Ocupa el 100% de su espacio disponible que este espacio
      * Se lo damos bien en RealTime.jsx*/
 
-    <Box sx={{ width: "100%", height: "100%" }}>
+    <Box
+      sx={{
+        filter: hora_arranque === null ? "grayscale(100%)" : "none",
+        opacity: hora_arranque === null ? 0.5 : 1,
+
+        width: "100%",
+        height: "100%",
+      }}
+    >
       <ReactEcharts
         // ref={chartRef}
         option={options}

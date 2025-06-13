@@ -5,6 +5,7 @@ import { Box, Typography } from "@mui/material";
 
 import DatoCaja from "../../StyleComponentes/DatoCaja";
 import { API_CONTROl } from "../../../utils/ApiTypes";
+import { data } from "react-router-dom";
 
 /** ControlInfo.jsx
  * Esto sería el bichito que muestra la información de control
@@ -14,47 +15,63 @@ import { API_CONTROl } from "../../../utils/ApiTypes";
  * Por lo que por ahora queda simplon
  */
 
-const ControlInfo = ({ sensorId }) => {
+const msToLejible = (tiempo_ms) => {
+  const segundos = Math.floor(tiempo_ms / 1000);
+  const minutos = Math.floor(tiempo_ms / (1000 * 60));
+  const horas = Math.floor(tiempo_ms / (1000 * 60 * 60));
+  const dias = Math.floor(tiempo_ms / (1000 * 60 * 60 * 24));
+
+  const stringDias = dias > 0 ? `${dias} días, ` : "";
+  const stringHoras = horas > 0 ? `${horas}hs` : "";
+  const stringMinutos = minutos > 0 ? `${minutos} min` : "<1 min";
+  // el caso de que sean solo segundos es para poner <1 minuto
+
+  return `${stringDias}${stringHoras}${stringMinutos}`;
+};
+
+const ApagadoComponent = ({ horaUltimoDato }) => {
+  const ultima_formateado = new Date(horaUltimoDato);
+  const ahora = new Date();
+  const diff = ahora - ultima_formateado;
+
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+      <Typography fontWeight="bold" variant="h6">
+        Apagado hace
+      </Typography>
+      <DatoCaja valor={msToLejible(diff)} />
+    </Box>
+  );
+};
+
+const PrendidoComponent = ({ horaArranque }) => {
+  const arranque_formateado = new Date(horaArranque);
+  const ahora = new Date();
+  const diff = ahora - arranque_formateado;
+
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+      <Typography fontWeight="bold" variant="h6">
+        Uptime
+      </Typography>
+      <DatoCaja valor={msToLejible(diff)} />
+    </Box>
+  );
+};
+
+const ControlInfo = ({ sensorId, dataControl }) => {
   const API_CONTROl_ID = `${API_CONTROl}/${sensorId}`;
 
-  const [horaArranque, setHoraArranque] = useState(null);
-  const [ultimoDato, setUltimoDato] = useState(null);
+  const horaArranque = dataControl?.hora_arranque;
+  const ultimoDato = dataControl?.ultima_fecha_recibida;
 
-  useEffect(() => {
-    const fetchDatos = async () => {
-      try {
-        console.log(`Polling CONTROL para MOLINO 6...`);
-        const response = await axios.get(API_CONTROl_ID, {});
-
-        const nuevosDatos = response.data;
-        console.log("Datos de CONTROL recibidos", nuevosDatos);
-
-        setHoraArranque(nuevosDatos.hora_arranque);
-        setUltimoDato(nuevosDatos.ultima_fecha_recibida);
-      } catch (error) {
-        console.error("Error en el polling:", error);
-        // setErrorRequest(true);
-      }
-    };
-
-    // Llamamos a la función inmediatamente al montar
-    fetchDatos();
-
-    // Luego hacemos polling cada 30 segundos
-    const interval = setInterval(fetchDatos, 30000);
-
-    return () => clearInterval(interval); // Limpiamos el intervalo al desmontar
-  }, [sensorId]);
-
-  // usar Visible para hacer un return en el polling
   return (
     <Box>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-        <Typography fontWeight="bold" variant="h6">
-          Hora de arranque
-        </Typography>
-        <DatoCaja valor={horaArranque ? horaArranque : "Apagado "} />
-      </Box>
+      {horaArranque === null ? (
+        <ApagadoComponent horaUltimoDato={ultimoDato} />
+      ) : (
+        <PrendidoComponent horaArranque={horaArranque} />
+      )}
 
       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
         <Typography fontWeight="bold" variant="h6">

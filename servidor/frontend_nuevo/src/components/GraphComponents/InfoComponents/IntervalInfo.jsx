@@ -45,9 +45,6 @@ const IntervalInfo = ({ dataInterval, isLoadingAPI, sensorId }) => {
   //   // Hacer esto evita el polling y el renderizado
   //   return null;
   // }
-  console.log("IntervalInfo.jsx", dataInterval);
-
-  // const API_MAXMIN_ID = `${API_ENDPOINT_MAXMIN}/${sensorId}`;
 
   // const [minTb12, setMinTb12] = useState(null);
   // const [maxTb12, setMaxTb12] = useState(null);

@@ -50,6 +50,8 @@ const RealTimeChart = () => {
     dataInterval,
     isLoadingAPI,
     errorRequest,
+    dataControl,
+    hora_arranque,
     fetchInitialData,
     startPolling,
     stopPolling,
@@ -118,6 +120,7 @@ const RealTimeChart = () => {
                   isLoading={isLoadingAPI}
                   sensorId={sensorId}
                   max_hours={selectedHours}
+                  hora_arranque={hora_arranque}
                   // disabled={botonesDeshabilitados}
                   minTT={minTT}
                   maxTT={maxTT}
@@ -215,7 +218,7 @@ const RealTimeChart = () => {
             <Grid size={{ xs: 12, lg: 3 }}>
               <Box sx={{ width: "100%", height: "100%" }}>
                 <PaperBox>
-                  <ControlInfo sensorId={sensorId} />
+                  <ControlInfo sensorId={sensorId} dataControl={dataControl} />
                 </PaperBox>
               </Box>
             </Grid>

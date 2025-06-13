@@ -65,6 +65,9 @@ const useSensorDatosStore = create((set, get) => ({
     // },
   },
 
+  dataControl: {},
+  hora_arranque: null,
+
   // Ultima fecha para el polling
   ultimaFecha: null,
   // Flag de isLoadingAPI
@@ -123,8 +126,7 @@ const useSensorDatosStore = create((set, get) => ({
       const tempArray = initialData.temp_interna;
       const rpmArray = initialData.rpm;
       const intervalData = initialData.interval_data;
-
-      // FALTA: control capaz
+      const controlData = initialData.control_info;
 
       console.log("Store> Largo de Fechas: ", fechasArray.length);
 
@@ -187,6 +189,9 @@ const useSensorDatosStore = create((set, get) => ({
           },
           // data intervalo
           dataInterval: intervalData, //esto de tener los nombrees al reves...
+
+          dataControl: controlData,
+          hora_arranque: controlData.hora_arranque,
         });
       }
       set({ isLoadingAPI: false });
@@ -277,6 +282,7 @@ const useSensorDatosStore = create((set, get) => ({
         ]);
 
         const intervalData = nuevosDatos.interval_data;
+        const controlData = nuevosDatos.control_info;
 
         // actualizamos el store con los nuevos datos
         set((state) => ({
@@ -312,6 +318,9 @@ const useSensorDatosStore = create((set, get) => ({
           },
           // Actualizamos data de intervalo
           dataInterval: intervalData,
+
+          dataControl: controlData,
+          hora_arranque: controlData.hora_arranque,
         }));
       } catch (err) {
         set({
