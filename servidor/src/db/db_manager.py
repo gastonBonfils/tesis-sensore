@@ -164,16 +164,16 @@ def encontrar_max_min(mediciones):
     # Si la lista está vacía, devuelve None para todos los valores
 
     max_tb = max(
-        ((dato.tiempo_bueno_ajustado, dato.fecha_medida) for dato in mediciones)
+        ((abs(dato.tiempo_bueno_ajustado), dato.fecha_medida) for dato in mediciones)
     )
     min_tb = min(
-        ((dato.tiempo_bueno_ajustado, dato.fecha_medida) for dato in mediciones)
+        ((abs(dato.tiempo_bueno_ajustado), dato.fecha_medida) for dato in mediciones)
     )
     max_tt = max(
-        ((dato.tiempo_tormenta_ajustado, dato.fecha_medida) for dato in mediciones)
+        ((abs(dato.tiempo_tormenta_ajustado), dato.fecha_medida) for dato in mediciones)
     )
     min_tt = min(
-        ((dato.tiempo_tormenta_ajustado, dato.fecha_medida) for dato in mediciones)
+        ((abs(dato.tiempo_tormenta_ajustado), dato.fecha_medida) for dato in mediciones)
     )
 
     return max_tb, min_tb, max_tt, min_tt
