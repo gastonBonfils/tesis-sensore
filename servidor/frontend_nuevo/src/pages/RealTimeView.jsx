@@ -12,6 +12,8 @@ import ConfigGrafico from "../components/GraphComponents/ConfigGrafico";
 import IntervalInfo from "../components/GraphComponents/InfoComponents/IntervalInfo";
 import TempRpm from "../components/GraphComponents/InfoComponents/TempRpm";
 import ControlInfo from "../components/GraphComponents/InfoComponents/ControlInfo";
+import MapaMolino from "../components/MapComponentes/MapComponent";
+
 import PaperBox from "../components/StyleComponentes/PaperBox";
 import SuperCaja from "../components/StyleComponentes/SuperCaja";
 
@@ -200,29 +202,30 @@ const RealTimeChart = () => {
             </Box>
           </Grid>
           {/* Info de tiempo */}
-          {isDesktop && (
-            <Grid size={{ xs: 12, lg: 3 }}>
-              <Box sx={{ width: "100%", height: "100%" }}>
-                <PaperBox>
-                  <IntervalInfo
-                    dataInterval={dataInterval}
-                    isLoadingAPI={isLoadingAPI}
-                    sensorId={sensorId}
-                  />
-                </PaperBox>
-              </Box>
-            </Grid>
-          )}
+          {/* {isDesktop && ( */}
+          <Grid size={{ xs: 6, lg: 3 }}>
+            <Box sx={{ width: "100%", height: "100%" }}>
+              <PaperBox>
+                <IntervalInfo
+                  dataInterval={dataInterval}
+                  isLoadingAPI={isLoadingAPI}
+                  sensorId={sensorId}
+                />
+              </PaperBox>
+            </Box>
+          </Grid>
+          {/* )} */}
           {/* Control y Alertas */}
-          {isDesktop && (
-            <Grid size={{ xs: 12, lg: 3 }}>
-              <Box sx={{ width: "100%", height: "100%" }}>
-                <PaperBox>
-                  <ControlInfo sensorId={sensorId} dataControl={dataControl} />
-                </PaperBox>
-              </Box>
-            </Grid>
-          )}
+          {/* {isDesktop && ( */}
+          <Grid size={{ xs: 6, lg: 3 }}>
+            <Box sx={{ width: "100%", height: "100%" }}>
+              <PaperBox>
+                {/* <ControlInfo sensorId={sensorId} dataControl={dataControl} /> */}
+                <MapaMolino />
+              </PaperBox>
+            </Box>
+          </Grid>
+          {/* )} */}
 
           {/* Fin de toda la grilla */}
         </Grid>
