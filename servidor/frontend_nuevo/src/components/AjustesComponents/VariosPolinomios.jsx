@@ -73,7 +73,7 @@ const VariosPolinomios = ({ onChange }) => {
       ))}
 
       {/* Debug: mostrar todos los datos juntos */}
-      <pre>{JSON.stringify(polinomiosData, null, 2)}</pre>
+      {/* <pre>{JSON.stringify(polinomiosData, null, 2)}</pre> */}
     </Box>
   );
 };

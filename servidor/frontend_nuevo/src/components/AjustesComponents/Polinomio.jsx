@@ -30,12 +30,16 @@ const Polinomio = ({ onChange }) => {
 
   const handleRangoChange = (e) => {
     const { name, value } = e.target;
-    setRango((prev) => ({ ...prev, [name]: parseFloat(value) }));
+    setRango((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   const handleCoefChange = (i, value) => {
     const nuevosCoef = [...coeficientes];
-    nuevosCoef[i] = parseFloat(value);
+    // Permitimos escribir "-", ".", "-.", etc. mientras tanto
+    nuevosCoef[i] = value;
     setCoeficientes(nuevosCoef);
   };
 
@@ -53,6 +57,10 @@ const Polinomio = ({ onChange }) => {
         value={grado}
         onChange={handleGradoChange}
         sx={{ width: 60 }}
+        error={isNaN(parseFloat(grado)) && grado !== ""}
+        helperText={
+          isNaN(parseFloat(grado)) && grado !== "" ? "Número inválido" : ""
+        }
       />
       <Divider orientation="vertical" flexItem />
       {/* Rango */}
@@ -66,19 +74,32 @@ const Polinomio = ({ onChange }) => {
         <TextField
           label="Desde"
           // type="number"
+          type="text"
           name="desde"
           value={rango.desde}
           onChange={handleRangoChange}
           sx={{ width: 100 }}
+          error={isNaN(parseFloat(rango.desde)) && rango.desde !== ""}
+          helperText={
+            isNaN(parseFloat(rango.desde)) && rango.desde !== ""
+              ? "Número inválido"
+              : ""
+          }
         />
         -
         <TextField
           label="Hasta"
-          type="number"
+          // type="number"
           name="hasta"
           value={rango.hasta}
           onChange={handleRangoChange}
           sx={{ width: 100 }}
+          error={isNaN(parseFloat(rango.hasta)) && rango.hasta !== ""}
+          helperText={
+            isNaN(parseFloat(rango.hasta)) && rango.hasta !== ""
+              ? "Número inválido"
+              : ""
+          }
         />
         <Typography variant="h6">] </Typography>
       </Box>
@@ -102,7 +123,7 @@ const Polinomio = ({ onChange }) => {
             <TextField
               key={i}
               label={`a${i}`}
-              type="number"
+              // type="number"
               value={valor}
               onChange={(e) => handleCoefChange(i, e.target.value)}
               inputProps={{ step: "any" }}
