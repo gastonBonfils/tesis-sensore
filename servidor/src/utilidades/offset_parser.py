@@ -313,6 +313,88 @@ def aplicar_ajuste_tiempo_bueno(x_canal_bueno, archivo_json):
     )
 
 
+######################
+def aplicar_ajuste_temperatura(x_canal, temperatura, ajustes_json, caso):
+    """
+    devuelve la diferencia de aplicar el ajuste a la temperatura sobre el dato del canal
+
+    este ajuste es
+    SEGUN temperatura --> APLICAR AJUSTE SOBRE temperatura = y_diff
+    luego
+    x_canal - y_diff
+
+    recibe
+    x_canal (float)     : entrada del canal (tormenta o tiempo bueno)
+    temperatura (float) : temperatura interna
+    ajustes_json (json) : archivo de ajustes ya cargado
+    caso (string)       : caso de que canal es (si "tormenta" o "tiempo_bueno")
+
+
+    """
+    # ajustes = cargar_ajustes(molino)
+
+    ajuste_temperatura = ajustes_json.get(f"ajuste_temperatura_{caso}", {})
+
+    # inicializo y_diff como 0, pues es una diferencia
+    y_diff = 0
+
+    # itero sobre los casos que hay en cada categoria
+    # por ejemplo este es solo 1
+    for caso in ajuste_temperatura:
+        rango = caso["rango"]
+
+        # veo si cae en este rango, sino paso de caso
+        if is_between(rango[0], temperatura, rango[1]):
+            parametros = caso["parametros"]
+
+            # obtengo el grado, por ejemplo si tengo 3 parametros el grado=3
+            grado = len(parametros)
+            # iterao sobre los parametros haciendo la sumatoria
+            for i in range(grado):
+                # con x = temperatura
+                # y_diff = x**(grado-1) * a + x**(grado-2) ....
+                y_diff += temperatura ** (grado - (i + 1)) * parametros[i]
+
+    # salgo del bucle y devuelvo
+    return x_canal - y_diff
+
+
+def aplicar_ajuste_temperatura_tormenta(x_canal_tormenta, temperatura, nombre_json):
+    """
+    wrapper para el caso de ajuste tormenta
+
+    recibe:
+    x_canal_tormenta (float)
+    temperatura      (float)
+    nombre_json     (string o int)
+    """
+    ajustes = cargar_ajustes(nombre_json)
+    return aplicar_ajuste_temperatura(
+        x_canal=x_canal_tormenta,
+        temperatura=temperatura,
+        ajustes_json=ajustes,
+        caso="tormenta",
+    )
+
+
+def aplicar_ajuste_temperatura_tiempo_bueno(x_canal_bueno, temperatura, nombre_json):
+    """
+    wrapper para el caso de ajuste tiempo bueno
+
+    recibe:
+    x_canal_bueno   (float)
+    temperatura      (float)
+    nombre_json     (string o int)
+    """
+    ajustes = cargar_ajustes(nombre_json)
+    return aplicar_ajuste_temperatura(
+        x_canal=x_canal_bueno,
+        temperatura=temperatura,
+        ajustes_json=ajustes,
+        caso="tiempo_bueno",
+    )
+
+
 def test_grafico(nombre_json):
 
     mv_values = np.linspace(-3000, 3000, num=1000)
@@ -373,6 +455,30 @@ def test_grafico(nombre_json):
 # print(lista_to_datos(tiempo_bueno))
 
 
+def json_picker():
+    # Buscar todos los archivos .json en el directorio actual
+    archivos_json = [f for f in os.listdir(RUTA_ACTUAL) if f.endswith(".json")]
+
+    if not archivos_json:
+        print("No se encontraron archivos .json en el directorio actual.")
+        return
+
+    # Crear un diccionario que mapea cada archivo .csv a un número
+    archivos_dict = {i + 1: archivo for i, archivo in enumerate(archivos_json)}
+
+    # Imprimir el diccionario
+    print("Archivos disponibles:")
+    for numero, archivo in archivos_dict.items():
+        print(f"{numero}: {archivo}")
+
+    numero = int(input("Ponga el numero del archivo que quiere usar: "))
+
+    nombre_archivo = archivos_dict[numero]
+    print(nombre_archivo)
+
+    return nombre_archivo
+
+
 def main_generar():
     """
     El main consiste en ver que archivos .csv se encuentran
@@ -406,34 +512,15 @@ def main_generar():
     test_grafico(nombre_json=nombre_json)
 
 
-def probar_grafico(): ...
+def probar_grafico():
+    nombre_archivo = json_picker()
+
+    test_grafico(nombre_json=nombre_archivo)
 
 
 def probar_valores():
-    # Buscar todos los archivos .csv en el directorio actual
-    archivos_json = [f for f in os.listdir(RUTA_ACTUAL) if f.endswith(".json")]
 
-    if not archivos_json:
-        print("No se encontraron archivos .json en el directorio actual.")
-        return
-
-    # Crear un diccionario que mapea cada archivo .csv a un número
-    archivos_dict = {i + 1: archivo for i, archivo in enumerate(archivos_json)}
-
-    # Imprimir el diccionario
-    print("Archivos disponibles:")
-    for numero, archivo in archivos_dict.items():
-        print(f"{numero}: {archivo}")
-
-    numero = int(input("Ponga el numero del archivo que quiere usar: "))
-
-    nombre_archivo = archivos_dict[numero]
-    print(nombre_archivo)
-    # ruta_archivo = os.path.join(RUTA_ACTUAL, nombre_archivo)
-
-    # print(ruta_archivo)
-
-    # ajustes_json = cargar_ajustes(nombre_json=nombre_archivo)
+    nombre_archivo = json_picker()
 
     while True:
         numerito = input("Valor a probar: ")
@@ -457,9 +544,45 @@ def probar_valores():
     # test_grafico(nombre_json=nombre_json)
 
 
+def probar_ajuste_temp():
+    nombre_archivo = json_picker()
+
+    while True:
+        numerito = input("Valor a probar: ")
+        temperautita = input("Temperatura: ")
+        # numerito = "0"
+        # pdb.set_trace()
+        try:
+            numerito = float(numerito)
+        except:
+            print("Error de hacerlo float. Ponelo con . tipo 3.4, 3, 2.1")
+            continue
+
+        ajustado_bueno = aplicar_ajuste_temperatura_tiempo_bueno(
+            x_canal_bueno=numerito,
+            temperatura=float(temperautita),
+            nombre_json=nombre_archivo,
+        )
+        ajustado_tormenta = aplicar_ajuste_temperatura_tormenta(
+            x_canal_tormenta=numerito,
+            temperatura=float(temperautita),
+            nombre_json=nombre_archivo,
+        )
+
+        print(f"Ajuste tiempo bueno: {ajustado_bueno}")
+        print(f"Ajuste tiempo tormenta: {ajustado_tormenta}")
+        print(
+            """Recorda que el ajuste de temperatura es
+              paso a temperatura por f(x), me da y_diff
+              luego X_final = x_canal - y_diff
+              El numero de arriba es el X_final
+              """
+        )
+
+
 if __name__ == "__main__":
     entrada = input(
-        "Que queres?\n1. Generar csv\n2. Probar grafico\n3. Probar valores\n"
+        "Que queres?\n1. Generar csv\n2. Probar grafico\n3. Probar valores\n4. Probar temp"
     )
     if entrada == "1":
         main_generar()
@@ -467,6 +590,8 @@ if __name__ == "__main__":
         probar_grafico()
     elif entrada == "3":
         probar_valores()
+    elif entrada == "4":
+        probar_ajuste_temp()
     # entrada = input("1 Para parsear archivo\nt Para recorrer csv ")
     # armar_json(ruta_csv=archivo)
 
