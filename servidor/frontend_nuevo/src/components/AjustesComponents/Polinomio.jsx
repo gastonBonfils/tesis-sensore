@@ -1,51 +1,131 @@
-/**
- * Un polinomio tiene
- * rango === [min, max]
- * grado === grado
- * Por cada grado tiene coeficientes
- *
- * Por lo que por cada grado una input box acompañado de un x^i
- *
- */
-import React, { useState } from "react";
-import { TextField, Box } from "@mui/material";
+import { useState, useEffect } from "react";
+import { Box, TextField, Typography, Divider } from "@mui/material";
+const Polinomio = ({ onChange }) => {
+  const [grado, setGrado] = useState(2);
+  const [rango, setRango] = useState({ desde: 0, hasta: 10 });
+  const [coeficientes, setCoeficientes] = useState(Array(grado + 1).fill(0));
 
-const GradoInput = () => {
-  const [grado, setGrado] = useState(1);
-
-  return (
-    <TextField
-      label="Grado"
-      type="number"
-      value={grado}
-      onChange={(e) => setGrado(e.target.value)}
-    />
-  );
-};
-
-const RangoInput = () => {
-  const [min, setMin] = useState(0.0);
-  const [max, setMax] = useState(10.0);
-};
-
-const Poliniomio = () => {
-  /**
-   *  Debe consistir de:
-   * Una input box para el grado (en forma de numero con flechita)
-   * Dos input boxes para el rango
+  /* Enviar datos al padre cuando algo cambia
+   * Este bichito (de alguna manera) le pasa los datos al padre
+   * cuando hay un cambio
    *
-   * for i to grado: input box para coeficiente
    */
+  useEffect(() => {
+    if (onChange) {
+      onChange({
+        grado,
+        rango,
+        coeficientes,
+      });
+    }
+  }, [grado, rango, coeficientes]);
+  // aca antes habia un onChange en las dependecias pero lo saque porque mataba todo
+
+  // Cuando cambia el grado, ajustamos el array de coeficientes
+  const handleGradoChange = (e) => {
+    const nuevoGrado = Math.max(parseInt(e.target.value) || 0, 0);
+    setGrado(nuevoGrado);
+    setCoeficientes(Array(nuevoGrado + 1).fill(0));
+  };
+
+  const handleRangoChange = (e) => {
+    const { name, value } = e.target;
+    setRango((prev) => ({ ...prev, [name]: parseFloat(value) }));
+  };
+
+  const handleCoefChange = (i, value) => {
+    const nuevosCoef = [...coeficientes];
+    nuevosCoef[i] = parseFloat(value);
+    setCoeficientes(nuevosCoef);
+  };
+
   return (
     <Box
       display="flex"
-      flexDirection="row" // opcional, ya que "row" es el valor por defecto
-      gap={2} // espacio entre elementos
-      alignItems="center" // alineación vertical (opcional)
+      flexDirection="row"
+      alignItems="center" // centrar verticalmente
+      gap={2}
     >
-      <GradoInput />
+      {/* Grado */}
+      <TextField
+        label="Grado"
+        type="number"
+        value={grado}
+        onChange={handleGradoChange}
+        sx={{ width: 60 }}
+      />
+      <Divider orientation="vertical" flexItem />
+      {/* Rango */}
+
+      <Box
+        display="flex"
+        gap={2}
+        alignItems="center" // centrar verticalmente
+      >
+        <Typography variant="h6">[ </Typography>
+        <TextField
+          label="Desde"
+          // type="number"
+          name="desde"
+          value={rango.desde}
+          onChange={handleRangoChange}
+          sx={{ width: 100 }}
+        />
+        -
+        <TextField
+          label="Hasta"
+          type="number"
+          name="hasta"
+          value={rango.hasta}
+          onChange={handleRangoChange}
+          sx={{ width: 100 }}
+        />
+        <Typography variant="h6">] </Typography>
+      </Box>
+      <Divider orientation="vertical" flexItem />
+      {/* Coeficientes */}
+      <Box
+        display="flex"
+        gap={2}
+        flexWrap="wrap"
+        alignItems="center" // centrar verticalmente
+        flexDirection="row"
+      >
+        {coeficientes.map((valor, i) => (
+          <Box
+            display="flex"
+            gap={2}
+            flexWrap="wrap"
+            alignItems="center" // centrar verticalmente
+            flexDirection="row"
+          >
+            <TextField
+              key={i}
+              label={`a${i}`}
+              type="number"
+              value={valor}
+              onChange={(e) => handleCoefChange(i, e.target.value)}
+              inputProps={{ step: "any" }}
+              sx={{ width: 100 }}
+            />
+
+            <Typography variant="h6">
+              {grado !== i ? `* x^${grado - i} + ` : ""}
+            </Typography>
+          </Box>
+        ))}
+      </Box>
+      {/* Mostrar valores actuales (debug) */}
+      {/* <Box>
+        <Typography variant="body2">
+          Rango: [{rango.desde}, {rango.hasta}]
+        </Typography>
+        <Typography variant="body2">
+          Coeficientes: {JSON.stringify(coeficientes)}
+        </Typography>
+      </Box> */}
     </Box>
   );
 };
 
-export default Poliniomio;
+export default Polinomio;
