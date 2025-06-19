@@ -72,6 +72,11 @@ slow-logs:
 logs: 
 	@tail -f ./sockets_logs/socket_logger.log
 
+
+### Ajustes
+ajutes-update:
+	@sudo docker cp src/sockets/offsets socket:/code/src/sockets/
+
 # Back
 compose-back:
 	@sudo docker compose up --build -d backend
