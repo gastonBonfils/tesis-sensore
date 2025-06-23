@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
-import { Box, Typography } from "@mui/material";
+import { Box, Typography, Tooltip } from "@mui/material";
 
 import DatoCaja from "../../StyleComponentes/DatoCaja";
 import { API_CONTROl } from "../../../utils/ApiTypes";
@@ -16,14 +16,15 @@ import { data } from "react-router-dom";
  */
 
 const msToLejible = (tiempo_ms) => {
-  const segundos = Math.floor(tiempo_ms / 1000);
-  const minutos = Math.floor(tiempo_ms / (1000 * 60));
-  const horas = Math.floor(tiempo_ms / (1000 * 60 * 60));
-  const dias = Math.floor(tiempo_ms / (1000 * 60 * 60 * 24));
+  const segundosTotales = Math.floor(tiempo_ms / 1000);
+
+  const dias = Math.floor(segundosTotales / (24 * 60 * 60));
+  const horas = Math.floor((segundosTotales % (24 * 60 * 60)) / (60 * 60));
+  const minutos = Math.floor((segundosTotales % (60 * 60)) / 60);
 
   const stringDias = dias > 0 ? `${dias} días, ` : "";
-  const stringHoras = horas > 0 ? `${horas}hs` : "";
-  const stringMinutos = minutos > 0 ? `${minutos} min` : "<1 min";
+  const stringHoras = horas > 0 ? `${horas}hs, ` : "";
+  const stringMinutos = minutos > 0 ? `${minutos} mins` : "<1 min";
   // el caso de que sean solo segundos es para poner <1 minuto
 
   return `${stringDias}${stringHoras}${stringMinutos}`;
@@ -35,12 +36,14 @@ const ApagadoComponent = ({ horaUltimoDato }) => {
   // const diff = ahora - ultima_formateado;
 
   return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-      <Typography fontWeight="bold" variant="h6">
-        Ultimo dato
-      </Typography>
-      <DatoCaja valor={horaUltimoDato} />
-    </Box>
+    <Tooltip title={horaUltimoDato} arrow>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+        <Typography fontWeight="bold" variant="h6">
+          Ultimo dato
+        </Typography>
+        <DatoCaja valor={horaUltimoDato} />
+      </Box>
+    </Tooltip>
   );
 };
 
@@ -50,12 +53,14 @@ const PrendidoComponent = ({ horaArranque }) => {
   const diff = ahora - arranque_formateado;
 
   return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-      <Typography fontWeight="bold" variant="h6">
-        Uptime
-      </Typography>
-      <DatoCaja valor={msToLejible(diff)} />
-    </Box>
+    <Tooltip title={horaArranque} arrow>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+        <Typography fontWeight="bold" variant="h6">
+          Uptime
+        </Typography>
+        <DatoCaja valor={msToLejible(diff)} />
+      </Box>
+    </Tooltip>
   );
 };
 
