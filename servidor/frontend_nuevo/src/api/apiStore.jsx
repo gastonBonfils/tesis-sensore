@@ -71,7 +71,11 @@ const useSensorDatosStore = create((set, get) => ({
   // Ultima fecha para el polling
   ultimaFecha: null,
   // Flag de isLoadingAPI
+  // esta flag funciona mas como un "isLoadingInitialRequest"
   isLoadingAPI: false,
+  // flag para isLoading del polling
+  isLoadingPolling: false,
+
   errorRequest: false,
 
   fetchInitialData: async (sensorId, hours) => {
@@ -216,6 +220,16 @@ const useSensorDatosStore = create((set, get) => ({
   pollingIntervalId: null,
   startPolling: (sensorId) => {
     const intervalId = setInterval(async () => {
+      // chequeo de si hay un polling en curso
+      const { isLoadingAPI, isLoadingPolling } = get();
+
+      if (isLoadingAPI || isLoadingPolling) {
+        console.warn(
+          "Polling ya en curso o API cargando, no iniciar nuevo polling."
+        );
+        return;
+      }
+
       //DECLARO ENDPOINT
       const API_SENSOR_FORMATTED_DESDE = `${API_ENDPOINT_FORMATTED_DESDE}/${sensorId}`;
 
@@ -237,6 +251,9 @@ const useSensorDatosStore = create((set, get) => ({
       const fechaOriginal = new Date(ultimaFecha);
       const fechaAPedir = new Date(fechaOriginal.getTime() + 1000); // +1 seg
 
+      // ponemos la flag
+      set({ isLoadingPolling: true });
+
       try {
         console.log(
           `Store> Polling de molino ${sensorId} desde ${fechaAPedir.toISOString()} RESTAR 3 HORAS`
@@ -256,6 +273,10 @@ const useSensorDatosStore = create((set, get) => ({
 
         if (!nuevasFechas || nuevasFechas.length === 0) {
           console.warn("No hay nuevos datos");
+          set({
+            isLoadingPolling: false,
+            errorRequest: false,
+          });
           return;
         }
 
@@ -328,6 +349,9 @@ const useSensorDatosStore = create((set, get) => ({
           errorRequest: true,
         });
         console.error("Error en polling:", err);
+      } finally {
+        // finalizamos el polling
+        set({ isLoadingPolling: false });
       }
     }, 5000); // cada 5 segundos
 
