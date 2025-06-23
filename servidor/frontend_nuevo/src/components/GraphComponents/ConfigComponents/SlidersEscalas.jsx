@@ -24,8 +24,8 @@ const SliderTTTB = ({
           setMinTT(newVal[0]);
           setMaxTT(newVal[1]);
         }}
-        min={-30000}
-        max={30000}
+        min={-40000}
+        max={40000}
         step={5000}
         marks
         valueLabelDisplay="auto"
@@ -41,8 +41,8 @@ const SliderTTTB = ({
           setMinTB(newVal[0]);
           setMaxTB(newVal[1]);
         }}
-        min={-3000}
-        max={3000}
+        min={-4000}
+        max={4000}
         step={500}
         marks
         valueLabelDisplay="auto"
