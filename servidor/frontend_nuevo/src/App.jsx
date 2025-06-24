@@ -6,6 +6,7 @@ import SemaforoTest from "./testPages/SemaforoTest";
 import StoreTest from "./testPages/StoreTest";
 import AjustesView from "./pages/AjustesView";
 import MapaTest from "./testPages/TestMapa";
+import DatePickerView from "./pages/DatePickerView";
 
 const router = createBrowserRouter([
   {
@@ -17,6 +18,11 @@ const router = createBrowserRouter([
     name: "Sensor",
     path: "/sensor/:sensorId",
     element: <RealTimeChart />,
+  },
+  {
+    name: "Fechas",
+    path: "/fechas",
+    element: <DatePickerView />,
   },
   {
     name: "SemaforoTest",
