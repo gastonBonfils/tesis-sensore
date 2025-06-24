@@ -1,5 +1,16 @@
 # Bitacora
 
+## 24/06
+
+colgué en hacer la bitacora  
+Hoy hice:
+
+- pag de graficos entre fechas muy a medio pelo
+
+Deberia hacer:
+
+- terminar el tema de los polinomios
+
 ## LISTA TAREAS DE JUNIO
 
 Cosas para hacer:
@@ -7,8 +18,8 @@ Cosas para hacer:
 - [x] Loading y error en home
 - [ ] Loading y error en vista grafico (y en cada componente)
   - [x] grafico
-  - [ ] temp rpm
-  - [ ] max y min
+  - [x] temp rpm
+  - [x] max y min
   - [ ] control
 - [x] arreglar el tema del layout y doble scroll
 - [x] Ver el tema de centralizar la request de la vista de los gráficos
