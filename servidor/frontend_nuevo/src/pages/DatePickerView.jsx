@@ -86,7 +86,7 @@ const DatePickerView = () => {
           {/* Para pantallas chicas, el grafico ocupa 100% del espacio horiz
            * Mientras que para pantallas grandes ocupa el 8/12
            */}
-          <Grid size={{ xs: 12, lg: 9 }}>
+          <Grid size={{ xs: 12, lg: 12 }}>
             <Box
               sx={{
                 /**El espacio horizontal queda definido del size de la grid
@@ -137,7 +137,8 @@ const DatePickerView = () => {
                 // esta liniita me dice de esconder o no segun si celu o pc
 
                 width: "100%",
-                height: { lg: "55dvh" },
+                // height: { lg: "30dvh" },
+                height: "100%",
               }}
             >
               {/* le pasamos el isDesktop para cortar el polling */}
