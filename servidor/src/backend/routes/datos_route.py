@@ -5,6 +5,8 @@ from src.backend.core.datos_formateados import (
     getLastHourFormatted,
     getBetweenHoursFormatted,
 )
+
+from src.backend.core.datos_formateados_re import get_datos_viejos_entre_fechas
 from datetime import datetime
 
 router = APIRouter()
@@ -53,4 +55,44 @@ def get_mediciones_desde(molino: int, hora_inicio: datetime):
     """
     return getBetweenHoursFormatted(
         molino_id=molino, hora_inicio=hora_inicio, hora_fin=datetime.now()
+    )
+
+
+@router.get("/datos_formateados/entre/{molino}", tags=["datos"])
+def get_mediciones_entre_fechas(molino: int, hora_inicio: datetime, hora_fin: datetime):
+    """
+    Toma una hora inico y te devuelve los datos entre esa hora
+    Retorna la los datos formateados
+
+    Usa la funcion getBetweenHours previo a formatear los datos
+
+    Se usa en el llamado del grafico de fechas
+
+    Devuelve los datos en la forma
+
+    {
+        "fecha_medida": [...],
+        "fecha_recibido": [...]
+
+        "tiempo_bueno": [...],
+        "tiempo_tormenta": [...],
+        "canal_descarga": [...],
+
+        "tiempo_bueno_ajustado": [...],
+        "tiempo_tormenta_ajustado": [...]
+
+        "temp_interna": [...],
+        "rpm": [...]
+        "voltaje_bateria": [...],
+
+
+        Estos datos se ignoran
+        "molino_id_bin": "09 ",
+        "status_sd": ,
+        "molino_id_hex": " abbaffffabbaffffabbaffff ",
+
+    }
+    """
+    return get_datos_viejos_entre_fechas(
+        molino_id=molino, hora_inicio=hora_inicio, hora_fin=hora_fin
     )
