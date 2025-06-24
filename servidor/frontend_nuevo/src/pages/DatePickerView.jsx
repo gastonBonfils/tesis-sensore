@@ -16,16 +16,23 @@ import TempRpm from "../components/GraphComponents/InfoComponents/TempRpm";
 
 import useEntreFechas from "../api/apiEntreFechas";
 import SelectorFechas from "../components/DatePickerComponents/DatePicker";
+import ConfigEntreFechas from "../components/DatePickerComponents/ConfigEntreFechas";
 
 const DatePickerView = () => {
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("lg")); // lg y más grande
+
+  // sensor id
+  const [sensorId, setSensorId] = useState(null);
 
   // Estados para los sliders del gráfico
   const [minTT, setMinTT] = useState(-30000);
   const [maxTT, setMaxTT] = useState(30000);
   const [minTB, setMinTB] = useState(-3000);
   const [maxTB, setMaxTB] = useState(3000);
+
+  // Estado para manjear el ajuste
+  const [usarAjuste, setUsarAjuste] = useState(false);
 
   // Estado para manejar las fechas seleccionadas
   const [fechaInicio, setFechaInicio] = useState(null);
@@ -52,6 +59,7 @@ const DatePickerView = () => {
     // Seteamos las fechas
     setFechaInicio(desde);
     setFechaFin(hasta);
+    setSensorId(id);
 
     const formato = "YYYY-MM-DD HH:mm:ss";
     const desdeStr = desde.format(formato);
@@ -99,10 +107,13 @@ const DatePickerView = () => {
                 <PaperBox>
                   <GraficoEntreFechas
                     dataGrafico={dataGrafico}
+                    isLoading={isLoadingAPI}
+                    sensorId={sensorId}
                     minTT={minTT}
                     maxTT={maxTT}
                     minTB={minTB}
                     maxTB={maxTB}
+                    usarAjuste={usarAjuste}
                   />
                 </PaperBox>
               ) : (
@@ -119,24 +130,24 @@ const DatePickerView = () => {
            * Si estamos en pc se muestra en los ultimos 4/12
            * Si estamos en celular, no lo mostramos
            */}
-          {isDesktop && (
-            <Grid size={{ xs: 12, lg: 3 }}>
-              <Box
-                sx={{
-                  // esta liniita me dice de esconder o no segun si celu o pc
 
-                  width: "100%",
-                  height: { lg: "55dvh" },
-                }}
-              >
-                {/* le pasamos el isDesktop para cortar el polling */}
-                <PaperBox>
-                  {" "}
-                  <SelectorFechas onBuscar={handleBuscarFechas} />
-                </PaperBox>
-              </Box>
-            </Grid>
-          )}
+          <Grid size={{ xs: 12, lg: 3 }}>
+            <Box
+              sx={{
+                // esta liniita me dice de esconder o no segun si celu o pc
+
+                width: "100%",
+                height: { lg: "55dvh" },
+              }}
+            >
+              {/* le pasamos el isDesktop para cortar el polling */}
+              <PaperBox>
+                {" "}
+                <SelectorFechas onBuscar={handleBuscarFechas} />
+              </PaperBox>
+            </Box>
+          </Grid>
+
           {/* 🟩 Fila 2
            * La idea por ahora es
            * 3/12 Config grafico
@@ -151,13 +162,9 @@ const DatePickerView = () => {
           <Grid size={{ xs: 6, lg: 3 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
               <PaperBox>
-                {/* <ConfigGrafico
-                  // Cosas de los botones
-                  selected={selectedHours}
-                  onChange={setSelectedHours}
-                  // Este es para que queden desactivados
-                  isLoadingAPI={isLoadingAPI}
-                  // Cosas de los sliders
+                <ConfigEntreFechas
+                  usarAjuste={usarAjuste}
+                  setUsarAjuste={setUsarAjuste}
                   minTT={minTT}
                   maxTT={maxTT}
                   setMinTT={setMinTT}
@@ -166,7 +173,7 @@ const DatePickerView = () => {
                   maxTB={maxTB}
                   setMinTB={setMinTB}
                   setMaxTB={setMaxTB}
-                /> */}
+                />
               </PaperBox>
             </Box>
           </Grid>

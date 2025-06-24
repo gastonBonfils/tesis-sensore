@@ -137,9 +137,9 @@ const ErrorComponent = ({ message }) => {
 const GraficoEntreFechas = ({
   dataGrafico,
   isLoading,
-  sensorId,
 
-  hora_arranque,
+  sensorId,
+  usarAjuste,
   // onReady,
   minTT,
   maxTT,
@@ -151,12 +151,24 @@ const GraficoEntreFechas = ({
   }
 
   const max_hours = 1;
+  let fullFechas = [];
+  let dataTormenta = [];
+  let dataBueno = [];
+  let dataDescargas = [];
 
-  const fullFechas = dataGrafico.listaFechas;
-  const dataTormenta = dataGrafico.listaTiempoTormenta;
-  const dataBueno = dataGrafico.listaTiempoBueno;
-  const dataDescargas = dataGrafico.listaDescargas;
+  // console.log("Entre> usarAjuste", usarAjuste);
 
+  if (usarAjuste) {
+    fullFechas = dataGrafico.listaFechas;
+    dataTormenta = dataGrafico.listaTiempoTormentaAjustado;
+    dataBueno = dataGrafico.listaTiempoBuenoAjustado;
+    dataDescargas = dataGrafico.listaDescargas;
+  } else {
+    fullFechas = dataGrafico.listaFechas;
+    dataTormenta = dataGrafico.listaTiempoTormenta;
+    dataBueno = dataGrafico.listaTiempoBueno;
+    dataDescargas = dataGrafico.listaDescargas;
+  }
   // const fullFechas = ({ listaDatos: dataFechas });
   const fullTormenta = rellenarNulls({
     listaDatos: dataTormenta,
@@ -376,9 +388,6 @@ const GraficoEntreFechas = ({
 
     <Box
       sx={{
-        filter: hora_arranque === null ? "grayscale(100%)" : "none",
-        opacity: hora_arranque === null ? 0.5 : 1,
-
         width: "100%",
         height: "100%",
       }}

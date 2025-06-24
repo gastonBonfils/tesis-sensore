@@ -30,7 +30,7 @@ const SelectorFechas = ({ onBuscar }) => {
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <Box display="flex" flexDirection="column" gap={2} sx={{ maxWidth: 300 }}>
+      <Box display="flex" flexDirection="column" gap={2}>
         <TextField
           label="ID"
           type="number"
