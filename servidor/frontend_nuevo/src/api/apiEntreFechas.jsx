@@ -109,7 +109,9 @@ const useEntreFechas = create((set, get) => ({
       // datos normalitos
       const tormentaArray = initialData.tiempo_tormenta;
       const buenoArray = initialData.tiempo_bueno;
-      const descargasArray = initialData.canal_descargas;
+
+      //OJO CON LA s SOY MEDIO INCONSISTENTEMENTE SALAME
+      const descargasArray = initialData.canal_descarga;
       //datos ajustados
       const tormentaAjustadoArray = initialData.tiempo_tormenta_ajustado;
       const buenoAjustadoArray = initialData.tiempo_bueno_ajustado;

@@ -15,6 +15,7 @@ import IntervalInfo from "../components/GraphComponents/InfoComponents/IntervalI
 import TempRpm from "../components/GraphComponents/InfoComponents/TempRpm";
 
 import useEntreFechas from "../api/apiEntreFechas";
+import SelectorFechas from "../components/DatePickerComponents/DatePicker";
 
 const DatePickerView = () => {
   const theme = useTheme();
@@ -30,6 +31,9 @@ const DatePickerView = () => {
   const [fechaInicio, setFechaInicio] = useState(null);
   const [fechaFin, setFechaFin] = useState(null);
 
+  // Estado para manejra el ID del sensor
+  // const { sensorId } = useParams(); // esto te da la ID desde la URL
+
   // Store
   const {
     dataGrafico,
@@ -44,6 +48,22 @@ const DatePickerView = () => {
   //     fetchInitialData(sensorId, selectedHours);
   //   }
   // }, [sensorId]); // agregamos selectedHours como dependencia
+  const handleBuscarFechas = ({ desde, hasta, id }) => {
+    // Seteamos las fechas
+    setFechaInicio(desde);
+    setFechaFin(hasta);
+
+    const formato = "YYYY-MM-DD HH:mm:ss";
+    const desdeStr = desde.format(formato);
+    const hastaStr = hasta.format(formato);
+
+    // Convertimos a string para el fetch
+    // const fechaInicioStr = desde.format("YYYY-MM-DDTHH:mm:ss");
+    // const fechaFinStr = hasta.format("YYYY-MM-DDTHH:mm:ss");
+
+    // Llamamos al fetch con las fechas
+    fetchData(id, desdeStr, hastaStr);
+  };
 
   return (
     <SuperCaja>
@@ -74,20 +94,24 @@ const DatePickerView = () => {
               }}
             >
               {/* acá ta el gráfico */}
-              <PaperBox>
-                <GraficoEntreFechas
-                  //   dataGrafico={dataGrafico}
-                  //   isLoading={isLoadingAPI}
-                  //   sensorId={sensorId}
-                  //   max_hours={selectedHours}
-                  //   hora_arranque={hora_arranque}
-                  // disabled={botonesDeshabilitados}
-                  minTT={minTT}
-                  maxTT={maxTT}
-                  minTB={minTB}
-                  maxTB={maxTB}
-                />
-              </PaperBox>
+
+              {fechaInicio && fechaFin ? (
+                <PaperBox>
+                  <GraficoEntreFechas
+                    dataGrafico={dataGrafico}
+                    minTT={minTT}
+                    maxTT={maxTT}
+                    minTB={minTB}
+                    maxTB={maxTB}
+                  />
+                </PaperBox>
+              ) : (
+                <PaperBox>
+                  <Typography variant="h6" align="center">
+                    Seleccioná fecha de inicio y fin para ver el gráfico.
+                  </Typography>
+                </PaperBox>
+              )}
             </Box>
           </Grid>
 
@@ -106,11 +130,13 @@ const DatePickerView = () => {
                 }}
               >
                 {/* le pasamos el isDesktop para cortar el polling */}
-                <PaperBox>{/* <GrupoSemaforo /> */}</PaperBox>
+                <PaperBox>
+                  {" "}
+                  <SelectorFechas onBuscar={handleBuscarFechas} />
+                </PaperBox>
               </Box>
             </Grid>
           )}
-
           {/* 🟩 Fila 2
            * La idea por ahora es
            * 3/12 Config grafico
@@ -121,12 +147,11 @@ const DatePickerView = () => {
            * ESto es sujeto a cambio pero los primeros elementos debe ser
            * de 8 columnas para coordinar con el grafico
            */}
-
           {/* Configuracion de grafico */}
           <Grid size={{ xs: 6, lg: 3 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
               <PaperBox>
-                <ConfigGrafico
+                {/* <ConfigGrafico
                   // Cosas de los botones
                   selected={selectedHours}
                   onChange={setSelectedHours}
@@ -141,12 +166,11 @@ const DatePickerView = () => {
                   maxTB={maxTB}
                   setMinTB={setMinTB}
                   setMaxTB={setMaxTB}
-                />
+                /> */}
               </PaperBox>
             </Box>
           </Grid>
           {/* Temperatura y rpm */}
-
           {/* Fin de toda la grilla */}
         </Grid>
       </Box>
