@@ -116,7 +116,8 @@ def uploadData(data, address):
             temperatura=float(temp_interna),
             molino=id,
         )
-        * -1
+        # y comentamos este tambien
+        # * -1
         #  queremos que el campo en tb sea positivo
     )
     tiempo_tormenta_ajustado = (
@@ -125,8 +126,9 @@ def uploadData(data, address):
             temperatura=float(temp_interna),
             molino=id,
         )
-        * -1
-        # idem. 
+        # comentamos este -1
+        # * -1
+        # idem.
     )
     try:
         excepcion = uploadMedicion(
