@@ -66,13 +66,20 @@ def getBetweenHoursFormatted(molino_id, hora_inicio, hora_fin):
 
     t0 = time.time()
 
+    t1 = time.time()
     full_data = getBetweenHours(
         molino_id=molino_id, hora_inicio=hora_inicio, hora_final=hora_fin, minimal=True
     )
+    print(f"Tiempo en obtener la data: {time.time() - t1:.2f} segundos")
+
+    t2 = time.time()
     interval_data = get_interval_max_and_min(molino_id=molino_id)
     control_data = get_control_info(molino_id=molino_id)
+    print(f"Tiempo en obtener intervalos y control: {time.time() - t2:.2f} segundos")
 
+    t3 = time.time()
     formatted_data = formatData(full_data, interval_data, control_data)
+    print(f"Tiempo en formatear los datos: {time.time() - t3:.2f} segundos")
 
     print(f"Tiempo getBetweenHours: {time.time() - t0:.2f} segundos")
 

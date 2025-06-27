@@ -13,7 +13,7 @@ router = APIRouter()
 
 
 @router.get("/datos_formateados/horas/{molino}", tags=["datos"])
-def get_mediciones(molino: int, last_hours: float):
+async def get_mediciones(molino: int, last_hours: float):
     """
     molino (int)       : molino id
     last_hours (float) : horas a pedir desde ahora
@@ -47,7 +47,7 @@ def get_mediciones_entre(molino: int, hora_inicio: datetime, hora_fin: datetime)
 
 
 @router.get("/datos_formateados/desde/{molino}", tags=["datos"])
-def get_mediciones_desde(molino: int, hora_inicio: datetime):
+async def get_mediciones_desde(molino: int, hora_inicio: datetime):
     """
     Toma una hora inico y te devuelve los datos entre esa hora
     y la hora actual (del servidor)
