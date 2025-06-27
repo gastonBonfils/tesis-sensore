@@ -1,5 +1,26 @@
 # Bitacora
 
+## 27/06 pagina muy lerda
+
+```
+Tiempo en obtener la data: 2.50 segundos
+// aca no se puede hacer nada
+
+Tiempo en obtener intervalos: 2.87 segundos
+// aca optimizar el tema
+
+Tiempo para obtener la ultima fecha recibida: 2.18 segundos
+  Tiempo en obtener control info: 2.18 segundos
+// para un fix choto, lo dejo en null asi tarda nada
+
+Tiempo en formatear los datos: 0.00 segundos
+//insignifcante
+
+Tiempo getBetweenHours: 7.54 segundos
+// tiempo total
+
+```
+
 ## 24/06
 
 colgué en hacer la bitacora  
