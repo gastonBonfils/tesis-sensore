@@ -408,6 +408,8 @@ def test_grafico(nombre_json):
     plt.xlabel("Salida mv")
     plt.ylabel("Campo electrico V/m")
     plt.title("Graph of Original vs Adjusted Values (Tiempo tormentan)")
+    plt.ylim(-4000, 4000)
+    plt.xlim(-300, 300)
     plt.legend()
     plt.grid()
     plt.savefig(os.path.join(RUTA_ACTUAL, f"tt_{os.path.splitext(nombre_json)[0]}.png"))
@@ -432,6 +434,51 @@ def test_grafico(nombre_json):
     # plt.ylim(-100, 200)
     # plt.show()
     plt.savefig(os.path.join(RUTA_ACTUAL, f"tb_{os.path.splitext(nombre_json)[0]}.png"))
+
+
+def test_grafico_unidos(nombre_json):
+    mv_values = np.linspace(-3000, 3000, num=10000)
+
+    rango = int(input("rango: \n"))
+
+    # Crear imagen, ax1 es campo tormenta
+    fig, ax1 = plt.subplots(figsize=(14, 5))
+    # ax1.set_title(f"Molino {molino}")
+    # ax2 es tiempo bueno
+    ax2 = ax1.twiny()
+    # ax3 es descarga
+    # ax3 = ax1.twinx()
+
+    ax1.set_ylabel("Tiempo tormenta $[V/m]$", color="red")
+    ax1.set_ylim(-rango, rango)
+    ax1.set_xlim(-rango * 0.1, rango * 0.1)
+    ax1.plot(
+        mv_values,
+        [
+            aplicar_ajuste_tormenta(x_canal_tormenta=mv, archivo_json=nombre_json)
+            for mv in mv_values
+        ],
+        color="red",
+        label="Tiempo Tormenta",
+    )
+
+    ax2.set_ylabel("Tiempo bueno $[V/m]$", color="blue")
+    ax2.set_ylim(-rango, rango)
+    ax2.set_xlim(-rango, rango)
+    ax2.plot(
+        mv_values,
+        [
+            aplicar_ajuste_tiempo_bueno(x_canal_bueno=mv, archivo_json=nombre_json)
+            for mv in mv_values
+        ],
+        color="blue",
+        label="Tiempo Bueno",
+    )
+    ax1.grid()
+
+    fig.savefig(
+        os.path.join(RUTA_ACTUAL, f"comparacion_{os.path.splitext(nombre_json)[0]}.png")
+    )
 
 
 # armar_json(ruta_csv=archivo)
@@ -582,7 +629,7 @@ def probar_ajuste_temp():
 
 if __name__ == "__main__":
     entrada = input(
-        "Que queres?\n1. Generar csv\n2. Probar grafico\n3. Probar valores\n4. Probar temp"
+        "Que queres?\n1. Generar csv\n2. Probar grafico\n3. Probar valores\n4. Probar temp\n5. Probar grafico unidos\n"
     )
     if entrada == "1":
         main_generar()
@@ -592,6 +639,8 @@ if __name__ == "__main__":
         probar_valores()
     elif entrada == "4":
         probar_ajuste_temp()
+    elif entrada == "5":
+        test_grafico_unidos(json_picker())
     # entrada = input("1 Para parsear archivo\nt Para recorrer csv ")
     # armar_json(ruta_csv=archivo)
 
