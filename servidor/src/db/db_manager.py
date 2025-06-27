@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from . import declarative_base
 from .models import Medicion, Control
 from sqlalchemy.exc import SQLAlchemyError
+import time
 
 
 def uploadMedicion(

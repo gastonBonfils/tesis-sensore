@@ -3,6 +3,7 @@ from . import declarative_base
 from .models import Medicion, Control
 from sqlalchemy import func
 from sqlalchemy.exc import SQLAlchemyError
+import time
 
 
 def initControlRow(molino_id):
@@ -98,9 +99,7 @@ def update_defective_errors(
             fila.error_temp_interna = (
                 hora_acutal if error_temp else fila.error_temp_interna
             )
-            fila.error_rpm = (
-                hora_acutal if error_rpm else fila.error_rpm
-            )
+            fila.error_rpm = hora_acutal if error_rpm else fila.error_rpm
             session.commit()
 
         return None
@@ -151,6 +150,7 @@ def update_id_clash_error(molino_id):
         session.close()
         return e
 
+
 def get_control_info(molino_id):
     """
     Dado un molino_id devuelve
@@ -162,10 +162,14 @@ def get_control_info(molino_id):
         fila = session.query(Control).filter_by(molino_id_bin=molino_id).first()
 
         try:
+            t0 = time.time()
             ultima_fecha_recibida = (
                 session.query(func.max(Medicion.fecha_recibido))
                 .filter(Medicion.molino_id_bin == molino_id)
                 .scalar()
+            )
+            print(
+                f"Tiempo para obtener la ultima fecha recibida: {time.time() - t0:.2f} segundos"
             )
         except:
             ultima_fecha_recibida = None
