@@ -11,6 +11,9 @@ from src.db.db_manager import getLastHours, getBetweenHours, get_interval_max_an
 from src.db.db_control_manager import get_control_info
 
 
+import time
+
+
 def formatData(full_data, interval_data=None, control_data=None):
     """
     Formatea la data en listas
@@ -49,15 +52,20 @@ def getLastHourFormatted(molino_id, last_hours=1):
     Pasarlos de la otra manera hace que tengamos mucha redundancia
 
     """
+    t0 = time.time()
     full_data = getLastHours(molino_id=molino_id, last_hours=last_hours, minimal=True)
     interval_data = get_interval_max_and_min(molino_id=molino_id)
     control_data = get_control_info(molino_id=molino_id)
 
     formatted_data = formatData(full_data, interval_data, control_data)
+    print(f"Tiempo getLastHours: {time.time() - t0:.2f} segundos")
     return formatted_data
 
 
 def getBetweenHoursFormatted(molino_id, hora_inicio, hora_fin):
+
+    t0 = time.time()
+
     full_data = getBetweenHours(
         molino_id=molino_id, hora_inicio=hora_inicio, hora_final=hora_fin, minimal=True
     )
@@ -65,4 +73,7 @@ def getBetweenHoursFormatted(molino_id, hora_inicio, hora_fin):
     control_data = get_control_info(molino_id=molino_id)
 
     formatted_data = formatData(full_data, interval_data, control_data)
+
+    print(f"Tiempo getBetweenHours: {time.time() - t0:.2f} segundos")
+
     return formatted_data
