@@ -354,17 +354,18 @@ const GraficoTiempoReal = ({
 
   // TODO: estos dos return, hacelos mas lindos (una cajita algo)
   // (o un gif de loading algo algo algo)
-  if (isLoading || !fullFechas) {
-    // return <div>Loading...</div>;
-    return <LoadingComponent />;
-  }
-  if (fullFechas && fullFechas.length === 0) {
+  if (!fullFechas && !isLoading) {
     const msgVacio =
       max_hours === 1
         ? `No hay datos en la última hora`
         : `No hay datos en las últimas ${max_hours} horas`;
     return <ErrorComponent message={msgVacio} />;
   }
+  if (isLoading || !fullFechas) {
+    // return <div>Loading...</div>;
+    return <LoadingComponent />;
+  }
+
   return (
     // acá simplemente devolvemos el bicho
     /*Ocupa el 100% de su espacio disponible que este espacio
