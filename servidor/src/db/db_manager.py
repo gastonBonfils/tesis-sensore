@@ -316,12 +316,17 @@ def get_all_molinos_activos(last_hours=12):
     session = declarative_base.getSession()
 
     try:
+        t0 = time.time()
         datos_control = session.query(Control).all()
+        print(
+            f"Tiempo para obtener los datos de control: {time.time() - t0:.2f} segundos"
+        )
         ids_existentes = [r.molino_id_bin for r in datos_control]
         # print("Datos control", datos_control)
 
         # print("Ids existenes, ", ids_existentes)
 
+        t0 = time.time()
         for molino_id in ids_existentes:
             fila_medicion = (
                 session.query(Medicion)
@@ -365,6 +370,9 @@ def get_all_molinos_activos(last_hours=12):
                 # print("reuslt_fusionado", result_fusionado)
 
                 resultado_final.append(result_fusionado)
+        print(
+            f"Tiempo total para obtener los datos de todos los molinos: {time.time() - t0:.2f} segundos"
+        )
 
     except SQLAlchemyError as e:
         session.rollback()

@@ -162,9 +162,14 @@ def get_control_info(molino_id):
         fila = session.query(Control).filter_by(molino_id_bin=molino_id).first()
 
         try:
+            # voy a hacer una truchada
+            # en teoria es ultima fecha recibida (si lo pensas es correcto
+            # ya que tamos hablando del uptime del molino, no del ultimo dato)
+            # pero como los molinos no viajan en el tiempo (por ahora)
+            # voy a poner ultima fecha_medida
             t0 = time.time()
             ultima_fecha_recibida = (
-                session.query(func.max(Medicion.fecha_recibido))
+                session.query(func.max(Medicion.fecha_medida))
                 .filter(Medicion.molino_id_bin == molino_id)
                 .scalar()
             )
