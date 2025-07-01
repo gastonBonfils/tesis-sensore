@@ -6,6 +6,13 @@ indexe la tabla en (fecha_medida) y anda a los pedos ahora
 
 En db_control_algo_algo.py # voy a hacer una truchada # en teoria es ultima fecha recibida (si lo pensas es correcto # ya que tamos hablando del uptime del molino, no del ultimo dato) # pero como los molinos no viajan en el tiempo (por ahora) # voy a poner ultima fecha_medida
 
+AHORA SI  
+Hay dos indices
+
+`CREATE INDEX idx_molino_fecha ON Medicion (molino_id_bin, fecha_medida);`  
+y  
+`CREATE INDEX idx_fecha_medida ON Medicion (fecha_medida);`
+
 ## 27/06 pagina muy lerda
 
 ```

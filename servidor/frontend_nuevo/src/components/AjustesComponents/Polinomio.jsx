@@ -105,37 +105,28 @@ const Polinomio = ({ onChange }) => {
       </Box>
       <Divider orientation="vertical" flexItem />
       {/* Coeficientes */}
-      <Box
-        display="flex"
-        gap={2}
-        flexWrap="wrap"
-        alignItems="center" // centrar verticalmente
-        flexDirection="row"
-      >
-        {coeficientes.map((valor, i) => (
-          <Box
-            display="flex"
-            gap={2}
-            flexWrap="wrap"
-            alignItems="center" // centrar verticalmente
-            flexDirection="row"
-          >
-            <TextField
-              key={i}
-              label={`a${i}`}
-              // type="number"
-              value={valor}
-              onChange={(e) => handleCoefChange(i, e.target.value)}
-              inputProps={{ step: "any" }}
-              sx={{ width: 100 }}
-            />
+      {coeficientes.map((valor, i) => (
+        <Box
+          key={i} // <-- ACÁ VA EL KEY
+          display="flex"
+          gap={2}
+          flexWrap="wrap"
+          alignItems="center"
+          flexDirection="row"
+        >
+          <TextField
+            label={`a${i}`}
+            value={valor}
+            onChange={(e) => handleCoefChange(i, e.target.value)}
+            // inputProps={{ step: "any" }}
+            sx={{ width: 100 }}
+          />
+          <Typography variant="h6">
+            {grado !== i ? `* x^${grado - i} + ` : ""}
+          </Typography>
+        </Box>
+      ))}
 
-            <Typography variant="h6">
-              {grado !== i ? `* x^${grado - i} + ` : ""}
-            </Typography>
-          </Box>
-        ))}
-      </Box>
       {/* Mostrar valores actuales (debug) */}
       {/* <Box>
         <Typography variant="body2">

@@ -167,6 +167,7 @@ def get_control_info(molino_id):
             # ya que tamos hablando del uptime del molino, no del ultimo dato)
             # pero como los molinos no viajan en el tiempo (por ahora)
             # voy a poner ultima fecha_medida
+            # UPDATE: no anduvo
             t0 = time.time()
             ultima_fecha_recibida = (
                 session.query(func.max(Medicion.fecha_medida))

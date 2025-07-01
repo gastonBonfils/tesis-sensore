@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, Float, JSON
+from sqlalchemy import Column, Integer, String, DateTime, Float, JSON, Index
 
 # from sqlalchemy.ext.declarative import declarative_base
 from .declarative_base import Base, engine
@@ -62,6 +62,8 @@ class Medicion(Base):
     # datos ajustados
     tiempo_tormenta_ajustado = Column(Float)
     tiempo_bueno_ajustado = Column(Float)
+
+    __table_args__ = (Index("idx_molino_fecha", "molino_id_bin", "fecha_medida"),)
 
     def __init__(
         self,
