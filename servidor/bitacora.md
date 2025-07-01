@@ -1,5 +1,9 @@
 # Bitacora
 
+## 01/07
+
+indexe la tabla en (fecha_medida) y anda a los pedos ahora
+
 ## 27/06 pagina muy lerda
 
 ```

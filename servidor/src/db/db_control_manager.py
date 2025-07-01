@@ -162,16 +162,16 @@ def get_control_info(molino_id):
         fila = session.query(Control).filter_by(molino_id_bin=molino_id).first()
 
         try:
-            # t0 = time.time()
-            # ultima_fecha_recibida = (
-            #     session.query(func.max(Medicion.fecha_recibido))
-            #     .filter(Medicion.molino_id_bin == molino_id)
-            #     .scalar()
-            # )
-            # print(
-            #     f"Tiempo para obtener la ultima fecha recibida: {time.time() - t0:.2f} segundos"
-            # )
-            ultima_fecha_recibida = None
+            t0 = time.time()
+            ultima_fecha_recibida = (
+                session.query(func.max(Medicion.fecha_recibido))
+                .filter(Medicion.molino_id_bin == molino_id)
+                .scalar()
+            )
+            print(
+                f"Tiempo para obtener la ultima fecha recibida: {time.time() - t0:.2f} segundos"
+            )
+            # ultima_fecha_recibida = None
         except:
             ultima_fecha_recibida = None
         # 3. Añadirla como atributo dinámico a `fila`

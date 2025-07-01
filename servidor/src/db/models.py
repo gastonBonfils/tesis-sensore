@@ -56,7 +56,8 @@ class Medicion(Base):
     status_sd = Column(Integer)
     voltaje_bateria = Column(Float)
 
-    fecha_medida = Column(DateTime)
+    # actua de indice
+    fecha_medida = Column(DateTime, index=True)
 
     # datos ajustados
     tiempo_tormenta_ajustado = Column(Float)
