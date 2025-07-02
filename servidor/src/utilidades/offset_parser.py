@@ -404,15 +404,21 @@ def test_grafico(nombre_json):
         for mv in mv_values
     ]
     plt.figure(figsize=(10, 6))
-    plt.plot(mv_values, adjusted_values, label="Adjusted Values (Tiempo tormenta)")
+    plt.plot(
+        mv_values,
+        adjusted_values,
+        label="Adjusted Values (Tiempo tormenta)",
+        color="red",
+    )
     plt.xlabel("Salida mv")
     plt.ylabel("Campo electrico V/m")
     plt.title("Graph of Original vs Adjusted Values (Tiempo tormentan)")
-    plt.ylim(-4000, 4000)
-    plt.xlim(-300, 300)
+    # plt.ylim(-4000, 4000)
+    # plt.xlim(-3000, 300)
     plt.legend()
     plt.grid()
-    plt.savefig(os.path.join(RUTA_ACTUAL, f"tt_{os.path.splitext(nombre_json)[0]}.png"))
+    # plt.savefig(os.path.join(RUTA_ACTUAL, f"tt_{os.path.splitext(nombre_json)[0]}.png"))
+    # plt.show()
 
     mv_values = np.linspace(-3000, 3000, num=1000)
     # Apply "aplicar_ajuste_tiempo_bueno" to each value in mv_values
@@ -424,7 +430,9 @@ def test_grafico(nombre_json):
     # PARA QUE SE VEA BIEN DI VUELTA LOS PARAMETROS!! PA-RA-ME-TROS
     # Plot the original values against the adjusted values
     plt.figure(figsize=(10, 6))
-    plt.plot(mv_values, adjusted_values, label="Adjusted Values (Tiempo bueno)")
+    plt.plot(
+        mv_values, adjusted_values, label="Adjusted Values (Tiempo bueno)", color="blue"
+    )
     plt.xlabel("Salida mv")
     plt.ylabel("Campo electrico V/m")
     plt.title("Graph of Original vs Adjusted Values (Tiempo bueno)")
@@ -433,13 +441,16 @@ def test_grafico(nombre_json):
     # plt.xlim(-100, 200)
     # plt.ylim(-100, 200)
     # plt.show()
-    plt.savefig(os.path.join(RUTA_ACTUAL, f"tb_{os.path.splitext(nombre_json)[0]}.png"))
+    # plt.savefig(os.path.join(RUTA_ACTUAL, f"tb_{os.path.splitext(nombre_json)[0]}.png"))
+
+    test_grafico_unidos(nombre_json=nombre_json)
 
 
 def test_grafico_unidos(nombre_json):
     mv_values = np.linspace(-3000, 3000, num=10000)
 
-    rango = int(input("rango: \n"))
+    # rango = int(input("rango: \n"))
+    rango = 4000
 
     # Crear imagen, ax1 es campo tormenta
     fig, ax1 = plt.subplots(figsize=(14, 5))
@@ -449,7 +460,7 @@ def test_grafico_unidos(nombre_json):
     # ax3 es descarga
     # ax3 = ax1.twinx()
 
-    ax1.set_ylabel("Tiempo tormenta $[V/m]$", color="red")
+    # ax1.set_ylabel("Tiempo tormenta $[V/m]$", color="red")
     ax1.set_ylim(-rango, rango)
     ax1.set_xlim(-rango * 0.1, rango * 0.1)
     ax1.plot(
@@ -476,9 +487,10 @@ def test_grafico_unidos(nombre_json):
     )
     ax1.grid()
 
-    fig.savefig(
-        os.path.join(RUTA_ACTUAL, f"comparacion_{os.path.splitext(nombre_json)[0]}.png")
-    )
+    # fig.savefig(
+    #     os.path.join(RUTA_ACTUAL, f"comparacion_{os.path.splitext(nombre_json)[0]}.png")
+    # )
+    plt.show()
 
 
 # armar_json(ruta_csv=archivo)
