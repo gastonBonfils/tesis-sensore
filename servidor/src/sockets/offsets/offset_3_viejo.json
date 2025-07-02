@@ -1,0 +1,122 @@
+{
+    "ajuste_temperatura_tormenta": [
+        {
+            "rango": [
+                26.6,
+                69.3
+            ],
+            "parametros": [
+                -6.24E-06,
+	            -1.16E-04,
+            	1.65E-02,
+            	2.35E-01,
+	            -2.08E+01
+            ]
+        }
+    ],
+    "ajuste_temperatura_tiempo_bueno": [
+        {
+            "rango": [
+                26.6,
+                69.3
+            ],
+            "parametros": [
+                1.13E-05,
+	            -1.63E-02,
+               	1.20E+00,
+            	-2.68E+01,
+            	6.75E+01
+            ]
+        }
+    ],
+    "ajuste_canal_tormenta": [
+        {
+            "rango": [
+                -206.58,
+                -12.27
+            ],
+            "parametros": [
+                11.773,
+                70.819
+            ]
+        },
+        {
+            "rango": [
+                4.06,
+                193.67
+            ],
+            "parametros": [
+                11.773,
+                70.819
+            ]
+        },
+
+        {
+            "rango": [
+                -1391.49,
+                -206.58
+            ],
+            "parametros": [
+                15.344,
+                46.346
+            ]
+        },
+        {
+            "rango": [
+                193.67,
+                1375.10
+            ],
+            "parametros": [
+                15.344,
+                46.346
+            ]
+        },
+
+        {
+            "rango": [
+                -Infinity,
+                -1391.49
+            ],
+            "parametros": [
+               -4.55E-03,
+	            -1.41E+00,
+            	-1.54E+04
+            ]
+        },
+        {
+            "rango": [
+               
+                1375.10,
+                Infinity
+            ],
+            "parametros": [
+               4.52E-03,
+	            -1.35E+00,
+            	1.55E+04
+            ]
+        }
+
+    ],
+    "ajuste_canal_tiempo_bueno": [
+        {
+            "rango": [
+                -Infinity,
+                -146.02
+            ],
+            "parametros": [
+                1.084,
+                70.514
+            ]
+        },
+        {
+            "rango": [
+                56.52,
+                Infinity
+            ],
+            "parametros": [
+                1.084,
+                70.514
+            ]
+        }
+    ]
+}
