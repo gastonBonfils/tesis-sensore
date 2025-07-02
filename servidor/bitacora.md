@@ -1,5 +1,13 @@
 # Bitacora
 
+## 02/07
+
+tuve todo el dia con el coso de los ajustes  
+Un par de cosas a notar:
+
+- Los graficos de temperatura no estan presentes
+- Si el x de temp esta fuera de rango hace id, pero deberia ser constante 0 (en el back anda bien)
+
 ## 01/07
 
 indexe la tabla en (fecha_medida) y anda a los pedos ahora

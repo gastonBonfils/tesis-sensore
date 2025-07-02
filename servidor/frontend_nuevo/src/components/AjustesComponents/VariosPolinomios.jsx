@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import Polinomio from "./Polinomio";
 
 const VariosPolinomios = ({ onChange }) => {
-  const [cantPolinomios, setCantPolinomios] = useState(3);
+  const [cantPolinomios, setCantPolinomios] = useState(1);
   const [polinomiosData, setPolinomiosData] = useState(
     Array(cantPolinomios).fill(null)
   );
