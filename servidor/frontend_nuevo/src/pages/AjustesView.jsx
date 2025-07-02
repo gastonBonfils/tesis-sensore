@@ -1,13 +1,11 @@
-import Polinomio from "../components/AjustesComponents/Polinomio";
 import SuperCaja from "../components/StyleComponentes/SuperCaja";
 import PaperBox from "../components/StyleComponentes/PaperBox";
 import { useState } from "react";
 import { Box, TextField, Typography, Button, Tabs, Tab } from "@mui/material";
 import PropTypes from "prop-types";
 
-import VariosPolinomios from "../components/AjustesComponents/VariosPolinomios";
-import { procesarPolinomios } from "../components/AjustesComponents/ProcesarPolinomios";
 import AjusteGrande from "../components/AjustesComponents/ProcesadorAjuste";
+import AjustesDialog from "../components/AjustesComponents/UploadDialog";
 
 // formatea los datos para que sean compatibles con el backend
 const formatear = (datos) =>
@@ -63,8 +61,25 @@ const AjustesView = () => {
   const [offsetTormenta, setOffsetTormenta] = useState([]);
   const [offsetBueno, setOffsetBueno] = useState([]);
 
+  // fuera del return
+  const jsonResultado = {
+    ajuste_temperatura_tormenta: formatear(offsetTormenta || []),
+    ajuste_temperatura_tiempo_bueno: formatear(offsetBueno || []),
+    ajuste_canal_tormenta: formatear(datosTormenta || []),
+    ajuste_canal_tiempo_bueno: formatear(datosBueno || []),
+  };
+
   const handleCambioTab = (event, newValue) => {
     setSelectedTab(newValue);
+  };
+
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const handleSubirAjustes = () => {
+    setDialogOpen(true);
+  };
+
+  const handleCerrarDialog = () => {
+    setDialogOpen(false);
   };
 
   return (
@@ -116,28 +131,36 @@ const AjustesView = () => {
           />
         </CustomTabPanel>
         <CustomTabPanel value={selectedTab} index={4}>
-          <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
+          <Box
+            sx={{
+              width: "100%",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-start",
+            }}
+          >
             {/* aca vemos los datos crudos de cada tab*/}
+            {/* Botón para subir ajustes */}
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleSubirAjustes}
+              sx={{ mb: 2 }}
+            >
+              Subir ajustes
+            </Button>
+
+            <AjustesDialog
+              open={dialogOpen}
+              onClose={handleCerrarDialog}
+              jsonData={jsonResultado}
+            />
+
             <Box sx={{ width: "100%" }}>
               <Typography variant="h6" gutterBottom>
                 Resultado formateado:
               </Typography>
-              <pre>
-                {JSON.stringify(
-                  {
-                    ajuste_temperatura_tormenta: formatear(
-                      offsetTormenta || []
-                    ),
-                    ajuste_temperatura_tiempo_bueno: formatear(
-                      offsetBueno || []
-                    ),
-                    ajuste_canal_tormenta: formatear(datosTormenta || []),
-                    ajuste_canal_tiempo_bueno: formatear(datosBueno || []),
-                  },
-                  null,
-                  2
-                )}
-              </pre>
+              <pre>{JSON.stringify(jsonResultado, null, 2)}</pre>
             </Box>
           </Box>
         </CustomTabPanel>
