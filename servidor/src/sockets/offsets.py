@@ -34,6 +34,9 @@ TODO: especificacion mas precisa sobre el .json
 
 
 def is_between(a, x, b):
+    a = float(a)
+    b = float(b)
+    x = float(x)
     return min(a, b) <= x <= max(a, b)
 
 
@@ -95,7 +98,7 @@ def aplicar_ajuste_temperatura(x_canal, temperatura, ajustes_json, caso):
             for i in range(grado):
                 # con x = temperatura
                 # y_diff = x**(grado-1) * a + x**(grado-2) ....
-                y_diff += temperatura ** (grado - (i + 1)) * parametros[i]
+                y_diff += temperatura ** (grado - (i + 1)) * float(parametros[i])
 
     # salgo del bucle y devuelvo
     return x_canal - y_diff
@@ -157,7 +160,7 @@ def aplicar_ajuste(x_canal, ajustes_json, caso):
             for i in range(grado):
                 # con x = temperatura
                 # y_diff = x**(grado-1) * a + x**(grado-2) ....
-                x_final += x_canal ** (grado - (i + 1)) * parametros[i]
+                x_final += x_canal ** (grado - (i + 1)) * float(parametros[i])
 
     # salgo del bucle, chequeo si x_final sigue siendo None (fuera de rango) y devuelvo
     if x_final is None:
