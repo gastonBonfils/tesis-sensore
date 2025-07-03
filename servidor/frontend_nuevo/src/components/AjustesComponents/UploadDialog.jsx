@@ -12,6 +12,7 @@ import {
 import { Checkbox, FormControlLabel, FormGroup } from "@mui/material";
 
 import axios from "axios";
+import { API_SUBIR_AJUSTES } from "../../utils/ApiTypes";
 
 const AjustesDialog = ({ open, onClose, jsonData }) => {
   const [sensorId, setSensorId] = useState("");
@@ -26,6 +27,25 @@ const AjustesDialog = ({ open, onClose, jsonData }) => {
   const handleConfirm = () => {
     // Aquí podés usar jsonData para hacer tu request, por ej:
     console.log("Subiendo ajustes:", jsonData);
+
+    try {
+      const response = axios.post(API_SUBIR_AJUSTES, {
+        sensorId: sensorId,
+        ajustes: jsonData,
+      });
+      console.log("Ajustes subidos exitosamente:", response);
+    } catch (error) {
+      console.error("Error al subir los ajustes:", error);
+      // Aquí podrías manejar el error, mostrar un mensaje al usuario, etc.
+    }
+
+    setChecks({
+      termino1: false,
+      termino2: false,
+      termino3: false,
+    });
+    // Una vez que subiste los ajustes, podés hacer lo que necesites
+
     // luego cerrás el diálogo
     onClose();
   };
@@ -91,7 +111,7 @@ const AjustesDialog = ({ open, onClose, jsonData }) => {
           onClick={handleConfirm}
           variant="contained"
           color="primary"
-          disabled={!todosAceptados}
+          disabled={!todosAceptados || !sensorId.trim()}
         >
           Confirmar
         </Button>

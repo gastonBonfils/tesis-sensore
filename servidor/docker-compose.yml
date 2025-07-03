@@ -70,6 +70,8 @@ services:
 
     networks:
       my-network:
+    volumes:
+      - ./src/sockets/offsets:/code/src/sockets/offsets
 
   socket:
     build:
@@ -98,6 +100,7 @@ services:
         # Agrega esta sección de volúmenes
     volumes:
       - ./sockets_logs:/code/src/logs
+      - ./src/sockets/offsets:/code/src/sockets/offsets
 
   my-mysql:
     image: mysql:latest

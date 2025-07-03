@@ -3,7 +3,13 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
 
-from src.backend.routes import mediciones, graficos, datos_route, control_route
+from src.backend.routes import (
+    mediciones,
+    graficos,
+    datos_route,
+    control_route,
+    ajustes_route,
+)
 import uvicorn
 
 app = FastAPI()
@@ -29,6 +35,7 @@ app.include_router(mediciones.router)
 app.include_router(graficos.router)
 app.include_router(datos_route.router)
 app.include_router(control_route.router)
+app.include_router(ajustes_route.router)
 
 
 @app.get("/")

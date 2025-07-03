@@ -1,5 +1,29 @@
 # Bitacora
 
+## 03.07
+
+coso de los ajustes:  
+Ahora se puede subir desde el front.  
+Falta:
+
+- mejor feedback de que se subió el coso
+
+Funciona tomando el sensorId y el json. El back va a ver si ya existe un archivo con ese nombre.
+
+- Si existe: crea un archivo "Backup" por las dudas
+- Si no existe: lo crea y ya
+
+Por otro lado, tuve que agregar un volumen para la sincronizacion de archivos de offsets.
+Lo que pasabá era qeu si yo cargaba un ajuste desde el front, este se guardaba en el docker del back
+(y pensandolo bien, no se si en el los sockets tambien... no lo probé jiji).
+El problema principal es que si reiniciabas el server, perdias lo que subias.  
+Creando el volumen los archivos se sincronizan instant. Algunos efectos:
+
+- Cambiar un archivo de ajustes a mano (borrarlo, cambiar numeros) da efectos instantaneos
+- Ahora si cuando cargas un archivo se guarda (pasa derecho a tu directorio local)
+
+Lo declaro como listo
+
 ## 02/07
 
 tuve todo el dia con el coso de los ajustes  

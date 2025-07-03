@@ -16,3 +16,5 @@ export const API_CONTROl = `${BASE_URL}/control`;
 
 export const API_SEMAFOROS = `${BASE_URL}/mediciones/ultimas`;
 export const API_DASHBOARD = `${BASE_URL}/mediciones/dashboard`;
+
+export const API_SUBIR_AJUSTES = `${BASE_URL}/ajustes/subir`;
