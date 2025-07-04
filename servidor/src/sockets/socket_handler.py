@@ -264,7 +264,7 @@ def robutsProccessMsg(msg, address, print_counter):
     msg_size = len(msg)
     if msg_size < 115:
         logging.warning(f"{address} | Defectuoso | RECV [{msg_size}]: {msg}")
-        return DEFECTIVE_MSG_ERROR, None
+        # return DEFECTIVE_MSG_ERROR, None
 
     # ------------ Bloque desempaquetar ---------------
     # que haya error acá es muy raro (nunca me pasó), por lo que es un por

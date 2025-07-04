@@ -1,5 +1,35 @@
 # Bitacora
 
+## 04/07
+
+Modifiqué el código de los sockets para que ignore los mensajes "Defectuosos" (eso es algo a trabajar)
+
+## 03/07 cliente
+
+tuve que hacer
+
+```
+mbep deploy
+```
+
+para que se bajen las librerias
+
+### QUILOMBO PARA PRINTEAR
+
+se ve que es un tema de permisos. Lo que me anda es hacer
+
+```
+sudo screen /dev/ttyACM0 9600
+```
+
+Para cerrar eso haces `Ctrl + A`, luego `K`
+
+Para darme perimosos
+
+```
+sudo usermod -a -G dialout $USER
+```
+
 ## 03.07
 
 coso de los ajustes:  
