@@ -148,9 +148,10 @@ int main()
     printf("hola!! (despues del wait_us) \n");
     getUidString(&MiDato);
     while(connectionEthernet(&eth, true)!=0);
-    printf("aNTES de conexionNtp\n"); //BORRAR
+
+    printf("Configurando hora inicial\n"); //BORRAR
     conexionNtp(&eth); //Configuro fecha y hora*/
-    printf("Despues de conexionNtp\n"); //BORRAR
+    
 
     //--Inicio bloques de particiones y monto los filesystem--
     /*Nota: La memoria Sd(preferentemente de 16 Gb) ya debe estar preconfigurada con sus particiones, yo solamente monto esas particiones existentes
@@ -201,7 +202,10 @@ int main()
         if(cont2<nroSinc) cont2++;
         else{
             cont2=0;
-            if(resp>=0) conexionNtp(&eth); //PROBAR
+            if(resp>=0) {
+                printf("Reconfigurando hora\n");
+                conexionNtp(&eth);
+            }; //PROBAR
         }
 
         //--Limpieza de variables--
