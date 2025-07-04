@@ -22,14 +22,19 @@
 */
 int configInitDate(const char *ntpServidor,int portServer,EthernetInterface *eth){
     //--Variables--
-    const time_t constCorrecion = (time_t)10800; //Correcion en ms para la fecha
+    printf("Probando con %s \n", ntpServidor);
+    const time_t constCorrecion = (time_t)10800; //Correcion en ms para la fecha //-3 hs
     time_t timestamp;
     NTPClient ntp(eth);
-    ntp.set_server(ntpServidor,123);
+    ntp.set_server(ntpServidor,portServer);
     timestamp = ntp.get_timestamp() - constCorrecion;
+
+    printf("Hora 'obtenida'= %d\n", timestamp);
+
     set_time(timestamp);
     //En la linea de abajo casteo timesteam porque sino no me toma el signo de menos dado que inicialmente esta en formato time_t
     timestamp=(static_cast<int>(timestamp) > 0 )? true:false; //true si salio todo ok y false en caso de error
+    printf("El casteo da: %d\n", timestamp );
     return timestamp;
 }
 
@@ -52,10 +57,35 @@ void getDate(char *buffer){
 *   @param eth: Puntero a interfaz ethernet del tipo de variable EthernetInterface
 */
 void conexionNtp(EthernetInterface *eth){
-    bool flag1=false;
-    while(flag1==false){ //Conexion ntp con tres opciones en caso de que alguna no funcione
-        if(flag1==false)      flag1=(configInitDate("ntp.ign.gob.ar",123,eth)   == false) ? false : true; //NTP de Instituto Geográfico Nacional(IGN)
-        else if(flag1==false) flag1=(configInitDate("ntp.inti.gob.ar",123,eth)  == false) ? false : true; //NTP del Inti Argentina
-        else if(flag1==false) flag1=(configInitDate("time.windows.com",123,eth) == false) ? false : true; //NTP de Microsoft             
+    // bool flag1=false;
+    // while(flag1==false){ //Conexion ntp con tres opciones en caso de que alguna no funcione
+    //     if(flag1==false)      flag1=(configInitDate("ntp.ign.gob.ar",123,eth)   == false) ? false : true; //NTP de Instituto Geográfico Nacional(IGN)
+    //     else if(flag1==false) flag1=(configInitDate("ntp.inti.gob.ar",123,eth)  == false) ? false : true; //NTP del Inti Argentina
+    //     else if(flag1==false) flag1=(configInitDate("time.windows.com",123,eth) == false) ? false : true; //NTP de Microsoft
+    //     else if(flag1==false) flag1=(configInitDate("ar.pool.ntp.org", 123, eth) == false) ? false : true;            
+    // }
+
+    printf("Configurando hora...\n");
+    //listamos los servidores con los que probamos, el orden esta en que tanto confio
+    const char *ntp_servers[] = {
+        "ntp.inti.gob.ar",
+        "time.windows.com",
+        "ar.pool.ntp.org",
+        "ntp.ign.gob.ar",
+    };
+    const int num_servers = sizeof(ntp_servers) / sizeof(ntp_servers[0]);
+
+
+    //luego mientras la hora no este configurada, iterammos sobre los servers
+    bool horaConfigurada= false;
+    while (!horaConfigurada) {
+        for (unsigned int i = 0; i < num_servers; i++) {
+            //no me gusta ese ternario pero lo dejo porque confio
+            horaConfigurada = (configInitDate(ntp_servers[i],123,eth)   == false) ? false : true;
+            if (horaConfigurada) {
+                printf("se configuró la hora, breakeando\n"); //BORRAR
+                break;
+            };
+        }
     }
 }
