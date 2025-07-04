@@ -226,6 +226,7 @@ int main()
 
         //--Inicio el cliente TCP--
         if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (cont1>(nroTcp-1) || cont1<0)){ //NSAPI_ERROR_WOULD_BLOCK: error en caso de que se desconecto el cable de internet 
+            printf("Reiniciando la conexión TCP algo así resp= %d \n", resp);
             resp=connectionClient(&socket,&eth,ipServer,portServer,true);
             cont1=0;
         }
@@ -259,6 +260,7 @@ int main()
         //--Envio de datos y manejo de la SD--
         resp=sendData(&socket,bufferDato,linea.size());   
         if(MiDato.statusSd==0) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
+        printf("Se envió data y resp fue %d\n", resp);
 
         //--Caso 1: Corte de internet--
         /*if(resp<0 && MiDato.statusSd==0){

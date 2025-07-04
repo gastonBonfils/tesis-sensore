@@ -1,5 +1,12 @@
 # Bitacora exclusiva de cliente
 
+## Cosas importantes que observo
+
+### Sockets
+El senddata devuelve (o sea lo escribe en `resp`) cuantos caracteres (o bytes, tengo que ver bien) se enviaron
+y en caso de fallo envia numero negativo
+
+
 ## 04/07
 omggg
 
