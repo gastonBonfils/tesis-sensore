@@ -64,11 +64,13 @@ InterruptIn Sensor(PTC2);   //! Interrupcion externa
 EthernetInterface eth;
 const char staticIp[] = "10.0.1.53";    //! Static IP del cliente(el molino viejo en este caso)
 const char netMask[] = "255.255.255.0"; //! NetMask del cliente
-const char gateway[] = "10.0.1.1";      //! Gateway del cliente
+// const char gateway[] = "10.0.1.1";      //! Gateway del cliente
 //Servidor
 TCPSocket socket;
-const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
-//const char ipServer[] = "172.18.3.42";  //! Ip de prueba de mi pc
+//const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
+// const char ipServer[] = "200.16.17.18";  //! Ip de prueba de servidor respaldo
+const char ipServer[] = "192.168.2.127";
+//const char ipServer[] = "172.18.5.28";  //! Ip de prueba de mi pc
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
 //--ADC--
@@ -127,6 +129,8 @@ InterruptIn irq(BUTTON1); //NO TENGO IDEA QUE HACE ESTO CREO QUE ERA EL EJEMPLO 
 
 int main()
 {
+    
+    
     //--Variables--
     int resp   = -4,                                    // Variable para almacenar la respuesta del socket en caso de conexion exitosa o erronea, ES IMPORTANTE QUE INICIALMENTE SEA IGUAL A -4   
         cont1  = -1,                                    // Contador para que el fragmento de codigo que intenta reconectar al servidor sepa en que nro de vuelta esta, IMPORTANTE QUE INICIALMENTE SEA MENOR A CERO
@@ -139,11 +143,14 @@ int main()
                *nameBBDD       = "fat/bbdd.txt";        // Ruta que va a contener el archivo que va a servir de base de datos local resgistrando todos los datos que se vayan recogiendo
     fstream f1;                                         // Fichero para bufferOriginal
     MBRBlockDevice part1(bd,1),part2(bd,2);             // Particiones para montar sobre la Sd
-    //printf("--INICIO--\n");
+    printf("--INICIO--\n");
     wait_us(1000000); //Tecnicamente podria ignorarlo pero lo dejo para ver para la proxima version
+    printf("hola!! (despues del wait_us) \n");
     getUidString(&MiDato);
     while(connectionEthernet(&eth, true)!=0);
+    printf("aNTES de conexionNtp\n"); //BORRAR
     conexionNtp(&eth); //Configuro fecha y hora*/
+    printf("Despues de conexionNtp\n"); //BORRAR
 
     //--Inicio bloques de particiones y monto los filesystem--
     /*Nota: La memoria Sd(preferentemente de 16 Gb) ya debe estar preconfigurada con sus particiones, yo solamente monto esas particiones existentes
@@ -156,15 +163,18 @@ int main()
     medicionBat();
     watchdog.start(TIMEOUT_MS); //Inicio watchdog(Deberia poner al prinpicio de todo, modificar luego)
     
+    printf("entrando al while(1) \n"); //BORRAR
     while(1){
-        if(MiDato.voltBat<voltApagado) {     //Si el voltaje de la bateria es menor al voltaje umbral el dispositivo deja de recoger datos, se desconecta del servidor y apaga el motor
+        
+        /*if(MiDato.voltBat<voltApagado) {     //Si el voltaje de la bateria es menor al voltaje umbral el dispositivo deja de recoger datos, se desconecta del servidor y apaga el motor
+            printf("voltaje: %f \n",MiDato.voltBat);
             deleteData(&f1, bufferOriginal); //Tiene el wachdog refrescandose dentro de este metodo
             f1.close();
             socket.close();
             eth.disconnect();
             protocoloDesmonturaParticiones(&fs1, &fs2, &part1, &part2); //Desmonto las particiones
             out.write(0); //Apago motor
-
+            printf("A\n");*/
             //--Bucle para esperar a ver si la bateria se carga por encima del valor umbral mas un 5% extra de ese valor(por eso la multiplicaicon 1.05)--
             /*NOTA
                 La multiplicacion de voltApagado*1.05 es para evitar que el programa este saliendo y entrando en este if dado que el voltaje podria fluctuar
@@ -172,15 +182,17 @@ int main()
                 11.9, eso provocaria que este entrando en este modo de desmontar la sd  en una vuelta, volviendo a montar la sd y recoger un dato en la siguiente vuelta y luego
                 volver a desmontar la sd en la siguiente vuelta de bucle
             */
-            while (MiDato.voltBat<(voltApagado*1.05)){
+            /*while (MiDato.voltBat<(voltApagado*1.04)){
                 medicionBat(); 
                 wait_us(1000000);
                 trigger();  //Refresco del wachdog
+                printf("B\n");
             } 
             protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2);  
             ON_motor=true;                                             // Para indicarle al motor que puede arrancar
             if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);  // No probe esto
-        }
+            printf("C\n");
+        }*/
         //--Variables para cada vuelta de bucle--
         string linea;
         char bufferFecha[22]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
@@ -200,6 +212,7 @@ int main()
         MiDato.campoBueno=0;
         MiDato.campoStandard=0;
         MiDato.tempInterna=0;
+        //printf("D\n");
 
         //-Arranque suave del motor-
         while(ON_motor==true){
@@ -213,10 +226,15 @@ int main()
             cont1=0;
         }
         else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (cont1<nroTcp || cont1<0)) cont1++;                                          
-
+        //printf("E\n");
         //--Lectura y Escritura de los sensores/actuadores del dispositivo--
         realimentacionMotor(&out,&ef,1650,0,&pw); //De esta forma en lo llevo a una velocidad sin depender de NRPM, no es necesariamente  lo mejor porque no estaria siendo una realimentacion como tal pero funciona
-        detectarPulsoPaleta();           
+        out.write(1);   
+        
+        detectarPulsoPaleta();  
+
+        //printf("E2\n");
+
         tomarMuestras();
                     
         //--Obtengo y asigno la fecha en la cual genere el dato--
@@ -232,37 +250,46 @@ int main()
         memset(bufferDato,0,sizeof(bufferDato));  // Limpieza del buffer previametne creado
         strncat(bufferDato, linea.c_str(), linea.size());
 
+        //printf("F\n");
+
         //--Envio de datos y manejo de la SD--
         resp=sendData(&socket,bufferDato,linea.size());   
         if(MiDato.statusSd==0) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
 
         //--Caso 1: Corte de internet--
-        if(resp<0 && MiDato.statusSd==0){
+        /*if(resp<0 && MiDato.statusSd==0){
             f1.seekg(0,f1.end);                       
             f1<<bufferDato<<'\n';
             f1.seekg(0,f1.beg);
+            //printf("G\n");
         } 
             
         //--Caso 2: Vuelve el internet y tengo datos en la sd--
         else if (resp>=0 && MiDato.statusSd==0) {               //Podria agregar la sizeFile para determinar si hay o no datos y me evito entrar en esta programacion
-            for(int i=0;i<10;i++) { //Envio 10 datos segudos con un delay de 1ms entre cada envio
-                wait_us(1);
+            for(int i=0;i<8;i++) { //Envio 10 datos segudos con un delay de 1ms entre cada envio
+                //printf("H");
+                wait_us(100000);
+                linea.clear(); //Limpieza de la variable linea
                 extractDataMemory(&f1, bufferOriginal, &linea, 50);
+                //printf("dato a env: %s \n",linea.c_str());
+                //printf("I");
                 if(linea.size()>80 && posAux!=-1){              // Si tengo un dato para enviar
-                    memset(bufferDato, 0, sizeof(bufferDato));
+                    memset(bufferDato, 0, sizeof(bufferDato)); // Limpieza del buffer
                     strncat(bufferDato, linea.c_str(), linea.size());
                     sendData(&socket,bufferDato,linea.size());  // Mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
-                    //printf("dato g env: %s \n",linea.c_str());
+                    //printf("dato 2 g env: %s \n",linea.c_str());
                 }
                 else break;    //Si no hay datos para enviar salgo del bucle for
+                //printf("K");
             }
-             
+              //printf("L\n");
             fflush(stdout);
-        }
-        else printf("Posible error de la memoria Sd u otro error\n");
+        }*/
+        //else{/*printf("Posible error de la memoria Sd u otro error\n");*/} 
         fflush(stdout);
-        wait_us(800000); // Espero sin dormir EN TEORIA
+        wait_us(700000); // Espero sin dormir EN TEORIA
         trigger();
+        //printf("\n");
     }
    
     return 0;
