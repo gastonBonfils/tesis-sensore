@@ -5,7 +5,28 @@
 Arranco formateando una sd de 8gb
 
 
-ERROR con el SERVER: a veces la placa cuando la reinicias es mas rapida que el error de timeout del server. Por lo que tarda en reconectar
+ERROR con el SERVER: a veces la placa cuando la reinicias es mas rapida que el error de timeout del server. Por lo que tarda en reconectar  
+
+### Ideas...
+Pude guardar en un buffer la fecha de fallo, tambien podria guardar la fecha de arranque "verdadera", naturalmente se me ocurre.
+- Al prender el cliente, guardar la fecha de arranque de medicion
+- Cuando hay un error, guardar la fecha del fallo (y posiblemente la razon)
+- Al reconectarse (o conectarse por primera vez) mandar la fecha "verdadera" de arranque y la fecha y razon del fallo
+
+Ideas relacionadas a la SD:
+- Existe la posibilidad de guardar datos previo a que se conecte a internet
+    - Analizar bien en que caso serviria esto
+        - no lo veo muy conveniente ya que la hora no estaría sincronizada
+- Ver el tema de "guardar/leer" los datos "al reves" con el fin de mandar primero los mas recientes
+    - La justificacion que nos importan mas los actuales
+- Ver si el codigo tiene advertencias/medidas en caso que se llene la sd 
+    - para usar sds mas chicas capaz no se, pero puede traer problemas 
+
+Cosas a revisar/mejorar/corregir relacionadas a codigo:
+- En el bucle de enviar datos viejos, ver bien el tema de una desconexión en una rafaga de reenvío
+- Ver como se podrían mandar datos de control
+- IMPORTANTE: la pagina web, el polling usa la fecha de "ultima medicion" no de ultima recibida, por lo que los datos viejos no se rellenan al menos que reinicies
+
 
 ## 04/07
 omggg
@@ -28,3 +49,28 @@ El senddata devuelve (o sea lo escribe en `resp`) cuantos caracteres (o bytes, t
 y en caso de fallo envia numero negativo
 
 
+## 03/07 cliente
+
+tuve que hacer
+
+```
+mbep deploy
+```
+
+para que se bajen las librerias
+
+### QUILOMBO PARA PRINTEAR
+
+se ve que es un tema de permisos. Lo que me anda es hacer
+
+```
+sudo screen /dev/ttyACM0 9600
+```
+
+Para cerrar eso haces `Ctrl + A`, luego `K`
+
+Para darme perimosos
+
+```
+sudo usermod -a -G dialout $USER
+```

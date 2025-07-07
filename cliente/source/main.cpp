@@ -133,8 +133,8 @@ int main()
     
     //--Variables--
     int resp   = -4,                                    // Variable para almacenar la respuesta del socket en caso de conexion exitosa o erronea, ES IMPORTANTE QUE INICIALMENTE SEA IGUAL A -4   
-        cont1  = -1,                                    // Contador para que el fragmento de codigo que intenta reconectar al servidor sepa en que nro de vuelta esta, IMPORTANTE QUE INICIALMENTE SEA MENOR A CERO
-        cont2  =  0,                                    // Contador para la sincronizacion del reloj y respaldo de bbdd cada cierto tiempo
+        contReconnect  = -1,                                    // Contador para que el fragmento de codigo que intenta reconectar al servidor sepa en que nro de vuelta esta, IMPORTANTE QUE INICIALMENTE SEA MENOR A CERO
+        contNTP  =  0,                                    // Contador para la sincronizacion del reloj y respaldo de bbdd cada cierto tiempo
         cont3  =  0,                                    // Contador para hacer una copia actualizada del archivo que contiene los datos no enviados por internet
         posAux =  0;                                    // Variable para registrar la ultima poscion del cursor del archivo "bufferOriginal" en el momento que se extrajo un dato de este para enviarlo por internet, mas concretamente en el else if que maneja el caso en el que vuele el internet y hay datos en la sd para enviar
     const int nroTcp  = 10,                             // Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
@@ -161,6 +161,8 @@ int main()
     printf("statusSD = %d", MiDato.statusSd);
     //contador de datos pendientes a mandar
     int datos_pendientes = 0;
+    bool todo_bien = true;
+    char bufferTest[22] = {""};
 
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
     if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
@@ -202,9 +204,9 @@ int main()
         char bufferFecha[22]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
         
         //--Sincronizo la hora cada cierta cantidad de tiempo para eliminar el error de la hora del rtc y hago una copia de seguridad de la bbdd local de la sd--
-        if(cont2<nroSinc) cont2++;
+        if(contNTP<nroSinc) contNTP++;
         else{
-            cont2=0;
+            contNTP=0;
             if(resp>=0) {
                 printf("Reconfigurando hora\n");
                 conexionNtp(&eth);
@@ -228,12 +230,14 @@ int main()
         }
 
         //--Inicio el cliente TCP--
-        if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (cont1>(nroTcp-1) || cont1<0)){ //NSAPI_ERROR_WOULD_BLOCK: error en caso de que se desconecto el cable de internet 
+        // este if se "prueba" cada nroTcp intentos (10)
+        // connectionClient prueba 3 veces, sino mide de vuelta 10 veces y vuelve a probar
+        if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect>(nroTcp-1) || contReconnect<0)){ //NSAPI_ERROR_WOULD_BLOCK: error en caso de que se desconecto el cable de internet 
             printf("Reiniciando la conexión TCP algo así resp= %d \n", resp);
             resp=connectionClient(&socket,&eth,ipServer,portServer,true);
-            cont1=0;
+            contReconnect=0;
         }
-        else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (cont1<nroTcp || cont1<0)) cont1++;                                          
+        else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect<nroTcp || contReconnect<0)) contReconnect++;                                          
         //printf("E\n");
         //--Lectura y Escritura de los sensores/actuadores del dispositivo--
         realimentacionMotor(&out,&ef,1650,0,&pw); //De esta forma en lo llevo a una velocidad sin depender de NRPM, no es necesariamente  lo mejor porque no estaria siendo una realimentacion como tal pero funciona
@@ -267,15 +271,26 @@ int main()
         // guardamos TODOS los datos que medimos
         if(MiDato.statusSd==0) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
         // printf("Se envió data y resp fue %d\n", resp);
+
+        if (resp >= 0) { //caso donde se enviaron los datos
+            todo_bien = true;
+        }
+
         if (resp < 0) { //caso qeu hubo un error en mandar el dato
             printf("-- Error al mandar dato: %d --\n", resp);
             // -3004 tira cuando el server lo rebota
             // -3005 en el segundo intento ?? es muy cualquiera esto
             //      es como cuando se reinicia fuerte, investigar bien
+            //      creo que es cuando elsocket no llega a abrirse
             // -3001 cuando le desconecto el cable de red a la placa
             // -3001 cuando  yo desconecto mi pc
             // -3004 cuando apago el server
             // 
+            if (todo_bien){
+                getDate(bufferTest);
+                printf("Hora de error: %s \n", bufferTest);
+                todo_bien=false;
+            }
         }
         
 
@@ -291,7 +306,7 @@ int main()
 
           
         //--Caso 2: Vuelve el internet y tengo datos en la sd--
-        else if (resp>=0 && MiDato.statusSd==0) {               //Podria agregar la sizeFile para determinar si hay o no datos y me evito entrar en esta programacion
+        else if (resp>=0 && MiDato.statusSd==0 && datos_pendientes>0) {               //Podria agregar la sizeFile para determinar si hay o no datos y me evito entrar en esta programacion
             int MAX_DATOS = 8;
             for(int i=0;i<MAX_DATOS;i++) { //Envio 10 datos segudos con un delay de 1ms entre cada envio
                 //printf("H");
@@ -303,15 +318,27 @@ int main()
                 if(linea.size()>80 && posAux!=-1){              // Si tengo un dato para enviar
                     memset(bufferDato, 0, sizeof(bufferDato)); // Limpieza del buffer
                     strncat(bufferDato, linea.c_str(), linea.size());
-                    sendData(&socket,bufferDato,linea.size());  // Mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
+                    resp = sendData(&socket,bufferDato,linea.size());  // Mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
+
+                    // if (resp >= 0) { //caso exito
                     datos_pendientes--;
                     printf("bufferDato: %s\n", bufferDato);
+                    // }
+
+                    if (resp < 0) { //caso de error de net acá adentro
+                        printf("Hubo un error de net mientras se mandaban datos viejos: %d\nSe corta el envio este\n", resp);
+                        printf("En la lógica actual, ese último dato deberia ser eliminado (y no enviado) (lo cual no es deseado)\n");
+                        break;
+                    }
+
+                    
 
                     //printf("dato 2 g env: %s \n",linea.c_str());
                 }
                 else break;    //Si no hay datos para enviar salgo del bucle for
                 //printf("K");
             }
+            printf("Quedan %d datos pendientes\n", datos_pendientes);
               //printf("L\n");
             fflush(stdout);
         }
