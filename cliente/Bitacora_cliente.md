@@ -1,11 +1,11 @@
 # Bitacora exclusiva de cliente
 
-## Cosas importantes que observo
+## 07/07
 
-### Sockets
-El senddata devuelve (o sea lo escribe en `resp`) cuantos caracteres (o bytes, tengo que ver bien) se enviaron
-y en caso de fallo envia numero negativo
+Arranco formateando una sd de 8gb
 
+
+ERROR con el SERVER: a veces la placa cuando la reinicias es mas rapida que el error de timeout del server. Por lo que tarda en reconectar
 
 ## 04/07
 omggg
@@ -21,5 +21,10 @@ SOLUCION: en teoria el codigo probaba varios servidores pero por alguna razon de
 era que se quedaba colgado probando sobre el mismo server que le tiraba error  
 Mejorando el codigo ya pasa ese quilombiti
 
+## Cosas importantes que observo
+
+### Sockets
+El senddata devuelve (o sea lo escribe en `resp`) cuantos caracteres (o bytes, tengo que ver bien) se enviaron
+y en caso de fallo envia numero negativo
 
 

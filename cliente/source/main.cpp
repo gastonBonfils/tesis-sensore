@@ -158,6 +158,9 @@ int main()
             Para hacer la preconfiguracion deje un programa llamado "particionar_correctamente.cpp" dentro de la 
             misma carpeta source, conectar la sd a la placa y flashear ese programa en la placa, correrlo y listo la sd ya esta configurada*/
     protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2);
+    printf("statusSD = %d", MiDato.statusSd);
+    //contador de datos pendientes a mandar
+    int datos_pendientes = 0;
 
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
     if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
@@ -258,21 +261,39 @@ int main()
         //printf("F\n");
 
         //--Envio de datos y manejo de la SD--
+        // resp = en caso de exito es el largo de la data (e,g, 115)
+        //        en caso de fallo, es el codigo de error (Siempre negativo)
         resp=sendData(&socket,bufferDato,linea.size());   
+        // guardamos TODOS los datos que medimos
         if(MiDato.statusSd==0) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
-        printf("Se envió data y resp fue %d\n", resp);
+        // printf("Se envió data y resp fue %d\n", resp);
+        if (resp < 0) { //caso qeu hubo un error en mandar el dato
+            printf("-- Error al mandar dato: %d --\n", resp);
+            // -3004 tira cuando el server lo rebota
+            // -3005 en el segundo intento ?? es muy cualquiera esto
+            //      es como cuando se reinicia fuerte, investigar bien
+            // -3001 cuando le desconecto el cable de red a la placa
+            // -3001 cuando  yo desconecto mi pc
+            // -3004 cuando apago el server
+            // 
+        }
+        
 
         //--Caso 1: Corte de internet--
-        /*if(resp<0 && MiDato.statusSd==0){
+        if(resp<0 && MiDato.statusSd==0){
+            datos_pendientes++;
+            printf("No se pudo mandar el dato. %d datos pendientes\n", datos_pendientes);
             f1.seekg(0,f1.end);                       
             f1<<bufferDato<<'\n';
             f1.seekg(0,f1.beg);
             //printf("G\n");
         } 
-            
+
+          
         //--Caso 2: Vuelve el internet y tengo datos en la sd--
         else if (resp>=0 && MiDato.statusSd==0) {               //Podria agregar la sizeFile para determinar si hay o no datos y me evito entrar en esta programacion
-            for(int i=0;i<8;i++) { //Envio 10 datos segudos con un delay de 1ms entre cada envio
+            int MAX_DATOS = 8;
+            for(int i=0;i<MAX_DATOS;i++) { //Envio 10 datos segudos con un delay de 1ms entre cada envio
                 //printf("H");
                 wait_us(100000);
                 linea.clear(); //Limpieza de la variable linea
@@ -283,6 +304,9 @@ int main()
                     memset(bufferDato, 0, sizeof(bufferDato)); // Limpieza del buffer
                     strncat(bufferDato, linea.c_str(), linea.size());
                     sendData(&socket,bufferDato,linea.size());  // Mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
+                    datos_pendientes--;
+                    printf("bufferDato: %s\n", bufferDato);
+
                     //printf("dato 2 g env: %s \n",linea.c_str());
                 }
                 else break;    //Si no hay datos para enviar salgo del bucle for
@@ -290,7 +314,7 @@ int main()
             }
               //printf("L\n");
             fflush(stdout);
-        }*/
+        }
         //else{/*printf("Posible error de la memoria Sd u otro error\n");*/} 
         fflush(stdout);
         wait_us(700000); // Espero sin dormir EN TEORIA

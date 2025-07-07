@@ -61,6 +61,7 @@ int extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUpd
     //--Cada cierta cantidad de vueltas(cont3) actualizo el archivo de "bufferOriginal" elimnando los datos enviados--
     cont++;
     if(cont>=nroUpdate){
+        printf("Entrando a 'borrar' data\n");
         if((int)(posAux)>=0) deleteData(f1,fileName);           
         posAux=0; //Reseto la posicion actual del cursor para evitar errores
         cont=0;
