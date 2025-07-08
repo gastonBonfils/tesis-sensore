@@ -133,11 +133,12 @@ def aplicar_ajuste_temperatura(x_canal, temperatura, ajustes_json, caso):
         signo = "negativo"
 
     # cargo parametros por signo
-    parametros_signo = ajuste_temperatura.get(f"{signo}", {})
-
-    # caso urgencia si no hay parametros para el signo
-    # llamamos a la funcion vieja en vez de explotar y morir
-    if not parametros_signo:
+    try:
+        parametros_signo = ajuste_temperatura.get(f"{signo}", {})
+    except:
+        # caso urgencia si no hay parametros para el signo
+        # llamamos a la funcion vieja en vez de explotar y morir
+        # if not parametros_signo:
         return aplicar_ajuste_temperatura_VIEJO(
             x_canal=x_canal,
             temperatura=temperatura,
