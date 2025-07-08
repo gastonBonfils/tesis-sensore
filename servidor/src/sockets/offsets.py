@@ -59,7 +59,7 @@ def cargar_ajustes(molino):
             return json.load(archivo)
 
 
-def aplicar_ajuste_temperatura(x_canal, temperatura, ajustes_json, caso):
+def aplicar_ajuste_temperatura_VIEJO(x_canal, temperatura, ajustes_json, caso):
     """
     devuelve la diferencia de aplicar el ajuste a la temperatura sobre el dato del canal
 
@@ -102,6 +102,101 @@ def aplicar_ajuste_temperatura(x_canal, temperatura, ajustes_json, caso):
 
     # salgo del bucle y devuelvo
     return x_canal - y_diff
+
+
+def aplicar_ajuste_temperatura(x_canal, temperatura, ajustes_json, caso):
+    """
+    devuelve la diferencia de aplicar el ajuste a la temperatura sobre el dato del canal
+
+    este ajuste es
+    SEGUN temperatura --> APLICAR AJUSTE SOBRE temperatura = y_diff
+    luego
+    x_canal - y_diff
+
+    recibe
+    x_canal (float)     : entrada del canal (tormenta o tiempo bueno)
+    temperatura (float) : temperatura interna
+    ajustes_json (json) : archivo de ajustes ya cargado
+    caso (string)       : caso de que canal es (si "tormenta" o "tiempo_bueno")
+
+
+    """
+    # ajustes = cargar_ajustes(molino)
+
+    ajuste_temperatura = ajustes_json.get(f"ajuste_temperatura_{caso}", {})
+
+    # x_final
+    x_final = 0
+    # diferencia si x_canal es positivo o negativo
+    signo = "positivo"
+    if x_canal < 0:
+        signo = "negativo"
+
+    # cargo parametros por signo
+    parametros_signo = ajuste_temperatura.get(f"{signo}", {})
+
+    # caso urgencia si no hay parametros para el signo
+    # llamamos a la funcion vieja en vez de explotar y morir
+    if not parametros_signo:
+        return aplicar_ajuste_temperatura_VIEJO(
+            x_canal=x_canal,
+            temperatura=temperatura,
+            ajustes_json=ajustes_json,
+            caso=caso,
+        )
+
+    # print(f"Parametros para {signo} es: {parametros_signo}")
+
+    # cargo los "parametros_base" y el "valor_base"
+    parametros_base = parametros_signo.get("base", {})
+    rango_base = parametros_base.get("rango", [])
+    valor_base = parametros_base.get("valor_base", {})
+
+    # print(f"Valor base para {caso} y {signo} es: {valor_base}")
+
+    """
+    Sería así: Si tengo temperatura=50, y canal tormenta=C donde C es negativo. Luego el valor final es
+    x_final = -23.46  +( C - P(50))
+    donde P es el polinomio
+    """
+    # x_final es siempre el valor base + algo
+    # en caso que caiga en el rango base, simplemente es el valor base
+    x_final = valor_base
+
+    # caso que estamos en el rango base
+    if is_between(rango_base[0], temperatura, rango_base[1]):
+        return x_final
+
+    # caso que no estamos en el rango base, entonces tengo que aplicar el polinomio
+    else:
+        # inicializo la diferencia
+        diff = 0
+
+        # cargo los polinomios
+        polinomios = parametros_signo.get("polinomios", [])
+
+        # itero sobre los polinomios, donde caso es el "par" rango y parametros
+        for caso_pol in polinomios:
+            rango = caso_pol["rango"]
+            parametros = caso_pol["parametros"]
+
+            # veo si cae en este rango, sino paso de caso
+            if is_between(rango[0], temperatura, rango[1]):
+                # obtengo el grado, por ejemplo si tengo 3 parametros el grado=3
+                grado = len(parametros)
+
+                # iterao sobre los parametros haciendo la sumatoria
+                for i in range(grado):
+                    # con x = temperatura
+                    # y_diff = x**(grado-1) * a + x**(grado-2) ....
+                    diff += temperatura ** (grado - (i + 1)) * parametros[i]
+
+                # como ya encontré el rango, salgo del bucle
+                print(f"{caso} P({temperatura}) = {diff:.2f}")
+                break
+        # ahora tengo la diferencia, entonces
+        x_final = valor_base + (x_canal - diff)
+        return x_final
 
 
 def aplicar_ajuste_temperatura_tormenta(x_canal_tormenta, temperatura, molino):

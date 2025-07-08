@@ -1,5 +1,24 @@
 # Bitacora
 
+## 08/08
+
+Cambia el sistemas de ajuste. Para el ajuste de temperatura se agrega la distincion entre salida negativa o positiva.
+Dento de esta se encuentra un valor base. El calculo final queda como:
+
+```
+Con T=tempratura
+y   C=canal
+
+Si T esta dentro del rango base
+x_final = valor_base
+
+Sino
+x_final = valor_base + (C - P(50))
+
+```
+
+En periodo de transición hago que si no estan los ajustes actualizados que use los viejos.
+
 ## 04/07
 
 Modifiqué el código de los sockets para que ignore los mensajes "Defectuosos" (eso es algo a trabajar)
