@@ -322,7 +322,7 @@ int main()
 
                     // if (resp >= 0) { //caso exito
                     datos_pendientes--;
-                    printf("bufferDato: %s\n", bufferDato);
+                    printf("bufferDato: %s --- %d\n", bufferDato, resp);
                     // }
 
                     if (resp < 0) { //caso de error de net acá adentro

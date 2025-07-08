@@ -1,5 +1,33 @@
 # Bitacora exclusiva de cliente
 
+## 08/07
+Cuando hay MUCHOS datos pendientes (por ahora 300>) parece que el molino se clava borrando los datos viejos.  
+El gran problema de esto es que el bichito deja de medir.  
+No lo estaba viendo pero cuando tuvo qeu borrar con 265 datos pendientes, no llegó a desconectarse. Pero si llegó al limite de timeouts   
+
+DESASTRE,
+lo que hace el código de `deleteData` es que crea una copia de los datos que quedan por enviar y borra la vieja.  
+Ejemplo visiual:  
+Suponer:
+- hay 15 datos pendientes
+- se mandan 8
+Archivo original:
+```
+1.
+2.
+3.
+....
+8. <- el cursor esta acá (creo)
+9.
+....
+15.
+```
+Se copian de 9. a 15. y se borra el archivo original. Esto es O(n) PERO CON N DE LOS QUE QEUDAN POR MANDAR!!!!!  
+Si tengo 350 datos (al rededor de 30 minutos), el cliente es desconectado por timeout de estar tanto tiempo copiando.  
+
+
+
+
 ## 07/07
 
 Arranco formateando una sd de 8gb
@@ -8,7 +36,7 @@ Arranco formateando una sd de 8gb
 ERROR con el SERVER: a veces la placa cuando la reinicias es mas rapida que el error de timeout del server. Por lo que tarda en reconectar  
 
 ### Ideas...
-Pude guardar en un buffer la fecha de fallo, tambien podria guardar la fecha de arranque "verdadera", naturalmente se me ocurre.
+Pude guardar en un buffer la fecha de fallo, tambien podria guardar la fecha de arranque "verdadera", naturalmente se me ocurre:
 - Al prender el cliente, guardar la fecha de arranque de medicion
 - Cuando hay un error, guardar la fecha del fallo (y posiblemente la razon)
 - Al reconectarse (o conectarse por primera vez) mandar la fecha "verdadera" de arranque y la fecha y razon del fallo

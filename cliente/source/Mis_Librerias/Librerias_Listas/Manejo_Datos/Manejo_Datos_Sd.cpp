@@ -43,6 +43,7 @@ void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarM
 */
 int extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUpdate){
     static int cont=0,posAux=0;
+    printf("posAux = %d\n", posAux);
     linea->clear(); 
     if(!f1->eof() && sizeFile(f1)>0){ //Si no estoy en el final de archivo y el tamaño del archivo es mayor a cero
         posAux=(int)(posAux)<0 ? 0: posAux;
@@ -121,15 +122,21 @@ void dataFormat(Dato *MiDato,string *dataFormatted){
 *   @param file: Ruta en formato de caracteres al nombre del archivo que maneja f1 ej: "lfs/prueba.txt"
 */
 void deleteData(fstream *f1,const char* file){
+    // variables prueba
+    int pasadas = 0;
     //--Variables--
     const char *fileAux="lfs/tmpDeleteData.txt";
     fstream f2=openFile(fileAux,false);
     string linea;
     Watchdog &watchdog = Watchdog::get_instance();      //! Obtengo instancia de watchdog
+    int tamano_archivo = sizeFile(f1);
+    printf("SizeFile = %d\n", tamano_archivo);
     while(sizeFile(f1)>0 && !f1->eof()){
+        pasadas++;
+        printf("Pasada numero: %d\n", pasadas);
         
         Watchdog::get_instance().kick(); //Refresco watchdog
-        //printf("watchdog refrescado delete data\n%s\n",linea.c_str());
+        // printf("watchdog refrescado delete data\n%s\n",linea.c_str());
         
         linea.clear();
         getline(*f1,linea);
@@ -142,8 +149,11 @@ void deleteData(fstream *f1,const char* file){
             deleteFile(file, false);
             renameFile(fileAux,file ,false);
             *f1=openFile(file, false);
+            printf("Se llegó al final del archivo en Delete\n");
             return;
         }
     }
+    tamano_archivo = sizeFile(f1);
+    printf("SizeFile = %d\n", tamano_archivo);
     f2.close();
 }
