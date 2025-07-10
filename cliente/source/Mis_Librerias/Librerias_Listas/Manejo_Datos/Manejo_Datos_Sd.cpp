@@ -43,7 +43,7 @@ void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarM
 */
 int extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUpdate){
     static int cont=0,posAux=0;
-    printf("posAux = %d\n", posAux);
+    // printf("posAux = %d\n", posAux);
     linea->clear(); 
     if(!f1->eof() && sizeFile(f1)>0){ //Si no estoy en el final de archivo y el tamaño del archivo es mayor a cero
         posAux=(int)(posAux)<0 ? 0: posAux;

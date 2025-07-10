@@ -1,5 +1,100 @@
 # Bitacora exclusiva de cliente
 
+## 10/07
+El contador de datos pendientes no sirve como tal, la placa guarda los datos.  
+
+Estudiar la posibilidad de usar "hilos". Idealmente tendríamos un hilo de "medir y mandar" que se ejecuta siempre cada 1 sec. 
+El propósito de esto es que la placa no se cuelgue cuando hay que hacer cosas relacionadas a la SD.   
+
+Adjunto un código de ChatGPT para inspirarme mas o menos 
+
+```cpp 
+#include "mbed.h"
+
+Thread thread1;
+Thread thread2;
+
+void task1() {
+    while (true) {
+        printf("Task 1\n");
+        ThisThread::sleep_for(500ms);
+    }
+}
+
+void task2() {
+    while (true) {
+        printf("Task 2\n");
+        ThisThread::sleep_for(1000ms);
+    }
+}
+
+int main() {
+    thread1.start(task1);
+    thread2.start(task2);
+    while (true) {
+        ThisThread::sleep_for(2000ms);
+    }
+}
+```
+
+
+```
+#include "ThisThread.h"
+#include "mbed.h"
+
+// Mutex para proteger acceso a recursos compartidos (como la SD)
+Mutex sd_mutex;
+int sharedVar = 100;
+
+// LED solo para mostrar actividad (opcional)
+DigitalOut led(LED1);
+
+// Simulación de funciones
+void medirThread() {
+    while (true) {
+        // --- Medición y envío ---
+        sharedVar++;
+
+        printf("[Thread] Midiendo... %d\n", sharedVar);
+
+        ThisThread::sleep_for(100ms);
+
+        // printf("[Thread] Enviado!\n");
+
+        // --- Espera 1 segundo ---
+        ThisThread::sleep_for(1s);
+    }
+}
+
+
+int main() {
+    // Crear el hilo que mide y manda cada 1 segundo
+    Thread hiloSensor;
+    hiloSensor.start(medirThread);
+
+    int contadorError = 24; //cada 
+
+    while (true) {
+        contadorError--;
+        if (contadorError <= 0) {
+            printf("Simulando perdida de conexión...\n");
+            ThisThread::sleep_for(10s);
+            contadorError = 24;
+        }
+
+        if (sharedVar > 0) {
+            printf("Consumir, quedan %d\n", sharedVar);
+            ThisThread::sleep_for(100ms);
+            sharedVar--;
+        }
+
+    }
+}
+
+```
+
+
+
 ## 08/07
 Cuando hay MUCHOS datos pendientes (por ahora 300>) parece que el molino se clava borrando los datos viejos.  
 El gran problema de esto es que el bichito deja de medir.  

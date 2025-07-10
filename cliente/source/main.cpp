@@ -69,7 +69,8 @@ const char netMask[] = "255.255.255.0"; //! NetMask del cliente
 TCPSocket socket;
 //const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
 // const char ipServer[] = "200.16.17.18";  //! Ip de prueba de servidor respaldo
-const char ipServer[] = "192.168.2.127";
+// const char ipServer[] = "192.168.2.127"; //ip casa gaston
+const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
 //const char ipServer[] = "172.18.5.28";  //! Ip de prueba de mi pc
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
@@ -225,6 +226,7 @@ int main()
 
         //-Arranque suave del motor-
         while(ON_motor==true){
+            printf("Entrando al while ON_motor\n");
             arrancarSuaveMotor(&out,&pw);   
             ON_motor=false;   
         }
@@ -306,11 +308,11 @@ int main()
 
           
         //--Caso 2: Vuelve el internet y tengo datos en la sd--
-        else if (resp>=0 && MiDato.statusSd==0 && datos_pendientes>0) {               //Podria agregar la sizeFile para determinar si hay o no datos y me evito entrar en esta programacion
-            int MAX_DATOS = 8;
+        else if (resp>=0 && MiDato.statusSd==0) {               //Podria agregar la sizeFile para determinar si hay o no datos y me evito entrar en esta programacion
+            int MAX_DATOS = datos_pendientes;
             for(int i=0;i<MAX_DATOS;i++) { //Envio 10 datos segudos con un delay de 1ms entre cada envio
                 //printf("H");
-                wait_us(100000);
+                wait_us(100);
                 linea.clear(); //Limpieza de la variable linea
                 extractDataMemory(&f1, bufferOriginal, &linea, 50);
                 //printf("dato a env: %s \n",linea.c_str());
@@ -322,7 +324,7 @@ int main()
 
                     // if (resp >= 0) { //caso exito
                     datos_pendientes--;
-                    printf("bufferDato: %s --- %d\n", bufferDato, resp);
+                    // printf("bufferDato: %s --- %d\n", bufferDato, resp);
                     // }
 
                     if (resp < 0) { //caso de error de net acá adentro
@@ -338,7 +340,7 @@ int main()
                 else break;    //Si no hay datos para enviar salgo del bucle for
                 //printf("K");
             }
-            printf("Quedan %d datos pendientes\n", datos_pendientes);
+            // printf("Quedan %d datos pendientes\n", datos_pendientes);
               //printf("L\n");
             fflush(stdout);
         }
