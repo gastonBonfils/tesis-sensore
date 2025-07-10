@@ -162,16 +162,17 @@ def aplicar_ajuste_temperatura(x_canal, temperatura, ajustes_json, caso):
     """
     # x_final es siempre el valor base + algo
     # en caso que caiga en el rango base, simplemente es el valor base
-    x_final = valor_base
+    x_final = 0
 
     # caso que estamos en el rango base
     if is_between(rango_base[0], temperatura, rango_base[1]):
+        x_final = x_canal
         return x_final
 
     # caso que no estamos en el rango base, entonces tengo que aplicar el polinomio
     else:
         # inicializo la diferencia
-        diff = 0
+        p_temp = 0
 
         # cargo los polinomios
         polinomios = parametros_signo.get("polinomios", [])
@@ -190,13 +191,20 @@ def aplicar_ajuste_temperatura(x_canal, temperatura, ajustes_json, caso):
                 for i in range(grado):
                     # con x = temperatura
                     # y_diff = x**(grado-1) * a + x**(grado-2) ....
-                    diff += temperatura ** (grado - (i + 1)) * parametros[i]
+                    p_temp += temperatura ** (grado - (i + 1)) * parametros[i]
 
                 # como ya encontré el rango, salgo del bucle
-                print(f"{caso} P({temperatura}) = {diff:.2f}")
+                print(f"{caso} P({temperatura}) = {p_temp:.2f}")
                 break
         # ahora tengo la diferencia, entonces
-        x_final = valor_base + (x_canal - diff)
+
+        # print(f"base + (canal - P({temperatura})) = {valor_base + (x_canal - p_temp)}")
+        # print("\n")
+        # print(f"canal - (P({temperatura}) - base) = {x_canal - (p_temp - valor_base)}")
+
+        x_final = x_canal + (p_temp - valor_base)
+        # x_final = valor_base + (x_canal - p_temp)
+
         return x_final
 
 
