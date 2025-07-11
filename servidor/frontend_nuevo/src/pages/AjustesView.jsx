@@ -5,6 +5,8 @@ import { Box, TextField, Typography, Button, Tabs, Tab } from "@mui/material";
 import PropTypes from "prop-types";
 
 import AjusteGrande from "../components/AjustesComponents/ProcesadorAjuste";
+import TemperaturaGrande from "../components/AjustesComponents/ProcesadorTemperatura";
+
 import AjustesDialog from "../components/AjustesComponents/UploadDialog";
 
 // formatea los datos para que sean compatibles con el backend
@@ -22,6 +24,37 @@ const formatear = (datos) =>
       rango: [parseFloat(item.rango.desde), parseFloat(item.rango.hasta)],
       parametros: item.coeficientes.map(parseFloat),
     }));
+
+function formatearTemperatura(datosCrudos) {
+  const transformarBase = (base) => {
+    if (!base || !base.rango) return null;
+    return {
+      rango: [parseFloat(base.rango.desde), parseFloat(base.rango.hasta)],
+      valor_base: parseFloat(base.valorBase),
+    };
+  };
+
+  const transformarPolinomios = (polis) =>
+    Array.isArray(polis)
+      ? polis
+          .filter((p) => p && p.rango && p.coeficientes) // <- Evita nulos o incompletos
+          .map((p) => ({
+            rango: [parseFloat(p.rango.desde), parseFloat(p.rango.hasta)],
+            parametros: p.coeficientes.map(Number),
+          }))
+      : [];
+
+  return {
+    negativo: {
+      base: transformarBase(datosCrudos.base_negativo),
+      polinomios: transformarPolinomios(datosCrudos.polinomios_negativos),
+    },
+    positivo: {
+      base: transformarBase(datosCrudos.base_positivo),
+      polinomios: transformarPolinomios(datosCrudos.polinomios_positivos),
+    },
+  };
+}
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -63,8 +96,10 @@ const AjustesView = () => {
 
   // fuera del return
   const jsonResultado = {
-    ajuste_temperatura_tormenta: formatear(offsetTormenta || []),
-    ajuste_temperatura_tiempo_bueno: formatear(offsetBueno || []),
+    ajuste_temperatura_tormenta: formatearTemperatura(offsetTormenta || []),
+    ajuste_temperatura_tiempo_bueno: formatearTemperatura(offsetBueno || []),
+    // ajuste_temperatura_tormenta: offsetTormenta,
+    // ajuste_temperatura_tiempo_bueno: offsetBueno,
     ajuste_canal_tormenta: formatear(datosTormenta || []),
     ajuste_canal_tiempo_bueno: formatear(datosBueno || []),
   };
@@ -116,7 +151,7 @@ const AjustesView = () => {
         </CustomTabPanel>
         <CustomTabPanel value={selectedTab} index={2}>
           {/* offset temperatura tormenta */}
-          <AjusteGrande
+          <TemperaturaGrande
             datosTotales={offsetTormenta}
             setDatosTotales={setOffsetTormenta}
             tipo="temp_tt"
@@ -124,7 +159,7 @@ const AjustesView = () => {
         </CustomTabPanel>
         <CustomTabPanel value={selectedTab} index={3}>
           {/* offset temperatura bueno */}
-          <AjusteGrande
+          <TemperaturaGrande
             datosTotales={offsetBueno}
             setDatosTotales={setOffsetBueno}
             tipo="temp_tb"

@@ -15,7 +15,7 @@ const VariosPolinomios = ({ onChange }) => {
     if (onChange) {
       onChange(polinomiosData);
     }
-  }, [polinomiosData, onChange]);
+  }, [polinomiosData]);
 
   // Actualiza el dato en la posición correspondiente
   const handlePolinomioChange = (index, datos) => {
