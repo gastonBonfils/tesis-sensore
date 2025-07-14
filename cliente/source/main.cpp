@@ -136,7 +136,7 @@ InterruptIn irq(BUTTON1); //NO TENGO IDEA QUE HACE ESTO CREO QUE ERA EL EJEMPLO 
 
 //lock para el stack
 Mutex stackCompartido_mutex;
-//stack de datos
+//stack de datos https://cplusplus.com/reference/stack/stack/
 stack<string> stackCompartido;
 
 /**
@@ -159,7 +159,7 @@ void medirThread() {
 
     while (true) {
         /** MEDICIONES DE TIEMPO
-        Hacer todo el bloque tarda al rededor de 1.5s
+        Hacer todo el bloque tarda alrededor de 1.5s
         por lo que no veo necesario poner un sleep al final
         Esto igual hay que verlo porque cuando hay una descarga, esto tarda mas
         
@@ -275,7 +275,7 @@ int main()
 
 
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
-    if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
+    // if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
     medicionBat();
     watchdog.start(TIMEOUT_MS); //Inicio watchdog(Deberia poner al prinpicio de todo, modificar luego)
 
@@ -371,10 +371,56 @@ int main()
                 }
             }
         }
+
+        stackCompartido_mutex.unlock();
+        //fin de bloque de mandar datos
+
+        //inicio de bloque de chequeo de muchos datos
+        stackCompartido_mutex.lock();
+        if (stackCompartido.size() > 50 && MiDato.statusSd == 0) {
+            printf("Pasando datos del stack a archivo...\n");
+            //abro el archivo 
+            std::fstream f1(bufferOriginal, std::ios::in | std::ios::out | std::ios::app);
+            if (!f1.is_open()) {
+                printf("Error abriendo el archivo\n");
+                // return;
+            }
+            //protocolo de vaciar el stack el archivo
+            // for (int i = 0; i <= stackCompartido.size(); i++) {
+            while(!stackCompartido.empty()) {
+                std::string ultimoLinea = stackCompartido.top();
+                char bufferUltimoDato[ultimoLinea.size()+1]; //el +1 es porque sino se pone fea la string
+                std::strncpy(bufferUltimoDato, ultimoLinea.c_str(), sizeof(bufferUltimoDato));
+                f1<< bufferUltimoDato <<'\n';
+
+                stackCompartido.pop();
+
+            }
+            // haciendo tests a ojo, pasar 50 datos es rapido (<1s)
+            // Asegurarte de que el archivo esté sincronizado
+            // f1.flush(); // fuerza a escribir todo en disco
+
+            // Mover el puntero de lectura al comienzo del archivo
+            f1.seekg(0, std::ios::beg);
+
+            // std::string linea;
+            // printf("Contenido del archivo:\n");
+            // while (std::getline(f1, linea)) {
+            //     printf("%s\n", linea.c_str());
+            // }
+
+            f1.close();
+
+            printf("El stack se qeudó con %d datos\n", stackCompartido.size());
+
+        }
+
         //una vez salido de ese if soltamos el lock
         stackCompartido_mutex.unlock();
         //hay riesgo de starvation si es que por alguna razon el sendData tarda una banda
         //pero creeria que existe un timeout (enfasis en CREERIA)
+
+
 
 
           

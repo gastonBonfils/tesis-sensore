@@ -103,6 +103,14 @@ Capaz se puede arreglar agregando un par de estados mas, pero por ahora todo bie
 
 QUEDA PENDIENTE:
 - usar la sd para no saturar el stackCompartido
+- bajar el tiempo de timeout en los Sockets
+- cambiar el doble print que se hace con datos malos
+
+POSIBLE FLUJO DE LÓGICA PARA DATOS SD:
+1. Asegurarse de crear los archivos cuando arranca la placa 
+2. Cuando en el stack hay 50~ datos, esos 50 los pasamos al archivo 
+3. En las recorridas del main, ve si hay lineas en el archivo y las manda (como sea)
+    
 
 ## 10/07
 El contador de datos pendientes no sirve como tal, la placa guarda los datos.  
