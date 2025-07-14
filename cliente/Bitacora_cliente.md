@@ -96,9 +96,13 @@ int main()
     }
 }
 
-
-
 ```
+
+Con un par de modificaciones el código anda bien. Es solo medio molesto cuando loopea al tener datos pero no conexión.  
+Capaz se puede arreglar agregando un par de estados mas, pero por ahora todo bien.  
+
+QUEDA PENDIENTE:
+- usar la sd para no saturar el stackCompartido
 
 ## 10/07
 El contador de datos pendientes no sirve como tal, la placa guarda los datos.  

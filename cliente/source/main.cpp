@@ -20,6 +20,7 @@
 *   @date   2024/08/14 
 */
 
+#include "ThisThread.h"
 #include "Timer.h"
 #include "mbed.h"
 #include "main.h"
@@ -129,20 +130,107 @@ void getUidString(Dato *); // Tendria que pasar esta funcion a una de las librer
 InterruptIn irq(BUTTON1); //NO TENGO IDEA QUE HACE ESTO CREO QUE ERA EL EJEMPLO PARA EL WATCHDOG Y PUEDO BORRARLO
 
 
+
+//esto es medio fiero
+#include "stack"
+
+//lock para el stack
+Mutex stackCompartido_mutex;
+//stack de datos
+stack<string> stackCompartido;
+
 /**
 *   @brief Metodo que realiza las mediciones. La intención es que mida cada 
-*          un segundo, estos datos se escribiran en un buffer/stack (EDITAR) y 
+*          un segundo, estos datos se escribiran en un stack  y 
 *          luego el main se encargaria de ir mandandolos
 *
-*   @param f1: Puntero a fichero fstream que contiene el archivo
-*   @param fileName: Nombre del archivo que incluye la ruta dodne esta alojado ej "lfs/directorio/miArchivo.txt"  
-*   @param linea: Puntero a variable string que va a contener el dato extraido
-*   @param nroUpdate: Nro que indica cada cuantos nro de vuetlas de bucle o datos extraidos quiero eliminar los datos previamente extraidos del archivo dejando solo los datos que aun no se extrajeron
-*   
-*   @return 0: Todo ok - 1: No hay nada para enviar
 */
 void medirThread() {
+    // inicializadores de strings algo asi
+    string linea;
+    char bufferFecha[22]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
 
+
+    //estas lineas son medio truchas, despues mejorar
+    const char *bufferOriginal = "lfs/bufferDatos.txt", // Ruta donde donde esta el archivo que va a contener los datos que no enviaron porque se corto el internet y posteriormente se van a enviar cuando vuelva el internet
+            *nameBBDD       = "fat/bbdd.txt";        // Ruta que va a contener el archivo que va a servir de base de datos local resgistrando todos los datos que se vayan recogiendo
+    
+    // crontometro para testear
+
+    while (true) {
+        /** MEDICIONES DE TIEMPO
+        Hacer todo el bloque tarda al rededor de 1.5s
+        por lo que no veo necesario poner un sleep al final
+        Esto igual hay que verlo porque cuando hay una descarga, esto tarda mas
+        
+        */
+
+        
+        //bloque de "lo copié tal cual"
+        //--Lectura y Escritura de los sensores/actuadores del dispositivo--
+        memset(bufferFecha,0,sizeof(bufferFecha));
+        linea.clear();
+        MiDato.descarga=0;
+        MiDato.fecha={0};
+        MiDato.campoBueno=0;
+        MiDato.campoStandard=0;
+        MiDato.tempInterna=0;
+        //----
+
+        realimentacionMotor(&out,&ef,1650,0,&pw); //De esta forma en lo llevo a una velocidad sin depender de NRPM, no es necesariamente  lo mejor porque no estaria siendo una realimentacion como tal pero funciona
+        out.write(1);   
+        detectarPulsoPaleta();  
+
+
+
+        //printf("E2\n");
+        // tomar muestras tarda al rededor de 850ms
+        tomarMuestras();
+
+                    
+        //--Obtengo y asigno la fecha en la cual genere el dato--
+        getDate(bufferFecha);
+        MiDato.fecha=bufferFecha;
+
+        //--Acondiciono y Formateo el Dato para enviar--
+        acondicionamientoDatos();
+        if(MiDato.descarga>=500.0) descargaRc();     // Lo pongo aca por el tema del escalado en la funcion acondicionamientoDatos
+        MiDato.statusSd=statusSD(bd);
+        dataFormat(&MiDato, &linea);
+        char bufferDato[linea.size()];
+        memset(bufferDato,0,sizeof(bufferDato));  // Limpieza del buffer previametne creado
+        strncat(bufferDato, linea.c_str(), linea.size());
+
+        //desde acondicionamiento hasta acá son como 650ms
+        //comentando descarga rc se me van 300 ms (o sea 350ms final)
+        //me da paja medir donde van esos 300ms 
+
+
+        //Este bloque posta lo copié tal cual sin ver el detalle y anda 
+        //No debería "no andar" pero algo es algo
+
+        //guardamos el dato en ls sd sin importar lo que pase
+        if(MiDato.statusSd==0) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
+        // esto tarda como 70 ms
+
+
+
+        //fin de bloque "lo copié tal cual"
+
+
+        // printf("Medimos el dato: %s\n", bufferDato);
+        printf("-.-"); //esto es como para decir "medí un dato"
+
+        // ponemos el dato en el stack
+        stackCompartido_mutex.lock();
+        stackCompartido.push(bufferDato);
+        stackCompartido_mutex.unlock();
+
+        // sleep_for esta en ms
+        //lo voy a hacer dorm
+        // ThisThread::sleep_for(500);
+
+    }
 }
 
 int main()
@@ -156,7 +244,7 @@ int main()
         cont3  =  0,                                    // Contador para hacer una copia actualizada del archivo que contiene los datos no enviados por internet
         posAux =  0;                                    // Variable para registrar la ultima poscion del cursor del archivo "bufferOriginal" en el momento que se extrajo un dato de este para enviarlo por internet, mas concretamente en el else if que maneja el caso en el que vuele el internet y hay datos en la sd para enviar
     const int nroTcp  = 10,                             // Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
-              nroSinc = 100;                            // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd  2592000
+              nroSinc = 10000;                            // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd  2592000
     const char *bufferOriginal = "lfs/bufferDatos.txt", // Ruta donde donde esta el archivo que va a contener los datos que no enviaron porque se corto el internet y posteriormente se van a enviar cuando vuelva el internet
                *nameBBDD       = "fat/bbdd.txt";        // Ruta que va a contener el archivo que va a servir de base de datos local resgistrando todos los datos que se vayan recogiendo
     fstream f1;                                         // Fichero para bufferOriginal
@@ -184,58 +272,21 @@ int main()
     bool todo_bien = true;
     char bufferTest[22] = {""};
 
-    // VARIABLES O COSAS RELACIONADAS AL HILO
-    // tamano maximo del stack de datos. Cada vez que se llena, lo pasamos a sd
-    //  y lo "limpiamos"
-    const unsigned int MAX_STACK_SIZE = 10;
-    // stackDatos actua como "buffer" para escribir los datos, lo llamo stack
-    //  porque pretendo usarlo como un stack
-    //  120 es el tamano maximo de string, por ahora 120 por las dudis viste
-    char stackDatos[MAX_STACK_SIZE][120];  
-    // posStack funciona como el indice del stack. Es una variable compartida,
-    //  asi que cuidaditoooo
-    unsigned int posStack = 0;
-    // Lock para el acceso y conteo del stack
-    Mutex stack_mutex;
-
-
 
 
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
     if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
     medicionBat();
     watchdog.start(TIMEOUT_MS); //Inicio watchdog(Deberia poner al prinpicio de todo, modificar luego)
+
+    // HILO: iniciando hilo
+    printf("iniciando hilo\n");
+    Thread hiloSensor;
+    hiloSensor.start(medirThread);
     
     printf("entrando al while(1) \n"); //BORRAR
     while(1){
         
-        /*if(MiDato.voltBat<voltApagado) {     //Si el voltaje de la bateria es menor al voltaje umbral el dispositivo deja de recoger datos, se desconecta del servidor y apaga el motor
-            printf("voltaje: %f \n",MiDato.voltBat);
-            deleteData(&f1, bufferOriginal); //Tiene el wachdog refrescandose dentro de este metodo
-            f1.close();
-            socket.close();
-            eth.disconnect();
-            protocoloDesmonturaParticiones(&fs1, &fs2, &part1, &part2); //Desmonto las particiones
-            out.write(0); //Apago motor
-            printf("A\n");*/
-            //--Bucle para esperar a ver si la bateria se carga por encima del valor umbral mas un 5% extra de ese valor(por eso la multiplicaicon 1.05)--
-            /*NOTA
-                La multiplicacion de voltApagado*1.05 es para evitar que el programa este saliendo y entrando en este if dado que el voltaje podria fluctuar
-                en el valor umbral continuamente. Ejemplo: Si tengo un valor umbral de 12 v pdoria pasar que en una vuetla tenga 11.9, a la siguiente 12.1 y de nuevo podria volver a tener
-                11.9, eso provocaria que este entrando en este modo de desmontar la sd  en una vuelta, volviendo a montar la sd y recoger un dato en la siguiente vuelta y luego
-                volver a desmontar la sd en la siguiente vuelta de bucle
-            */
-            /*while (MiDato.voltBat<(voltApagado*1.04)){
-                medicionBat(); 
-                wait_us(1000000);
-                trigger();  //Refresco del wachdog
-                printf("B\n");
-            } 
-            protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2);  
-            ON_motor=true;                                             // Para indicarle al motor que puede arrancar
-            if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);  // No probe esto
-            printf("C\n");
-        }*/
         //--Variables para cada vuelta de bucle--
         string linea;
         char bufferFecha[22]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
@@ -250,15 +301,6 @@ int main()
             }; //PROBAR
         }
 
-        //--Limpieza de variables--
-        memset(bufferFecha,0,sizeof(bufferFecha));
-        linea.clear();
-        MiDato.descarga=0;
-        MiDato.fecha={0};
-        MiDato.campoBueno=0;
-        MiDato.campoStandard=0;
-        MiDato.tempInterna=0;
-        //printf("D\n");
 
         //-Arranque suave del motor-
         while(ON_motor==true){
@@ -275,114 +317,73 @@ int main()
             resp=connectionClient(&socket,&eth,ipServer,portServer,true);
             contReconnect=0;
         }
-        else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect<nroTcp || contReconnect<0)) contReconnect++;                                          
-        //printf("E\n");
-        //--Lectura y Escritura de los sensores/actuadores del dispositivo--
-        realimentacionMotor(&out,&ef,1650,0,&pw); //De esta forma en lo llevo a una velocidad sin depender de NRPM, no es necesariamente  lo mejor porque no estaria siendo una realimentacion como tal pero funciona
-        out.write(1);   
-        
-        detectarPulsoPaleta();  
+        else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect<nroTcp || contReconnect<0)) contReconnect++;    
 
-        //printf("E2\n");
 
-        tomarMuestras();
-                    
-        //--Obtengo y asigno la fecha en la cual genere el dato--
-        getDate(bufferFecha);
-        MiDato.fecha=bufferFecha;
+        // -- Comienzo bloque de envio de datos --
+        // primero si o si pido el lock. 
+        //  la justificacion es que aca primero intenas mandar el dato en el top
+        //  y luego despues le haces pop. Si justo fueras a medir entre eso
+        //  estarias popeando un dato nuevo SIN mandarlo
+        stackCompartido_mutex.lock();
 
-        //--Acondiciono y Formateo el Dato para enviar--
-        acondicionamientoDatos();
-        if(MiDato.descarga>=500.0) descargaRc();     // Lo pongo aca por el tema del escalado en la funcion acondicionamientoDatos
-        MiDato.statusSd=statusSD(bd);
-        dataFormat(&MiDato, &linea);
-        char bufferDato[linea.size()];
-        memset(bufferDato,0,sizeof(bufferDato));  // Limpieza del buffer previametne creado
-        strncat(bufferDato, linea.c_str(), linea.size());
+        //chequeamos si hay datos para mandar, sino no hacemos nada, posta
+        //  no hay otra cosa para hacer
+        if (!stackCompartido.empty()){
+            
+            // pedimos el dato del top y lo copiamos al buffer
+            // aclaro que el dato del top es lo que medimos hace menos tiempo
+            std::string ultimoLinea = stackCompartido.top();
+            char bufferUltimoDato[ultimoLinea.size()+1]; //el +1 es porque sino se pone fea la string
+            std::strncpy(bufferUltimoDato, ultimoLinea.c_str(), sizeof(bufferUltimoDato));
 
-        //printf("F\n");
+            //"enviamos" el dato. Las comillas son por si falla
+            // resp = en caso de exito es el largo de la data (e,g, 115)
+            //        en caso de fallo, es el codigo de error (Siempre negativo)
+            resp=sendData(&socket,bufferUltimoDato,ultimoLinea.size());
 
-        //--Envio de datos y manejo de la SD--
-        // resp = en caso de exito es el largo de la data (e,g, 115)
-        //        en caso de fallo, es el codigo de error (Siempre negativo)
-        resp=sendData(&socket,bufferDato,linea.size());   
-        // guardamos TODOS los datos que medimos
-        if(MiDato.statusSd==0) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
-        // printf("Se envió data y resp fue %d\n", resp);
+            // printf("Se intentó enviar el dato %s -- %d\n", bufferUltimoDato,resp);
 
-        if (resp >= 0) { //caso donde se enviaron los datos
-            todo_bien = true;
-        }
+            if (resp >= 0) { //caso donde se enviaron los datos
+                //como ta todo bien, popeamos el dato
+                todo_bien = true;
+                stackCompartido.pop();
+                printf("-/-");
+            }
 
-        if (resp < 0) { //caso qeu hubo un error en mandar el dato
-            printf("-- Error al mandar dato: %d --\n", resp);
-            // -3004 tira cuando el server lo rebota
-            // -3005 en el segundo intento ?? es muy cualquiera esto
-            //      es como cuando se reinicia fuerte, investigar bien
-            //      creo que es cuando elsocket no llega a abrirse
-            // -3001 cuando le desconecto el cable de red a la placa
-            // -3001 cuando  yo desconecto mi pc
-            // -3004 cuando apago el server
-            // 
-            if (todo_bien){
-                getDate(bufferTest);
-                printf("Hora de error: %s \n", bufferTest);
-                todo_bien=false;
+            if (resp < 0) { //caso qeu hubo un error en mandar el dato
+
+                //como esta todo mal, no popeamos el dato, simplemento seguimos
+                printf("-- Error al mandar dato: %d --\n", resp);
+                printf("Hay %d datos pendientes\n", stackCompartido.size());
+                // -3004 tira cuando el server lo rebota
+                // -3005 en el segundo intento ?? es muy cualquiera esto
+                //      es como cuando se reinicia fuerte, investigar bien
+                //      creo que es cuando elsocket no llega a abrirse
+                // -3001 cuando le desconecto el cable de red a la placa
+                // -3001 cuando  yo desconecto mi pc
+                // -3004 cuando apago el server
+                // 
+                if (todo_bien){
+                    getDate(bufferTest);
+                    printf("Hora de error: %s \n", bufferTest);
+                    todo_bien=false;
+                }
             }
         }
-        
+        //una vez salido de ese if soltamos el lock
+        stackCompartido_mutex.unlock();
+        //hay riesgo de starvation si es que por alguna razon el sendData tarda una banda
+        //pero creeria que existe un timeout (enfasis en CREERIA)
 
-        //--Caso 1: Corte de internet--
-        if(resp<0 && MiDato.statusSd==0){
-            datos_pendientes++;
-            printf("No se pudo mandar el dato. %d datos pendientes\n", datos_pendientes);
-            f1.seekg(0,f1.end);                       
-            f1<<bufferDato<<'\n';
-            f1.seekg(0,f1.beg);
-            //printf("G\n");
-        } 
 
           
-        //--Caso 2: Vuelve el internet y tengo datos en la sd--
-        else if (resp>=0 && MiDato.statusSd==0) {               //Podria agregar la sizeFile para determinar si hay o no datos y me evito entrar en esta programacion
-            int MAX_DATOS = datos_pendientes;
-            for(int i=0;i<MAX_DATOS;i++) { //Envio 10 datos segudos con un delay de 1ms entre cada envio
-                //printf("H");
-                wait_us(100);
-                linea.clear(); //Limpieza de la variable linea
-                extractDataMemory(&f1, bufferOriginal, &linea, 50);
-                //printf("dato a env: %s \n",linea.c_str());
-                //printf("I");
-                if(linea.size()>80 && posAux!=-1){              // Si tengo un dato para enviar
-                    memset(bufferDato, 0, sizeof(bufferDato)); // Limpieza del buffer
-                    strncat(bufferDato, linea.c_str(), linea.size());
-                    resp = sendData(&socket,bufferDato,linea.size());  // Mejorar que cuando extraigo muestra no paso a la siguietne a menos que se haya enviado pero se supone que eso ya esta por la forma de ser
-
-                    // if (resp >= 0) { //caso exito
-                    datos_pendientes--;
-                    // printf("bufferDato: %s --- %d\n", bufferDato, resp);
-                    // }
-
-                    if (resp < 0) { //caso de error de net acá adentro
-                        printf("Hubo un error de net mientras se mandaban datos viejos: %d\nSe corta el envio este\n", resp);
-                        printf("En la lógica actual, ese último dato deberia ser eliminado (y no enviado) (lo cual no es deseado)\n");
-                        break;
-                    }
-
-                    
-
-                    //printf("dato 2 g env: %s \n",linea.c_str());
-                }
-                else break;    //Si no hay datos para enviar salgo del bucle for
-                //printf("K");
-            }
-            // printf("Quedan %d datos pendientes\n", datos_pendientes);
-              //printf("L\n");
-            fflush(stdout);
-        }
-        //else{/*printf("Posible error de la memoria Sd u otro error\n");*/} 
         fflush(stdout);
-        wait_us(700000); // Espero sin dormir EN TEORIA
+        //wait us ta en µs. Si le pones cada 100ms da el efecto que te rompe las bolas
+        // intentando mandar el ultimo dato hasta que mida uno nuevo.
+        // No es algo grave pero si es algo medio molesto. A efecto de esto, 
+        // voy a subir la cant de vueltas hasta recofigurar la hora
+        wait_us(100000); // Espero sin dormir EN TEORIA
         trigger();
         //printf("\n");
     }
