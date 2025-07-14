@@ -69,8 +69,8 @@ const char netMask[] = "255.255.255.0"; //! NetMask del cliente
 TCPSocket socket;
 //const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
 // const char ipServer[] = "200.16.17.18";  //! Ip de prueba de servidor respaldo
-// const char ipServer[] = "192.168.2.127"; //ip casa gaston
-const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
+const char ipServer[] = "192.168.2.127"; //ip casa gaston
+// const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
 //const char ipServer[] = "172.18.5.28";  //! Ip de prueba de mi pc
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
@@ -128,6 +128,23 @@ void contMiliSeconds();
 void getUidString(Dato *); // Tendria que pasar esta funcion a una de las librerias y despues borrarla
 InterruptIn irq(BUTTON1); //NO TENGO IDEA QUE HACE ESTO CREO QUE ERA EL EJEMPLO PARA EL WATCHDOG Y PUEDO BORRARLO
 
+
+/**
+*   @brief Metodo que realiza las mediciones. La intención es que mida cada 
+*          un segundo, estos datos se escribiran en un buffer/stack (EDITAR) y 
+*          luego el main se encargaria de ir mandandolos
+*
+*   @param f1: Puntero a fichero fstream que contiene el archivo
+*   @param fileName: Nombre del archivo que incluye la ruta dodne esta alojado ej "lfs/directorio/miArchivo.txt"  
+*   @param linea: Puntero a variable string que va a contener el dato extraido
+*   @param nroUpdate: Nro que indica cada cuantos nro de vuetlas de bucle o datos extraidos quiero eliminar los datos previamente extraidos del archivo dejando solo los datos que aun no se extrajeron
+*   
+*   @return 0: Todo ok - 1: No hay nada para enviar
+*/
+void medirThread() {
+
+}
+
 int main()
 {
     
@@ -160,10 +177,29 @@ int main()
             misma carpeta source, conectar la sd a la placa y flashear ese programa en la placa, correrlo y listo la sd ya esta configurada*/
     protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2);
     printf("statusSD = %d", MiDato.statusSd);
+
+    // BORRAR O CAMBIAR, cosas falopa que agregué
     //contador de datos pendientes a mandar
     int datos_pendientes = 0;
     bool todo_bien = true;
     char bufferTest[22] = {""};
+
+    // VARIABLES O COSAS RELACIONADAS AL HILO
+    // tamano maximo del stack de datos. Cada vez que se llena, lo pasamos a sd
+    //  y lo "limpiamos"
+    const unsigned int MAX_STACK_SIZE = 10;
+    // stackDatos actua como "buffer" para escribir los datos, lo llamo stack
+    //  porque pretendo usarlo como un stack
+    //  120 es el tamano maximo de string, por ahora 120 por las dudis viste
+    char stackDatos[MAX_STACK_SIZE][120];  
+    // posStack funciona como el indice del stack. Es una variable compartida,
+    //  asi que cuidaditoooo
+    unsigned int posStack = 0;
+    // Lock para el acceso y conteo del stack
+    Mutex stack_mutex;
+
+
+
 
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
     if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo

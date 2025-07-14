@@ -1,5 +1,105 @@
 # Bitacora exclusiva de cliente
 
+## 14/07
+Tema hilos etc. Ahora estoy probando con la libreria de stack para guardar los datos.
+Con al rededor de 1600 datos en el stack se crashea la placa por falta de memoria.  
+
+Entonces el plan sería que cada X datos (seguramente 10) los mandamos a SD. Igual esto hay que estudiarlo bien porque da posibilidad
+a perdida de datos en caso que se apague la placa sin mandarlos a SD. 
+
+Versión final del código:
+```cpp
+
+#include "mbed.h"
+#include <string>
+#include <stack>
+
+
+// VARIABLES O COSAS RELACIONADAS AL HILO
+// tamano maximo del stack de datos. Cada vez que se llena, lo pasamos a sd
+//  y lo "limpiamos"
+const unsigned int MAX_STACK_SIZE = 10;
+// Lock para el acceso y conteo del stack
+Mutex stack_mutex;
+std::stack<string> stackCompartido;
+
+
+void medirThread() {
+    const char* ejemplos[3] = {
+        "55 | 002affffffffffff4e454832 |    100.11 |    100.11 | 11.1 |   1111.11 |    0 | 0 | 1.11",
+        "55 | 002affffffffffff4e454832 |    222.22 |    222.22 | 22.2 |   2222.22 |    0 | 0 | 2.22",
+        "55 | 002affffffffffff4e454832 |    333.33 |    333.33 | 33.3 |   3333.33 |    0 | 0 | 3.33",
+    };
+
+    int i = 0;
+
+    while(true)
+    {   //zona de escribir datos
+        stack_mutex.lock();
+        printf("Midiendo un dato...\n");
+        stackCompartido.push(ejemplos[i]);
+        ThisThread::sleep_for(100ms); //esto para simular tiempo nose
+        printf("Dato medido - hay %d datos\n", stackCompartido.size());
+
+        i = (i+1) % 3;
+
+        stack_mutex.unlock();
+        ThisThread::sleep_for(1000ms);
+    }
+   
+}
+
+// main() runs in its own thread in the OS
+int main()
+{
+    printf("---INICIO---\n");
+    Thread hiloSensor;
+    hiloSensor.start(medirThread);
+    char bufferDato[120] = "";
+
+    int contador_error = 5;
+
+    while (true) {
+
+        stack_mutex.lock();
+        if (!stackCompartido.empty()) {
+            // printf("Hay %d datos\n", stackCompartido.size());
+            printf("Por mandar un dato\n");
+            // std::string datoTop  = stackCompartido.top();
+            std::string linea = stackCompartido.top();
+
+            // char bufferDato[256];  // asumís que ninguna línea supera 255 caracteres
+
+            std::strncpy(bufferDato, linea.c_str(), sizeof(bufferDato));
+            bufferDato[sizeof(bufferDato) - 1] = '\0'; // asegurás null-termination
+
+            printf("dato: %s\n", bufferDato);
+            if (contador_error % 10 < 5) {
+                printf("Simulamos fallo en el ultimo dato\nNo se manda\n");
+            }
+            else {
+                stackCompartido.pop();
+            }
+            // std::cout << "Dato top\n" << stackCompartido.top() ;
+        }
+        stack_mutex.unlock();
+
+        contador_error--;
+        if (contador_error < 0) {
+            printf("Simulamos tarea pesada...\n");
+            ThisThread::sleep_for(20s);
+            printf("Fin tarea pesada\n");
+            contador_error = 200;
+        }
+
+        ThisThread::sleep_for(100ms);
+    }
+}
+
+
+
+```
+
 ## 10/07
 El contador de datos pendientes no sirve como tal, la placa guarda los datos.  
 

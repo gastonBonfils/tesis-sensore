@@ -68,6 +68,7 @@ void conexionNtp(EthernetInterface *eth){
     const int num_servers = sizeof(ntp_servers) / sizeof(ntp_servers[0]);
 
 
+
     //luego mientras la hora no este configurada, iterammos sobre los servers
     // apenas tengamos la hora configurada, breakqueamos del for
     // existe riesgo de bucle infinito si ningun server anda
