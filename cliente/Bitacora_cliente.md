@@ -10,6 +10,27 @@ Lo que queda pendiente es:
 Cosas notables:
 - el pasaje de SD a memoria es lento, pero por como estan los locks, no se pierden mediciones
 
+PROBLEMA PSUEDO IMPORTANTE:
+Si yo estoy levantando datos de la SD y pierdo energia, el cursor del archivo queda en cualquiera por lo que va a 
+volver a arrancar desde el principio. Esto hace que se manden datos duplicados. Esto creo que puede ser medio catastrofico 
+si se corta con muchos datos pendientes, ya que se borran solo cuando se saturan.  
+Capaz deberia usar el procedimiento de extracción del Andy y que se ejecute a la par del hilo de medir para no mandar duplicados.   
+
+
+### Datos viejos sin SD 
+Cuando no tiene SD, tarda mucho en arrancar a medir. Esto puede ser un problema pero no es para tanto.  
+Vamos a hacer un super test de 20 mins de datos viejos a ver como le va.  
+
+Cuando la placa no tiene internet, mide mas lento (eso porque el sendData tarda mucho y esta con el lock y no podemos mover ese lock
+por mas que querramos).   
+Crasheo en 1140~ datos, cambio el hard limit a 1000 datos.  
+
+Un problema que se presenta que se generar mas datos de los que se borran --> riesgo de explotar  
+esto es porque tarda mucho en probar enganchar una conexión. 
+Esto lo arreglo cambiando el if por un while. Una prueba simple demostró que andaba
+
+
+
 ## 15/07
 Algo que me di cuenta ayer a la noche es que podes "guardar" datos viejos sin una SD. Como todo dato va a parar al stack, mientras no haya 
 perdida de energía esos datos se conservan. Entra el posible problema de que junte demasiados datos y explote la ram. 

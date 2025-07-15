@@ -20,6 +20,7 @@
 *   @date   2024/08/14 
 */
 
+#include "Manejo_Archivos.h"
 #include "ThisThread.h"
 #include "Timer.h"
 #include "mbed.h"
@@ -276,12 +277,16 @@ int main()
     const int MAX_SIZE_LISTA = 50; //tamano maximo para la lista de datos
     const int BATCH_MAX_SIZE = 20; //cuantos datos levantamos de la sd
 
+    const int SIZE_SIN_SD = 1000; //cuantos datos se levantan en 20 mins
+
 
 
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
     if(MiDato.statusSd==0) {
         // deleteFile(bufferOriginal, true);
         f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
+        int size = sizeFile(&f1);
+        printf("Datos estimados %d = \n", size/120);
         f1.close();
         //este bloque es mas como para "crear el archivo si no existe"
     }
@@ -509,6 +514,18 @@ int main()
         //una vez salido de ese if soltamos el lock
         listaCompartida_mutex.unlock();
         // -------- FIN de bloque de guardar datos en SD ------------
+
+        // ------- INICIO bloque no tengo SD y guardo algo de datos ----------
+        // lo que hace este bloque es que si toy hasta la teta de datos
+        // empiezo a sacar los de atras.
+        // lo de no tener SD es medio redudante pero cumple su proposito
+        while (resp < 0 && MiDato.statusSd != 0 && listaCompartida.size() > SIZE_SIN_SD) {
+            listaCompartida_mutex.lock();
+            listaCompartida.pop_back();
+            printf("-Borrando dato-\n");
+            listaCompartida_mutex.unlock();
+        }
+        // --------- FIN de bloqeu no tengo SD y toy hasta la teta -----------
 
 
           
