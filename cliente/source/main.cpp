@@ -133,11 +133,13 @@ InterruptIn irq(BUTTON1); //NO TENGO IDEA QUE HACE ESTO CREO QUE ERA EL EJEMPLO 
 
 //esto es medio fiero
 #include "stack"
+#include "list"
 
 //lock para el stack
-Mutex stackCompartido_mutex;
+Mutex listaCompartida_mutex;
 //stack de datos https://cplusplus.com/reference/stack/stack/
-stack<string> stackCompartido;
+// stack<string> stackCompartido;
+list<string> listaCompartida;
 
 /**
 *   @brief Metodo que realiza las mediciones. La intención es que mida cada 
@@ -222,9 +224,9 @@ void medirThread() {
         printf("-.-"); //esto es como para decir "medí un dato"
 
         // ponemos el dato en el stack
-        stackCompartido_mutex.lock();
-        stackCompartido.push(bufferDato);
-        stackCompartido_mutex.unlock();
+        listaCompartida_mutex.lock();
+        listaCompartida.push_front(bufferDato);
+        listaCompartida_mutex.unlock();
 
         // sleep_for esta en ms
         //lo voy a hacer dorm
@@ -268,14 +270,21 @@ int main()
 
     // BORRAR O CAMBIAR, cosas falopa que agregué
     //contador de datos pendientes a mandar
-    int datos_pendientes = 0;
+    
     bool todo_bien = true;
     char bufferTest[22] = {""};
+    const int MAX_SIZE_LISTA = 50; //tamano maximo para la lista de datos
+    const int BATCH_MAX_SIZE = 20; //cuantos datos levantamos de la sd
 
 
 
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
-    // if(MiDato.statusSd==0) f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
+    if(MiDato.statusSd==0) {
+        // deleteFile(bufferOriginal, true);
+        f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
+        f1.close();
+        //este bloque es mas como para "crear el archivo si no existe"
+    }
     medicionBat();
     watchdog.start(TIMEOUT_MS); //Inicio watchdog(Deberia poner al prinpicio de todo, modificar luego)
 
@@ -289,7 +298,8 @@ int main()
         
         //--Variables para cada vuelta de bucle--
         string linea;
-        char bufferFecha[22]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
+        char bufferFecha[21]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
+        //bajando el bufferFecha a 21 huele a menos errores
         
         //--Sincronizo la hora cada cierta cantidad de tiempo para eliminar el error de la hora del rtc y hago una copia de seguridad de la bbdd local de la sd--
         if(contNTP<nroSinc) contNTP++;
@@ -320,20 +330,18 @@ int main()
         else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect<nroTcp || contReconnect<0)) contReconnect++;    
 
 
-        // -- Comienzo bloque de envio de datos --
+        // ------------- Comienzo bloque de envio de datos ----------------
         // primero si o si pido el lock. 
         //  la justificacion es que aca primero intenas mandar el dato en el top
         //  y luego despues le haces pop. Si justo fueras a medir entre eso
         //  estarias popeando un dato nuevo SIN mandarlo
-        stackCompartido_mutex.lock();
+        listaCompartida_mutex.lock();
 
-        //chequeamos si hay datos para mandar, sino no hacemos nada, posta
-        //  no hay otra cosa para hacer
-        if (!stackCompartido.empty()){
-            
-            // pedimos el dato del top y lo copiamos al buffer
-            // aclaro que el dato del top es lo que medimos hace menos tiempo
-            std::string ultimoLinea = stackCompartido.top();
+        //chequeamos si hay datos para mandar
+        if (!listaCompartida.empty()){
+            // pedimos el dato del front y lo copiamos al buffer
+            // aclaro que el dato del front es lo que medimos hace menos tiempo
+            std::string ultimoLinea = listaCompartida.front();
             char bufferUltimoDato[ultimoLinea.size()+1]; //el +1 es porque sino se pone fea la string
             std::strncpy(bufferUltimoDato, ultimoLinea.c_str(), sizeof(bufferUltimoDato));
 
@@ -347,15 +355,14 @@ int main()
             if (resp >= 0) { //caso donde se enviaron los datos
                 //como ta todo bien, popeamos el dato
                 todo_bien = true;
-                stackCompartido.pop();
-                printf("-/-");
+                listaCompartida.pop_front();
+                printf("-/-"); //esa es mi marca de "enviado"
             }
 
             if (resp < 0) { //caso qeu hubo un error en mandar el dato
-
                 //como esta todo mal, no popeamos el dato, simplemento seguimos
-                printf("-- Error al mandar dato: %d --\n", resp);
-                printf("Hay %d datos pendientes\n", stackCompartido.size());
+                printf("-- Error al mandar dato: %d -- %d datos pendientes --\n", resp, listaCompartida.size());
+                // printf("Hay %d datos pendientes\n", listaCompartida.size());
                 // -3004 tira cuando el server lo rebota
                 // -3005 en el segundo intento ?? es muy cualquiera esto
                 //      es como cuando se reinicia fuerte, investigar bien
@@ -365,6 +372,7 @@ int main()
                 // -3004 cuando apago el server
                 // 
                 if (todo_bien){
+                    //TODO: ver este tema
                     getDate(bufferTest);
                     printf("Hora de error: %s \n", bufferTest);
                     todo_bien=false;
@@ -372,12 +380,106 @@ int main()
             }
         }
 
-        stackCompartido_mutex.unlock();
-        //fin de bloque de mandar datos
+        //hay riesgo de starvation si es que por alguna razon el sendData tarda una banda
+        //pero creeria que existe un timeout (enfasis en CREERIA)
+        listaCompartida_mutex.unlock();
+        //------ FIN de bloque de mandar datos ------------
 
-        //inicio de bloque de chequeo de muchos datos
-        stackCompartido_mutex.lock();
-        if (stackCompartido.size() > 50 && MiDato.statusSd == 0) {
+        //--- inicio de bloque de levantar datos viejos ---
+
+        /*      
+        Explicación del bloque de abajo:
+        Primero chequeamos si
+        - Hay internet (resp >= 0)
+        - Hay sd ()
+        - hay menos de 10 (podria ser menos igual) datos en la lista compartida
+         El proposito del ultimo chequeo es para cuando levanta varios datos, nosotros
+        queremos mandarlos antes de levantar mas. Si sacamos ese chequeo
+        se va a estar levantando un dato en cada vuelta de esto.
+
+        Abrimos el archivo (CREO QUE ESTO SE PUEDE BORRAR!!!)
+        Ahora, hay un BATCH_MAX_SIZE fijado, al momento de escribir esto es 20,
+        el cual nos dicta que tantos datos vamos a levantar por pasada.
+        La otra flag del while es lo de ver que la lista no esta super llena,
+        eso es como un chequeo medio por las dudas, no debería ocurrir pero 
+        existe en el caso que mande moco codeando.
+
+        Ahora si, dentro del while levantamos datos usando el procedimiento
+        `extraerDatosPendientes`. Este procedimiento maneja el borrado del 
+        archivo una vez es terminado. 
+        El metodo para levantar datos viejos consiste en:
+         Levanto hasta M datos viejos,
+            si quedo vacío el archivo -> lo borro 100%
+            si no queda vacio -> el puntero queda posicionado para la proxima pasada
+
+        Notar que el lock se encuentra justo donde pusheamos el dato.
+        Esto es para no bloquear el hilo que levanta medidas. Si el lock esta
+        afuera del if y la sd esta lenta, se van a perder mediciones.
+        No deberia ocurrir ningun caso borde tetrico si se da algo de race condition.
+        Si justo listaCompartida.size()=39, entras al while y justo levantas un dato
+        del hilo de medir no deberia ser el fin del mundo. Por eso el -10 ese.
+
+        - Que hago si levanto datos viejos y pierdo net?
+         Los datos viejos levantados como estan a la listaCompartida 
+         eventualmente van a saturar y van a volver a ser copiados a la sd.
+         Si, esto capaz hace un desorden pero a esta altura son datos muy viejos
+         lo cual no deberia causar problemas muy graves
+
+        */
+        
+        
+        if (resp >= 0 && MiDato.statusSd == 0 && listaCompartida.size() < 10) {
+            //el if consiste en: hay conexion?, hay sd? y 
+            // si hay menos de 10 pendientes a mandar. Esto es para que 
+            // el while levante datos de a hasta BATCH_MAX_SIZE y no levante
+            // cuando hay datos que podrian ser mandados todos juntos
+
+            //abro el archivo
+            std::fstream f1(bufferOriginal, std::ios::in | std::ios::out | std::ios::app);
+            std::string linea;
+            int retornoBytesRestantes = 100; //100 PORQUE SI
+            int batchCounter = BATCH_MAX_SIZE; //levantamos de a maximo -- datos la pasada
+            // Vamos a llenar la lista hasta un MAX_SIZE - 10 por riesgo de que
+            // se rebalse y vuelva a mandar los datos a sd
+            while(listaCompartida.size() < MAX_SIZE_LISTA-10 && batchCounter > 0) {
+
+                // levanto la linea y los bytesRestantes
+                linea.clear();
+                retornoBytesRestantes = extraerDatosPendientes(&f1, bufferOriginal, &linea);
+
+
+                //verifico si la linea esta vacia
+                if (linea.empty()) {
+                    // printf("Linea vacia, cortando el while\n");
+                    // printf("$");
+                    break;
+                } else {
+                    //caso que la linea si tiene algo
+                    char bufferDato[linea.size()];
+                    memset(bufferDato,0,sizeof(bufferDato));  // Limpieza del buffer previametne creado
+                    strncat(bufferDato, linea.c_str(), linea.size());
+
+                    // printf("Se levantó el dato %s \n", bufferDato);
+                    printf("-S-");
+                    
+                    listaCompartida_mutex.lock();
+                    listaCompartida.push_back(bufferDato);
+                    listaCompartida_mutex.unlock();
+
+                }
+                batchCounter--;
+            }
+            if (retornoBytesRestantes != 0) {
+                printf("Datos estimados en SD: %d\n", (retornoBytesRestantes/120));
+            }
+            
+        }
+        
+        // ------- FIN de bloque de levantar datos SD ---------
+
+        // ------- INICIO de bloque de guardar datos en SD ---------
+        listaCompartida_mutex.lock();
+        if (listaCompartida.size() > MAX_SIZE_LISTA && MiDato.statusSd == 0) {
             printf("Pasando datos del stack a archivo...\n");
             //abro el archivo 
             std::fstream f1(bufferOriginal, std::ios::in | std::ios::out | std::ios::app);
@@ -387,40 +489,26 @@ int main()
             }
             //protocolo de vaciar el stack el archivo
             // for (int i = 0; i <= stackCompartido.size(); i++) {
-            while(!stackCompartido.empty()) {
-                std::string ultimoLinea = stackCompartido.top();
+            while(!listaCompartida.empty()) {
+                std::string ultimoLinea = listaCompartida.front();
                 char bufferUltimoDato[ultimoLinea.size()+1]; //el +1 es porque sino se pone fea la string
                 std::strncpy(bufferUltimoDato, ultimoLinea.c_str(), sizeof(bufferUltimoDato));
                 f1<< bufferUltimoDato <<'\n';
 
-                stackCompartido.pop();
+                listaCompartida.pop_front();
 
             }
-            // haciendo tests a ojo, pasar 50 datos es rapido (<1s)
-            // Asegurarte de que el archivo esté sincronizado
-            // f1.flush(); // fuerza a escribir todo en disco
+            printf("El stack se qeudó con %d datos\n", listaCompartida.size());
 
+            // haciendo tests a ojo, pasar 50 datos es rapido (<1s)
+ 
             // Mover el puntero de lectura al comienzo del archivo
             f1.seekg(0, std::ios::beg);
-
-            // std::string linea;
-            // printf("Contenido del archivo:\n");
-            // while (std::getline(f1, linea)) {
-            //     printf("%s\n", linea.c_str());
-            // }
-
-            f1.close();
-
-            printf("El stack se qeudó con %d datos\n", stackCompartido.size());
-
+            f1.close();         
         }
-
         //una vez salido de ese if soltamos el lock
-        stackCompartido_mutex.unlock();
-        //hay riesgo de starvation si es que por alguna razon el sendData tarda una banda
-        //pero creeria que existe un timeout (enfasis en CREERIA)
-
-
+        listaCompartida_mutex.unlock();
+        // -------- FIN de bloque de guardar datos en SD ------------
 
 
           

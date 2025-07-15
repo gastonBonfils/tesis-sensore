@@ -12,4 +12,6 @@ int extractDataMemory(fstream *,const char *,string *,int);
 void dataFormat(Dato *,string *);
 void deleteData(fstream *,const char*);
 
+int extraerDatosPendientes(fstream* f1, const char* fileName, string* linea);
+
 #endif

@@ -9,6 +9,7 @@
 #include "Manejo_Datos_Sd.h"
 #include "Manejo_Archivos.h"
 #include <cstdio>
+#include <fstream>
 #include <string>
 
 /**
@@ -70,33 +71,62 @@ int extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUpd
     return 0;
 }
 
-int testeo_extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUpdate){
-    static int cont=0,posAux=0;
-    // printf("posAux = %d\n", posAux);
-    linea->clear(); 
-    if(!f1->eof() && sizeFile(f1)>0){ //Si no estoy en el final de archivo y el tamaño del archivo es mayor a cero
+
+
+/**
+*   @brief Metodo que extrae una linea de dato de un archivo y elimina los datos extraidos del archivo cada cierta nro de datos extraidos
+*
+*   @param f1: Puntero a fichero fstream que contiene el archivo (creo que tiene que estar abierto)
+*   @param fileName: Nombre del archivo que incluye la ruta dodne esta alojado ej "lfs/directorio/miArchivo.txt"  
+*   @param linea: Puntero a variable string que va a contener el dato extraido
+    @return bytesRestantes: int que dicta si el archivo tiene datos pendientes o no (si es 0 no hay mas datos, sino hay)
+*/
+int extraerDatosPendientes(fstream* f1, const char* fileName, string* linea) {
+    // posAux es variable static i.e. se conserva entre llamadas. 
+    // Su proposito es ir avanzando por el archivo y guardar esa posicion
+    static int posAux=0;
+
+    // variable de cuantos bytes quedan para llegar al final
+    //i.e. nos indica si quedan datos pendientes
+    int bytesRestantes = 0;
+
+    // Limpiamos el buffer de linea
+    linea->clear();
+    if(!f1->eof() && sizeFile(f1)>0) {
+        //Caso no estoy en el final de archivo y el tamaño del archivo es mayor a cero
+        // veo si el posAux no es negativo
         posAux=(int)(posAux)<0 ? 0: posAux;
-        f1->seekg(posAux, f1->beg);  
-        getline(*f1,*linea);         //Si aplico getline a un archivo que no tiene nada, esto me genera error
-        posAux=f1->tellg();        
+       
+        f1->seekg(posAux, f1->beg); //Muevo el puntero a posAux + inicio
+        getline(*f1,*linea);        //levanto la linea a linea
+        posAux=f1->tellg();         //guardo en posAux la nueva pos
     }
-    if((int)(posAux)==-1 || f1->eof()){ //Medida de seguridad
+
+    //calculamos cuanto nos queda hasta el final
+    bytesRestantes = sizeFile(f1) - posAux;
+    // printf("bytesRestantes: %d\n", bytesRestantes);
+
+    if((int)(posAux) <= 0 || f1->eof() || bytesRestantes==0) { 
+        //Caso de fin de archivo
+        //posAux puede ser neegativo cuando hay un error, las razones de ese error varian,
+        //pero se dan cuando tellg falla ya sea por
+        // - eof, - estado_error, 
+        //a nuestros fines practicos, aca se borrar el archivo por lo que eh
+
+        // printf("Borrando archivo de datos pendientes...\n");
+        // printf("d");
+
+        //cerramos el archivo y lo elimanmos
         f1->close();
         deleteFile(fileName, false);
+        //luego lo volvemos a crear
         *f1=openFile(fileName, false); //TECNICAMENTE PODRIA COMENTAR ESTA LINEA
         posAux=0; //Reseto la posicion actual del cursor para evitar errores
-        cont=0; //Reseteo contador
-        return 1;
+        // cont=0; //Reseteo contador
+        return bytesRestantes;
     }
-    //--Cada cierta cantidad de vueltas(cont3) actualizo el archivo de "bufferOriginal" elimnando los datos enviados--
-    cont++;
-    if(cont>=nroUpdate){
-        printf("Entrando a 'borrar' data\n");
-        if((int)(posAux)>=0) deleteData(f1,fileName);           
-        posAux=0; //Reseto la posicion actual del cursor para evitar errores
-        cont=0;
-    }
-    return 0;
+
+    return bytesRestantes;
 }
 
 /**

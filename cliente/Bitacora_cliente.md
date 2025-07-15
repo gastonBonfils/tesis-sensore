@@ -1,5 +1,34 @@
 # Bitacora exclusiva de cliente
 
+## 15/07 mas tarde
+daria (ESPERO DIOS ME OIGA) por finalizado la logica de guardar datos viejos a sd.  
+La logica queda explicada como un super comentario.  
+Lo que queda pendiente es:
+- mejorar el open y close de los archivos, es medio cualquier cosa 
+- logica de datos viejos sin SD
+
+Cosas notables:
+- el pasaje de SD a memoria es lento, pero por como estan los locks, no se pierden mediciones
+
+## 15/07
+Algo que me di cuenta ayer a la noche es que podes "guardar" datos viejos sin una SD. Como todo dato va a parar al stack, mientras no haya 
+perdida de energía esos datos se conservan. Entra el posible problema de que junte demasiados datos y explote la ram. 
+En mis pruebas a ojimetro, la placa aguantó 1600 datos antes de crashear. Esto lo redondeamos a 1500.   
+
+Viendo bien, capaz deba cambiar el stack por una lista (https://cplusplus.com/reference/list/list/)
+para poder manipular el primer y el ultimo elemento por igual. 
+
+### CAMBIO DE STACK A lista 
+Hice el cambio de stack a list. Los cambios son: https://cplusplus.com/reference/list/list/
+- `top` -> `front`
+- `pop` -> `pop_front`
+
+### Cosas miscelaneas
+- bufferFecha de 22 a 21
+
+
+
+
 ## 14/07
 Tema hilos etc. Ahora estoy probando con la libreria de stack para guardar los datos.
 Con al rededor de 1600 datos en el stack se crashea la placa por falta de memoria.  
