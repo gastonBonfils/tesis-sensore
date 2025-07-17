@@ -14,7 +14,11 @@ const SliderTTTB = ({
   maxTB,
   setMinTB,
   setMaxTB,
+  usarAjuste = true,
 }) => {
+  const rangoTT = usarAjuste ? 40000 : 4000;
+  const saltoTT = usarAjuste ? 5000 : 250;
+  const saltoTB = usarAjuste ? 500 : 250;
   return (
     <Box>
       <Typography align="center">Tiempo Tormenta</Typography>
@@ -24,9 +28,9 @@ const SliderTTTB = ({
           setMinTT(newVal[0]);
           setMaxTT(newVal[1]);
         }}
-        min={-40000}
-        max={40000}
-        step={5000}
+        min={-rangoTT}
+        max={rangoTT}
+        step={saltoTT}
         marks
         valueLabelDisplay="auto"
         sx={{
@@ -43,7 +47,7 @@ const SliderTTTB = ({
         }}
         min={-4000}
         max={4000}
-        step={500}
+        step={saltoTB}
         marks
         valueLabelDisplay="auto"
         sx={{

@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, FormControlLabel, Switch } from "@mui/material";
+import { Box, Divider, FormControlLabel, Switch } from "@mui/material";
 import SliderTTTB from "../GraphComponents/ConfigComponents/SlidersEscalas";
 
 const ConfigEntreFechas = ({
@@ -13,6 +13,8 @@ const ConfigEntreFechas = ({
   maxTB,
   setMinTB,
   setMaxTB,
+  usarPolling,
+  setUsarPolling,
 }) => {
   return (
     <Box>
@@ -25,6 +27,17 @@ const ConfigEntreFechas = ({
         }
         label="¿Ajustar?"
       />
+      <Divider />
+      {/* <FormControlLabel
+        control={
+          <Switch
+            checked={usarPolling}
+            onChange={(e) => setUsarPolling(e.target.checked)}
+          />
+        }
+        label="Datos a tiempo real"
+      /> */}
+      <Divider />
 
       <SliderTTTB
         minTT={minTT}
@@ -35,6 +48,7 @@ const ConfigEntreFechas = ({
         maxTB={maxTB}
         setMinTB={setMinTB}
         setMaxTB={setMaxTB}
+        usarAjuste={usarAjuste}
       />
     </Box>
   );

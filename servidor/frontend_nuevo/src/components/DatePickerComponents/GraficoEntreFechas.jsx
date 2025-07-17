@@ -228,7 +228,8 @@ const GraficoEntreFechas = ({
 
         params.forEach((serie) => {
           const valor = Math.round(serie.data[1]); // redondea el segundo elemento del array [fecha, valor]
-          const unidad = serie.seriesName === "Descargas" ? "mV" : "V/m";
+          // const unidad = serie.seriesName === "Descargas" ? "mV" : "V/m";
+          const unidad = usarAjuste ? "V/m" : "mV";
           texto += `${serie.marker} ${serie.seriesName}: ${valor} ${unidad} <br/>`;
         });
 

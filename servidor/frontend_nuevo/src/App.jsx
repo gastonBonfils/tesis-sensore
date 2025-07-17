@@ -7,6 +7,7 @@ import StoreTest from "./testPages/StoreTest";
 import AjustesView from "./pages/AjustesView";
 import MapaTest from "./testPages/TestMapa";
 import DatePickerView from "./pages/DatePickerView";
+import FullView from "./pages/FullView.jsx";
 
 const router = createBrowserRouter([
   {
@@ -18,6 +19,11 @@ const router = createBrowserRouter([
     name: "Sensor",
     path: "/sensor/:sensorId",
     element: <RealTimeChart />,
+  },
+  {
+    name: "Full",
+    path: "/full/:sensorId",
+    element: <FullView />,
   },
   {
     name: "Fechas",
