@@ -307,7 +307,7 @@ const useSuperEntreFechas = create((set, get) => ({
         ]);
         const descargasArray = nuevasFechas.map((fecha, i) => [
           fecha,
-          nuevosDatos.canal_descargas[i],
+          nuevosDatos.canal_descarga[i],
         ]);
         const tempArray = nuevasFechas.map((fecha, i) => [
           fecha,
