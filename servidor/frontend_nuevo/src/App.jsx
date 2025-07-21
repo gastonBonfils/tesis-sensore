@@ -8,6 +8,7 @@ import AjustesView from "./pages/AjustesView";
 import MapaTest from "./testPages/TestMapa";
 import DatePickerView from "./pages/DatePickerView";
 import FullView from "./pages/FullView.jsx";
+import AjustesNuevosView from "./pages/AjustesNuevosView.jsx";
 
 const router = createBrowserRouter([
   {
@@ -44,6 +45,11 @@ const router = createBrowserRouter([
     name: "Ajustes",
     path: "/ajustes",
     element: <AjustesView />,
+  },
+  {
+    name: "Calibracion",
+    path: "/calibracion",
+    element: <AjustesNuevosView />,
   },
   {
     name: "Mapa",
