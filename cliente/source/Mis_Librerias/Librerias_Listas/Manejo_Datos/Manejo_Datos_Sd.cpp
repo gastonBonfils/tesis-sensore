@@ -129,6 +129,10 @@ int extraerDatosPendientes(fstream* f1, const char* fileName, string* linea) {
     return bytesRestantes;
 }
 
+// int consumirLineas(fstream* f1, const char* fileName, string* linea) {
+//     return 0;
+// }
+
 /**
 *   @brief Metodo disponible solo dentro de esta biblioteca. Basicamente esta funcion convierte un
 *          dato float a string con el nro de decimales desados, lo agrega a una variable string que se pasa por argumento de entrada
@@ -170,6 +174,29 @@ void dataFormat(Dato *MiDato,string *dataFormatted){
     *dataFormatted+=MiDato->fecha;
     fflush(stdout);
 }
+
+/**
+*   @brief Metodo que convierte un struct Dato a formato string
+*
+*   @param MiDato: Puntero a struct que contiene el dato al cual le quiero dar formato string
+*   @param dataFormatted: Puntero a un string que va a contener el dato formateado
+    @param fechaArranque: buffer de string
+    @param fechaError: buffer de string
+*/
+void controlFormat(Dato *MiDato, string *dataFormatted, char* fechaArranque, char* fechaError) {
+    *dataFormatted+=" c";
+    *dataFormatted+=" | ";
+    *dataFormatted+=MiDato->id;
+    *dataFormatted+=" | ";
+    *dataFormatted+=MiDato->nroSeriaPlaca;
+    *dataFormatted+=" | ";
+    *dataFormatted+=fechaArranque;
+    *dataFormatted+=" | ";
+    *dataFormatted+=fechaError;
+    
+    fflush(stdout);
+}
+
 
 /**
 *   @brief Metodo que actualiza un archivo conservando los datos desde donde se este parado con el cursor

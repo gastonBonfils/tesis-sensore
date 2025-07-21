@@ -21,6 +21,7 @@
 */
 
 #include "Manejo_Archivos.h"
+#include "Manejo_Datos_Sd.h"
 #include "ThisThread.h"
 #include "Timer.h"
 #include "mbed.h"
@@ -165,10 +166,8 @@ void medirThread() {
         Hacer todo el bloque tarda alrededor de 1.5s
         por lo que no veo necesario poner un sleep al final
         Esto igual hay que verlo porque cuando hay una descarga, esto tarda mas
-        
         */
 
-        
         //bloque de "lo copié tal cual"
         //--Lectura y Escritura de los sensores/actuadores del dispositivo--
         memset(bufferFecha,0,sizeof(bufferFecha));
@@ -184,9 +183,6 @@ void medirThread() {
         out.write(1);   
         detectarPulsoPaleta();  
 
-
-
-        //printf("E2\n");
         // tomar muestras tarda al rededor de 850ms
         tomarMuestras();
 
@@ -208,18 +204,14 @@ void medirThread() {
         //comentando descarga rc se me van 300 ms (o sea 350ms final)
         //me da paja medir donde van esos 300ms 
 
-
         //Este bloque posta lo copié tal cual sin ver el detalle y anda 
-        //No debería "no andar" pero algo es algo
+        //No debería "no andar"
 
         //guardamos el dato en ls sd sin importar lo que pase
         if(MiDato.statusSd==0) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
         // esto tarda como 70 ms
 
-
-
         //fin de bloque "lo copié tal cual"
-
 
         // printf("Medimos el dato: %s\n", bufferDato);
         printf("-.-"); //esto es como para decir "medí un dato"
@@ -232,6 +224,7 @@ void medirThread() {
         // sleep_for esta en ms
         //lo voy a hacer dorm
         // ThisThread::sleep_for(500);
+        //no lo duermo porque medir ya tarda >1s
 
     }
 }
@@ -272,8 +265,14 @@ int main()
     // BORRAR O CAMBIAR, cosas falopa que agregué
     //contador de datos pendientes a mandar
     
-    bool todo_bien = true;
-    char bufferTest[22] = {""};
+    bool estoyConectado = true; //flag para detectar fallos
+    char fechaFallo[21] = {""};
+    char fechaArranque[21] = {""};
+    getDate(fechaArranque);
+    printf("Fecha de arranque= %s\n", fechaArranque);
+
+
+
     const int MAX_SIZE_LISTA = 50; //tamano maximo para la lista de datos
     const int BATCH_MAX_SIZE = 20; //cuantos datos levantamos de la sd
 
@@ -284,7 +283,7 @@ int main()
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
     if(MiDato.statusSd==0) {
         // deleteFile(bufferOriginal, true);
-        f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
+        f1=openFile(bufferOriginal, false);   //Si no hay error en la SD se abre un archivo
         int size = sizeFile(&f1);
         printf("Datos estimados %d = \n", size/120);
         f1.close();
@@ -335,14 +334,37 @@ int main()
         else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect<nroTcp || contReconnect<0)) contReconnect++;    
 
 
+        // // ------ INICIO bloque mensajes de error ----------
+        // if (!estoyConectado) {
+        //     //esta todo mal, vamos a probar mandar mensajes de control
+        //     // std::string fechasUnidas = "c | " + std::string(fechaArranque) + " | " + fechaFallo;
+        //     string lineaFinal;
+        //     controlFormat(&MiDato, &lineaFinal, fechaArranque, fechaFallo);
+
+        //     char bufferControl[lineaFinal.size()];
+        //     memset(bufferControl,0,sizeof(bufferControl));  // Limpieza del buffer previametne creado
+        //     strncat(bufferControl, lineaFinal.c_str(), lineaFinal.size());
+
+
+        //     printf("Mensaje Control = %s \n", bufferControl);
+
+        //     resp=sendData(&socket,bufferControl,lineaFinal.size());
+
+        //     if (resp >= 0) {
+        //         estoyConectado = true;
+        //         printf("Mensaje de control enviado con éxito!! \n");
+        //     }         
+        // }
+
+
         // ------------- Comienzo bloque de envio de datos ----------------
         // primero si o si pido el lock. 
         //  la justificacion es que aca primero intenas mandar el dato en el top
         //  y luego despues le haces pop. Si justo fueras a medir entre eso
         //  estarias popeando un dato nuevo SIN mandarlo
         listaCompartida_mutex.lock();
-
         //chequeamos si hay datos para mandar
+        // if (!listaCompartida.empty() && estoyConectado){
         if (!listaCompartida.empty()){
             // pedimos el dato del front y lo copiamos al buffer
             // aclaro que el dato del front es lo que medimos hace menos tiempo
@@ -359,7 +381,7 @@ int main()
 
             if (resp >= 0) { //caso donde se enviaron los datos
                 //como ta todo bien, popeamos el dato
-                todo_bien = true;
+                estoyConectado = true;
                 listaCompartida.pop_front();
                 printf("-/-"); //esa es mi marca de "enviado"
             }
@@ -376,11 +398,11 @@ int main()
                 // -3001 cuando  yo desconecto mi pc
                 // -3004 cuando apago el server
                 // 
-                if (todo_bien){
+                if (estoyConectado){
                     //TODO: ver este tema
-                    getDate(bufferTest);
-                    printf("Hora de error: %s \n", bufferTest);
-                    todo_bien=false;
+                    getDate(fechaFallo);
+                    printf("Hora de error: %s \n", fechaFallo);
+                    estoyConectado=false;
                 }
             }
         }
@@ -440,9 +462,10 @@ int main()
             // cuando hay datos que podrian ser mandados todos juntos
 
             //abro el archivo
-            std::fstream f1(bufferOriginal, std::ios::in | std::ios::out | std::ios::app);
+            // std::fstream f1(bufferOriginal, std::ios::in | std::ios::out | std::ios::app);
+            f1 = openFile(bufferOriginal,false);
             std::string linea;
-            int retornoBytesRestantes = 100; //100 PORQUE SI
+            int retornoBytesRestantes = 100; //100 PORQUE SI, lo uso solo para estimar los datos restantes
             int batchCounter = BATCH_MAX_SIZE; //levantamos de a maximo -- datos la pasada
             // Vamos a llenar la lista hasta un MAX_SIZE - 10 por riesgo de que
             // se rebalse y vuelva a mandar los datos a sd
@@ -487,11 +510,12 @@ int main()
         if (listaCompartida.size() > MAX_SIZE_LISTA && MiDato.statusSd == 0) {
             printf("Pasando datos del stack a archivo...\n");
             //abro el archivo 
-            std::fstream f1(bufferOriginal, std::ios::in | std::ios::out | std::ios::app);
-            if (!f1.is_open()) {
-                printf("Error abriendo el archivo\n");
-                // return;
-            }
+            // std::fstream f1(bufferOriginal, std::ios::in | std::ios::out | std::ios::app);
+            f1 = openFile(bufferOriginal, false);
+            // if (!f1.is_open()) {
+            //     printf("Error abriendo el archivo\n");
+            //     // return;
+            // }
             //protocolo de vaciar el stack el archivo
             // for (int i = 0; i <= stackCompartido.size(); i++) {
             while(!listaCompartida.empty()) {
@@ -519,12 +543,13 @@ int main()
         // lo que hace este bloque es que si toy hasta la teta de datos
         // empiezo a sacar los de atras.
         // lo de no tener SD es medio redudante pero cumple su proposito
+        listaCompartida_mutex.lock();
         while (resp < 0 && MiDato.statusSd != 0 && listaCompartida.size() > SIZE_SIN_SD) {
-            listaCompartida_mutex.lock();
             listaCompartida.pop_back();
             printf("-Borrando dato-\n");
-            listaCompartida_mutex.unlock();
         }
+        listaCompartida_mutex.unlock();
+
         // --------- FIN de bloqeu no tengo SD y toy hasta la teta -----------
 
 

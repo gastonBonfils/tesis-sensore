@@ -1,4 +1,19 @@
 # Bitacora exclusiva de cliente
+## 17/07
+
+### Mensajes de control
+Nueva posible logica:  
+Tenemos dos estados: `conectado` y `desconectado`.  
+El molino empieza `desconectado`. 
+Si estoy desconectado:
+    1. intento mandar el mensaje de control
+        - si falla, goto 1
+    2. si anda bien, mando mensaje de control y paso a conectado 
+
+Notar que no intento mandar mensajes normales (cREO)
+
+Si estoy conectado
+
 
 ## 15/07 mas tarde
 daria (ESPERO DIOS ME OIGA) por finalizado la logica de guardar datos viejos a sd.  
