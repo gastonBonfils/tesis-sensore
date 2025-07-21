@@ -1,4 +1,12 @@
 # Bitacora exclusiva de cliente
+
+## 21/07
+Habria que revisar la logica de la conexion a internet. Antes mandar estaba vinculado a medir, ahora no es necesario que asi.
+Ademas, el lock del stack agarra al sendData, el cual es lento y hace que mida menos el bicho.  
+
+Ahi cambie los chequeos para levantar el cliente tcp asi ignoran el ethernet desconectado y el bloque de mandar 
+asegura que resp>=0 para mandar. De esta manera el send no lockea a las mediciones (en este caso en particular).
+
 ## 17/07
 
 ### Mensajes de control

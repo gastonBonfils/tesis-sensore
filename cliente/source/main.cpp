@@ -239,7 +239,7 @@ int main()
         contNTP  =  0,                                    // Contador para la sincronizacion del reloj y respaldo de bbdd cada cierto tiempo
         cont3  =  0,                                    // Contador para hacer una copia actualizada del archivo que contiene los datos no enviados por internet
         posAux =  0;                                    // Variable para registrar la ultima poscion del cursor del archivo "bufferOriginal" en el momento que se extrajo un dato de este para enviarlo por internet, mas concretamente en el else if que maneja el caso en el que vuele el internet y hay datos en la sd para enviar
-    const int nroTcp  = 10,                             // Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
+    const int nroTcp  = 100,                             // Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
               nroSinc = 10000;                            // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd  2592000
     const char *bufferOriginal = "lfs/bufferDatos.txt", // Ruta donde donde esta el archivo que va a contener los datos que no enviaron porque se corto el internet y posteriormente se van a enviar cuando vuelva el internet
                *nameBBDD       = "fat/bbdd.txt";        // Ruta que va a contener el archivo que va a servir de base de datos local resgistrando todos los datos que se vayan recogiendo
@@ -326,12 +326,16 @@ int main()
         //--Inicio el cliente TCP--
         // este if se "prueba" cada nroTcp intentos (10)
         // connectionClient prueba 3 veces, sino mide de vuelta 10 veces y vuelve a probar
-        if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect>(nroTcp-1) || contReconnect<0)){ //NSAPI_ERROR_WOULD_BLOCK: error en caso de que se desconecto el cable de internet 
+        // if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect>(nroTcp-1) || contReconnect<0)){ //NSAPI_ERROR_WOULD_BLOCK: error en caso de que se desconecto el cable de internet 
+        if(resp<0 && (contReconnect>(nroTcp-1) || contReconnect<0)) { //
             printf("Reiniciando la conexión TCP algo así resp= %d \n", resp);
             resp=connectionClient(&socket,&eth,ipServer,portServer,true);
             contReconnect=0;
         }
-        else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect<nroTcp || contReconnect<0)) contReconnect++;    
+        // else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect<nroTcp || contReconnect<0)) contReconnect++;    
+        else if(resp<0  && (contReconnect<nroTcp || contReconnect<0)) {
+            contReconnect++;
+        };    
 
 
         // // ------ INICIO bloque mensajes de error ----------
@@ -365,7 +369,7 @@ int main()
         listaCompartida_mutex.lock();
         //chequeamos si hay datos para mandar
         // if (!listaCompartida.empty() && estoyConectado){
-        if (!listaCompartida.empty()){
+        if (!listaCompartida.empty() && resp>=0){
             // pedimos el dato del front y lo copiamos al buffer
             // aclaro que el dato del front es lo que medimos hace menos tiempo
             std::string ultimoLinea = listaCompartida.front();
