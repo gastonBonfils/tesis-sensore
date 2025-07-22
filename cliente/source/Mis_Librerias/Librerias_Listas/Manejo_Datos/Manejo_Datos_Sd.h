@@ -14,6 +14,7 @@ void deleteData(fstream *,const char*);
 
 int extraerDatosPendientes(fstream* f1, const char* fileName, string* linea);
 
+
 void controlFormat(Dato *MiDato, string *dataFormatted, char* fechaArranque, char* fechaError);
 
 

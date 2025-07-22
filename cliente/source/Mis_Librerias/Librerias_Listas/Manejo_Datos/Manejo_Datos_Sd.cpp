@@ -72,7 +72,6 @@ int extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUpd
 }
 
 
-
 /**
 *   @brief Metodo que extrae una linea de dato de un archivo y elimina los datos extraidos del archivo cada cierta nro de datos extraidos
 *

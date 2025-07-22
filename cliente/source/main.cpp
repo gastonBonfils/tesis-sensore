@@ -72,8 +72,8 @@ const char netMask[] = "255.255.255.0"; //! NetMask del cliente
 TCPSocket socket;
 //const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
 // const char ipServer[] = "200.16.17.18";  //! Ip de prueba de servidor respaldo
-const char ipServer[] = "192.168.2.127"; //ip casa gaston
-// const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
+// const char ipServer[] = "192.168.2.127"; //ip casa gaston
+const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
 //const char ipServer[] = "172.18.5.28";  //! Ip de prueba de mi pc
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
@@ -133,6 +133,7 @@ InterruptIn irq(BUTTON1); //NO TENGO IDEA QUE HACE ESTO CREO QUE ERA EL EJEMPLO 
 
 
 
+
 //esto es medio fiero
 #include "stack"
 #include "list"
@@ -152,14 +153,10 @@ list<string> listaCompartida;
 void medirThread() {
     // inicializadores de strings algo asi
     string linea;
-    char bufferFecha[22]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
+    char bufferFecha[21]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
 
-
-    //estas lineas son medio truchas, despues mejorar
-    const char *bufferOriginal = "lfs/bufferDatos.txt", // Ruta donde donde esta el archivo que va a contener los datos que no enviaron porque se corto el internet y posteriormente se van a enviar cuando vuelva el internet
-            *nameBBDD       = "fat/bbdd.txt";        // Ruta que va a contener el archivo que va a servir de base de datos local resgistrando todos los datos que se vayan recogiendo
+    const char *nameBBDD       = "fat/bbdd.txt";        // Ruta que va a contener el archivo que va a servir de base de datos local resgistrando todos los datos que se vayan recogiendo
     
-    // crontometro para testear
 
     while (true) {
         /** MEDICIONES DE TIEMPO
@@ -229,6 +226,7 @@ void medirThread() {
     }
 }
 
+
 int main()
 {
     
@@ -238,9 +236,12 @@ int main()
         contReconnect  = -1,                                    // Contador para que el fragmento de codigo que intenta reconectar al servidor sepa en que nro de vuelta esta, IMPORTANTE QUE INICIALMENTE SEA MENOR A CERO
         contNTP  =  0,                                    // Contador para la sincronizacion del reloj y respaldo de bbdd cada cierto tiempo
         cont3  =  0,                                    // Contador para hacer una copia actualizada del archivo que contiene los datos no enviados por internet
-        posAux =  0;                                    // Variable para registrar la ultima poscion del cursor del archivo "bufferOriginal" en el momento que se extrajo un dato de este para enviarlo por internet, mas concretamente en el else if que maneja el caso en el que vuele el internet y hay datos en la sd para enviar
-    const int nroTcp  = 100,                             // Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
-              nroSinc = 10000;                            // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd  2592000
+        posAux =  0,                                   // Variable para registrar la ultima poscion del cursor del archivo "bufferOriginal" en el momento que se extrajo un dato de este para enviarlo por internet, mas concretamente en el else if que maneja el caso en el que vuele el internet y hay datos en la sd para enviar
+        contSend = 0; // contador de envio de datos
+    const int nroTcp  = 10,                             // Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
+              nroSinc = 10000,                            // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd  2592000
+              nroSend = 20;
+
     const char *bufferOriginal = "lfs/bufferDatos.txt", // Ruta donde donde esta el archivo que va a contener los datos que no enviaron porque se corto el internet y posteriormente se van a enviar cuando vuelva el internet
                *nameBBDD       = "fat/bbdd.txt";        // Ruta que va a contener el archivo que va a servir de base de datos local resgistrando todos los datos que se vayan recogiendo
     fstream f1;                                         // Fichero para bufferOriginal
@@ -260,7 +261,7 @@ int main()
             Para hacer la preconfiguracion deje un programa llamado "particionar_correctamente.cpp" dentro de la 
             misma carpeta source, conectar la sd a la placa y flashear ese programa en la placa, correrlo y listo la sd ya esta configurada*/
     protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2);
-    printf("statusSD = %d", MiDato.statusSd);
+    printf("statusSD = %d\n", MiDato.statusSd);
 
     // BORRAR O CAMBIAR, cosas falopa que agregué
     //contador de datos pendientes a mandar
@@ -283,9 +284,9 @@ int main()
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
     if(MiDato.statusSd==0) {
         // deleteFile(bufferOriginal, true);
-        f1=openFile(bufferOriginal, false);   //Si no hay error en la SD se abre un archivo
+        f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
         int size = sizeFile(&f1);
-        printf("Datos estimados %d = \n", size/120);
+        printf("Datos estimados = %d \n", size/120);
         f1.close();
         //este bloque es mas como para "crear el archivo si no existe"
     }
@@ -302,8 +303,7 @@ int main()
         
         //--Variables para cada vuelta de bucle--
         string linea;
-        char bufferFecha[21]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
-        //bajando el bufferFecha a 21 huele a menos errores
+
         
         //--Sincronizo la hora cada cierta cantidad de tiempo para eliminar el error de la hora del rtc y hago una copia de seguridad de la bbdd local de la sd--
         if(contNTP<nroSinc) contNTP++;
@@ -312,7 +312,7 @@ int main()
             if(resp>=0) {
                 printf("Reconfigurando hora\n");
                 conexionNtp(&eth);
-            }; //PROBAR
+            };
         }
 
 
@@ -326,16 +326,16 @@ int main()
         //--Inicio el cliente TCP--
         // este if se "prueba" cada nroTcp intentos (10)
         // connectionClient prueba 3 veces, sino mide de vuelta 10 veces y vuelve a probar
-        // if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect>(nroTcp-1) || contReconnect<0)){ //NSAPI_ERROR_WOULD_BLOCK: error en caso de que se desconecto el cable de internet 
-        if(resp<0 && (contReconnect>(nroTcp-1) || contReconnect<0)) { //
+        if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect>(nroTcp-1) || contReconnect<0)){ //NSAPI_ERROR_WOULD_BLOCK: error en caso de que se desconecto el cable de internet 
+        // if(resp<0 && (contReconnect>(nroTcp-1) || contReconnect<0)) { //
             printf("Reiniciando la conexión TCP algo así resp= %d \n", resp);
             resp=connectionClient(&socket,&eth,ipServer,portServer,true);
             contReconnect=0;
         }
-        // else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect<nroTcp || contReconnect<0)) contReconnect++;    
-        else if(resp<0  && (contReconnect<nroTcp || contReconnect<0)) {
-            contReconnect++;
-        };    
+        else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect<nroTcp || contReconnect<0)) contReconnect++;    
+        // else if(resp<0  && (contReconnect<nroTcp || contReconnect<0)) {
+            // contReconnect++;
+        // };    
 
 
         // // ------ INICIO bloque mensajes de error ----------
@@ -368,8 +368,8 @@ int main()
         //  estarias popeando un dato nuevo SIN mandarlo
         listaCompartida_mutex.lock();
         //chequeamos si hay datos para mandar
-        // if (!listaCompartida.empty() && estoyConectado){
-        if (!listaCompartida.empty() && resp>=0){
+
+        if (!listaCompartida.empty()) { 
             // pedimos el dato del front y lo copiamos al buffer
             // aclaro que el dato del front es lo que medimos hace menos tiempo
             std::string ultimoLinea = listaCompartida.front();
@@ -388,11 +388,17 @@ int main()
                 estoyConectado = true;
                 listaCompartida.pop_front();
                 printf("-/-"); //esa es mi marca de "enviado"
+                contSend--;
+                if (contSend < 0) {
+                    wait_us(100000);
+                    contSend = nroSend;
+                    printf("Haciendo tiempo entre rafagas...\n");   
+                }
             }
 
             if (resp < 0) { //caso qeu hubo un error en mandar el dato
                 //como esta todo mal, no popeamos el dato, simplemento seguimos
-                printf("-- Error al mandar dato: %d -- %d datos pendientes --\n", resp, listaCompartida.size());
+                printf(" -- Error al mandar dato: %d -- %d datos pendientes --\n", resp, listaCompartida.size());
                 // printf("Hay %d datos pendientes\n", listaCompartida.size());
                 // -3004 tira cuando el server lo rebota
                 // -3005 en el segundo intento ?? es muy cualquiera esto
@@ -415,6 +421,8 @@ int main()
         //pero creeria que existe un timeout (enfasis en CREERIA)
         listaCompartida_mutex.unlock();
         //------ FIN de bloque de mandar datos ------------
+
+
 
         //--- inicio de bloque de levantar datos viejos ---
 
@@ -478,6 +486,7 @@ int main()
                 // levanto la linea y los bytesRestantes
                 linea.clear();
                 retornoBytesRestantes = extraerDatosPendientes(&f1, bufferOriginal, &linea);
+                // int err =  extractDataMemory(&f1, bufferOriginal, &linea, 50);
 
 
                 //verifico si la linea esta vacia
@@ -514,12 +523,13 @@ int main()
         if (listaCompartida.size() > MAX_SIZE_LISTA && MiDato.statusSd == 0) {
             printf("Pasando datos del stack a archivo...\n");
             //abro el archivo 
-            // std::fstream f1(bufferOriginal, std::ios::in | std::ios::out | std::ios::app);
+            // std::fstream f1(bufferOriginal, std::iogs::in | std::ios::out | std::ios::app);
             f1 = openFile(bufferOriginal, false);
-            // if (!f1.is_open()) {
-            //     printf("Error abriendo el archivo\n");
-            //     // return;
-            // }
+            if (!f1.is_open()) {
+                printf("f1 no esta abierto\n");
+                // return;
+                assert(false);
+            }
             //protocolo de vaciar el stack el archivo
             // for (int i = 0; i <= stackCompartido.size(); i++) {
             while(!listaCompartida.empty()) {
