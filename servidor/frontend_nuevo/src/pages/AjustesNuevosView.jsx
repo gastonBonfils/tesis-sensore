@@ -209,16 +209,18 @@ const AjustesNuevosView = () => {
           </Tabs>
         </PaperBox>
         <CustomTabPanel value={selectedTab} index={0}>
-          {/* tiempo tormenta */}
-          <TextField
-            label="Campo Tormenta"
-            multiline
-            rows={6}
-            fullWidth
-            variant="outlined"
-            value={textosPegados.canalTormenta}
-            onChange={(e) => handleChangeTexto(e, "canalTormenta")}
-          />
+          <PaperBox>
+            {/* tiempo tormenta */}
+            <TextField
+              label="Campo Tormenta"
+              multiline
+              rows={6}
+              fullWidth
+              variant="outlined"
+              value={textosPegados.canalTormenta}
+              onChange={(e) => handleChangeTexto(e, "canalTormenta")}
+            />
+          </PaperBox>
           {/* Mostrar los datos procesados */}
           <Typography variant="h6" sx={{ mt: 2 }}>
             Datos procesados Tormenta:
@@ -266,15 +268,17 @@ const AjustesNuevosView = () => {
         </CustomTabPanel>
         <CustomTabPanel value={selectedTab} index={1}>
           {/* ------------- tiempo BUENO ----------------- */}
-          <TextField
-            label="Campo Bueno"
-            multiline
-            rows={6}
-            fullWidth
-            variant="outlined"
-            value={textosPegados.canalBueno}
-            onChange={(e) => handleChangeTexto(e, "canalBueno")}
-          />
+          <PaperBox>
+            <TextField
+              label="Campo Bueno"
+              multiline
+              rows={6}
+              fullWidth
+              variant="outlined"
+              value={textosPegados.canalBueno}
+              onChange={(e) => handleChangeTexto(e, "canalBueno")}
+            />
+          </PaperBox>
           {/* Mostrar los datos procesados */}
           <Typography variant="h6" sx={{ mt: 2 }}>
             Datos procesados Bueno:
