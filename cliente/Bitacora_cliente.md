@@ -1,5 +1,16 @@
 # Bitacora exclusiva de cliente
 
+## 23/07
+No pude avanzar nada, la verdad que esta jodido. 
+
+- Truncate te deja con los primeros N bytes
+    - recorrer archivo al reves -> dificil
+    - cargar datos al principio -> practicamente imposible
+- Buffer circular: podes guardar un buffer cicurlar en el archivo (un array de la forma [100000][120]) y guardar el indice de donde estas 
+    - el drama es que para algo ya tengo la super bdd entonces se hace medio redudante al final del dia 
+- Usar el archivo bdd 
+    - logica muy dificil de diseñar
+
 ## 21/07
 Habria que revisar la logica de la conexion a internet. Antes mandar estaba vinculado a medir, ahora no es necesario que asi.
 Ademas, el lock del stack agarra al sendData, el cual es lento y hace que mida menos el bicho.  

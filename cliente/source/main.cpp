@@ -72,8 +72,8 @@ const char netMask[] = "255.255.255.0"; //! NetMask del cliente
 TCPSocket socket;
 //const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
 // const char ipServer[] = "200.16.17.18";  //! Ip de prueba de servidor respaldo
-// const char ipServer[] = "192.168.2.127"; //ip casa gaston
-const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
+const char ipServer[] = "192.168.2.127"; //ip casa gaston
+// const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
 //const char ipServer[] = "172.18.5.28";  //! Ip de prueba de mi pc
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
@@ -284,11 +284,17 @@ int main()
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
     if(MiDato.statusSd==0) {
         // deleteFile(bufferOriginal, true);
-        f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
-        int size = sizeFile(&f1);
-        printf("Datos estimados = %d \n", size/120);
-        f1.close();
+        // f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
+        // int size = sizeFile(&f1);
+        // printf("Datos estimados = %d \n", size/120);
+        // f1.close();
         //este bloque es mas como para "crear el archivo si no existe"
+        // iniciarSdBuffer(bufferOriginal);
+        // openSdBuffer(true);
+        estimateSdBuffer();
+
+
+        
     }
     medicionBat();
     watchdog.start(TIMEOUT_MS); //Inicio watchdog(Deberia poner al prinpicio de todo, modificar luego)
@@ -422,6 +428,33 @@ int main()
         listaCompartida_mutex.unlock();
         //------ FIN de bloque de mandar datos ------------
 
+        // ------- INICIO de bloque de guardar datos en SD ---------
+        listaCompartida_mutex.lock();
+        if (listaCompartida.size() > MAX_SIZE_LISTA && MiDato.statusSd == 0) {
+            printf("Pasando %d datos del stack a archivo...\n", listaCompartida.size());
+
+
+            while(!listaCompartida.empty()) {
+                std::string ultimoLinea = listaCompartida.front();
+
+
+                int err = saveDataSdBuffer(ultimoLinea);
+                if (err < 0) {
+                    printf("Error al guardar datos en sd %d", err);
+                    break;
+                }
+                listaCompartida.pop_front();
+
+            }
+            // printf("El stack se qeudó con %d datos\n", listaCompartida.size());
+            // printf("Datos estimados en sd %d ", )
+
+            // haciendo tests a ojo, pasar 50 datos es rapido (<1s)
+        
+        }
+        //una vez salido de ese if soltamos el lock
+        listaCompartida_mutex.unlock();
+        // -------- FIN de bloque de guardar datos en SD ------------
 
 
         //--- inicio de bloque de levantar datos viejos ---
@@ -467,17 +500,16 @@ int main()
         */
         
         
-        if (resp >= 0 && MiDato.statusSd == 0 && listaCompartida.size() < 10) {
+        if (resp >= 0 && MiDato.statusSd == 0 && listaCompartida.size() < 3) {
             //el if consiste en: hay conexion?, hay sd? y 
             // si hay menos de 10 pendientes a mandar. Esto es para que 
             // el while levante datos de a hasta BATCH_MAX_SIZE y no levante
             // cuando hay datos que podrian ser mandados todos juntos
 
             //abro el archivo
-            // std::fstream f1(bufferOriginal, std::ios::in | std::ios::out | std::ios::app);
-            f1 = openFile(bufferOriginal,false);
+            // f1 = openFile(bufferOriginal,false);
             std::string linea;
-            int retornoBytesRestantes = 100; //100 PORQUE SI, lo uso solo para estimar los datos restantes
+            int retornoBytesRestantes = 0; //100 PORQUE SI, lo uso solo para estimar los datos restantes
             int batchCounter = BATCH_MAX_SIZE; //levantamos de a maximo -- datos la pasada
             // Vamos a llenar la lista hasta un MAX_SIZE - 10 por riesgo de que
             // se rebalse y vuelva a mandar los datos a sd
@@ -485,8 +517,13 @@ int main()
 
                 // levanto la linea y los bytesRestantes
                 linea.clear();
-                retornoBytesRestantes = extraerDatosPendientes(&f1, bufferOriginal, &linea);
-                // int err =  extractDataMemory(&f1, bufferOriginal, &linea, 50);
+                // retornoBytesRestantes = extraerDatosPendientes(&f1, bufferOriginal, &linea);
+                // int err =  extractDataMemoryParallel(&f1, bufferOriginal, &linea, 50);
+                int err =  extractSdBuffer(&linea,20);
+
+                if (err < 0) {
+                    printf("Se intena levantar dato pero se estan borrando %d\n", err);
+                }
 
 
                 //verifico si la linea esta vacia
@@ -499,6 +536,7 @@ int main()
                     char bufferDato[linea.size()];
                     memset(bufferDato,0,sizeof(bufferDato));  // Limpieza del buffer previametne creado
                     strncat(bufferDato, linea.c_str(), linea.size());
+                    // printf("Dato levantado: %s \n", bufferDato);
 
                     // printf("Se levantó el dato %s \n", bufferDato);
                     printf("-S-");
@@ -518,40 +556,7 @@ int main()
         
         // ------- FIN de bloque de levantar datos SD ---------
 
-        // ------- INICIO de bloque de guardar datos en SD ---------
-        listaCompartida_mutex.lock();
-        if (listaCompartida.size() > MAX_SIZE_LISTA && MiDato.statusSd == 0) {
-            printf("Pasando datos del stack a archivo...\n");
-            //abro el archivo 
-            // std::fstream f1(bufferOriginal, std::iogs::in | std::ios::out | std::ios::app);
-            f1 = openFile(bufferOriginal, false);
-            if (!f1.is_open()) {
-                printf("f1 no esta abierto\n");
-                // return;
-                assert(false);
-            }
-            //protocolo de vaciar el stack el archivo
-            // for (int i = 0; i <= stackCompartido.size(); i++) {
-            while(!listaCompartida.empty()) {
-                std::string ultimoLinea = listaCompartida.front();
-                char bufferUltimoDato[ultimoLinea.size()+1]; //el +1 es porque sino se pone fea la string
-                std::strncpy(bufferUltimoDato, ultimoLinea.c_str(), sizeof(bufferUltimoDato));
-                f1<< bufferUltimoDato <<'\n';
-
-                listaCompartida.pop_front();
-
-            }
-            printf("El stack se qeudó con %d datos\n", listaCompartida.size());
-
-            // haciendo tests a ojo, pasar 50 datos es rapido (<1s)
- 
-            // Mover el puntero de lectura al comienzo del archivo
-            f1.seekg(0, std::ios::beg);
-            f1.close();         
-        }
-        //una vez salido de ese if soltamos el lock
-        listaCompartida_mutex.unlock();
-        // -------- FIN de bloque de guardar datos en SD ------------
+       
 
         // ------- INICIO bloque no tengo SD y guardo algo de datos ----------
         // lo que hace este bloque es que si toy hasta la teta de datos
