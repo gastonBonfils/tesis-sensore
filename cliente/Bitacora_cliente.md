@@ -23,7 +23,9 @@ Cada `X` levantadas (a definir) guardamos la posAux.
 Quedamos a riesgo de datos duplicados pero eso lo podemos manejar desde el server 
 
 #### cosas a cambiar
-Que guardar datos agarre los de atras de la lista   
+- Que guardar datos agarre los de atras de la lista   
+
+- Leer datos de la SD se hace mas lento mientras mas datos hay. Evaluar bajar el BATCH_MAX_SIZE. O capaz en vez de un while, un if
 
 Queda pendiene:
 - manejo de "estado" relacionados a la conexión

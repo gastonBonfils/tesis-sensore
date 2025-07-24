@@ -524,7 +524,7 @@ int main()
             int batchCounter = BATCH_MAX_SIZE; //levantamos de a maximo -- datos la pasada
             // Vamos a llenar la lista hasta un MAX_SIZE - 10 por riesgo de que
             // se rebalse y vuelva a mandar los datos a sd
-            while(listaCompartida.size() < MAX_SIZE_LISTA-10 && batchCounter > 0) {
+            // while(listaCompartida.size() < MAX_SIZE_LISTA-10 && batchCounter > 0) {
 
                 // levanto la linea y los bytesRestantes
                 linea.clear();
@@ -556,7 +556,7 @@ int main()
 
                 }
                 batchCounter--;
-            }
+            // }
 
             
         }
