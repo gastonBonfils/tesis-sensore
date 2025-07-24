@@ -1,5 +1,27 @@
 # Bitacora exclusiva de cliente
 
+## 24/07 
+Metodología final con la creo que me quedo:
+- Se satura la lista -> datos a la sd 
+- Vuelve el net -> datos a la lista 
+- Cada X datos levantados, guardas en otro archivo posAux (o sea la pos del ultimo dato que levantaste).
+    - De esta manera si hay perdida de energía, podes recuperar por donde andabas 
+- El archivo de datos buffer se borra solo cuando se llega al EOF i.e. no hay mas datos por mandar.
+
+
+### Mas en detalle
+1. Si la lista supera `MAX_SIZE_LISTA`, pasamos esos datos a la sd.  
+2. Si recuperamos net y hay datos en SD, levantamos en `BATCH_MAX_SIZE` o hasta un cierto limite de la lista.  
+    - Cada `X` levantadas, guardamos la `posAux` en un archivo. 
+        - El proposito de esto es si hay una desconexion, sabemos por donde anduvimos mas o menos
+    - Si llegamos a EOF, borramos el archivo 
+
+
+#### Mas en detalle el detalle posAux
+Cada `X` levantadas (a definir) guardamos la posAux. 
+¿Porque no cada 1 levantada? El apagon puede ocurrir en cualquier momento, por lo que si levantamos un dato, avanzamos el posAux y hay apagon antes que lo mandemos, ese dato se pierde.   
+Quedamos a riesgo de datos duplicados pero eso lo podemos manejar desde el server 
+
 ## 23/07
 No pude avanzar nada, la verdad que esta jodido. 
 

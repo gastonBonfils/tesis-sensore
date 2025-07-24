@@ -19,7 +19,7 @@ int extractDataMemoryParallel(fstream *,const char *,string *,int);
 void controlFormat(Dato *MiDato, string *dataFormatted, char* fechaArranque, char* fechaError);
 
 // mis funs!!!
-void estimateSdBuffer();
+void estimateSdBuffer(int pos=0);
 
 
 void iniciarSdBuffer(const char* filename);

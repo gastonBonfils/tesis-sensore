@@ -263,11 +263,12 @@ fstream openSdBuffer(bool mostrarMsj) {
 } 
 
 
-void estimateSdBuffer() {
+void estimateSdBuffer(int pos) {
     fstream fSdBuffer = openFile(filenameSdBuffer, false);
 
     int size = sizeFile(&fSdBuffer);
-    printf("Entre %d y %d datos\n", size/120, size/114);
+    int ultra_size = size-pos;
+    printf("Entre %d y %d datos\n", ultra_size/120, ultra_size/114);
 }
 
 int saveDataSdBuffer(std:: string linea) {
@@ -282,6 +283,7 @@ int saveDataSdBuffer(std:: string linea) {
     std::strncpy(bufferUltimoDato, linea.c_str(), sizeof(bufferUltimoDato));
     // printf("Guardando %s :) \n", bufferUltimoDato);
     printf("-G-");
+    fSdBuffer.seekg(0,fSdBuffer.end);
     fSdBuffer << bufferUltimoDato <<'\n';
     fSdBuffer.close();
     return 0;
@@ -290,162 +292,92 @@ int saveDataSdBuffer(std:: string linea) {
 
 
 
-int deleteWithTruncate(std::streampos pos ) {
-    printf("Pos en el trunc %d\n", (int)pos);
-    int fd = open(filenameSdBuffer, O_RDWR);
 
-    int err = ftruncate( fd,  pos);
-    close(fd);
 
-    return err;
+const char* filenamePosAux = "lfs/posAux.txt";
 
+int savePosAux(int pos) {
+    //esas flags permiten pisar el dato y crear el archivo si no existe
+    std::fstream filePos(filenamePosAux,  std::ios::out | std::ios::trunc);
+
+    if (!filePos.is_open()) {
+        printf("Error al abrir el archivo de posAux\n");
+        return -1;
+    }
+    filePos << pos;
+    filePos.close();
+    printf("Posicion guardada %d\n", pos);
+    return 0;
 }
 
-int extractSdBuffer(string *linea,int nroUpdate){
-    static int cont=0,posAux=0;
-    // printf("posAux = %d\n", posAux);
-    fstream f1 = openSdBuffer(false);
-    linea->clear(); 
-    if(!f1.eof() && sizeFile(&f1)>0){ //Si no estoy en el final de archivo y el tamaño del archivo es mayor a cero
-        posAux=(int)(posAux)<0 ? 0: posAux;
-        f1.seekg(posAux, f1.beg);  
-        getline(f1,*linea);         //Si aplico getline a un archivo que no tiene nada, esto me genera error
-        posAux=f1.tellg();        
+int restorePosAux() {
+    int nuevaPos = 0;
+    std::ifstream filePos(filenamePosAux);
+    if (!filePos.is_open()) {
+        printf("No se puedo restaurar la pos, defaulteando a 0 \n");
+        return nuevaPos;
     }
-    if((int)(posAux)==-1 || f1.eof()){ //Medida de seguridad
-        f1.close();
-        deleteFile(filenameSdBuffer, false);
-        // *f1=openFile(fileName, false); //TECNICAMENTE PODRIA COMENTAR ESTA LINEA
-        posAux=0; //Reseto la posicion actual del cursor para evitar errores
-        cont=0; //Reseteo contador
-        return 1;
+    if (filePos >> nuevaPos) { //lo pones asi por si hay error
+        printf("Restaurado Nueva pos: %d\n", nuevaPos);
+        return nuevaPos;
+    } else {
+        printf("Erroraso, defaultando a 0\n");
     }
-    //--Cada cierta cantidad de vueltas(cont3) actualizo el archivo de "bufferOriginal" elimnando los datos enviados--
-    cont++;
-    if(cont>=nroUpdate){
-        
-        if((int)(posAux)>=0){
-            f1.close();
-            printf("Entrando a 'borrar' data\n");
-            //  deleteData(f1,fileName);
-            printf("Pre trun: ");
-            estimateSdBuffer();
-            int err_trunc = deleteWithTruncate(posAux);
-            printf("Post trun: ");
-            estimateSdBuffer();
-            
-             
-        }           
-        posAux=0; //Reseto la posicion actual del cursor para evitar errores
-        cont=0;
-    }
+    filePos.close();
     return 0;
 }
 
 
 
-// // son cosas mas globales
-// Mutex sdBuffer_mutex;
-// const int ERR_SD_BUFFER_OCUPADO = -1;
-// const int ERR_SD_BUFFER_VACIA = -2;
 
-// fstream fSdBuffer;
-// std::string sdBufferName;
-// // const char
-// void iniciarSdBuffer(const char * filename) {
-//     fSdBuffer = openFile(filename, true);
-//     sdBufferName = filename;
+int extractSdBuffer(string *linea,int nroUpdate){
 
-//     int size = sizeFile(&fSdBuffer);
-//     printf("Archivo abierto. Entre %d y %d datos", size/120, size/114);
+    /*Si es la primera vez que se ejecuta, restauramos el glob_posAux
+    al valor que tenemos guardado.
+    Lo inicializo en -10 porque es demasiado arbitrario
+    */
+    static int cont=0, glob_posAux=-10;
+
+    if (glob_posAux==-10) {
+        glob_posAux = restorePosAux();
+        estimateSdBuffer(glob_posAux);
+    }
+    // printf("glob_posAux = %d\n", glob_posAux);
+    fstream f1 = openSdBuffer(false);
+    linea->clear(); 
+    if(!f1.eof() && sizeFile(&f1)>0){ //Si no estoy en el final de archivo y el tamaño del archivo es mayor a cero
+        glob_posAux=(int)(glob_posAux)<0 ? 0: glob_posAux;
+        f1.seekg(glob_posAux, f1.beg);  
+        getline(f1,*linea);         //Si aplico getline a un archivo que no tiene nada, esto me genera error
+        glob_posAux=f1.tellg();
+        // int err = savePosAux(glob_posAux);   
+        cont++;     
+    }
+    if((int)(glob_posAux)==-1 || f1.eof()){ 
+        printf("Borrando el archivo buffer\n");
+        f1.close();
+        deleteFile(filenameSdBuffer, false);
+
+        glob_posAux=0; 
+        savePosAux(glob_posAux);
+        cont=0; //Reseteo contador
+        return 1;
+    }
     
-// }
+    if(cont>=nroUpdate){
+        /*Cada X vueltas, guardamos la posicion auxiliar
+        Lo hacemos cada
+        */
+        printf("Entrando a guardan la posAux\n");
+        if((int)(glob_posAux)>=0) {
+            int err = savePosAux(glob_posAux);
+            //no hago nada con el err
+        };           
+        cont=0;
+    }
+
+    return 0;
+}
 
 
-
-
-// int saveDataSdBuffer(std:: string linea) {
-//     if (!sdBuffer_mutex.trylock()) {
-//         return ERR_SD_BUFFER_OCUPADO;
-//     }
-
-//     sdBuffer_mutex.lock();
-//     std::fstream fSdBuffer(sdBufferName, std::ios::in | std::ios::out | std::ios::app);
-//     char bufferUltimoDato[linea.size()+1]; //el +1 es porque sino se pone fea la string
-//     std::strncpy(bufferUltimoDato, linea.c_str(), sizeof(bufferUltimoDato));
-//     // printf("Guardando %s :) \n", bufferUltimoDato);
-//     printf("-G-");
-//     fSdBuffer << bufferUltimoDato <<'\n';
-//     fSdBuffer.close();
-//     sdBuffer_mutex.unlock();
-//     return 0;
-// }
-
-
-// int deleteWithTruncate(std::streampos pos ) {
-//     printf("Pos en el trunc %d\n", (int)pos);
-//     int fd = open(sdBufferName.c_str(), O_RDWR);
-//     int err = ftruncate( fd,  pos);
-//     close(fd);
-
-//     return err;
-
-// }
-
-// int extractDataSdBuffer(string *linea,int nroUpdate){
-//     static int contDelete=0,posAux=0;
-   
-//     linea->clear(); 
-//     if (!sdBuffer_mutex.trylock()){
-//         return ERR_SD_BUFFER_OCUPADO;
-//     }
-//     // printf("posAux = %d\n", posAux);
-
-//     sdBuffer_mutex.lock();
-//     //abro el fichero
-//     std::fstream fSdBuffer(sdBufferName, std::ios::in | std::ios::out);
-
-//     // si no estoy en fin de archivo, levanto un dato a getLine
-//     if(!fSdBuffer.eof() && sizeFile(&fSdBuffer)>0){ //Si no estoy en el final de archivo y el tamaño del archivo es mayor a cero
-//         posAux=(int)(posAux)<0 ? 0: posAux;
-//         fSdBuffer.seekg(posAux, fSdBuffer.beg);  
-//         getline(fSdBuffer,*linea);         //Si aplico getline a un archivo que no tiene nada, esto me genera error
-//         posAux=fSdBuffer.tellg();        
-//     }
-//     if((int)(posAux)==-1 || fSdBuffer.eof()){ //Medida de seguridad
-//         printf("Entrando a la 'medida de seguridad'\n");
-
-//         fSdBuffer.close();
-//         deleteFile(sdBufferName.c_str(), false);
-        
-//         // *f1=openFile(fileName, false); //TECNICAMENTE PODRIA COMENTAR ESTA LINEA
-//         posAux=0; //Reseto la posicion actual del cursor para evitar errores
-//         contDelete=0; //Reseteo contador
-//         sdBuffer_mutex.unlock();
-//         return ERR_SD_BUFFER_VACIA;
-//     }
-//     sdBuffer_mutex.unlock();
-
-//         //--Cada cierta cantidad de vueltas(cont3) actualizo el archivo de "bufferOriginal" elimnando los datos enviados--
-//     contDelete++;
-//     if(contDelete>=nroUpdate){
-        
-//         if((int)(posAux)>=0) {
-//             printf("Entrando a 'borrar' data\n");
-
-//             // hiloDelete.start(deleteDataTask);
-//             printf("Size antes del trunc %d \n",sizeFile(&fSdBuffer));
-//             fSdBuffer.close();
-//             int err_del = deleteWithTruncate( posAux);
-//             printf("Resultado del truncate %d\n", err_del);
-//             printf("Size post del trunc %d \n",sizeFile(&fSdBuffer));
-//         }     
-
-        
-//         posAux=0; //Reseto la posicion actual del cursor para evitar errores
-//         contDelete=0;
-//     }
-
-//     return 0;
-// }
 

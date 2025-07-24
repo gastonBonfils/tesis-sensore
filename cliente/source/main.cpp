@@ -239,12 +239,12 @@ int main()
         posAux =  0,                                   // Variable para registrar la ultima poscion del cursor del archivo "bufferOriginal" en el momento que se extrajo un dato de este para enviarlo por internet, mas concretamente en el else if que maneja el caso en el que vuele el internet y hay datos en la sd para enviar
         contSend = 0; // contador de envio de datos
     const int nroTcp  = 10,                             // Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
-              nroSinc = 10000,                            // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd  2592000
+              nroSinc = 5000,                            // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd  2592000
               nroSend = 20;
 
-    const char *bufferOriginal = "lfs/bufferDatos.txt", // Ruta donde donde esta el archivo que va a contener los datos que no enviaron porque se corto el internet y posteriormente se van a enviar cuando vuelva el internet
-               *nameBBDD       = "fat/bbdd.txt";        // Ruta que va a contener el archivo que va a servir de base de datos local resgistrando todos los datos que se vayan recogiendo
-    fstream f1;                                         // Fichero para bufferOriginal
+    // const char *bufferOriginal = "lfs/bufferDatos.txt", // Ruta donde donde esta el archivo que va a contener los datos que no enviaron porque se corto el internet y posteriormente se van a enviar cuando vuelva el internet
+    //            *nameBBDD       = "fat/bbdd.txt";        // Ruta que va a contener el archivo que va a servir de base de datos local resgistrando todos los datos que se vayan recogiendo
+    // fstream f1;                                         // Fichero para bufferOriginal
     MBRBlockDevice part1(bd,1),part2(bd,2);             // Particiones para montar sobre la Sd
     printf("--INICIO--\n");
     wait_us(1000000); //Tecnicamente podria ignorarlo pero lo dejo para ver para la proxima version
@@ -283,18 +283,12 @@ int main()
 
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
     if(MiDato.statusSd==0) {
+        //if de inicializacion. El estimado no es realista
+        //esto lo dejo para cuando quiero borrar los datos
+
         // deleteFile(bufferOriginal, true);
-        // f1=openFile(bufferOriginal, true);   //Si no hay error en la SD se abre un archivo
-        // int size = sizeFile(&f1);
-        // printf("Datos estimados = %d \n", size/120);
-        // f1.close();
-        //este bloque es mas como para "crear el archivo si no existe"
-        // iniciarSdBuffer(bufferOriginal);
-        // openSdBuffer(true);
-        estimateSdBuffer();
-
-
         
+        estimateSdBuffer();
     }
     medicionBat();
     watchdog.start(TIMEOUT_MS); //Inicio watchdog(Deberia poner al prinpicio de todo, modificar luego)
@@ -308,9 +302,8 @@ int main()
     while(1){
         
         //--Variables para cada vuelta de bucle--
-        string linea;
+        string linea; //TODO: puede ser borrado
 
-        
         //--Sincronizo la hora cada cierta cantidad de tiempo para eliminar el error de la hora del rtc y hago una copia de seguridad de la bbdd local de la sd--
         if(contNTP<nroSinc) contNTP++;
         else{
@@ -396,6 +389,7 @@ int main()
                 printf("-/-"); //esa es mi marca de "enviado"
                 contSend--;
                 if (contSend < 0) {
+                    //esta espera es por si manda muchos datos de golpe
                     wait_us(100000);
                     contSend = nroSend;
                     printf("Haciendo tiempo entre rafagas...\n");   
@@ -429,14 +423,14 @@ int main()
         //------ FIN de bloque de mandar datos ------------
 
         // ------- INICIO de bloque de guardar datos en SD ---------
-        listaCompartida_mutex.lock();
+        //los locks estan adentro del while para que entre vueltas del while pueda medir
         if (listaCompartida.size() > MAX_SIZE_LISTA && MiDato.statusSd == 0) {
             printf("Pasando %d datos del stack a archivo...\n", listaCompartida.size());
 
 
             while(!listaCompartida.empty()) {
+                listaCompartida_mutex.lock();
                 std::string ultimoLinea = listaCompartida.front();
-
 
                 int err = saveDataSdBuffer(ultimoLinea);
                 if (err < 0) {
@@ -444,22 +438,23 @@ int main()
                     break;
                 }
                 listaCompartida.pop_front();
+                listaCompartida_mutex.unlock();
 
             }
             // printf("El stack se qeudó con %d datos\n", listaCompartida.size());
             // printf("Datos estimados en sd %d ", )
 
             // haciendo tests a ojo, pasar 50 datos es rapido (<1s)
-        
+        estimateSdBuffer(); //ese estimado es medio falso
         }
-        //una vez salido de ese if soltamos el lock
-        listaCompartida_mutex.unlock();
+
+        
         // -------- FIN de bloque de guardar datos en SD ------------
 
 
         //--- inicio de bloque de levantar datos viejos ---
 
-        /*      
+        /*      COMENTARIOS OBSOLETOS, DESPUES REVISAR
         Explicación del bloque de abajo:
         Primero chequeamos si
         - Hay internet (resp >= 0)
@@ -498,18 +493,34 @@ int main()
          lo cual no deberia causar problemas muy graves
 
         */
-        
-        
-        if (resp >= 0 && MiDato.statusSd == 0 && listaCompartida.size() < 3) {
-            //el if consiste en: hay conexion?, hay sd? y 
-            // si hay menos de 10 pendientes a mandar. Esto es para que 
-            // el while levante datos de a hasta BATCH_MAX_SIZE y no levante
-            // cuando hay datos que podrian ser mandados todos juntos
 
+        /*
+        EXPLICACION BLOQUE LEVANTAR SD 
+        incluye: levantado, borrado
+
+        Condiciones para levantar datos de la sd:
+        - tengo sd: da
+        - tengo net: levanto datos solo si se que tengo internet
+        - la lista compartida no esta muy llena: es para darle prioridad a los
+            datos que ya tenemos (prioridad a los mas recientes)
+
+        Si entramos luego pasamos al while. Condiciones
+        - la lista no se satura a MAX_SIZE_LISTA-10
+        - batchCounter > 0: levantamos de a 20~ datos 
+
+        ¿Como funciona extractSdBuffer?
+        Levanta de a un dato de la sd. 
+        Si llegamos a EOF, borramos el archivo.
+        Sino, cada nroCont datos que levantamos, guardamos posAux en un archivo       
+        */
+
+        
+        
+        if (resp >= 0 && MiDato.statusSd == 0 && listaCompartida.size() < 10) {
+            //hay nt && hay sd && hay espeacio
             //abro el archivo
             // f1 = openFile(bufferOriginal,false);
             std::string linea;
-            int retornoBytesRestantes = 0; //100 PORQUE SI, lo uso solo para estimar los datos restantes
             int batchCounter = BATCH_MAX_SIZE; //levantamos de a maximo -- datos la pasada
             // Vamos a llenar la lista hasta un MAX_SIZE - 10 por riesgo de que
             // se rebalse y vuelva a mandar los datos a sd
@@ -517,13 +528,11 @@ int main()
 
                 // levanto la linea y los bytesRestantes
                 linea.clear();
-                // retornoBytesRestantes = extraerDatosPendientes(&f1, bufferOriginal, &linea);
-                // int err =  extractDataMemoryParallel(&f1, bufferOriginal, &linea, 50);
                 int err =  extractSdBuffer(&linea,20);
 
-                if (err < 0) {
-                    printf("Se intena levantar dato pero se estan borrando %d\n", err);
-                }
+                // if (err < 0) {
+                //     printf("Se intena levantar dato pero se estan borrando %d\n", err);
+                // }
 
 
                 //verifico si la linea esta vacia
@@ -548,9 +557,7 @@ int main()
                 }
                 batchCounter--;
             }
-            if (retornoBytesRestantes != 0) {
-                printf("Datos estimados en SD: %d\n", (retornoBytesRestantes/120));
-            }
+
             
         }
         
