@@ -26,6 +26,8 @@
 #include "Timer.h"
 #include "mbed.h"
 #include "main.h"
+#include "mbed_error.h"
+
 
 //--Librerias para el metodo getUidString
 #include <cstdio>
@@ -232,9 +234,13 @@ void medirThread() {
 
 int main()
 {
+
+        // Recuperar el último error registrado
+
+    
     led_red = 1;
-    led_green = 1;
-    led_blue = 1;
+    led_green = 0;
+    led_blue = 0;
     
     //--Variables--
     int resp   = -4,                                    // Variable para almacenar la respuesta del socket en caso de conexion exitosa o erronea, ES IMPORTANTE QUE INICIALMENTE SEA IGUAL A -4   
@@ -254,8 +260,20 @@ int main()
     printf("--INICIO--\n");
     wait_us(1000000); //Tecnicamente podria ignorarlo pero lo dejo para ver para la proxima version
     printf("hola!! (despues del wait_us) \n");
+
+    mbed_error_ctx last_error;
+    if (mbed_get_last_error_info(&last_error)) {
+        printf("=== ÚLTIMO CRASH REPORT ===\n");
+        printf("Error: 0x%08X (Código: %d)\n", last_error.error_status, MBED_GET_ERROR_CODE(last_error.error_status));
+        printf("Dirección: 0x%08X\n", last_error.error_address);
+        printf("Thread ID: 0x%08X\n", last_error.thread_id);
+        // Más detalles según sea necesario
+    }
+
     getUidString(&MiDato);
     while(connectionEthernet(&eth, true)!=0);
+
+    led_green=1;
 
     printf("Configurando hora inicial\n"); //BORRAR
     conexionNtp(&eth); //Configuro fecha y hora*/
@@ -267,6 +285,8 @@ int main()
             misma carpeta source, conectar la sd a la placa y flashear ese programa en la placa, correrlo y listo la sd ya esta configurada*/
     protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2);
     printf("statusSD = %d\n", MiDato.statusSd);
+
+    led_blue=1;
 
     // BORRAR O CAMBIAR, cosas falopa que agregué
     //contador de datos pendientes a mandar
@@ -403,7 +423,7 @@ int main()
 
             if (resp < 0) { //caso qeu hubo un error en mandar el dato
                 //como esta todo mal, no popeamos el dato, simplemento seguimos
-                printf(" -- Error al mandar dato: %d -- %d datos pendientes --\n", resp, listaCompartida.size());
+                printf(" -- Error al mandar dato: %d -- %d datos pendientes en lista--\n", resp, listaCompartida.size());
                 // printf("Hay %d datos pendientes\n", listaCompartida.size());
                 // -3004 tira cuando el server lo rebota
                 // -3005 en el segundo intento ?? es muy cualquiera esto
