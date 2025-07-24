@@ -22,6 +22,13 @@ Cada `X` levantadas (a definir) guardamos la posAux.
 ¿Porque no cada 1 levantada? El apagon puede ocurrir en cualquier momento, por lo que si levantamos un dato, avanzamos el posAux y hay apagon antes que lo mandemos, ese dato se pierde.   
 Quedamos a riesgo de datos duplicados pero eso lo podemos manejar desde el server 
 
+#### cosas a cambiar
+Que guardar datos agarre los de atras de la lista   
+
+Queda pendiene:
+- manejo de "estado" relacionados a la conexión
+
+
 ## 23/07
 No pude avanzar nada, la verdad que esta jodido. 
 
