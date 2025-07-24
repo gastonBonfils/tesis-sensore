@@ -92,7 +92,10 @@ AnalogIn inAdc_8(PTC1); //! PTC1 = Referencia ad2 divisor resistivo para medicio
 PwmOut out(PTC3);
 
 //--Digitales--
-DigitalOut led(LED1);                   //! LED rojo
+// DigitalOut led(LED1);                   //! LED rojo
+DigitalOut led_red(PTB22);
+DigitalOut led_green(PTE26);
+DigitalOut led_blue(PTB21);
 DigitalOut pinDescarga(PTB23,0);        //! Pin para descargar el RC del canal de descarga, por defecto a 0 v
 DigitalOut pinGenerador(PTB9,0);        //! Pin para generar una onda cuandrada que ayuda a medir el tiempo, por defecto a 0 v
 
@@ -229,7 +232,9 @@ void medirThread() {
 
 int main()
 {
-    
+    led_red = 1;
+    led_green = 1;
+    led_blue = 1;
     
     //--Variables--
     int resp   = -4,                                    // Variable para almacenar la respuesta del socket en caso de conexion exitosa o erronea, ES IMPORTANTE QUE INICIALMENTE SEA IGUAL A -4   
@@ -425,6 +430,7 @@ int main()
         // ------- INICIO de bloque de guardar datos en SD ---------
         //los locks estan adentro del while para que entre vueltas del while pueda medir
         if (listaCompartida.size() > MAX_SIZE_LISTA && MiDato.statusSd == 0) {
+            led_green = 0;
             printf("Pasando %d datos del stack a archivo...\n", listaCompartida.size());
 
 
@@ -445,7 +451,8 @@ int main()
             // printf("Datos estimados en sd %d ", )
 
             // haciendo tests a ojo, pasar 50 datos es rapido (<1s)
-        estimateSdBuffer(); //ese estimado es medio falso
+            estimateSdBuffer(); //ese estimado es medio falso
+            led_green=1;
         }
 
         
@@ -516,7 +523,8 @@ int main()
 
         
         
-        if (resp >= 0 && MiDato.statusSd == 0 && listaCompartida.size() < 10) {
+        if (resp >= 0 && MiDato.statusSd == 0 && listaCompartida.size() < 30) {
+            // led_blue = 1;
             //hay nt && hay sd && hay espeacio
             //abro el archivo
             // f1 = openFile(bufferOriginal,false);
@@ -558,7 +566,7 @@ int main()
                 batchCounter--;
             // }
 
-            
+            // led_blue = 0;
         }
         
         // ------- FIN de bloque de levantar datos SD ---------
@@ -716,9 +724,9 @@ void medicionBat(){
 */
 void descargaRc(){
     pinDescarga = 1;
-    led = 0;
+    led_red = 0;
     wait_us(300000);
-    led = 1; 
+    led_red = 1; 
     pinDescarga = 0;
 }
 
