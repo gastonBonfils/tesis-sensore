@@ -539,7 +539,7 @@ int main()
                 if (linea.empty()) {
                     // printf("Linea vacia, cortando el while\n");
                     // printf("$");
-                    break;
+                    // break;
                 } else {
                     //caso que la linea si tiene algo
                     char bufferDato[linea.size()];

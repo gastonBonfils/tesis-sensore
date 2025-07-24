@@ -269,6 +269,7 @@ void estimateSdBuffer(int pos) {
     int size = sizeFile(&fSdBuffer);
     int ultra_size = size-pos;
     printf("Entre %d y %d datos\n", ultra_size/120, ultra_size/114);
+    fSdBuffer.close();
 }
 
 int saveDataSdBuffer(std:: string linea) {
@@ -311,6 +312,8 @@ int savePosAux(int pos) {
 }
 
 int restorePosAux() {
+    /*Desastre de ifs*/
+
     int nuevaPos = 0;
     std::ifstream filePos(filenamePosAux);
     if (!filePos.is_open()) {
@@ -319,7 +322,9 @@ int restorePosAux() {
     }
     if (filePos >> nuevaPos) { //lo pones asi por si hay error
         printf("Restaurado Nueva pos: %d\n", nuevaPos);
+        filePos.close();
         return nuevaPos;
+        
     } else {
         printf("Erroraso, defaultando a 0\n");
     }
@@ -340,7 +345,7 @@ int extractSdBuffer(string *linea,int nroUpdate){
 
     if (glob_posAux==-10) {
         glob_posAux = restorePosAux();
-        estimateSdBuffer(glob_posAux);
+        // estimateSdBuffer(glob_posAux);
     }
     // printf("glob_posAux = %d\n", glob_posAux);
     fstream f1 = openSdBuffer(false);
@@ -352,6 +357,7 @@ int extractSdBuffer(string *linea,int nroUpdate){
         glob_posAux=f1.tellg();
         // int err = savePosAux(glob_posAux);   
         cont++;     
+        f1.close();
     }
     if((int)(glob_posAux)==-1 || f1.eof()){ 
         printf("Borrando el archivo buffer\n");
@@ -372,6 +378,7 @@ int extractSdBuffer(string *linea,int nroUpdate){
         if((int)(glob_posAux)>=0) {
             int err = savePosAux(glob_posAux);
             //no hago nada con el err
+            // estimateSdBuffer(glob_posAux);
         };           
         cont=0;
     }
