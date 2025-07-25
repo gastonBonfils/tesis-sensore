@@ -443,7 +443,7 @@ def handleClient(conn, address):
 
     """
     # Timeout en segundos para considerar un microcorte
-    conn.settimeout(10)
+    conn.settimeout(5)
 
     # contador de errores de timeouts
     timeout_err = 0
