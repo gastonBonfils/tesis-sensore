@@ -194,7 +194,7 @@ def aplicar_ajuste_temperatura(x_canal, temperatura, ajustes_json, caso):
                     p_temp += temperatura ** (grado - (i + 1)) * parametros[i]
 
                 # como ya encontré el rango, salgo del bucle
-                print(f"{caso} P({temperatura}) = {p_temp:.2f}")
+                # print(f"{caso} P({temperatura}) = {p_temp:.2f}")
                 break
         # ahora tengo la diferencia, entonces
 
