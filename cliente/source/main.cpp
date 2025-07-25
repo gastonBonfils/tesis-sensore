@@ -253,8 +253,8 @@ int main()
               nroSinc = 5000,                            // Cuando el bucle while llegue a esta cantidad de vueltas el programa va a resincronizar el reloj la placa con un ntp y a guardar una copia de bbdd en otro archivo txt en la sd  2592000
               nroSend = 20;
 
-    // const char *bufferOriginal = "lfs/bufferDatos.txt", // Ruta donde donde esta el archivo que va a contener los datos que no enviaron porque se corto el internet y posteriormente se van a enviar cuando vuelva el internet
-    //            *nameBBDD       = "fat/bbdd.txt";        // Ruta que va a contener el archivo que va a servir de base de datos local resgistrando todos los datos que se vayan recogiendo
+    const char *bufferOriginal = "lfs/bufferDatos.txt", // Ruta donde donde esta el archivo que va a contener los datos que no enviaron porque se corto el internet y posteriormente se van a enviar cuando vuelva el internet
+               *nameBBDD       = "fat/bbdd.txt";        // Ruta que va a contener el archivo que va a servir de base de datos local resgistrando todos los datos que se vayan recogiendo
     // fstream f1;                                         // Fichero para bufferOriginal
     MBRBlockDevice part1(bd,1),part2(bd,2);             // Particiones para montar sobre la Sd
     printf("--INICIO--\n");
@@ -286,6 +286,11 @@ int main()
     protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2);
     printf("statusSD = %d\n", MiDato.statusSd);
 
+
+    if (MiDato.statusSd==0) {
+
+    }
+
     led_blue=1;
 
     // BORRAR O CAMBIAR, cosas falopa que agregué
@@ -310,10 +315,16 @@ int main()
     if(MiDato.statusSd==0) {
         //if de inicializacion. El estimado no es realista
         //esto lo dejo para cuando quiero borrar los datos
+        std::vector<std::string> lista = listarArchivos();
+        for (const auto& nombre : lista) {
+            printf("Archivo: %s\n", nombre.c_str());
+        }
 
-        // deleteFile(bufferOriginal, true);
+        deleteFile(bufferOriginal, true);
+        deleteFile("/lfs/posAux.txt", true);
         
-        estimateSdBuffer();
+        
+        // estimateSdBuffer();
     }
     medicionBat();
     watchdog.start(TIMEOUT_MS); //Inicio watchdog(Deberia poner al prinpicio de todo, modificar luego)
@@ -449,16 +460,50 @@ int main()
 
         // ------- INICIO de bloque de guardar datos en SD ---------
         //los locks estan adentro del while para que entre vueltas del while pueda medir
+        // if (listaCompartida.size() > MAX_SIZE_LISTA && MiDato.statusSd == 0) {
+        //     led_green = 0;
+        //     printf("Pasando %d datos del stack a archivo...\n", listaCompartida.size());
+
+
+        //     while(!listaCompartida.empty()) {
+        //         listaCompartida_mutex.lock();
+        //         std::string ultimoLinea = listaCompartida.front();
+
+        //         int err = saveDataSdBuffer(ultimoLinea);
+        //         if (err < 0) {
+        //             printf("Error al guardar datos en sd %d", err);
+        //             break;
+        //         }
+        //         listaCompartida.pop_front();
+        //         listaCompartida_mutex.unlock();
+
+        //     }
+        //     // printf("El stack se qeudó con %d datos\n", listaCompartida.size());
+        //     // printf("Datos estimados en sd %d ", )
+
+        //     // haciendo tests a ojo, pasar 50 datos es rapido (<1s)
+        //     estimateSdBuffer(); //ese estimado es medio falso
+        //     led_green=1;
+        // }
         if (listaCompartida.size() > MAX_SIZE_LISTA && MiDato.statusSd == 0) {
             led_green = 0;
             printf("Pasando %d datos del stack a archivo...\n", listaCompartida.size());
+
+            // char* 
+            char fechaBuffer[22]; // Tiene que tener espacio suficiente
+            getDate(fechaBuffer);
+
+            std::string fechaStr = std::string(fechaBuffer);
+
+            // std::cout << "Fecha como string: " << fechaStr << std::endl;
+
 
 
             while(!listaCompartida.empty()) {
                 listaCompartida_mutex.lock();
                 std::string ultimoLinea = listaCompartida.front();
 
-                int err = saveDataSdBuffer(ultimoLinea);
+                int err = guardarDatoEnArchivo(ultimoLinea, fechaStr);
                 if (err < 0) {
                     printf("Error al guardar datos en sd %d", err);
                     break;
@@ -471,8 +516,12 @@ int main()
             // printf("Datos estimados en sd %d ", )
 
             // haciendo tests a ojo, pasar 50 datos es rapido (<1s)
-            estimateSdBuffer(); //ese estimado es medio falso
+            // estimateSdBuffer(); //ese estimado es medio falso
             led_green=1;
+            std::vector<std::string> lista = listarArchivos();
+            for (const auto& nombre : lista) {
+                printf("Archivo: %s\n", nombre.c_str());
+            }
         }
 
         
@@ -543,7 +592,7 @@ int main()
 
         
         
-        if (resp >= 0 && MiDato.statusSd == 0 && listaCompartida.size() < 30) {
+        if (resp >= 0 && MiDato.statusSd == 0 && listaCompartida.size() < 20) {
             //hay nt && hay sd && hay espeacio
             //abro el archivo
             // f1 = openFile(bufferOriginal,false);
@@ -555,7 +604,8 @@ int main()
 
                 // levanto la linea. Err no se esta usando
                 linea.clear();
-                int err =  extractSdBuffer(&linea,20);
+                // int err =  extractSdBuffer(&linea,20);
+                int err = levantarDatosPendientes(&linea);
 
                 // if (err < 0) {
                 //     printf("Se intena levantar dato pero se estan borrando %d\n", err);

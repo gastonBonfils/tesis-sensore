@@ -1,5 +1,11 @@
 # Bitacora exclusiva de cliente
 
+## 25/07
+Super metodologia final:  
+Creo un archivo nuevo cada 50~ datos guardados. Luego cuando recorro un archivo lo borrro!!!!!!.  
+
+En el codigo se entiende mejor
+
 ## 24/07 
 Metodología final con la creo que me quedo:
 - Se satura la lista -> datos a la sd 

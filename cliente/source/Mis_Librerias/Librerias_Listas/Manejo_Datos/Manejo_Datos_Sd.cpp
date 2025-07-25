@@ -392,4 +392,108 @@ int extractSdBuffer(string *linea,int nroUpdate){
 }
 
 
+#include <vector>
+#include <string>
 
+/* Listar archivos en lfs
+Devuelve un vector para iterar sobre estos archivos
+*/
+
+std::vector<std::string> listarArchivos() {
+    std::vector<std::string> archivos;
+    const char* basePath = "/lfs";
+
+    DIR *dir = opendir(basePath);
+    if (dir != NULL) {
+        struct dirent *ent;
+        while ((ent = readdir(dir)) != NULL) {
+            if (strcmp(ent->d_name, ".") != 0 && strcmp(ent->d_name, "..") != 0) {
+                std::string fullPath = std::string(basePath) + "/" + ent->d_name;
+                archivos.push_back(fullPath);
+            }
+        }
+        closedir(dir);
+    } else {
+        printf("No se pudo abrir el directorio.\n");
+    }
+
+    std::sort(archivos.begin(), archivos.end()); // Orden alfabético por path completo
+    return archivos;
+}
+
+/* El filename lo determinamos desde el main
+que seria pasandole la hora nomas
+
+*/
+int guardarDatoEnArchivo(std:: string linea, std::string fileName) {
+    // fstream fSdBuffer = openSdBuffer(false);
+    std::string fullPath = "/lfs/" + fileName;  
+    std::fstream ficheroBuffer(fullPath, std::ios::app);
+
+    if (!ficheroBuffer.is_open()) {
+        printf("Error al abrir el archivo al guardar\n");
+        return -1;
+    }
+
+    char bufferUltimoDato[linea.size()+1]; //el +1 es porque sino se pone fea la string
+    std::strncpy(bufferUltimoDato, linea.c_str(), sizeof(bufferUltimoDato));
+    // printf("Guardando %s :) \n", bufferUltimoDato);
+    printf("-G-");
+    // fSdBuffer.seekg(0,fSdBuffer.end);
+    ficheroBuffer << bufferUltimoDato <<'\n';
+    // fSdBuffer.close();
+    return 0;
+
+}
+
+
+
+int levantarDatosPendientes(string *linea) {
+    static int posAux = 0;
+    static string fileName = "Este archivo no existe.txt";
+    int err = 0;
+
+    linea->clear();
+    // intento abrir el archivo
+    std::fstream archivoActual(fileName, std::ios::in);
+
+    //si falla, es que no existe asi que me muevo a otro y reinicio posAux
+    if (!archivoActual.is_open()) {
+        std::vector<std::string> archivos = listarArchivos();
+        if (!archivos.empty()) {
+            // si hay archivos, entonces lo abro con el primero que lea
+            fileName = archivos.front();  // o archivos[0]
+            printf("Primer archivo: %s\n", fileName.c_str());
+            posAux = 0;
+            fstream archivoActual(fileName, std::ios::in);
+        } else {
+            printf("No hay archivos en el directorio.\n");
+        }
+    }
+
+    // este chequeo no deberia falla
+    if (archivoActual.is_open() && !archivoActual.eof()) {
+        led_azul = 1;
+        posAux=(int)(posAux)<0 ? 0: posAux;
+        //paro el cursor en posAux
+        archivoActual.seekg(posAux, archivoActual.beg);  
+        //obtengo la liena
+        getline(archivoActual, *linea);
+        //actualizo la pos del puntero
+        posAux=archivoActual.tellg();
+        archivoActual.close();
+        led_azul = 0;
+    }
+
+    if((int)(posAux)==-1 || archivoActual.eof()){ 
+        printf("Borrando el archivo buffer %s \n", fileName.c_str());
+        archivoActual.close();
+        deleteFile(fileName.c_str(), false);
+
+        posAux=0; 
+        
+        return 1;
+    }
+
+    return err;
+}

@@ -4,6 +4,8 @@
 #include "mbed.h"
 #include <fstream>
 #include <string>
+#include <vector>
+
 #include "Manejo_Archivos.h"
 #include "./main.h"
 
@@ -27,6 +29,10 @@ void iniciarSdBuffer(const char* filename);
 int saveDataSdBuffer(std:: string linea);
 
 int extractSdBuffer(string *linea,int nroUpdate);
+
+std::vector<std::string> listarArchivos();
+int guardarDatoEnArchivo(std:: string linea, std::string fileName);
+int levantarDatosPendientes(string *linea);
 
 
 
