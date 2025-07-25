@@ -74,8 +74,8 @@ const char netMask[] = "255.255.255.0"; //! NetMask del cliente
 TCPSocket socket;
 //const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
 // const char ipServer[] = "200.16.17.18";  //! Ip de prueba de servidor respaldo
-const char ipServer[] = "192.168.2.127"; //ip casa gaston
-// const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
+// const char ipServer[] = "192.168.2.127"; //ip casa gaston
+const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
 //const char ipServer[] = "172.18.5.28";  //! Ip de prueba de mi pc
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
@@ -544,7 +544,6 @@ int main()
         
         
         if (resp >= 0 && MiDato.statusSd == 0 && listaCompartida.size() < 30) {
-            // led_blue = 1;
             //hay nt && hay sd && hay espeacio
             //abro el archivo
             // f1 = openFile(bufferOriginal,false);
@@ -554,7 +553,7 @@ int main()
             // se rebalse y vuelva a mandar los datos a sd
             // while(listaCompartida.size() < MAX_SIZE_LISTA-10 && batchCounter > 0) {
 
-                // levanto la linea y los bytesRestantes
+                // levanto la linea. Err no se esta usando
                 linea.clear();
                 int err =  extractSdBuffer(&linea,20);
 

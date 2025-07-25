@@ -333,7 +333,8 @@ int restorePosAux() {
 }
 
 
-
+#include "mbed.h"
+DigitalOut led_azul(PTB21);
 
 int extractSdBuffer(string *linea,int nroUpdate){
 
@@ -351,6 +352,8 @@ int extractSdBuffer(string *linea,int nroUpdate){
     fstream f1 = openSdBuffer(false);
     linea->clear(); 
     if(!f1.eof() && sizeFile(&f1)>0){ //Si no estoy en el final de archivo y el tamaño del archivo es mayor a cero
+        led_azul = 1;
+
         glob_posAux=(int)(glob_posAux)<0 ? 0: glob_posAux;
         f1.seekg(glob_posAux, f1.beg);  
         getline(f1,*linea);         //Si aplico getline a un archivo que no tiene nada, esto me genera error
@@ -358,6 +361,8 @@ int extractSdBuffer(string *linea,int nroUpdate){
         // int err = savePosAux(glob_posAux);   
         cont++;     
         f1.close();
+        led_azul = 0;
+
     }
     if((int)(glob_posAux)==-1 || f1.eof()){ 
         printf("Borrando el archivo buffer\n");
