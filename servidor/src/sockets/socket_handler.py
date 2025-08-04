@@ -263,7 +263,8 @@ def robutsProccessMsg(msg, address, print_counter):
     # Tambien pasa cuando llega cualquier cosa
     msg_size = len(msg)
     if msg_size < 115:
-        logging.warning(f"{address} | Defectuoso | RECV [{msg_size}]: {msg}")
+        ...
+        # logging.warning(f"{address} | Defectuoso | RECV [{msg_size}]: {msg}")
         # return DEFECTIVE_MSG_ERROR, None
 
     # ------------ Bloque desempaquetar ---------------
@@ -435,7 +436,7 @@ def handleFirstMsg(conn, address):
 def handleClient(conn, address):
     """
     manejo con el cliente
-    Funciona encargada de manejar la recepción de datos con el cliente
+    Funcion encargada de manejar la recepción de datos con el cliente
 
     Recibe:
     conn    (socket)       : socket del cliente
