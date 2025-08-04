@@ -49,6 +49,17 @@ void getDate(char *buffer){
     strftime(buffer, 22, "%Y-%m-%d - %H:%M:%S", localtime(&seconds)); 
 }
 
+/**
+*   @brief Metodo usado para obtener y configurar el formato de la fecha,
+*   un ejemplo de la configuracion resultante seria el siguiente: 2023-10-30
+*
+*   @param buffer: Array char de 20 posiciones donde se va a almacenar el formato de fecha
+*/
+void getDateSinHora(char *buffer) {
+    time_t seconds = time(NULL);
+    strftime(buffer, 22, "%Y-%m-%d", localtime(&seconds)); 
+}
+
 
 /**
 *   @brief metodo que implementa logica de reconexion a ntp para obtener la hora, mientras no se obtenga la hora no se va a salir de este metodo

@@ -1,7 +1,21 @@
 # Bitacora exclusiva de cliente
 
 ## 04/08
-Limpieza de los archivos de sd.
+Limpieza de los archivos de sd.  
+
+### Mas tarde
+- Los archivos tipo bbdd se guardan por dia, de manera tal que todos los datos de un dia quedan en el mismo archivo.  
+
+
+### Tema controles:  
+Se maneja el estado de "estoy desconectado" cuando se desconecta (!!!). El propostio es mandar el mensaje de "control" para reconectarse. Los campos que se incluyen (ahora) son:
+- id y id-hex 
+- Fecha real de arranque 
+- Fecha del fallo
+- porcentaje FAT y LFS 
+- Archivos pendientes
+
+Una ventaja que presenta esto es que no cuelga en los *sendData* porque 
 
 ## 26/07
 UN SABADO?????????????????????///  

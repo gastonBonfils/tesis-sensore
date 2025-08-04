@@ -8,6 +8,7 @@
 
 int configInitDate(const char *,int,EthernetInterface *);
 void getDate(char *);
+void getDateSinHora(char *buffer);
 void conexionNtp(EthernetInterface *);
 
 #endif

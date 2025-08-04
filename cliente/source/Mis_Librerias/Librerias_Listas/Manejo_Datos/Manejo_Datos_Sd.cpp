@@ -8,6 +8,7 @@
 */
 #include "Manejo_Datos_Sd.h"
 #include "Manejo_Archivos.h"
+#include "Manejo_Tiempo.h"
 #include "Mutex.h"
 #include "Thread.h"
 #include "mbed_retarget.h"
@@ -21,7 +22,9 @@
 
 DigitalOut led_azul(PTB21);
 
-/** NO SE ESTA USANDO
+const char *nameBBDD = "fat/bbdd.txt";    
+
+/**
 *   @brief: Metodo que implementa un protocolo para guardar datos linea a linea al final de un archivo en una memoria sd
 *
 *   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos originales, ejemplo: "fs/miArchivo.txt"
@@ -31,6 +34,9 @@ DigitalOut led_azul(PTB21);
 void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarMsj){
     //--Variables--
     fstream  fich1;
+    char fechaActual[22];
+    getDateSinHora(fechaActual);
+    //
     
     //--Abro los archivos--
     fich1=openFile(nombreArchivoOriginal,mostrarMsj);     
@@ -41,6 +47,32 @@ void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarM
 
     //--Tecnicamente no hace falta porque se llama a los destructores automaticamente pero por las dudas--
     fich1.close();
+}
+
+/**
+*   @brief: Metodo que implementa un protocolo para guardar datos linea a linea al final de un archivo en una memoria sd
+*
+*   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos originales, ejemplo: "fs/miArchivo.txt"
+*   @param dato: Vector char del dato que quiero guardar
+*   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
+*/
+void guardarDatoEnBBDD(char *dato){
+    //--Variables--
+    char fechaActual[22];
+    getDateSinHora(fechaActual);
+    //
+    
+    std::string fullPath = "/fat/bbdd_" + std::string(fechaActual) + ".txt";
+
+    //--Abro los archivos--
+    std::fstream ficheroBBDD(fullPath, std::ios::app);    
+
+    ficheroBBDD<<dato<<'\n'; //El "\n" es mucho muy importante es para diferenciar un dato de otro con un salto de linea
+
+    //--Tecnicamente no hace falta porque se llama a los destructores automaticamente pero por las dudas--
+    ficheroBBDD.close();
+
+    // printf("-B-");
 }
 
 /** NO SE ESTA USANDO
@@ -182,10 +214,13 @@ void dataFormat(Dato *MiDato,string *dataFormatted){
 void controlFormat(Dato *MiDato, string *dataFormatted, char* fechaArranque, char* fechaError) {
     string porcentajeFat = "-";
     string porcentajeLfs = "-";
+    string archivosPendientes = "-";
 
     if (MiDato->statusSd == 0) {
         porcentajeFat = to_string(obtenerPorcentajeFAT());
         porcentajeLfs = to_string(obtenerPorcentajeLFS());
+        std::vector<std::string> listaArchivosPendientes = listarArchivos();
+        archivosPendientes = to_string(listaArchivosPendientes.size());
     }
 
     *dataFormatted+=" c";
@@ -194,13 +229,15 @@ void controlFormat(Dato *MiDato, string *dataFormatted, char* fechaArranque, cha
     *dataFormatted+=" | ";
     *dataFormatted+=MiDato->nroSeriaPlaca;
     *dataFormatted+=" | ";
+    *dataFormatted+=fechaArranque;
+    *dataFormatted+=" | ";
+    *dataFormatted+=fechaError;
+    *dataFormatted+=" | ";
     *dataFormatted+=porcentajeFat;
     *dataFormatted+=" | ";
     *dataFormatted+=porcentajeLfs;
     *dataFormatted+=" | ";
-    *dataFormatted+=fechaArranque;
-    *dataFormatted+=" | ";
-    *dataFormatted+=fechaError;
+    *dataFormatted+=archivosPendientes;
     
     fflush(stdout);
 }
@@ -282,8 +319,15 @@ std::vector<std::string> listarArchivos() {
     } else {
         printf("No se pudo abrir el directorio.\n");
     }
-
+    // Timer timing_sort;
+    // timing_sort.start();
     std::sort(archivos.begin(), archivos.end()); // Orden alfabético por path completo
+    // timing_sort.stop();
+    // printf("Tiempo en sort: %d ms\n", timing_sort.read_ms());
+    // timing_sort.reset();
+    //el sort tarda 0ms (tiene sentido porque ordenas strings nomas y va en un orden extremo)
+
+
     return archivos;
 }
 

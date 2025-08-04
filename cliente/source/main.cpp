@@ -210,7 +210,10 @@ void medirThread() {
         //No debería "no andar"
 
         //guardamos el dato en ls sd sin importar lo que pase
-        if(MiDato.statusSd==0) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
+        // if(MiDato.statusSd==0) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
+        if (MiDato.statusSd == 0) {
+            guardarDatoEnBBDD(bufferDato);
+        }
         // esto tarda como 70 ms
 
         //fin de bloque "lo copié tal cual"
@@ -261,54 +264,42 @@ int main()
     wait_us(1000000); //Tecnicamente podria ignorarlo pero lo dejo para ver para la proxima version
     printf("hola!! (despues del wait_us) \n");
 
-    mbed_error_ctx last_error;
-    if (mbed_get_last_error_info(&last_error)) {
-        printf("=== ÚLTIMO CRASH REPORT ===\n");
-        printf("Error: 0x%08X (Código: %d)\n", last_error.error_status, MBED_GET_ERROR_CODE(last_error.error_status));
-        printf("Dirección: 0x%08X\n", last_error.error_address);
-        printf("Thread ID: 0x%08X\n", last_error.thread_id);
-        // Más detalles según sea necesario
-    }
+    // mbed_error_ctx last_error;
+    // if (mbed_get_last_error_info(&last_error)) {
+    //     printf("=== ÚLTIMO CRASH REPORT ===\n");
+    //     printf("Error: 0x%08X (Código: %d)\n", last_error.error_status, MBED_GET_ERROR_CODE(last_error.error_status));
+    //     printf("Dirección: 0x%08X\n", last_error.error_address);
+    //     printf("Thread ID: 0x%08X\n", last_error.thread_id);
+    //     // Más detalles según sea necesario
+    // }
 
+    // Vemos la causa del reinicio
     mostrarCausaReinicio();
 
-
     getUidString(&MiDato);
+
+    // -- bloque iniciar conexion
     while(connectionEthernet(&eth, true)!=0);
-
-    led_green=1;
-
-    printf("Configurando hora inicial\n"); //BORRAR
+    // printf("Configurando hora inicial\n"); //BORRAR
     conexionNtp(&eth); //Configuro fecha y hora*/
+    led_green=1; //marcamos el fin de la config del net
+    
     
 
-    //--Inicio bloques de particiones y monto los filesystem--
+    //---- INICIO bloques de particiones y monto los filesystem ------
     /*Nota: La memoria Sd(preferentemente de 16 Gb) ya debe estar preconfigurada con sus particiones, yo solamente monto esas particiones existentes
             Para hacer la preconfiguracion deje un programa llamado "particionar_correctamente.cpp" dentro de la 
             misma carpeta source, conectar la sd a la placa y flashear ese programa en la placa, correrlo y listo la sd ya esta configurada*/
     protocoloMonturaParticiones(&fs1, &fs2, &part1, &part2);
     printf("statusSD = %d\n", MiDato.statusSd);
 
+    led_blue=1; //marcamos que se montó el filesystem
 
-
-    led_blue=1;
-
-    // BORRAR O CAMBIAR, cosas falopa que agregué
-    //contador de datos pendientes a mandar
-    
-    bool estoyConectado = false; //flag para detectar fallos
-    char fechaFallo[21] = {"Sin fallo"};
-    char fechaArranque[21] = {""};
-    getDate(fechaArranque);
-    printf("Fecha de arranque= %s\n", fechaArranque);
-
-
-
+    //constantes relacionadas al guardado de datos
     const int MAX_SIZE_LISTA = 50; //tamano maximo para la lista de datos
     const int BATCH_MAX_SIZE = 20; //cuantos datos levantamos de la sd
 
     const int SIZE_SIN_SD = 1000; //cuantos datos se levantan en 20 mins
-
 
 
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
@@ -322,23 +313,32 @@ int main()
     Thread hiloSensor;
     hiloSensor.start(medirThread);
 
+    int archivosPendientes = 0;
+
     //cosas de reinicio
     if(MiDato.statusSd==0) {
         //if de inicializacion. El estimado no es realista
         //esto lo dejo para cuando quiero borrar los datos
-        std::vector<std::string> lista = listarArchivos();
+        std::vector<std::string> listaArchivosPendientes = listarArchivos();
         // printf("\n---Archivos pendientes --- \n");
         // for (const auto& nombre : lista) {
         //     printf("- Archivo: %s\n", nombre.c_str());
         // }
-        printf("Hay %d archivos pendientes\n", lista.size());
+        archivosPendientes = listaArchivosPendientes.size();
+        printf("Hay %d archivos pendientes\n", archivosPendientes);
         printf("\n");
 
         // mostrarEspacioLibre();
-
-
-
     }
+
+
+    // variables relacionadas al control
+    bool estoyConectado = false; //flag para detectar fallos
+    char fechaFallo[21] = {"Sin fallo"};
+    char fechaArranque[21] = {""};
+    getDate(fechaArranque);
+    printf("Hora de arranque= %s\n", fechaArranque);
+
     
     printf("entrando al while(1) \n"); //BORRAR
     while(1){
@@ -399,6 +399,7 @@ int main()
                 printf("Mensaje de control enviado con éxito!! \n");
             }         
         }
+        // ------ FIN bloque mensaje de errorr
 
 
         // ------------- Comienzo bloque de envio de datos ----------------
