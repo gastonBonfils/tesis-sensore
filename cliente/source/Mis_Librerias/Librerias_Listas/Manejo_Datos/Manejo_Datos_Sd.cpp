@@ -82,7 +82,52 @@ int extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUpd
     return 0;
 }
 
+/** 
+*   @brief Funcion que devuelve el porcentaje de espacio pendiente en la particion FAT
+*   @return porcentaje: porcentaje
+*/
+int obtenerPorcentajeFAT() {
+    struct statvfs stats;
+    int porcentaje = 0.0;
+    if (statvfs("/fat", &stats) == 0) {
+        uint64_t total = stats.f_blocks * stats.f_frsize;
+        uint64_t libre = stats.f_bfree  * stats.f_frsize;
 
+        porcentaje = total > 0 ? (libre * 100.0f / total) : 0;
+
+        // printf("Espacio total: %llu bytes\n", total);
+        // printf("Espacio libre: %llu bytes\n", libre);
+        // printf("Porcentaje libre: %d %%\n", porcentaje);
+    } else {
+        printf("Error al obtener espacio de /fat\n");
+    }
+
+    return porcentaje;
+
+}
+
+/** 
+*   @brief Funcion que devuelve el porcentaje de espacio pendiente en la particion LFS
+*   @return porcentaje: porcentaje
+*/
+int obtenerPorcentajeLFS() {
+    struct statvfs stats;
+    int porcentaje = 0.0;
+    if (statvfs("/lfs", &stats) == 0) {
+        uint64_t total = stats.f_blocks * stats.f_frsize;
+        uint64_t libre = stats.f_bfree  * stats.f_frsize;
+
+        porcentaje = total > 0 ? (libre * 100.0f / total) : 0;
+
+        // printf("Espacio total lfs: %llu bytes\n", total);
+        // printf("Espacio libre lfs: %llu bytes\n", libre);
+        // printf("Porcentaje libre lfs: %d %%\n", porcentaje);
+    } else {
+        printf("Error al obtener espacio de /lfs\n");
+    }
+
+    return porcentaje;
+}
 
 /**
 *   @brief Metodo disponible solo dentro de esta biblioteca. Basicamente esta funcion convierte un
@@ -135,11 +180,23 @@ void dataFormat(Dato *MiDato,string *dataFormatted){
     @param fechaError: buffer de string
 */
 void controlFormat(Dato *MiDato, string *dataFormatted, char* fechaArranque, char* fechaError) {
+    string porcentajeFat = "-";
+    string porcentajeLfs = "-";
+
+    if (MiDato->statusSd == 0) {
+        porcentajeFat = to_string(obtenerPorcentajeFAT());
+        porcentajeLfs = to_string(obtenerPorcentajeLFS());
+    }
+
     *dataFormatted+=" c";
     *dataFormatted+=" | ";
     *dataFormatted+=MiDato->id;
     *dataFormatted+=" | ";
     *dataFormatted+=MiDato->nroSeriaPlaca;
+    *dataFormatted+=" | ";
+    *dataFormatted+=porcentajeFat;
+    *dataFormatted+=" | ";
+    *dataFormatted+=porcentajeLfs;
     *dataFormatted+=" | ";
     *dataFormatted+=fechaArranque;
     *dataFormatted+=" | ";
@@ -361,27 +418,34 @@ int levantarDatosPendientes(string *linea) {
 */
 void mostrarEspacioLibre() {
     struct statvfs stats;
-    
+
     printf("\n---- lfs ----\n");
     if (statvfs("/lfs", &stats) == 0) {
         uint64_t total = stats.f_blocks * stats.f_frsize;
         uint64_t libre = stats.f_bfree  * stats.f_frsize;
 
+        float porcentaje = total > 0 ? (libre * 100.0f / total) : 0;
+
         printf("Espacio total: %llu bytes\n", total);
         printf("Espacio libre: %llu bytes\n", libre);
+        printf("Porcentaje libre: %.2f %%\n", porcentaje);
     } else {
         printf("Error al obtener espacio de /lfs\n");
     }
-
 
     printf("\n---- fat ----\n");
     if (statvfs("/fat", &stats) == 0) {
         uint64_t total = stats.f_blocks * stats.f_frsize;
         uint64_t libre = stats.f_bfree  * stats.f_frsize;
 
+        float porcentaje = total > 0 ? (libre * 100.0f / total) : 0;
+
         printf("Espacio total: %llu bytes\n", total);
         printf("Espacio libre: %llu bytes\n", libre);
+        printf("Porcentaje libre: %.2f %%\n", porcentaje);
     } else {
         printf("Error al obtener espacio de /fat\n");
     }
 }
+
+

@@ -296,8 +296,8 @@ int main()
     // BORRAR O CAMBIAR, cosas falopa que agregué
     //contador de datos pendientes a mandar
     
-    bool estoyConectado = true; //flag para detectar fallos
-    char fechaFallo[21] = {""};
+    bool estoyConectado = false; //flag para detectar fallos
+    char fechaFallo[21] = {"Sin fallo"};
     char fechaArranque[21] = {""};
     getDate(fechaArranque);
     printf("Fecha de arranque= %s\n", fechaArranque);
@@ -312,6 +312,17 @@ int main()
 
 
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
+
+    medicionBat();
+    watchdog.start(TIMEOUT_MS); //Inicio watchdog(Deberia poner al prinpicio de todo, modificar luego)
+
+    led_red=1;
+    // HILO: iniciando hilo
+    printf("iniciando hilo\n");
+    Thread hiloSensor;
+    hiloSensor.start(medirThread);
+
+    //cosas de reinicio
     if(MiDato.statusSd==0) {
         //if de inicializacion. El estimado no es realista
         //esto lo dejo para cuando quiero borrar los datos
@@ -325,19 +336,9 @@ int main()
 
         // mostrarEspacioLibre();
 
-        // deleteFile(bufferOriginal, true);
-        // deleteFile("/lfs/posAux.txt", true);
-        
+
 
     }
-    medicionBat();
-    watchdog.start(TIMEOUT_MS); //Inicio watchdog(Deberia poner al prinpicio de todo, modificar luego)
-
-    led_red=1;
-    // HILO: iniciando hilo
-    printf("iniciando hilo\n");
-    Thread hiloSensor;
-    hiloSensor.start(medirThread);
     
     printf("entrando al while(1) \n"); //BORRAR
     while(1){
@@ -379,26 +380,25 @@ int main()
 
 
         // // ------ INICIO bloque mensajes de error ----------
-        // if (!estoyConectado) {
-        //     //esta todo mal, vamos a probar mandar mensajes de control
-        //     // std::string fechasUnidas = "c | " + std::string(fechaArranque) + " | " + fechaFallo;
-        //     string lineaFinal;
-        //     controlFormat(&MiDato, &lineaFinal, fechaArranque, fechaFallo);
+        if (!estoyConectado) {
+            //esta todo mal, vamos a probar mandar mensajes de control
+            string lineaFinal;
+            controlFormat(&MiDato, &lineaFinal, fechaArranque, fechaFallo);
 
-        //     char bufferControl[lineaFinal.size()];
-        //     memset(bufferControl,0,sizeof(bufferControl));  // Limpieza del buffer previametne creado
-        //     strncat(bufferControl, lineaFinal.c_str(), lineaFinal.size());
+            char bufferControl[lineaFinal.size()];
+            memset(bufferControl,0,sizeof(bufferControl));  // Limpieza del buffer previametne creado
+            strncat(bufferControl, lineaFinal.c_str(), lineaFinal.size());
 
 
-        //     printf("Mensaje Control = %s \n", bufferControl);
+            printf("Mensaje Control = %s \n", bufferControl);
 
-        //     resp=sendData(&socket,bufferControl,lineaFinal.size());
+            resp=sendData(&socket,bufferControl,lineaFinal.size());
 
-        //     if (resp >= 0) {
-        //         estoyConectado = true;
-        //         printf("Mensaje de control enviado con éxito!! \n");
-        //     }         
-        // }
+            if (resp >= 0) {
+                estoyConectado = true;
+                printf("Mensaje de control enviado con éxito!! \n");
+            }         
+        }
 
 
         // ------------- Comienzo bloque de envio de datos ----------------
@@ -409,7 +409,7 @@ int main()
         listaCompartida_mutex.lock();
         //chequeamos si hay datos para mandar
 
-        if (!listaCompartida.empty()) { 
+        if (!listaCompartida.empty() && estoyConectado) { 
             // pedimos el dato del front y lo copiamos al buffer
             // aclaro que el dato del front es lo que medimos hace menos tiempo
             std::string ultimoLinea = listaCompartida.front();
@@ -450,7 +450,7 @@ int main()
                 // -3004 cuando apago el server
                 // 
                 if (estoyConectado){
-                    //TODO: ver este tema
+                    //Paso a estar desconectado
                     getDate(fechaFallo);
                     printf("Hora de error: %s \n", fechaFallo);
                     estoyConectado=false;
