@@ -11,12 +11,17 @@
 #include "Mutex.h"
 #include "Thread.h"
 #include "mbed_retarget.h"
+#include "mbed.h"
 #include <cstdio>
 #include <fstream>
 #include <string>
 #include <ios>
+#include <vector>
 
-/**
+
+DigitalOut led_azul(PTB21);
+
+/** NO SE ESTA USANDO
 *   @brief: Metodo que implementa un protocolo para guardar datos linea a linea al final de un archivo en una memoria sd
 *
 *   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos originales, ejemplo: "fs/miArchivo.txt"
@@ -38,7 +43,7 @@ void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarM
     fich1.close();
 }
 
-/**
+/** NO SE ESTA USANDO
 *   @brief Metodo que extrae una linea de dato de un archivo y elimina los datos extraidos del archivo cada cierta nro de datos extraidos
 *
 *   @param f1: Puntero a fichero fstream que contiene el archivo
@@ -78,67 +83,6 @@ int extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUpd
 }
 
 
-
-
-/**
-*   @brief Metodo que extrae una linea de dato de un archivo y elimina los datos extraidos del archivo cada cierta nro de datos extraidos
-*
-*   @param f1: Puntero a fichero fstream que contiene el archivo (creo que tiene que estar abierto)
-*   @param fileName: Nombre del archivo que incluye la ruta dodne esta alojado ej "lfs/directorio/miArchivo.txt"  
-*   @param linea: Puntero a variable string que va a contener el dato extraido
-    @return bytesRestantes: int que dicta si el archivo tiene datos pendientes o no (si es 0 no hay mas datos, sino hay)
-*/
-int extraerDatosPendientes(fstream* f1, const char* fileName, string* linea) {
-    // posAux es variable static i.e. se conserva entre llamadas. 
-    // Su proposito es ir avanzando por el archivo y guardar esa posicion
-    static int posAux=0;
-
-    // variable de cuantos bytes quedan para llegar al final
-    //i.e. nos indica si quedan datos pendientes
-    int bytesRestantes = 0;
-
-    // Limpiamos el buffer de linea
-    linea->clear();
-    if(!f1->eof() && sizeFile(f1)>0) {
-        //Caso no estoy en el final de archivo y el tamaño del archivo es mayor a cero
-        // veo si el posAux no es negativo
-        posAux=(int)(posAux)<0 ? 0: posAux;
-       
-        f1->seekg(posAux, f1->beg); //Muevo el puntero a posAux + inicio
-        getline(*f1,*linea);        //levanto la linea a linea
-        posAux=f1->tellg();         //guardo en posAux la nueva pos
-    }
-
-    //calculamos cuanto nos queda hasta el final
-    bytesRestantes = sizeFile(f1) - posAux;
-    // printf("bytesRestantes: %d\n", bytesRestantes);
-
-    if((int)(posAux) <= 0 || f1->eof() || bytesRestantes==0) { 
-        //Caso de fin de archivo
-        //posAux puede ser neegativo cuando hay un error, las razones de ese error varian,
-        //pero se dan cuando tellg falla ya sea por
-        // - eof, - estado_error, 
-        //a nuestros fines practicos, aca se borrar el archivo por lo que eh
-
-        // printf("Borrando archivo de datos pendientes...\n");
-        // printf("d");
-
-        //cerramos el archivo y lo elimanmos
-        f1->close();
-        deleteFile(fileName, false);
-        //luego lo volvemos a crear
-        *f1=openFile(fileName, false); //TECNICAMENTE PODRIA COMENTAR ESTA LINEA
-        posAux=0; //Reseto la posicion actual del cursor para evitar errores
-        // cont=0; //Reseteo contador
-        return bytesRestantes;
-    }
-
-    return bytesRestantes;
-}
-
-// int consumirLineas(fstream* f1, const char* fileName, string* linea) {
-//     return 0;
-// }
 
 /**
 *   @brief Metodo disponible solo dentro de esta biblioteca. Basicamente esta funcion convierte un
@@ -205,7 +149,7 @@ void controlFormat(Dato *MiDato, string *dataFormatted, char* fechaArranque, cha
 }
 
 
-/**
+/** NO SE ESTA USANDO
 *   @brief Metodo que actualiza un archivo conservando los datos desde donde se este parado con el cursor
 *          hasta el final del archivo, todos los datos que esten antes del cursor se eliminan, ademas implementa
 *          refresca el wachdog en cada dato elimina para asegurarse el renicio de la placa en caso de que se clave
@@ -216,7 +160,7 @@ void controlFormat(Dato *MiDato, string *dataFormatted, char* fechaArranque, cha
 */
 void deleteData(fstream *f1,const char* file){
     
-    // sd_mutex.lock();
+   
     // variables prueba
     int pasadas = 0;
     //--Variables--
@@ -251,154 +195,19 @@ void deleteData(fstream *f1,const char* file){
     tamano_archivo = sizeFile(f1);
     printf("SizeFile = %d\n", tamano_archivo);
     f2.close();
-    // sd_mutex.unlock();
-}
-
-///// Voy a hacer como un "Submodulo" donde los ficheros y nombre de archivos
-const char *filenameSdBuffer = "lfs/bufferDatos.txt";
-
-fstream openSdBuffer(bool mostrarMsj) {
-    fstream fich = openFile(filenameSdBuffer, mostrarMsj);
-    return fich;
-} 
-
-
-void estimateSdBuffer(int pos) {
-    fstream fSdBuffer = openFile(filenameSdBuffer, false);
-
-    int size = sizeFile(&fSdBuffer);
-    int ultra_size = size-pos;
-    printf("Entre %d y %d datos\n", ultra_size/120, ultra_size/114);
-    fSdBuffer.close();
-}
-
-int saveDataSdBuffer(std:: string linea) {
-    fstream fSdBuffer = openSdBuffer(false);
-
-    if (!fSdBuffer.is_open()) {
-        printf("Error al abrir el archivo al guardar\n");
-        return -1;
-    }
-
-    char bufferUltimoDato[linea.size()+1]; //el +1 es porque sino se pone fea la string
-    std::strncpy(bufferUltimoDato, linea.c_str(), sizeof(bufferUltimoDato));
-    // printf("Guardando %s :) \n", bufferUltimoDato);
-    printf("-G-");
-    fSdBuffer.seekg(0,fSdBuffer.end);
-    fSdBuffer << bufferUltimoDato <<'\n';
-    fSdBuffer.close();
-    return 0;
-
-}
-
-
-
-
-
-const char* filenamePosAux = "lfs/posAux.txt";
-
-int savePosAux(int pos) {
-    //esas flags permiten pisar el dato y crear el archivo si no existe
-    std::fstream filePos(filenamePosAux,  std::ios::out | std::ios::trunc);
-
-    if (!filePos.is_open()) {
-        printf("Error al abrir el archivo de posAux\n");
-        return -1;
-    }
-    filePos << pos;
-    filePos.close();
-    printf("Posicion guardada %d\n", pos);
-    return 0;
-}
-
-int restorePosAux() {
-    /*Desastre de ifs*/
-
-    int nuevaPos = 0;
-    std::ifstream filePos(filenamePosAux);
-    if (!filePos.is_open()) {
-        printf("No se puedo restaurar la pos, defaulteando a 0 \n");
-        return nuevaPos;
-    }
-    if (filePos >> nuevaPos) { //lo pones asi por si hay error
-        printf("Restaurado Nueva pos: %d\n", nuevaPos);
-        filePos.close();
-        return nuevaPos;
-        
-    } else {
-        printf("Erroraso, defaultando a 0\n");
-    }
-    filePos.close();
-    return 0;
-}
-
-
-#include "mbed.h"
-DigitalOut led_azul(PTB21);
-
-int extractSdBuffer(string *linea,int nroUpdate){
-
-    /*Si es la primera vez que se ejecuta, restauramos el glob_posAux
-    al valor que tenemos guardado.
-    Lo inicializo en -10 porque es demasiado arbitrario
-    */
-    static int cont=0, glob_posAux=-10;
-
-    if (glob_posAux==-10) {
-        glob_posAux = restorePosAux();
-        // estimateSdBuffer(glob_posAux);
-    }
-    // printf("glob_posAux = %d\n", glob_posAux);
-    fstream f1 = openSdBuffer(false);
-    linea->clear(); 
-    if(!f1.eof() && sizeFile(&f1)>0){ //Si no estoy en el final de archivo y el tamaño del archivo es mayor a cero
-        led_azul = 1;
-
-        glob_posAux=(int)(glob_posAux)<0 ? 0: glob_posAux;
-        f1.seekg(glob_posAux, f1.beg);  
-        getline(f1,*linea);         //Si aplico getline a un archivo que no tiene nada, esto me genera error
-        glob_posAux=f1.tellg();
-        // int err = savePosAux(glob_posAux);   
-        cont++;     
-        f1.close();
-        led_azul = 0;
-
-    }
-    if((int)(glob_posAux)==-1 || f1.eof()){ 
-        printf("Borrando el archivo buffer\n");
-        f1.close();
-        deleteFile(filenameSdBuffer, false);
-
-        glob_posAux=0; 
-        savePosAux(glob_posAux);
-        cont=0; //Reseteo contador
-        return 1;
-    }
     
-    if(cont>=nroUpdate){
-        /*Cada X vueltas, guardamos la posicion auxiliar
-        Lo hacemos cada
-        */
-        printf("Entrando a guardan la posAux\n");
-        if((int)(glob_posAux)>=0) {
-            int err = savePosAux(glob_posAux);
-            //no hago nada con el err
-            // estimateSdBuffer(glob_posAux);
-        };           
-        cont=0;
-    }
-
-    return 0;
 }
 
 
-#include <vector>
-#include <string>
 
-/* Listar archivos en lfs
-Devuelve un vector para iterar sobre estos archivos
+
+
+/**
+*   @brief Función que lista los archivos pendientes en el /lfs
+*           Estos se ordenan del mas viejo al mas nuevo 
+*
+*   @returns vector de archivos ordenados
 */
-
 std::vector<std::string> listarArchivos() {
     std::vector<std::string> archivos;
     const char* basePath = "/lfs";
@@ -421,12 +230,17 @@ std::vector<std::string> listarArchivos() {
     return archivos;
 }
 
-/* El filename lo determinamos desde el main
-que seria pasandole la hora nomas
+/**
+*   @brief Método que guarda una linea (un dato) en un archivo. En particular
+*   se usa pasandole el fileName la fecha a guardar. De esta manera los datos
+    se guardan agrupados por fecha.
 
+    @param linea: string que se va a escribir en el archivo
+    @param fileName: nombre del archivo a usar (usuarlmente una fecha)
+
+    @returns err: valor de error (2025-08-04 no se usa)
 */
 int guardarDatoEnArchivo(std:: string linea, std::string fileName) {
-    // fstream fSdBuffer = openSdBuffer(false);
     std::string fullPath = "/lfs/" + fileName;  
     std::fstream ficheroBuffer(fullPath, std::ios::app);
 
@@ -434,13 +248,14 @@ int guardarDatoEnArchivo(std:: string linea, std::string fileName) {
         printf("Error al abrir el archivo al guardar\n");
         return -1;
     }
+    // cuando habia muchos archivos, el watchdog apagaba la placa. Por lo que
+    //este kick es medio bruto pero resuelve el problema
     Watchdog::get_instance().kick();
 
     char bufferUltimoDato[linea.size()+1]; //el +1 es porque sino se pone fea la string
     std::strncpy(bufferUltimoDato, linea.c_str(), sizeof(bufferUltimoDato));
     // printf("Guardando %s :) \n", bufferUltimoDato);
     printf("-G-");
-    // fSdBuffer.seekg(0,fSdBuffer.end);
     ficheroBuffer << bufferUltimoDato <<'\n';
     if (!ficheroBuffer.good()) {
         printf("Error al escribir en archivo\n");
@@ -454,7 +269,36 @@ int guardarDatoEnArchivo(std:: string linea, std::string fileName) {
 }
 
 const int NO_HAY_DATOS_PENDIENTES = -1;
+Timer timer;
 
+
+/**
+*   @brief Método que levanta una linea de los datos pendientes. 
+    El funcionamiento exacto es asi:
+    Tenemos dos variables static (que se preservan entre llamadas de funcion)
+    (son como varibales pseudo-globales). 
+    posAux: posicion auxiliar, es para guardar en que linea del archivo estamos
+    filename: nombre del archivo, para guardar en que archivo estamos
+
+
+    Si es la primera vez que se quiere levantar una linea, entonces va a 
+    intentar abrir un archivo que no existe, por lo que va a entrar al if
+    que agarra un nuevo archivo. Ese nuevo nombre se escribe en filename.
+
+    Luego entramos al comportamiento normal que consiste en
+    - abrir el archivo y mover el cursor
+    - guardar la linea
+    - actualizar posAux
+
+    Ahora si llegamos a EOF, borramos ese archivo. filename va a quedar con un
+    nombre de un archivo que no existe. Por lo que cuando intente abrirlo 
+    en la proxima llamada, va ser un caso como el caso de primera ejecucion.
+
+
+    @param linea: string donde se va a levantar la linea
+
+    @returns err: valor de error (2025-08-04 no se usa)
+*/
 int levantarDatosPendientes(string *linea) {
     static int posAux = 0;
     static string fileName = "Este archivo no existe.txt";
@@ -468,6 +312,7 @@ int levantarDatosPendientes(string *linea) {
     if (!archivoActual.is_open()) {
         std::vector<std::string> archivos = listarArchivos();
         if (!archivos.empty()) {
+            timer.start();
             // si hay archivos, entonces lo abro con el primero que lea
             fileName = archivos.back();  // o archivos[0]
             printf("Archivo levantado: %s\n", fileName.c_str());
@@ -499,6 +344,10 @@ int levantarDatosPendientes(string *linea) {
         deleteFile(fileName.c_str(), false);
 
         posAux=0; 
+        timer.stop();
+        
+        printf("Tiempo en recorrer un archivo: %d ms\n", timer.read_ms());
+        timer.reset();
         
         return 1;
     }
@@ -507,6 +356,9 @@ int levantarDatosPendientes(string *linea) {
 }
 
 
+/**
+*   @brief Método que imprime el espacio libre de la sd. Es bastante lenta
+*/
 void mostrarEspacioLibre() {
     struct statvfs stats;
     

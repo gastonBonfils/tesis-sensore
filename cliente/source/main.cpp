@@ -328,8 +328,7 @@ int main()
         // deleteFile(bufferOriginal, true);
         // deleteFile("/lfs/posAux.txt", true);
         
-        
-        // estimateSdBuffer();
+
     }
     medicionBat();
     watchdog.start(TIMEOUT_MS); //Inicio watchdog(Deberia poner al prinpicio de todo, modificar luego)
@@ -465,32 +464,7 @@ int main()
         //------ FIN de bloque de mandar datos ------------
 
         // ------- INICIO de bloque de guardar datos en SD ---------
-        //los locks estan adentro del while para que entre vueltas del while pueda medir
-        // if (listaCompartida.size() > MAX_SIZE_LISTA && MiDato.statusSd == 0) {
-        //     led_green = 0;
-        //     printf("Pasando %d datos del stack a archivo...\n", listaCompartida.size());
 
-
-        //     while(!listaCompartida.empty()) {
-        //         listaCompartida_mutex.lock();
-        //         std::string ultimoLinea = listaCompartida.front();
-
-        //         int err = saveDataSdBuffer(ultimoLinea);
-        //         if (err < 0) {
-        //             printf("Error al guardar datos en sd %d", err);
-        //             break;
-        //         }
-        //         listaCompartida.pop_front();
-        //         listaCompartida_mutex.unlock();
-
-        //     }
-        //     // printf("El stack se qeudó con %d datos\n", listaCompartida.size());
-        //     // printf("Datos estimados en sd %d ", )
-
-        //     // haciendo tests a ojo, pasar 50 datos es rapido (<1s)
-        //     estimateSdBuffer(); //ese estimado es medio falso
-        //     led_green=1;
-        // }
         if (listaCompartida.size() > MAX_SIZE_LISTA && MiDato.statusSd == 0) {
             led_green = 0;
             printf("Pasando %d datos del stack a archivo...\n", listaCompartida.size());
@@ -524,7 +498,7 @@ int main()
             // printf("Datos estimados en sd %d ", )
 
             // haciendo tests a ojo, pasar 50 datos es rapido (<1s)
-            // estimateSdBuffer(); //ese estimado es medio falso
+
             led_green=1;
             printf("Fin de guardado de datos\n");
             std::vector<std::string> lista = listarArchivos();
@@ -540,72 +514,15 @@ int main()
 
         //--- inicio de bloque de levantar datos viejos ---
 
-        /*      COMENTARIOS OBSOLETOS, DESPUES REVISAR
-        Explicación del bloque de abajo:
-        Primero chequeamos si
-        - Hay internet (resp >= 0)
-        - Hay sd ()
-        - hay menos de 10 (podria ser menos igual) datos en la lista compartida
-         El proposito del ultimo chequeo es para cuando levanta varios datos, nosotros
-        queremos mandarlos antes de levantar mas. Si sacamos ese chequeo
-        se va a estar levantando un dato en cada vuelta de esto.
 
-        Abrimos el archivo (CREO QUE ESTO SE PUEDE BORRAR!!!)
-        Ahora, hay un BATCH_MAX_SIZE fijado, al momento de escribir esto es 20,
-        el cual nos dicta que tantos datos vamos a levantar por pasada.
-        La otra flag del while es lo de ver que la lista no esta super llena,
-        eso es como un chequeo medio por las dudas, no debería ocurrir pero 
-        existe en el caso que mande moco codeando.
 
-        Ahora si, dentro del while levantamos datos usando el procedimiento
-        `extraerDatosPendientes`. Este procedimiento maneja el borrado del 
-        archivo una vez es terminado. 
-        El metodo para levantar datos viejos consiste en:
-         Levanto hasta M datos viejos,
-            si quedo vacío el archivo -> lo borro 100%
-            si no queda vacio -> el puntero queda posicionado para la proxima pasada
-
-        Notar que el lock se encuentra justo donde pusheamos el dato.
-        Esto es para no bloquear el hilo que levanta medidas. Si el lock esta
-        afuera del if y la sd esta lenta, se van a perder mediciones.
-        No deberia ocurrir ningun caso borde tetrico si se da algo de race condition.
-        Si justo listaCompartida.size()=39, entras al while y justo levantas un dato
-        del hilo de medir no deberia ser el fin del mundo. Por eso el -10 ese.
-
-        - Que hago si levanto datos viejos y pierdo net?
-         Los datos viejos levantados como estan a la listaCompartida 
-         eventualmente van a saturar y van a volver a ser copiados a la sd.
-         Si, esto capaz hace un desorden pero a esta altura son datos muy viejos
-         lo cual no deberia causar problemas muy graves
-
-        */
-
-        /*
-        EXPLICACION BLOQUE LEVANTAR SD 
-        incluye: levantado, borrado
-
-        Condiciones para levantar datos de la sd:
-        - tengo sd: da
-        - tengo net: levanto datos solo si se que tengo internet
-        - la lista compartida no esta muy llena: es para darle prioridad a los
-            datos que ya tenemos (prioridad a los mas recientes)
-
-        Si entramos luego pasamos al while. Condiciones
-        - la lista no se satura a MAX_SIZE_LISTA-10
-        - batchCounter > 0: levantamos de a 20~ datos 
-
-        ¿Como funciona extractSdBuffer?
-        Levanta de a un dato de la sd. 
-        Si llegamos a EOF, borramos el archivo.
-        Sino, cada nroCont datos que levantamos, guardamos posAux en un archivo       
-        */
 
         
         
         if (resp >= 0 && MiDato.statusSd == 0 && listaCompartida.size() < 20) {
             //hay nt && hay sd && hay espeacio
-            //abro el archivo
-            // f1 = openFile(bufferOriginal,false);
+
+
             std::string linea;
             int batchCounter = BATCH_MAX_SIZE; //levantamos de a maximo -- datos la pasada
             // Vamos a llenar la lista hasta un MAX_SIZE - 10 por riesgo de que
@@ -614,13 +531,7 @@ int main()
 
                 // levanto la linea. Err no se esta usando
                 linea.clear();
-                // int err =  extractSdBuffer(&linea,20);
                 int err = levantarDatosPendientes(&linea);
-
-                // if (err < 0) {
-                //     printf("Se intena levantar dato pero se estan borrando %d\n", err);
-                // }
-
 
                 //verifico si la linea esta vacia
                 if (linea.empty()) {
@@ -645,7 +556,7 @@ int main()
                 batchCounter--;
             // }
 
-            // led_blue = 0;
+
         }
         
         // ------- FIN de bloque de levantar datos SD ---------

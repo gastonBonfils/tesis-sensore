@@ -1,5 +1,8 @@
 # Bitacora exclusiva de cliente
 
+## 04/08
+Limpieza de los archivos de sd.
+
 ## 26/07
 UN SABADO?????????????????????///  
 Lo dejé toda la noche andando y desperté con la placa "clavada". Se había clavado porque se reinició y estaba sin ETH, por lo que no pudo reiniciar la hora. Viendo el último archivo fue tipo 6 am.  
