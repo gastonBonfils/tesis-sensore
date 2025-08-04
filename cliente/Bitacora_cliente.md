@@ -1,5 +1,14 @@
 # Bitacora exclusiva de cliente
 
+## 26/07
+UN SABADO?????????????????????///  
+Lo dejé toda la noche andando y desperté con la placa "clavada". Se había clavado porque se reinició y estaba sin ETH, por lo que no pudo reiniciar la hora. Viendo el último archivo fue tipo 6 am.  
+Esto me llevo a ver si tenia suficiente espacio. Lo cual si, le sobraba bastante  
+
+Pidiendo codigo de chatgpt puse un reporte de error cuando se reinicia y era el watchdog. Al parecer cuando subia el último dato como que colgaba bastante no se porqué. Con un par de kicks y trigger ya no anda mal.  
+
+Veo que levanta entre 2 y 3 datos de la sd por medicion.
+
 ## 25/07
 Super metodologia final:  
 Creo un archivo nuevo cada 50~ datos guardados. Luego cuando recorro un archivo lo borrro!!!!!!.  

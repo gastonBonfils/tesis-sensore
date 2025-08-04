@@ -434,6 +434,7 @@ int guardarDatoEnArchivo(std:: string linea, std::string fileName) {
         printf("Error al abrir el archivo al guardar\n");
         return -1;
     }
+    Watchdog::get_instance().kick();
 
     char bufferUltimoDato[linea.size()+1]; //el +1 es porque sino se pone fea la string
     std::strncpy(bufferUltimoDato, linea.c_str(), sizeof(bufferUltimoDato));
@@ -441,17 +442,23 @@ int guardarDatoEnArchivo(std:: string linea, std::string fileName) {
     printf("-G-");
     // fSdBuffer.seekg(0,fSdBuffer.end);
     ficheroBuffer << bufferUltimoDato <<'\n';
-    // fSdBuffer.close();
+    if (!ficheroBuffer.good()) {
+        printf("Error al escribir en archivo\n");
+        ficheroBuffer.close();
+        return -2;
+    }
+    Watchdog::get_instance().kick();
+    ficheroBuffer.close();
     return 0;
 
 }
 
-
+const int NO_HAY_DATOS_PENDIENTES = -1;
 
 int levantarDatosPendientes(string *linea) {
     static int posAux = 0;
     static string fileName = "Este archivo no existe.txt";
-    int err = 0;
+    int err = 0; // err NO SE ESTA USANDO COMO TAL
 
     linea->clear();
     // intento abrir el archivo
@@ -462,12 +469,13 @@ int levantarDatosPendientes(string *linea) {
         std::vector<std::string> archivos = listarArchivos();
         if (!archivos.empty()) {
             // si hay archivos, entonces lo abro con el primero que lea
-            fileName = archivos.front();  // o archivos[0]
-            printf("Primer archivo: %s\n", fileName.c_str());
+            fileName = archivos.back();  // o archivos[0]
+            printf("Archivo levantado: %s\n", fileName.c_str());
             posAux = 0;
             fstream archivoActual(fileName, std::ios::in);
         } else {
-            printf("No hay archivos en el directorio.\n");
+            // printf("No hay archivos en el directorio.\n");
+            return NO_HAY_DATOS_PENDIENTES;
         }
     }
 
@@ -496,4 +504,32 @@ int levantarDatosPendientes(string *linea) {
     }
 
     return err;
+}
+
+
+void mostrarEspacioLibre() {
+    struct statvfs stats;
+    
+    printf("\n---- lfs ----\n");
+    if (statvfs("/lfs", &stats) == 0) {
+        uint64_t total = stats.f_blocks * stats.f_frsize;
+        uint64_t libre = stats.f_bfree  * stats.f_frsize;
+
+        printf("Espacio total: %llu bytes\n", total);
+        printf("Espacio libre: %llu bytes\n", libre);
+    } else {
+        printf("Error al obtener espacio de /lfs\n");
+    }
+
+
+    printf("\n---- fat ----\n");
+    if (statvfs("/fat", &stats) == 0) {
+        uint64_t total = stats.f_blocks * stats.f_frsize;
+        uint64_t libre = stats.f_bfree  * stats.f_frsize;
+
+        printf("Espacio total: %llu bytes\n", total);
+        printf("Espacio libre: %llu bytes\n", libre);
+    } else {
+        printf("Error al obtener espacio de /fat\n");
+    }
 }

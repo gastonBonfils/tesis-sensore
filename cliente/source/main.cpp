@@ -74,8 +74,8 @@ const char netMask[] = "255.255.255.0"; //! NetMask del cliente
 TCPSocket socket;
 //const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
 // const char ipServer[] = "200.16.17.18";  //! Ip de prueba de servidor respaldo
-// const char ipServer[] = "192.168.2.127"; //ip casa gaston
-const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
+const char ipServer[] = "192.168.2.127"; //ip casa gaston
+// const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
 //const char ipServer[] = "172.18.5.28";  //! Ip de prueba de mi pc
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
@@ -230,7 +230,7 @@ void medirThread() {
 
     }
 }
-
+void mostrarCausaReinicio();
 
 int main()
 {
@@ -238,7 +238,7 @@ int main()
         // Recuperar el último error registrado
 
     
-    led_red = 1;
+    led_red = 0;
     led_green = 0;
     led_blue = 0;
     
@@ -270,6 +270,9 @@ int main()
         // Más detalles según sea necesario
     }
 
+    mostrarCausaReinicio();
+
+
     getUidString(&MiDato);
     while(connectionEthernet(&eth, true)!=0);
 
@@ -287,9 +290,6 @@ int main()
     printf("statusSD = %d\n", MiDato.statusSd);
 
 
-    if (MiDato.statusSd==0) {
-
-    }
 
     led_blue=1;
 
@@ -316,12 +316,17 @@ int main()
         //if de inicializacion. El estimado no es realista
         //esto lo dejo para cuando quiero borrar los datos
         std::vector<std::string> lista = listarArchivos();
-        for (const auto& nombre : lista) {
-            printf("Archivo: %s\n", nombre.c_str());
-        }
+        // printf("\n---Archivos pendientes --- \n");
+        // for (const auto& nombre : lista) {
+        //     printf("- Archivo: %s\n", nombre.c_str());
+        // }
+        printf("Hay %d archivos pendientes\n", lista.size());
+        printf("\n");
 
-        deleteFile(bufferOriginal, true);
-        deleteFile("/lfs/posAux.txt", true);
+        // mostrarEspacioLibre();
+
+        // deleteFile(bufferOriginal, true);
+        // deleteFile("/lfs/posAux.txt", true);
         
         
         // estimateSdBuffer();
@@ -329,6 +334,7 @@ int main()
     medicionBat();
     watchdog.start(TIMEOUT_MS); //Inicio watchdog(Deberia poner al prinpicio de todo, modificar luego)
 
+    led_red=1;
     // HILO: iniciando hilo
     printf("iniciando hilo\n");
     Thread hiloSensor;
@@ -490,7 +496,7 @@ int main()
             printf("Pasando %d datos del stack a archivo...\n", listaCompartida.size());
 
             // char* 
-            char fechaBuffer[22]; // Tiene que tener espacio suficiente
+            char fechaBuffer[22] = {""}; // Tiene que tener espacio suficiente
             getDate(fechaBuffer);
 
             std::string fechaStr = std::string(fechaBuffer);
@@ -500,12 +506,14 @@ int main()
 
 
             while(!listaCompartida.empty()) {
+                trigger();
                 listaCompartida_mutex.lock();
                 std::string ultimoLinea = listaCompartida.front();
 
                 int err = guardarDatoEnArchivo(ultimoLinea, fechaStr);
                 if (err < 0) {
                     printf("Error al guardar datos en sd %d", err);
+                    listaCompartida_mutex.unlock();
                     break;
                 }
                 listaCompartida.pop_front();
@@ -518,10 +526,12 @@ int main()
             // haciendo tests a ojo, pasar 50 datos es rapido (<1s)
             // estimateSdBuffer(); //ese estimado es medio falso
             led_green=1;
+            printf("Fin de guardado de datos\n");
             std::vector<std::string> lista = listarArchivos();
-            for (const auto& nombre : lista) {
-                printf("Archivo: %s\n", nombre.c_str());
-            }
+            // printf("Archivos: %d\n", lista.size());
+            // for (const auto& nombre : lista) {
+            //     printf("Archivo: %s\n", nombre.c_str());
+            // }
         }
 
         
@@ -830,4 +840,27 @@ void getUidString(Dato *MiDato){
     stream << setfill('0') << setw(8) << hex << UID[0] << UID[1]<< UID[2]; // UID es una cosntate que contiene la direccion del registro y se encuentra en main.h
     hex_string = stream.str();
     strncpy(MiDato->nroSeriaPlaca, hex_string.c_str(),  sizeof(MiDato->nroSeriaPlaca));
+}
+
+
+#include "MK64F12.h"  // acceso a registros del K64F
+
+void mostrarCausaReinicio() {
+    uint8_t srs0 = RCM->SRS0;
+    uint8_t srs1 = RCM->SRS1;
+
+    printf("Causa del reinicio:\n");
+
+    if (srs0 & RCM_SRS0_WAKEUP_MASK)     printf(" - Wakeup\n");
+    if (srs0 & RCM_SRS0_LVD_MASK)        printf(" - Low Voltage Detect\n");
+    if (srs0 & RCM_SRS0_LOC_MASK)        printf(" - Loss of Clock\n");
+    if (srs0 & RCM_SRS0_LOL_MASK)        printf(" - Loss of Lock\n");
+    if (srs0 & RCM_SRS0_WDOG_MASK)       printf(" - Watchdog\n");
+    if (srs0 & RCM_SRS0_PIN_MASK)        printf(" - Reset por Pin (botón)\n");
+    if (srs0 & RCM_SRS0_POR_MASK)        printf(" - Power-on Reset\n");
+
+    if (srs1 & RCM_SRS1_LOCKUP_MASK)     printf(" - Lockup (fallo crítico CPU)\n");
+    if (srs1 & RCM_SRS1_SW_MASK)         printf(" - Software Reset\n");
+    if (srs1 & RCM_SRS1_MDM_AP_MASK)     printf(" - MDM-AP System Reset\n");
+    if (srs1 & RCM_SRS1_SACKERR_MASK)    printf(" - Stop Mode Acknowledge Error\n");
 }

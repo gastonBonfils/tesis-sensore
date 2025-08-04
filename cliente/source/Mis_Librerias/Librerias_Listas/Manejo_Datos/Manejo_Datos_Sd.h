@@ -34,6 +34,6 @@ std::vector<std::string> listarArchivos();
 int guardarDatoEnArchivo(std:: string linea, std::string fileName);
 int levantarDatosPendientes(string *linea);
 
-
+void mostrarEspacioLibre();
 
 #endif
