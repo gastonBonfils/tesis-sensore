@@ -49,7 +49,7 @@ void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarM
     fich1.close();
 }
 
-/**
+/** NO SE USA NO ANDA NO ANDA AAAA, leer bitacota 05/08
 *   @brief: Metodo que implementa un protocolo para guardar datos linea a linea al final de un archivo en una memoria sd
 *
 *   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos originales, ejemplo: "fs/miArchivo.txt"
@@ -57,17 +57,48 @@ void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarM
 *   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
 */
 void guardarDatoEnBBDD(char *dato){
+    Timer timer;
+
+    // timer.start();
     //--Variables--
-    char fechaActual[22];
-    getDateSinHora(fechaActual);
+    // char fechaActual[11];
+    // getDateSinHora(fechaActual);
     //
     
-    std::string fullPath = "/fat/bbdd_" + std::string(fechaActual) + ".txt";
+    // std::string fullPath = std::string(fechaActual) + ".txt";
+
+    std::string fechaActual = getDateSinHoraStr();
+    std::string fullPath = "fat/" + fechaActual + ".txt";
+
+    printf("El path es %s \n", fullPath.c_str());
+    // timer.stop();
+    // printf("Tiempo en crear el file path: %d ms\n", timer.read_ms());
+    // timer.reset();
+
 
     //--Abro los archivos--
-    std::fstream ficheroBBDD(fullPath, std::ios::app);    
+    timer.start();
+    // std::fstream ficheroBBDD(fullPath, std::ios::app); 
+    
+    // fstream ficheroBBDD = openFile(fullPath.c_str(), false);
+    std::fstream ficheroBBDD(fullPath, std::ios::app);
+    if (!ficheroBBDD.is_open()) {
+        printf("Error al abrir el archivo de guardar en hilo\n");
+        return;
+    }
+    ficheroBBDD.seekg(0,ficheroBBDD.end);   
 
+    timer.stop();
+    printf("Tiempo en abrir el archivo: %d ms\n", timer.read_ms());
+    timer.reset();
+
+
+    timer.start();
     ficheroBBDD<<dato<<'\n'; //El "\n" es mucho muy importante es para diferenciar un dato de otro con un salto de linea
+    timer.stop();
+    printf("Tiempo en escribir el archivo: %d ms\n", timer.read_ms());
+    timer.reset();
+
 
     //--Tecnicamente no hace falta porque se llama a los destructores automaticamente pero por las dudas--
     ficheroBBDD.close();
@@ -119,6 +150,10 @@ int extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUpd
 *   @return porcentaje: porcentaje
 */
 int obtenerPorcentajeFAT() {
+    // Timer timerFat;
+
+    // timerFat.start();
+
     struct statvfs stats;
     int porcentaje = 0.0;
     if (statvfs("/fat", &stats) == 0) {
@@ -134,6 +169,9 @@ int obtenerPorcentajeFAT() {
         printf("Error al obtener espacio de /fat\n");
     }
 
+    // timerFat.stop();
+    // printf("timerFat: %d ms\n", timerFat.read_ms());
+
     return porcentaje;
 
 }
@@ -143,6 +181,10 @@ int obtenerPorcentajeFAT() {
 *   @return porcentaje: porcentaje
 */
 int obtenerPorcentajeLFS() {
+    Timer timerLfs;
+
+    timerLfs.start();
+
     struct statvfs stats;
     int porcentaje = 0.0;
     if (statvfs("/lfs", &stats) == 0) {
@@ -157,6 +199,8 @@ int obtenerPorcentajeLFS() {
     } else {
         printf("Error al obtener espacio de /lfs\n");
     }
+    timerLfs.stop();
+    printf("timerLfs: %d ms\n", timerLfs.read_ms());
 
     return porcentaje;
 }
@@ -218,9 +262,15 @@ void controlFormat(Dato *MiDato, string *dataFormatted, char* fechaArranque, cha
 
     if (MiDato->statusSd == 0) {
         porcentajeFat = to_string(obtenerPorcentajeFAT());
-        porcentajeLfs = to_string(obtenerPorcentajeLFS());
+        // porcentajeLfs = to_string(obtenerPorcentajeLFS());
+
+        // Timer timerArchivos;
+        // timerArchivos.start();
         std::vector<std::string> listaArchivosPendientes = listarArchivos();
         archivosPendientes = to_string(listaArchivosPendientes.size());
+        // timerArchivos.stop();
+        // printf("Tiempo en obtener archivos pendientes %d ms\n", timerArchivos.read_ms());
+        // timerArchivos.reset();
     }
 
     *dataFormatted+=" c";

@@ -61,6 +61,14 @@ void getDateSinHora(char *buffer) {
 }
 
 
+std::string getDateSinHoraStr() {
+    time_t seconds = time(NULL);
+    char buffer[22];
+    strftime(buffer, sizeof(buffer), "%Y-%m-%d", localtime(&seconds));
+    return std::string(buffer);
+}
+
+
 /**
 *   @brief metodo que implementa logica de reconexion a ntp para obtener la hora, mientras no se obtenga la hora no se va a salir de este metodo
 *   . El metodo cuenta con conexion a tres opciones de ntp en caso de que fallen dos de los ntp o uno

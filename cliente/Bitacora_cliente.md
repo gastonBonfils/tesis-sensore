@@ -1,5 +1,25 @@
 # Bitacora exclusiva de cliente
 
+## 05/08
+Lo de varios archivos en la bbdd trae mas problemas que soluciones.  
+Parece que cuelga mucho al escribir en el fat.  
+
+Al parecer el problema es que falla en crear el archivo. 
+Tarda mucho, es verdaderamente raro. Mi teoria es que se corrompió el archivo del día de hoy.
+
+### EXPLICACION UN TANTO MAS PRECISA
+Dejo el bicho prendido toda la noche, me despierto viendo que medía muy lento (viendo el led que se prendía cada 10secs). 
+Veo la SD el archivo `fat/bddd_2025-08-05.txt` y tiene solo un dato que es el de las 00:00:00. 
+Veo los tiempos de creacion:
+- si uso el open(..., app) como que se "abre" en 10 secs pero no se escribe nada
+- si uso el openFile del andy, falla directamente
+
+La solución será volver a como estaba antes y que quede un super choclo de datos
+
+### controlFormat cuelga 
+la funcion que te da el porcentaje de lfs tarda mucho, haciendo que el mensjae de control no se pueda enviar. 
+
+
 ## 04/08
 Limpieza de los archivos de sd.  
 

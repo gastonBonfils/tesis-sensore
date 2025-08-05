@@ -74,8 +74,8 @@ const char netMask[] = "255.255.255.0"; //! NetMask del cliente
 TCPSocket socket;
 //const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
 // const char ipServer[] = "200.16.17.18";  //! Ip de prueba de servidor respaldo
-const char ipServer[] = "192.168.2.127"; //ip casa gaston
-// const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
+// const char ipServer[] = "192.168.2.127"; //ip casa gaston
+const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
 //const char ipServer[] = "172.18.5.28";  //! Ip de prueba de mi pc
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
@@ -161,6 +161,8 @@ void medirThread() {
     char bufferFecha[21]={""}; //NOTA: Si hago un vector de 100 pos es como que se desborda y pisa otros datos
 
     const char *nameBBDD       = "fat/bbdd.txt";        // Ruta que va a contener el archivo que va a servir de base de datos local resgistrando todos los datos que se vayan recogiendo
+
+    Timer timerMedir;
     
 
     while (true) {
@@ -211,9 +213,15 @@ void medirThread() {
 
         //guardamos el dato en ls sd sin importar lo que pase
         // if(MiDato.statusSd==0) saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
+        // timerMedir.start();
         if (MiDato.statusSd == 0) {
-            guardarDatoEnBBDD(bufferDato);
+            saveDataMemorySd(nameBBDD,bufferDato,false);   // Base de datos de respaldo en la sd
+            // guardarDatoEnBBDD(bufferDato);
         }
+        // timerMedir.stop();
+        // printf("Tiempo en guardar dato en archivo: %d ms\n", timerMedir.read_ms());
+        // timerMedir.reset();
+
         // esto tarda como 70 ms
 
         //fin de bloque "lo copié tal cual"
@@ -297,6 +305,7 @@ int main()
 
     //constantes relacionadas al guardado de datos
     const int MAX_SIZE_LISTA = 50; //tamano maximo para la lista de datos
+    const int MAX_GUARDADO = 100;  //hard limit al guardado de datos
     const int BATCH_MAX_SIZE = 20; //cuantos datos levantamos de la sd
 
     const int SIZE_SIN_SD = 1000; //cuantos datos se levantan en 20 mins
@@ -373,7 +382,10 @@ int main()
             resp=connectionClient(&socket,&eth,ipServer,portServer,true);
             contReconnect=0;
         }
-        else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect<nroTcp || contReconnect<0)) contReconnect++;    
+        else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect<nroTcp || contReconnect<0)) {
+            contReconnect++;
+            printf("contReconnect: %d - resp = %d\n", contReconnect, resp);
+        };    
         // else if(resp<0  && (contReconnect<nroTcp || contReconnect<0)) {
             // contReconnect++;
         // };    
@@ -383,6 +395,7 @@ int main()
         if (!estoyConectado) {
             //esta todo mal, vamos a probar mandar mensajes de control
             string lineaFinal;
+            // printf("Entrnado a controlFormat\n");
             controlFormat(&MiDato, &lineaFinal, fechaArranque, fechaFallo);
 
             char bufferControl[lineaFinal.size()];
@@ -470,7 +483,11 @@ int main()
             led_green = 0;
             printf("Pasando %d datos del stack a archivo...\n", listaCompartida.size());
 
-            // char* 
+            // esto es porque el guardado es concurrente a medir, por lo que
+            // existe la posibilidad (si el guardado esta muy lento) a que cuelgue
+            int contadorDatos = MAX_GUARDADO;
+
+            // guardamos la fecha para el filename
             char fechaBuffer[22] = {""}; // Tiene que tener espacio suficiente
             getDate(fechaBuffer);
 
@@ -480,7 +497,7 @@ int main()
 
 
 
-            while(!listaCompartida.empty()) {
+            while(!listaCompartida.empty() && contadorDatos>0) {
                 trigger();
                 listaCompartida_mutex.lock();
                 std::string ultimoLinea = listaCompartida.front();
@@ -493,6 +510,7 @@ int main()
                 }
                 listaCompartida.pop_front();
                 listaCompartida_mutex.unlock();
+                contadorDatos--;
 
             }
             // printf("El stack se qeudó con %d datos\n", listaCompartida.size());
@@ -501,7 +519,7 @@ int main()
             // haciendo tests a ojo, pasar 50 datos es rapido (<1s)
 
             led_green=1;
-            printf("Fin de guardado de datos\n");
+            printf("Se guardaron %d datos\n", MAX_GUARDADO-contadorDatos);
             std::vector<std::string> lista = listarArchivos();
             // printf("Archivos: %d\n", lista.size());
             // for (const auto& nombre : lista) {
