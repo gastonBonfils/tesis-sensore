@@ -242,6 +242,21 @@ def rescueId(msg, address):
     ...
 
 
+def proccessControlData(data, address):
+    """
+    Funcion encargada de procesar los mensajes de control
+
+    data[0] = " c "
+    data[1] = id
+    data[2] = id_hex
+    data[3] = fecha_arranque
+    data[4] = fecha_error
+    data[5] = porcentaje_fat
+    data[6] = porcentaje_lfs # no se ta usando
+    data[7] = datos_pendientes
+    """
+
+
 def robutsProccessMsg(msg, address, print_counter):
     """
     Procesar los mensajes de manera mas robusta
@@ -262,7 +277,7 @@ def robutsProccessMsg(msg, address, print_counter):
     # Lo cual (por lo observado) significa que esta midiendo mal
     # Tambien pasa cuando llega cualquier cosa
     msg_size = len(msg)
-    if msg_size < 115:
+    if msg_size < 115:  # este if capaz hay que achurarlo
         ...
         # logging.warning(f"{address} | Defectuoso | RECV [{msg_size}]: {msg}")
         # return DEFECTIVE_MSG_ERROR, None
@@ -285,6 +300,14 @@ def robutsProccessMsg(msg, address, print_counter):
     # Se chequea si es que fata un dato en la lista (se esperan 10 datos)
     try:
         data = msg.decode("utf-8").split("|")
+
+        # nos fijamos si es un mensaje de control
+        # if data[0].strip() == "c":
+        #     logging.info(
+        #         f"{address} | Control | RECV [{msg_size}]: {str(unpacked_msg[0])}"
+        #     )
+        #     proccessControlData(data, address)
+
         # data es la tupla de datos
         # si todo esta bien deberían ser 10 datos
         # este tipo de msg se considera incompleto
@@ -292,6 +315,7 @@ def robutsProccessMsg(msg, address, print_counter):
             logging.warning(
                 f"{address} | Incompleto | RECV [{msg_size}]: {str(unpacked_msg[0])}"
             )
+            # logging.warning(f"{address} control? : {data[0]}, {data[1]}, {data[2]}")
 
             return INCOMPLETE_ERROR, None
 
