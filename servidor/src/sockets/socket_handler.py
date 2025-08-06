@@ -88,75 +88,6 @@ logger.addHandler(console_handler)
 # ID_CLASH_ERROR = 7
 
 SUCCESS_FIRST_MESSAGE = True
-
-
-def uploadData(data, address):
-    """
-    Sube los datos a la db.
-    Esta función sirve principalmente para manejo de errores
-    """
-    # Desempaquetar la tupla y asignar los valores a las variables correspondientes
-    (
-        fecha_recibido,
-        id,
-        id_hex,
-        tiempo_tormenta,
-        tiempo_bueno,
-        temp_interna,
-        canal_descarga,
-        rpm,
-        dato_placa,
-        voltaje_bateria,
-        fecha_medida,
-    ) = data
-
-    tiempo_bueno_ajustado = (
-        aplicar_ambos_ajustes_tiempo_bueno(
-            x_canal_bueno=float(tiempo_bueno),
-            temperatura=float(temp_interna),
-            molino=id,
-        )
-        # y comentamos este tambien
-        # * -1
-        #  queremos que el campo en tb sea positivo
-    )
-    tiempo_tormenta_ajustado = (
-        aplicar_ambos_ajustes_tormenta(
-            x_canal_tormenta=float(tiempo_tormenta),
-            temperatura=float(temp_interna),
-            molino=id,
-        )
-        # comentamos este -1
-        # * -1
-        # idem.
-    )
-    try:
-        excepcion = uploadMedicion(
-            fecha_recibido,
-            id,
-            id_hex,
-            tiempo_tormenta,
-            tiempo_bueno,
-            temp_interna,
-            canal_descarga,
-            rpm,
-            dato_placa,
-            voltaje_bateria,
-            fecha_medida,
-            tiempo_tormenta_ajustado,
-            tiempo_bueno_ajustado,
-        )
-        if excepcion is not None:
-            logging.error(f"{address} Error manejado al subir medición: {excepcion}")
-            return UPLOAD_ERROR
-
-        # logging.debug(f"{address} Sin errores al subir data")
-        return NO_ERRORS
-    except:
-        # error grave
-        logging.exception(f"{address} Error al subir medición: {data}")
-
-
 # ---------------- Bloque de manejo de diccionario de address: id  ------------
 """
 El propósito de este diccionario es poder designar a cada address de conexión
@@ -242,7 +173,114 @@ def rescueId(msg, address):
     ...
 
 
-def proccessControlData(data, address):
+def uploadData(data, address):
+    """
+    Sube los datos a la db.
+    Esta función sirve principalmente para manejo de errores
+    """
+    # Desempaquetar la tupla y asignar los valores a las variables correspondientes
+    (
+        fecha_recibido,
+        id,
+        id_hex,
+        tiempo_tormenta,
+        tiempo_bueno,
+        temp_interna,
+        canal_descarga,
+        rpm,
+        dato_placa,
+        voltaje_bateria,
+        fecha_medida,
+    ) = data
+
+    tiempo_bueno_ajustado = (
+        aplicar_ambos_ajustes_tiempo_bueno(
+            x_canal_bueno=float(tiempo_bueno),
+            temperatura=float(temp_interna),
+            molino=id,
+        )
+        # y comentamos este tambien
+        # * -1
+        #  queremos que el campo en tb sea positivo
+    )
+    tiempo_tormenta_ajustado = (
+        aplicar_ambos_ajustes_tormenta(
+            x_canal_tormenta=float(tiempo_tormenta),
+            temperatura=float(temp_interna),
+            molino=id,
+        )
+        # comentamos este -1
+        # * -1
+        # idem.
+    )
+    try:
+        excepcion = uploadMedicion(
+            fecha_recibido,
+            id,
+            id_hex,
+            tiempo_tormenta,
+            tiempo_bueno,
+            temp_interna,
+            canal_descarga,
+            rpm,
+            dato_placa,
+            voltaje_bateria,
+            fecha_medida,
+            tiempo_tormenta_ajustado,
+            tiempo_bueno_ajustado,
+        )
+        if excepcion is not None:
+            logging.error(f"{address} Error manejado al subir medición: {excepcion}")
+            return UPLOAD_ERROR
+
+        # logging.debug(f"{address} Sin errores al subir data")
+        return NO_ERRORS
+    except:
+        # error grave
+        logging.exception(f"{address} Error al subir medición: {data}")
+
+
+def processNormalData(data, address):
+    """
+    viaje comentar que es cada dato
+
+    """
+    current_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    data.insert(0, current_date)
+    # Convertir la lista de datos a una tupla
+    data_tuple = tuple(data)
+
+    try:
+        uploadData(data=data_tuple, address=address)
+    except Exception as e:
+        logging.warning(f"{address} Error al subir la data {data} {e}")
+
+    # return
+
+
+def uploadControlData(data, address):
+    """ """
+    try:
+        (
+            fecha_recibido,
+            id,
+            id_hex,
+            fecha_arranque,
+            fecha_error,
+            porcentaje_fat,
+            porcentaje_lfs,
+            datos_pendientes,
+        ) = data
+
+        update_hora_arranque(
+            molino_id=id,
+            hora_nueva=fecha_arranque,
+        )
+    except Exception as e:
+        logging.warning(f"{address} | {id} | Error al subir data control {e}")
+
+
+def processControlData(data, address):
     """
     Funcion encargada de procesar los mensajes de control
 
@@ -255,6 +293,74 @@ def proccessControlData(data, address):
     data[6] = porcentaje_lfs # no se ta usando
     data[7] = datos_pendientes
     """
+    # logging.debug(f"{address} | IGNORADO | Control: {data}")
+    current_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    data.insert(0, current_date)
+    # Convertir la lista de datos a una tupla
+    data_tuple = tuple(data)
+
+    uploadControlData(data=data_tuple, address=address)
+
+
+def classifyMsg(msg, address, print_counter):
+    """
+    Metodo (?) encargado de procesar los mensajes que llegan,
+    Primer debe distinguir si es mensaje de control o de datos
+
+
+    El retorno idealmente deberian ser mensajes de error nomas.
+    Lo que es la subida de datos existe dentro de la funcion
+
+    """
+
+    # Primero le hacemos unpack al mensaje
+    msg_size = len(msg)
+    format = str(msg_size) + "s"
+    try:
+        # unpack se encarga de "transformar" el dato a string
+        unpacked_msg = struct.unpack(format, msg)
+    except Exception as e:
+        # Caso de error en procesarlo
+        logging.warning(f"{address} Error en desempaquetar un mensaje {msg}, {e}")
+        return UNPACK_ERROR
+
+    # Probamos dividir el mensaje, si esto falla, determinamos que es ruido
+    try:
+        data_sin_procesar = msg.decode("utf-8").split("|")
+
+    except Exception as e:
+        # este error debería ocurrir cuando el cliente manda cualquier cosa
+        logging.warning(f"Error al dividir el mensaje: {msg}, {e}")
+        return DIVIDE_MSG_ERROR
+
+    # Ahora si nos fijamos si es control o datos
+    if data_sin_procesar[0].strip() == "c":
+        logging.info(f"{address} | Control | RECV [{msg_size}]: {str(unpacked_msg[0])}")
+        processControlData(data_sin_procesar, address)
+        return NO_ERRORS, data_sin_procesar[1]  # cambiar a "control algo asi no se"
+
+    # Caso: NO es control PERO esta incompleto
+    elif len(data_sin_procesar) != 10:  # TODO: pasar el 10 a una constante
+        logging.warning(
+            f"{address} | Incompleto | RECV [{msg_size}]: {str(unpacked_msg[0])}"
+        )
+        return INCOMPLETE_ERROR
+
+    # Caso es datos y esta completo
+    else:
+        if print_counter <= 0:
+            # este es el mensaje "lento"
+            logging.info(
+                f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}"
+            )
+        else:
+            # este se imprime "rapido"
+            logging.debug(
+                f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}"
+            )
+        # el auto format me asesinó lo de arriba, se ve horrible
+        processNormalData(data_sin_procesar, address)
+        return NO_ERRORS, data_sin_procesar[0]
 
 
 def robutsProccessMsg(msg, address, print_counter):
@@ -381,7 +487,10 @@ def handleFirstMsg(conn, address):
                 break
 
             logging.debug(f"{address} Procesando primer mensaje...")
-            error, data_tuple = robutsProccessMsg(
+            # error, data_tuple = robutsProccessMsg(
+            #     msg=first_msg, address=address, print_counter=0
+            # )
+            error, data_id = classifyMsg(
                 msg=first_msg, address=address, print_counter=0
             )
 
@@ -411,15 +520,15 @@ def handleFirstMsg(conn, address):
         # Caso que no hay error (Vemos si hay errores en id y en upload)
         if error == NO_ERRORS:
             # Primer chequear si la id ya esta siendo usada
-            msg_id = data_tuple[1]
+            msg_id = data_id
             # logging.debug(f"la id es {msg_id}")
             # caso que la id este en uso
             if idInUse(id_candidate=msg_id, address=address):
                 # si el id esta en uso, entonces lo reportamos y
                 # devolvemos que no hubo exito
-                logging.critical(f"{address} IMPORTANTE Clash de ids con id: {msg_id}")
+                # logging.critical(f"{address} IMPORTANTE Clash de ids con id: {msg_id}")
                 logging.critical(
-                    f"{address} EL MOLINO CON id_hex={data_tuple[2]} TIENE ID YA USADA {msg_id}"
+                    f"----{address} CLASH DE ids. TIENE ID YA USADA {msg_id}-------"
                 )
                 handle_errors(
                     molino_id=msg_id, error_type=ID_CLASH_ERROR, msg=first_msg
@@ -428,15 +537,15 @@ def handleFirstMsg(conn, address):
 
             # Ahora subimos la data (viendo si hay error)
             # logging.debug(f"Subiendo data ... ")
-            error_upload = uploadData(data=data_tuple, address=address)
-            if error_upload == UPLOAD_ERROR:
-                # Si hay error acá, volvemos a probar con otro mensaje
-                logging.warning(f"{address} Error al intetar subir primer dato")
-                handle_errors(
-                    molino_id=data_tuple[1], error_type=error_upload, msg=first_msg
-                )
-                errors_counter -= 1
-                continue
+            # error_upload = uploadData(data=data_tuple, address=address)
+            # if error_upload == UPLOAD_ERROR:
+            #     # Si hay error acá, volvemos a probar con otro mensaje
+            #     logging.warning(f"{address} Error al intetar subir primer dato")
+            #     handle_errors(
+            #         molino_id=data_tuple[1], error_type=error_upload, msg=first_msg
+            #     )
+            #     errors_counter -= 1
+            #     continue
 
             else:
                 # Si o hubo error en subir ni en clash de id, entonces
@@ -455,6 +564,17 @@ def handleFirstMsg(conn, address):
     # Caso fuera del loop (hubo mas de 5 errores iniciales) devolvemos
     # que no hubo exito
     return not SUCCESS_FIRST_MESSAGE
+
+
+"""
+pseudo codigo para pensar la idea
+
+verificar_primer_mensaje() # vemos si no hay clash de id ?
+
+
+
+
+"""
 
 
 def handleClient(conn, address):
@@ -494,10 +614,10 @@ def handleClient(conn, address):
             # intentamos inicializar la columna de control
             # y marcamos la hora de arranque
             initControlRow(molino_id=this_id)
-            update_hora_arranque(
-                molino_id=this_id,
-                hora_nueva=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            )
+            # update_hora_arranque(
+            #     molino_id=this_id,
+            #     hora_nueva=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            # )
 
         except Exception as e:
             logging.exception(f"{address} Error al inicializar control row: {e}")
@@ -531,25 +651,27 @@ def handleClient(conn, address):
                     break
 
                 # ** procesamiento desempaquetado del mensaje **
-                print_counter -= 1
-                err_data, data_tuple = robutsProccessMsg(
-                    msg, address, print_counter=print_counter
-                )
-                # resetamos el contador de prints si llega a 0 o hubo un error
-                if print_counter == 0 or NO_ERRORS != 0:
+
+                # err_data, data_tuple = robutsProccessMsg(
+                #     msg, address, print_counter=print_counter
+                # )
+                # # resetamos el contador de prints si llega a 0 o hubo un error
+                if print_counter == 0:
                     print_counter = max_print_delay
 
-                # Si no hubo errores, subimos los datos
-                if err_data == NO_ERRORS:
-                    # Pero antes chequeamos si hay un error de upload
-                    upload_err = uploadData(data=data_tuple, address=address)
-                    if upload_err == UPLOAD_ERROR:
-                        handle_errors(molino_id=this_id, error_type=upload_err, msg=msg)
-                    else:
-                        error_counter = 0
-                else:
-                    logging.debug(f"{address} Yendo al error handler con {err_data}")
-                    handle_errors(molino_id=this_id, error_type=err_data, msg=msg)
+                # # Si no hubo errores, subimos los datos
+                # if err_data == NO_ERRORS:
+                #     # Pero antes chequeamos si hay un error de upload
+                #     upload_err = uploadData(data=data_tuple, address=address)
+                #     if upload_err == UPLOAD_ERROR:
+                #         handle_errors(molino_id=this_id, error_type=upload_err, msg=msg)
+                #     else:
+                #         error_counter = 0
+                # else:
+                #     logging.debug(f"{address} Yendo al error handler con {err_data}")
+                #     handle_errors(molino_id=this_id, error_type=err_data, msg=msg)
+                print_counter -= 1
+                classifyMsg(msg=msg, address=address, print_counter=print_counter)
 
             # Excepcion de Timeout (el cliente no se desconectó pero no manda data)
             except TimeoutError as to:  # no se que es el to
