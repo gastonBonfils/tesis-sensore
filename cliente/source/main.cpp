@@ -72,11 +72,11 @@ const char netMask[] = "255.255.255.0"; //! NetMask del cliente
 // const char gateway[] = "10.0.1.1";      //! Gateway del cliente
 //Servidor
 TCPSocket socket;
-//const char ipServer[] = "200.16.17.162"; //! Ip del Servidor
-// const char ipServer[] = "200.16.17.18";  //! Ip de prueba de servidor respaldo
+//const char ipServer[] = "200.16.17.162"; //! Ip del Servidor (NO ES ESTA)
+// const char ipServer[] = "200.16.17.18";  //! Ip del servidor  (ESTA ES!!!!!!!!)
 // const char ipServer[] = "192.168.2.127"; //ip casa gaston
 const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
-//const char ipServer[] = "172.18.5.28";  //! Ip de prueba de mi pc
+//const char ipServer[] = "172.18.5.28";  //! Ip de prueba de [pc andy]
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
 //--ADC--
@@ -174,6 +174,7 @@ void medirThread() {
 
         //bloque de "lo copié tal cual"
         //--Lectura y Escritura de los sensores/actuadores del dispositivo--
+        
         memset(bufferFecha,0,sizeof(bufferFecha));
         linea.clear();
         MiDato.descarga=0;
@@ -187,9 +188,11 @@ void medirThread() {
         out.write(1);   
         detectarPulsoPaleta();  
 
-        // tomar muestras tarda al rededor de 850ms
-        tomarMuestras();
 
+        // tomar muestras tarda al rededor de 850ms
+        led_red = 0;
+        tomarMuestras();
+        led_red = 1;    
                     
         //--Obtengo y asigno la fecha en la cual genere el dato--
         getDate(bufferFecha);
@@ -238,6 +241,7 @@ void medirThread() {
         //lo voy a hacer dorm
         // ThisThread::sleep_for(500);
         //no lo duermo porque medir ya tarda >1s
+        
 
     }
 }
@@ -343,8 +347,9 @@ int main()
 
     // variables relacionadas al control
     bool estoyConectado = false; //flag para detectar fallos
-    char fechaFallo[21] = {"Sin fallo"};
-    char fechaArranque[21] = {""};
+    char fechaFallo[21] = {"-"};
+    char fechaArranque[21] = {"-"};
+    getDate(fechaFallo);
     getDate(fechaArranque);
     printf("Hora de arranque= %s\n", fechaArranque);
 
@@ -384,7 +389,7 @@ int main()
         }
         else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect<nroTcp || contReconnect<0)) {
             contReconnect++;
-            printf("contReconnect: %d - resp = %d\n", contReconnect, resp);
+            // printf("contReconnect: %d - resp = %d\n", contReconnect, resp);
         };    
         // else if(resp<0  && (contReconnect<nroTcp || contReconnect<0)) {
             // contReconnect++;
@@ -403,13 +408,15 @@ int main()
             strncat(bufferControl, lineaFinal.c_str(), lineaFinal.size());
 
 
-            printf("Mensaje Control = %s \n", bufferControl);
-
+            // printf("Mensaje Control = %s \n", bufferControl);
+            wait_us(1*1000*1000); 
+            printf("-C-");
             resp=sendData(&socket,bufferControl,lineaFinal.size());
 
             if (resp >= 0) {
                 estoyConectado = true;
                 printf("Mensaje de control enviado con éxito!! \n");
+                
             }         
         }
         // ------ FIN bloque mensaje de errorr
@@ -434,6 +441,7 @@ int main()
             // resp = en caso de exito es el largo de la data (e,g, 115)
             //        en caso de fallo, es el codigo de error (Siempre negativo)
             resp=sendData(&socket,bufferUltimoDato,ultimoLinea.size());
+            wait_us(100000);
 
             // printf("Se intentó enviar el dato %s -- %d\n", bufferUltimoDato,resp);
 
@@ -532,12 +540,6 @@ int main()
 
 
         //--- inicio de bloque de levantar datos viejos ---
-
-
-
-
-        
-        
         if (resp >= 0 && MiDato.statusSd == 0 && listaCompartida.size() < 20) {
             //hay nt && hay sd && hay espeacio
 
@@ -733,9 +735,9 @@ void medicionBat(){
 */
 void descargaRc(){
     pinDescarga = 1;
-    led_red = 0;
+    
     wait_us(300000);
-    led_red = 1; 
+    
     pinDescarga = 0;
 }
 

@@ -244,6 +244,13 @@ void dataFormat(Dato *MiDato,string *dataFormatted){
     addDataChain(dataFormatted,(float)MiDato->statusSd,"%1.0f",3);
     addDataChain(dataFormatted,MiDato->voltBat,"%4.2f",6);  //No lo estoy usando actualmente
     *dataFormatted+=MiDato->fecha;
+
+    if (dataFormatted->size() < 115) {
+        // *dataFormatted+= " | ";
+        dataFormatted->append(115 - dataFormatted->size(), ' ');  // Rellenar con '-'
+    } else if (dataFormatted->size() > 115) {
+        dataFormatted->resize(115);  // Recortar
+    }
     fflush(stdout);
 }
 
@@ -261,7 +268,7 @@ void controlFormat(Dato *MiDato, string *dataFormatted, char* fechaArranque, cha
     string archivosPendientes = "-";
 
     if (MiDato->statusSd == 0) {
-        porcentajeFat = to_string(obtenerPorcentajeFAT());
+        // porcentajeFat = to_string(obtenerPorcentajeFAT());
         // porcentajeLfs = to_string(obtenerPorcentajeLFS());
 
         // Timer timerArchivos;
@@ -288,6 +295,14 @@ void controlFormat(Dato *MiDato, string *dataFormatted, char* fechaArranque, cha
     *dataFormatted+=porcentajeLfs;
     *dataFormatted+=" | ";
     *dataFormatted+=archivosPendientes;
+
+    if (dataFormatted->size() < 115) {
+        // *dataFormatted+= " | ";
+        dataFormatted->append(115 - dataFormatted->size(), ' ');  // Rellenar con '-'
+    } else if (dataFormatted->size() > 115) {
+        dataFormatted->resize(115);  // Recortar
+    }
+
     
     fflush(stdout);
 }
@@ -458,6 +473,8 @@ int levantarDatosPendientes(string *linea) {
     linea->clear();
     // intento abrir el archivo
     std::fstream archivoActual(fileName, std::ios::in);
+
+    Watchdog::get_instance().kick(); //watchdog por las dudas
 
     //si falla, es que no existe asi que me muevo a otro y reinicio posAux
     if (!archivoActual.is_open()) {

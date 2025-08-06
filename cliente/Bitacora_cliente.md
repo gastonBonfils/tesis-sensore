@@ -1,5 +1,9 @@
 # Bitacora exclusiva de cliente
 
+## 06/08
+Cuando se generan los mensajes a mandar se le agregan espacios en blanco al último dato para asegurar que siempre son 115 caracteres.  
+
+
 ## 05/08
 Lo de varios archivos en la bbdd trae mas problemas que soluciones.  
 Parece que cuelga mucho al escribir en el fat.  
