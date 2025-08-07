@@ -152,25 +152,31 @@ const GraficoTiempoReal = ({
   const dataDescargas = dataGrafico.listaDescargas;
 
   // const fullFechas = ({ listaDatos: dataFechas });
-  const fullTormenta = rellenarNulls({
-    listaDatos: dataTormenta,
-    hours: max_hours,
-  });
-  const fullBueno = rellenarNulls({ listaDatos: dataBueno, hours: max_hours });
-  const fullDescargas = rellenarNulls({
-    listaDatos: dataDescargas,
-    hours: max_hours,
-  });
-  const fullTormentaOrdenado = [...fullTormenta].sort(
-    (a, b) => new Date(a[0]) - new Date(b[0])
-  );
-  const fullBuenoOrdenado = [...fullBueno].sort(
-    (a, b) => new Date(a[0]) - new Date(b[0])
-  );
-  const fullDescargasOrdenado = [...fullDescargas].sort(
-    (a, b) => new Date(a[0]) - new Date(b[0])
-  );
 
+  const fullTormentaOrdenado = Array.isArray(dataTormenta)
+    ? [...dataTormenta].sort((a, b) => new Date(a[0]) - new Date(b[0]))
+    : [];
+
+  const fullBuenoOrdenado = Array.isArray(dataBueno)
+    ? [...dataBueno].sort((a, b) => new Date(a[0]) - new Date(b[0]))
+    : [];
+
+  const fullDescargasOrdenado = Array.isArray(dataDescargas)
+    ? [...dataDescargas].sort((a, b) => new Date(a[0]) - new Date(b[0]))
+    : [];
+
+  const fullTormenta = rellenarNulls({
+    listaDatos: fullTormentaOrdenado,
+    hours: max_hours,
+  });
+  const fullBueno = rellenarNulls({
+    listaDatos: fullBuenoOrdenado,
+    hours: max_hours,
+  });
+  const fullDescargas = rellenarNulls({
+    listaDatos: fullDescargasOrdenado,
+    hours: max_hours,
+  });
   // ---------------------------------------------------------
   // ----------------- CONFIG DEL GRAFICO --------------------
   // ---------------------------------------------------------
@@ -326,7 +332,7 @@ const GraficoTiempoReal = ({
         name: "Tiempo tormenta",
         type: "line",
         symbol: "none",
-        data: fullTormentaOrdenado,
+        data: fullTormenta,
 
         color: COLOR_TORMENTA,
         yAxisIndex: 0,
@@ -338,7 +344,7 @@ const GraficoTiempoReal = ({
         type: "line",
         symbol: "none",
 
-        data: fullBuenoOrdenado,
+        data: fullBueno,
 
         color: COLOR_BUENO,
         yAxisIndex: 1,
@@ -350,7 +356,7 @@ const GraficoTiempoReal = ({
         type: "line",
         symbol: "none",
 
-        data: fullDescargasOrdenado,
+        data: fullDescargas,
 
         color: COLOR_DESCARGAS,
         yAxisIndex: 2,

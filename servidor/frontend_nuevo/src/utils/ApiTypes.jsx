@@ -12,6 +12,10 @@ export const API_ENDPOINT_FORMATTED_HOURS = `${BASE_URL}/datos_formateados/horas
 export const API_ENDPOINT_FORMATTED_DESDE = `${BASE_URL}/datos_formateados/desde`;
 export const API_ENDPOINT_FORMATTED_ENTRE = `${BASE_URL}/datos_formateados/entre`;
 
+export const API_ENDPOINT_DATOS_LAST_N_HOURS = `${BASE_URL}/datos/horas`;
+export const API_ENDPOINT_DATOS_BETWEEN_DATES = `${BASE_URL}/datos/entre`;
+export const API_ENDPOINT_DATOS_SINCE_FECHA_RECIBIDO = `${BASE_URL}/datos/desde`;
+
 export const API_CONTROl = `${BASE_URL}/control`;
 
 export const API_SEMAFOROS = `${BASE_URL}/mediciones/ultimas`;
