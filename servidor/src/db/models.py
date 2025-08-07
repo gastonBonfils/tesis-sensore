@@ -63,7 +63,11 @@ class Medicion(Base):
     tiempo_tormenta_ajustado = Column(Float)
     tiempo_bueno_ajustado = Column(Float)
 
-    __table_args__ = (Index("idx_molino_fecha", "molino_id_bin", "fecha_medida"),)
+    __table_args__ = (
+        Index("idx_fecha_recibido", "fecha_recibido"),
+        Index("idx_fecha_medida", "fecha_medida"),
+        Index("idx_id_fecha_medida", "molino_id_bin", "fecha_medida"),
+    )
 
     def __init__(
         self,
