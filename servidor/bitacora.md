@@ -14,6 +14,24 @@ dicts_to_db.py arma diccionarios de datos, luego msg_to_data.py se encarga
 de interpretar estos diccionarios accediendo directo a la db.  
 La interpretacion es siempre sujeta a cambio
 
+### Tema request front (INDICES)
+
+<!-- La siguiente consulta (con no se que indices) es rapida -->
+
+Crear un indice solo en `fecha_recibido` optimiza la consulta
+`EXPLAIN SELECT * FROM Medicion WHERE molino_id_bin = 55 AND fecha_recibido > '2025-08-07 11:50:00' AND fecha_medida > '2025-08-07 11:50:00';`
+
+Crear solo en `fecha_medida` optimiza la consulta
+`EXPLAIN SELECT * FROM Medicion WHERE molino_id_bin = 55  AND fecha_medida > '2025-08-07 10:50:00';`
+
+Luego el indice `CREATE INDEX idx_id_fecha_medida ON Medicion (molino_id_bin, fecha_medida DESC);` optimiza la consulta de control.
+
+```
+EXPLAIN SELECT c.*, (     SELECT MAX(m.fecha_medida)     FROM Medicion m     WHERE m.
+molino_id_bin = c.molino_id_bin ) AS ultima_fecha_recibida FROM Control c WHERE c.molino_id_bin =
+55 LIMIT 1;
+```
+
 ## 08/07
 
 Cambia el sistemas de ajuste. Para el ajuste de temperatura se agrega la distincion entre salida negativa o positiva.
