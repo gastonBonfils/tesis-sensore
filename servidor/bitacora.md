@@ -32,6 +32,17 @@ molino_id_bin = c.molino_id_bin ) AS ultima_fecha_recibida FROM Control c WHERE 
 55 LIMIT 1;
 ```
 
+### Rutas/back/front
+
+Que datos necesito?
+
+- Obtener ultimas N horas de fecha_medida. Parametros: `molino_id` y `horas`
+- Obtener datos desde fecha_recibido. Parametros `molino_id`, `fecha_recibido` y `horas` (para limitar por fecha_medida, ya que me pueden llegar datos muy viejos que se mandaron recien)
+
+Idealmente pasamos TODOS Los datos y usamos un toggle para cuales mostrar. Luego la pag principal tiene hardcodeado false.
+
+- Obtener datos por fecha_medida entre dos fechas. Parametros: `molino_id`, `fecha_inicio`, `fecha_fin`
+
 ## 08/07
 
 Cambia el sistemas de ajuste. Para el ajuste de temperatura se agrega la distincion entre salida negativa o positiva.

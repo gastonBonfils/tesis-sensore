@@ -9,6 +9,7 @@ from src.backend.routes import (
     datos_route,
     control_route,
     ajustes_route,
+    datos_definitivos_route,
 )
 import uvicorn
 
@@ -36,6 +37,7 @@ app.include_router(graficos.router)
 app.include_router(datos_route.router)
 app.include_router(control_route.router)
 app.include_router(ajustes_route.router)
+app.include_router(datos_definitivos_route.router)
 
 
 @app.get("/")

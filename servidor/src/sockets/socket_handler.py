@@ -204,14 +204,6 @@ def handle_first_msg(conn, address):
     return err_final
 
 
-"""
-pseudo codigo para pensar la idea
-
-
-
-"""
-
-
 def handleClient(conn, address):
     """
     manejo con el cliente
@@ -315,7 +307,7 @@ def handleClient(conn, address):
                     logger.warning(
                         f"{address}, {this_id} Demasiados errores de timeout"
                     )
-                    handle_errors(molino_id=this_id, error_type=TIMEOUT_ERROR, msg=msg)
+                    # handle_errors(molino_id=this_id, error_type=TIMEOUT_ERROR, msg=msg)
                     break
 
                 # sino se excede volvemos a probar si sigue vivo
@@ -326,12 +318,12 @@ def handleClient(conn, address):
                 logger.critical(
                     f"{address} cliente desconectado sin cerrar socket correctamente, {e}"
                 )
-                handle_errors(molino_id=this_id, error_type=SERVER_ERROR, msg=None)
+                # handle_errors(molino_id=this_id, error_type=SERVER_ERROR, msg=None)
                 break
 
         except Exception as e:
             logger.exception(f"{address} Error desconocido {e}")
-            handle_errors(molino_id=this_id, error_type=SERVER_ERROR, msg=None)
+            # handle_errors(molino_id=this_id, error_type=SERVER_ERROR, msg=None)
 
             break
 
