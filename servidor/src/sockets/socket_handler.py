@@ -40,43 +40,43 @@ max_print_delay = 5  # Intervalo entre mensajes (intervalo de mensajes, no de ti
 max_unpack_errors = 5  # Nro de intentos de salvar los errores por unpack
 max_timeout_errors = 6  # Nro de intentos de salvar errores de timeout
 
-# Crear la carpeta de logs si no existe
-log_dir = os.path.join(os.getcwd(), "src", "logs")
-print(log_dir)
-if not os.path.exists(log_dir):
-    os.makedirs(log_dir)
+# # Crear la carpeta de logs si no existe
+# log_dir = os.path.join(os.getcwd(), "src", "logs")
+# print(log_dir)
+# if not os.path.exists(log_dir):
+#     os.makedirs(log_dir)
 
-# Configurar el handler de rotación de archivos basado en tiempo
-log_handler = TimedRotatingFileHandler(
-    # "logger-{:%Y-%m-%d}.log".format(datetime.datetime.now()),  # Nombre base del archivo
-    # "logger_socket.log",
-    # filename=log_dir,
-    filename=os.path.join(log_dir, "socket_logger.log"),
-    when="midnight",  # Rotación cada medianoche
-    interval=1,  # Cada 1 unidad de "when" (en este caso, día)
-    # backupCount=7,  # Mantener los últimos 7 archivos de logs
-    encoding="utf-8",
-)
+# # Configurar el handler de rotación de archivos basado en tiempo
+# log_handler = TimedRotatingFileHandler(
+#     # "logger-{:%Y-%m-%d}.log".format(datetime.datetime.now()),  # Nombre base del archivo
+#     # "logger_socket.log",
+#     # filename=log_dir,
+#     filename=os.path.join(log_dir, "socket_logger.log"),
+#     when="midnight",  # Rotación cada medianoche
+#     interval=1,  # Cada 1 unidad de "when" (en este caso, día)
+#     # backupCount=7,  # Mantener los últimos 7 archivos de logs
+#     encoding="utf-8",
+# )
 
 
-# Formato del log
-formatter = logging.Formatter(
-    "%(levelname)s: %(asctime)s | %(message)s", datefmt="%Y-%m-%dT%H:%M:%S"
-)
+# # Formato del log
+# formatter = logging.Formatter(
+#     "%(levelname)s: %(asctime)s | %(message)s", datefmt="%Y-%m-%dT%H:%M:%S"
+# )
 
-log_handler.setFormatter(formatter)
+# log_handler.setFormatter(formatter)
 
-# Handler para imprimir en la terminal
-console_handler = logging.StreamHandler()
-console_handler.setLevel(logging.INFO)
-console_handler.setFormatter(formatter)
+# # Handler para imprimir en la terminal
+# console_handler = logging.StreamHandler()
+# console_handler.setLevel(logging.INFO)
+# console_handler.setFormatter(formatter)
 
-# Configurar el logger
-logger = logging.getLogger()
-logger.setLevel(logging.DEBUG)
-logger.addHandler(log_handler)
-logger.addHandler(console_handler)
-
+# # Configurar el logger
+# logger = logging.getLogger()
+# logger.setLevel(logging.DEBUG)
+# logger.addHandler(log_handler)
+# logger.addHandler(console_handler)
+from sockets.logger import logger
 
 # NO_ERRORS = 0
 # DEFECTIVE_MSG_ERROR = 1
@@ -483,10 +483,10 @@ def handleFirstMsg(conn, address):
         try:
             first_msg = conn.recv(max_data_size)
             if not first_msg:
-                logging.info(f"{address} Conexión cerrada desde cliente (0 recibido)")
+                logger.info(f"{address} Conexión cerrada desde cliente (0 recibido)")
                 break
 
-            logging.debug(f"{address} Procesando primer mensaje...")
+            logger.debug(f"{address} Procesando primer mensaje...")
             # error, data_tuple = robutsProccessMsg(
             #     msg=first_msg, address=address, print_counter=0
             # )
@@ -499,12 +499,12 @@ def handleFirstMsg(conn, address):
             ######### checkear si el cliente sigue vivo
             # contamos un strike
             timeout_counter += 1
-            logging.info(
+            logger.info(
                 f"{address} Timeout agotado en primer msg. Quedan {max_timeout_errors - timeout_counter} intentos"
             )
             # si se excedió la cantidad de timeouts lo desconectamos
             if timeout_counter >= max_timeout_errors:
-                logging.warning(f"{address} Demasiados errores de timeout")
+                logger.warning(f"{address} Demasiados errores de timeout")
                 # Levantamos error de timeout anónimo
                 handle_errors(molino_id=None, error_type=TIMEOUT_ERROR, msg=None)
                 return not SUCCESS_FIRST_MESSAGE
@@ -513,7 +513,7 @@ def handleFirstMsg(conn, address):
 
         # Este except maneja errores relacionados a sockets y conexiones
         except Exception as e:
-            logging.warning(f"{address} Error al procesar el primer mensaje {e}")
+            logger.warning(f"{address} Error al procesar el primer mensaje {e}")
             errors_counter -= 1
             continue
 
@@ -521,13 +521,13 @@ def handleFirstMsg(conn, address):
         if error == NO_ERRORS:
             # Primer chequear si la id ya esta siendo usada
             msg_id = data_id
-            # logging.debug(f"la id es {msg_id}")
+            # logger.debug(f"la id es {msg_id}")
             # caso que la id este en uso
             if idInUse(id_candidate=msg_id, address=address):
                 # si el id esta en uso, entonces lo reportamos y
                 # devolvemos que no hubo exito
-                # logging.critical(f"{address} IMPORTANTE Clash de ids con id: {msg_id}")
-                logging.critical(
+                # logger.critical(f"{address} IMPORTANTE Clash de ids con id: {msg_id}")
+                logger.critical(
                     f"----{address} CLASH DE ids. TIENE ID YA USADA {msg_id}-------"
                 )
                 handle_errors(
@@ -536,11 +536,11 @@ def handleFirstMsg(conn, address):
                 return not SUCCESS_FIRST_MESSAGE
 
             # Ahora subimos la data (viendo si hay error)
-            # logging.debug(f"Subiendo data ... ")
+            # logger.debug(f"Subiendo data ... ")
             # error_upload = uploadData(data=data_tuple, address=address)
             # if error_upload == UPLOAD_ERROR:
             #     # Si hay error acá, volvemos a probar con otro mensaje
-            #     logging.warning(f"{address} Error al intetar subir primer dato")
+            #     logger.warning(f"{address} Error al intetar subir primer dato")
             #     handle_errors(
             #         molino_id=data_tuple[1], error_type=error_upload, msg=first_msg
             #     )
@@ -551,7 +551,7 @@ def handleFirstMsg(conn, address):
                 # Si o hubo error en subir ni en clash de id, entonces
                 # agregamos el bicho a al tabla y retornamos éxito
                 setIdIp(id_candidate=msg_id, address=address)
-                logging.debug(f"{address} Primer mensaje procesado con exito!")
+                logger.debug(f"{address} Primer mensaje procesado con exito!")
                 return SUCCESS_FIRST_MESSAGE
 
         # Caso con errores (dentro del Proccess mensaje)
@@ -620,7 +620,7 @@ def handleClient(conn, address):
             # )
 
         except Exception as e:
-            logging.exception(f"{address} Error al inicializar control row: {e}")
+            logger.exception(f"{address} Error al inicializar control row: {e}")
 
     """
     El manejo de expceciones dentro de la lógica del bucle while funciona 
@@ -645,7 +645,7 @@ def handleClient(conn, address):
 
                 # cuando el cliente cierra la conexion se mandan 0
                 if not msg:
-                    logging.info(
+                    logger.info(
                         f"{address} Conexión cerrada desde cliente (0 recibido)"
                     )
                     break
@@ -668,7 +668,7 @@ def handleClient(conn, address):
                 #     else:
                 #         error_counter = 0
                 # else:
-                #     logging.debug(f"{address} Yendo al error handler con {err_data}")
+                #     logger.debug(f"{address} Yendo al error handler con {err_data}")
                 #     handle_errors(molino_id=this_id, error_type=err_data, msg=msg)
                 print_counter -= 1
                 classifyMsg(msg=msg, address=address, print_counter=print_counter)
@@ -678,7 +678,7 @@ def handleClient(conn, address):
                 ######### checkear si el cliente sigue vivo
                 # contamos un strike
                 timeout_err += 1
-                logging.info(
+                logger.info(
                     f"{address}, {this_id} Timeout agotado. Quedan {max_timeout_errors - timeout_err} intentos"
                 )
 
@@ -691,7 +691,7 @@ def handleClient(conn, address):
 
                 # si se excedió la cantidad de timeouts lo desconectamos
                 if timeout_err >= max_timeout_errors:
-                    logging.warning(
+                    logger.warning(
                         f"{address}, {this_id} Demasiados errores de timeout"
                     )
                     handle_errors(molino_id=this_id, error_type=TIMEOUT_ERROR, msg=msg)
@@ -702,14 +702,14 @@ def handleClient(conn, address):
 
             # Excepciones de error de conexión o de Conexión mal cerrada
             except (BrokenPipeError, ConnectionResetError) as e:
-                logging.critical(
+                logger.critical(
                     f"{address} cliente desconectado sin cerrar socket correctamente, {e}"
                 )
                 handle_errors(molino_id=this_id, error_type=SERVER_ERROR, msg=None)
                 break
 
         except Exception as e:
-            logging.exception(f"{address} Error desconocido {e}")
+            logger.exception(f"{address} Error desconocido {e}")
             handle_errors(molino_id=this_id, error_type=SERVER_ERROR, msg=None)
 
             break
@@ -717,7 +717,7 @@ def handleClient(conn, address):
     # fuera del while
     # Cerramos la conexión con el cliente. Sacamos su entry en el dict
     # y actualizamos su hora de arranque a null
-    logging.warning(f"{address}, {this_id} Finalizando conexión con el cliente")
+    logger.warning(f"{address}, {this_id} Finalizando conexión con el cliente")
     removeIdIpEntry(this_id, address)
     update_hora_arranque(molino_id=this_id, hora_nueva=None)
     conn.close()
@@ -731,7 +731,7 @@ def startServer():
     Devuelve:
     s (socket) : Socket
     """
-    logging.info(f"Iniciando servidor")
+    logger.info(f"Iniciando servidor")
 
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -755,7 +755,7 @@ def socket_main():
     try:
         s = startServer()
     except Exception as e:
-        logging.critical("Ocurrió un problema al iniciar el servidor:", str(e))
+        logger.critical("Ocurrió un problema al iniciar el servidor:", str(e))
         exit(1)
 
     # Bloque de aceptar conexiones
@@ -765,11 +765,11 @@ def socket_main():
         # process = multiprocessing.Process(target=handleClient, args=(conn, address))
         thread = threading.Thread(target=handleClient, args=(conn, address))
         try:
-            logging.info(f"Iniciando conexión con {address}")
+            logger.info(f"Iniciando conexión con {address}")
             # process.start()
             thread.start()
         except Exception as e:  # caso que no se pudo iniciar la conexión
-            logging.critical(f"No se pudo iniciar la conexión con {address}, {e}")
+            logger.critical(f"No se pudo iniciar la conexión con {address}, {e}")
 
 
 if __name__ == "__main__":
