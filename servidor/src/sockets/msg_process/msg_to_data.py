@@ -86,16 +86,29 @@ def dict_control(data, address):
         return dict_error_control()
 
     try:
+        percent_fat = int(data[5])
+    except:
+        percent_fat = None
+    try:
+        percent_lfs = int(data[6])
+    except:
+        percent_lfs = None
+    try:
+        archivos_pendientes = int(data[7])
+    except:
+        archivos_pendientes = None
+
+    try:
         current_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         d = {
             TIPO: CONTROL,
-            ID: data[1],
+            ID: int(data[1]),
             ID_HEX: data[2],
             FECHA_ARRANQUE: data[3],
             FECHA_ERROR: data[4],
-            PORCENTAJE_FAT: data[5],
-            PORCENTAJE_LFS: data[6],
-            DATOS_PENDIENTES: data[7],
+            PORCENTAJE_FAT: percent_fat,
+            PORCENTAJE_LFS: percent_lfs,
+            DATOS_PENDIENTES: archivos_pendientes,
             FECHA_RECIBIDO: current_date,
         }
     except Exception as e:
@@ -131,15 +144,15 @@ def dict_normal(data, address):
         current_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         d = {
             TIPO: NORMAL,
-            ID: data[0],
+            ID: int(data[0]),
             ID_HEX: data[1],
-            TIEMPO_TORMENTA: data[2],
-            TIEMPO_BUENO: data[3],
-            TEMP_INTERNA: data[4],
-            CANAL_DESCARGA: data[5],
-            RPM: data[6],
+            TIEMPO_TORMENTA: float(data[2]),
+            TIEMPO_BUENO: float(data[3]),
+            TEMP_INTERNA: float(data[4]),
+            CANAL_DESCARGA: float(data[5]),
+            RPM: int(data[6]),
             DATO_PLACA: data[7],
-            VOLTAJE_BATERIA: data[8],
+            VOLTAJE_BATERIA: float(data[8]),
             FECHA_MEDIDA: data[9],
             FECHA_RECIBIDO: current_date,
         }

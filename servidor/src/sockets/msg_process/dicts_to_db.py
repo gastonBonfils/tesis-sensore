@@ -7,7 +7,8 @@ para subirlos a db o descartarlos
 """
 
 #
-from db.models import Medicion
+from db.models import Medicion, Control
+from db.db_control_manager import update_hora_arranque
 from db import declarative_base
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -31,6 +32,11 @@ from sockets.msg_process.constants import (
     VOLTAJE_BATERIA,
     FECHA_MEDIDA,
     FECHA_RECIBIDO,
+    FECHA_ARRANQUE,
+    FECHA_ERROR,
+    PORCENTAJE_FAT,
+    PORCENTAJE_LFS,
+    DATOS_PENDIENTES,
     # Declaro estas constantes para minimizar errores
     CANT_DATOS_NORMAL,
     CANT_DATOS_CONTROL,
@@ -107,11 +113,41 @@ def upload_data_normal(data_dict: dict):
         return -1
 
 
+def interpret_control_data(data_dict: dict):
+    """
+    Agarra el diccionario de control y lo "interpreta".
+    Al momento de escribir esto, lo unico que hago es actualizar la fecha de
+    arranque xd.
+    """
+    fecha_arranque = data_dict[FECHA_ARRANQUE]
+    logger.info(f"Data_dict = {data_dict}")
+    id = data_dict[ID]
+    session = declarative_base.getSession()
+
+    try:
+        fila = session.query(Control).filter_by(molino_id_bin=id).first()
+
+        if fila:
+            fila.hora_arranque = fecha_arranque
+            session.commit()
+            return 0
+        else:
+            logger.critical(f"No se encontró la fila control")
+            return -1
+
+    except SQLAlchemyError as e:
+        session.rollback()
+        # session.close()
+        logger.critical(f"Error al actualizar hora arranque: {e}")
+        return -1
+        # return e
+
+
 def dicts_to_db(data_dict: dict):
     """
     Se le pasa el diccionario, ve de que tipo es y toma decision
 
-    Se trata como procedimiento (no devuelve nada)
+    Devuelve si hubo error (pero por ahora no se hace nada con eso)
 
     """
 
@@ -122,5 +158,5 @@ def dicts_to_db(data_dict: dict):
         err = upload_data_normal(data_dict=data_dict)
         return err
     elif data_dict[TIPO] == CONTROL:
-        ...
-        return 0
+        err = interpret_control_data(data_dict=data_dict)
+        return err
