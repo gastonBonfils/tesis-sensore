@@ -1,6 +1,20 @@
 # Bitacora
 
-## 08/08
+## 07/08
+
+CAMIBOS EN LA ESTRUCTURA DE LOS SOCKETS  
+Intenciones de los cambios
+
+- minimizar los archivos a modificar en caso de cambiar la cant de datos
+- Hacer mas lejible el main de los sockets
+  - tiene como 600 lineas y demasiado "overhead"
+
+EXPLICACION  
+dicts_to_db.py arma diccionarios de datos, luego msg_to_data.py se encarga
+de interpretar estos diccionarios accediendo directo a la db.  
+La interpretacion es siempre sujeta a cambio
+
+## 08/07
 
 Cambia el sistemas de ajuste. Para el ajuste de temperatura se agrega la distincion entre salida negativa o positiva.
 Dento de esta se encuentra un valor base. El calculo final queda como:
