@@ -4,9 +4,20 @@ import axios from "axios";
 import {
   API_ENDPOINT_FORMATTED_DESDE,
   API_ENDPOINT_FORMATTED_HOURS,
+  API_ENDPOINT_DATOS_LAST_N_HOURS,
+  API_ENDPOINT_DATOS_BETWEEN_DATES,
+  API_ENDPOINT_DATOS_SINCE_FECHA_RECIBIDO,
 } from "../utils/ApiTypes";
 
-const EST_POR_MINUTO = 40;
+function combinarFechaDato(fechas, datos) {
+  if (fechas.length !== datos.length) {
+    throw new Error("Los arrays deben tener la misma longitud");
+  }
+
+  return fechas.map((fecha, i) => [fecha, datos[i]]);
+}
+
+const EST_POR_MINUTO = 50;
 
 const useSensorDatosStore = create((set, get) => ({
   /** Que es este modulo y como funciona???
@@ -36,12 +47,15 @@ const useSensorDatosStore = create((set, get) => ({
     listaTiempoBueno: [],
     listaTiempoTormenta: [],
     listaDescargas: [],
+    listaTiempoBuenoAjustado: [],
+    listaTiempoTormentaAjustado: [],
   },
 
   // Datos de temp/rpm
   dataTempRpm: {
     listaTemp: [],
     listaRpm: [],
+    listaVoltaje: [],
   },
 
   dataInterval: {
@@ -79,7 +93,7 @@ const useSensorDatosStore = create((set, get) => ({
   errorRequest: false,
 
   fetchInitialData: async (sensorId, hours) => {
-    const API_SENSOR_FORMATTED_HOURS = `${API_ENDPOINT_FORMATTED_HOURS}/${sensorId}`;
+    const API_SENSOR_FORMATTED_HOURS = `${API_ENDPOINT_DATOS_LAST_N_HOURS}/${sensorId}`;
 
     // restemaos los datos y seteamos para el fetch
     set({
@@ -124,17 +138,11 @@ const useSensorDatosStore = create((set, get) => ({
       }
       // Procesar los datos para extraer fechas y valores
       const fechasArray = initialData.fecha_medida;
-      const tormentaArray = initialData.tiempo_tormenta_ajustado;
-      const buenoArray = initialData.tiempo_bueno_ajustado;
-      const descargasArray = initialData.canal_descargas;
-      const tempArray = initialData.temp_interna;
-      const rpmArray = initialData.rpm;
-      const intervalData = initialData.interval_data;
-      const controlData = initialData.control_info;
+      const fechasRecibidosArray = initialData.fecha_recibido;
 
       console.log("Store> Largo de Fechas: ", fechasArray.length);
 
-      //   Caso que la data inical sea vacia
+      //   -- Caso que la data inical sea vacia ----
       if (fechasArray.length === 0) {
         console.warn("Data inicial vacia.");
 
@@ -151,51 +159,97 @@ const useSensorDatosStore = create((set, get) => ({
         // este else capaz que se peude revertir
 
         // Ahora tengo la data inicial, hay pasarlas al formato [[]]
-        // y ademas hacer el slice para los que se muestran en el gráfico
+        // // y ademas hacer el slice para los que se muestran en el gráfico
+        // const tiempoBuenoProcesado = combinarFechaDato(
+        //   fechasArray,
+        //   initialData.tiempo_bueno
+        // ).slice(-MAX_SLICE);
+        // const tiempoTormentaProcesado = combinarFechaDato(
+        //   fechasArray,
+        //   initialData.tiempo_tormenta
+        // ).slice(-MAX_SLICE);
+        // const tiempoBuenoAjustadoProcesado = combinarFechaDato(
+        //   fechasArray,
+        //   initialData.tiempo_bueno_ajustado
+        // ).slice(-MAX_SLICE);
+        // const tiempoTormentaAjustadoProcesado = combinarFechaDato(
+        //   fechasArray,
+        //   initialData.tiempo_tormenta_ajustado
+        // ).slice(-MAX_SLICE);
+        // const descargasProcesado = combinarFechaDato(
+        //   fechasArray,
+        //   initialData.canal_descarga
+        // ).slice(-MAX_SLICE);
 
-        // fechas se mantiene igual
-        const tormentaArrayProcesadas = fechasArray.map((fecha, i) => [
-          fecha,
-          tormentaArray[i],
-        ]);
-        const buenoArrayProcesadas = fechasArray.map((fecha, i) => [
-          fecha,
-          buenoArray[i],
-        ]);
-        const descargasArrayProcesadas = fechasArray.map((fecha, i) => [
-          fecha,
-          descargasArray[i],
-        ]);
-        const tempArrayProcesadas = fechasArray.map((fecha, i) => [
-          fecha,
-          tempArray[i],
-        ]);
-        const rpmArrayProcesadas = fechasArray.map((fecha, i) => [
-          fecha,
-          rpmArray[i],
-        ]);
-        // FALTA: control capaz
+        // // Procesado de rpm-temp-voltaje
+        // const rpmProcesado = combinarFechaDato(
+        //   fechasArray,
+        //   initialData.rpm
+        // ).slice(-MAX_SLICE);
+        // const tempProcesado = combinarFechaDato(
+        //   fechasArray,
+        //   initialData.temp_interna
+        // ).slice(-MAX_SLICE);
+        // const voltajeProcesado = combinarFechaDato(
+        //   fechasArray,
+        //   initialData.voltaje_bateria
+        // ).slice(-MAX_SLICE);
 
-        // Actualizo los estados
+        // DEBE EXISTIR UNA MEJOR MANERA PERO ANDO CON 0.0 NEURONAS
+
+        // --- Obtener la última fecha de fechasRecibidosArray ---
+        const ultimaFechaRecibida = fechasRecibidosArray.reduce(
+          (max, curr) => (new Date(curr) > new Date(max) ? curr : max),
+          fechasRecibidosArray[0]
+        );
+
         set({
-          ultimaFecha: fechasArray[fechasArray.length - 1],
-          // Actualizo data de grafico
+          ultimaFecha: ultimaFechaRecibida,
           dataGrafico: {
             listaFechas: fechasArray.slice(-MAX_SLICE),
-            listaTiempoBueno: buenoArrayProcesadas.slice(-MAX_SLICE),
-            listaTiempoTormenta: tormentaArrayProcesadas.slice(-MAX_SLICE),
-            listaDescargas: descargasArrayProcesadas.slice(-MAX_SLICE),
+            //normales
+            listaTiempoBueno: combinarFechaDato(
+              fechasArray,
+              initialData.tiempo_bueno
+            ).slice(-MAX_SLICE),
+            listaTiempoTormenta: combinarFechaDato(
+              fechasArray,
+              initialData.tiempo_tormenta
+            ).slice(-MAX_SLICE),
+            listaDescargas: combinarFechaDato(
+              fechasArray,
+              initialData.canal_descarga
+            ).slice(-MAX_SLICE),
+            //ajustados
+            listaTiempoBuenoAjustado: combinarFechaDato(
+              fechasArray,
+              initialData.tiempo_bueno_ajustado
+            ).slice(-MAX_SLICE),
+            listaTiempoTormentaAjustado: combinarFechaDato(
+              fechasArray,
+              initialData.tiempo_tormenta_ajustado
+            ).slice(-MAX_SLICE),
           },
-          // Actualizo data de temp y rpm
+          // Actualizo data de temp, rpm, voltaje
           dataTempRpm: {
-            listaTemp: tempArrayProcesadas.slice(-MAX_SLICE),
-            listaRpm: rpmArrayProcesadas.slice(-MAX_SLICE),
+            listaTemp: combinarFechaDato(
+              fechasArray,
+              initialData.temp_interna
+            ).slice(-MAX_SLICE),
+
+            listaRpm: combinarFechaDato(fechasArray, initialData.rpm).slice(
+              -MAX_SLICE
+            ),
+            listaVoltaje: combinarFechaDato(
+              fechasArray,
+              initialData.voltaje_bateria
+            ).slice(-MAX_SLICE),
           },
           // data intervalo
-          dataInterval: intervalData, //esto de tener los nombrees al reves...
+          dataInterval: initialData.interval_data, //esto de tener los nombrees al reves...
 
-          dataControl: controlData,
-          hora_arranque: controlData.hora_arranque,
+          dataControl: initialData.control_info,
+          hora_arranque: initialData.control_info.hora_arranque,
         });
       }
       set({ isLoadingAPI: false });
@@ -216,7 +270,7 @@ const useSensorDatosStore = create((set, get) => ({
     // console.log("Store: datos nuevos:");
   },
 
-  /** ZONA DE POLLING */
+  /**----------------------------- ZONA DE POLLING */
   pollingIntervalId: null,
   startPolling: (sensorId) => {
     const intervalId = setInterval(async () => {
@@ -231,7 +285,7 @@ const useSensorDatosStore = create((set, get) => ({
       }
 
       //DECLARO ENDPOINT
-      const API_SENSOR_FORMATTED_DESDE = `${API_ENDPOINT_FORMATTED_DESDE}/${sensorId}`;
+      const API_SENSOR_FORMATTED_DESDE = `${API_ENDPOINT_DATOS_SINCE_FECHA_RECIBIDO}/${sensorId}`;
 
       // Calculamos el max slice, donde selectedHours es la hora que le
       // pasamos por el fetch inicial, las cuales son las horas
@@ -261,7 +315,8 @@ const useSensorDatosStore = create((set, get) => ({
         // Hacemos la request con la truchada de restarle 3 hs
         const response = await axios.get(API_SENSOR_FORMATTED_DESDE, {
           params: {
-            hora_inicio: fechaAPedir - 3 * 60 * 60 * 1000,
+            fecha_desde_medido: fechaAPedir - 3 * 60 * 60 * 1000,
+            n_hours: selectedHours,
           },
         });
 
@@ -270,6 +325,7 @@ const useSensorDatosStore = create((set, get) => ({
         console.log("Store> Datos de Polling:  ", nuevosDatos);
 
         const nuevasFechas = nuevosDatos.fecha_medida;
+        const nuevasFechasRecibidos = nuevosDatos.fecha_recibido;
 
         if (!nuevasFechas || nuevasFechas.length === 0) {
           console.warn("No hay nuevos datos");
@@ -283,16 +339,26 @@ const useSensorDatosStore = create((set, get) => ({
         // Procesamos los nuevos datos para extraer fechas y valores
         const tormentaArray = nuevasFechas.map((fecha, i) => [
           fecha,
-          nuevosDatos.tiempo_tormenta_ajustado[i],
+          nuevosDatos.tiempo_tormenta[i],
         ]);
         const buenoArray = nuevasFechas.map((fecha, i) => [
           fecha,
-          nuevosDatos.tiempo_bueno_ajustado[i],
+          nuevosDatos.tiempo_bueno[i],
         ]);
         const descargasArray = nuevasFechas.map((fecha, i) => [
           fecha,
-          nuevosDatos.canal_descargas[i],
+          nuevosDatos.canal_descarga[i],
         ]);
+        //ajustados
+        const tormentaAjustadoArray = combinarFechaDato(
+          nuevasFechas,
+          nuevosDatos.tiempo_tormenta_ajustado
+        );
+        const buenoAjustadoArray = combinarFechaDato(
+          nuevasFechas,
+          nuevosDatos.tiempo_bueno_ajustado
+        );
+
         const tempArray = nuevasFechas.map((fecha, i) => [
           fecha,
           nuevosDatos.temp_interna[i],
@@ -305,10 +371,14 @@ const useSensorDatosStore = create((set, get) => ({
         const intervalData = nuevosDatos.interval_data;
         const controlData = nuevosDatos.control_info;
 
+        const ultimaFechaRecibida = nuevasFechasRecibidos.reduce(
+          (max, curr) => (new Date(curr) > new Date(max) ? curr : max),
+          nuevasFechasRecibidos[0]
+        );
         // actualizamos el store con los nuevos datos
         set((state) => ({
           errorRequest: false,
-          ultimaFecha: nuevasFechas[nuevasFechas.length - 1],
+          ultimaFecha: ultimaFechaRecibida,
           // Actualizamos data de grafico
           dataGrafico: {
             listaFechas: [
@@ -326,6 +396,14 @@ const useSensorDatosStore = create((set, get) => ({
             listaDescargas: [
               ...state.dataGrafico.listaDescargas,
               ...descargasArray,
+            ].slice(-MAX_SLICE),
+            listaTiempoBuenoAjustado: [
+              ...state.dataGrafico.listaTiempoBuenoAjustado,
+              ...buenoAjustadoArray,
+            ].slice(-MAX_SLICE),
+            listaTiempoTormentaAjustado: [
+              ...state.dataGrafico.listaTiempoTormentaAjustado,
+              ...tormentaAjustadoArray,
             ].slice(-MAX_SLICE),
           },
           // Actualizamos data de temp y rpm

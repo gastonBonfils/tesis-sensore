@@ -43,6 +43,11 @@ Idealmente pasamos TODOS Los datos y usamos un toggle para cuales mostrar. Luego
 
 - Obtener datos por fecha_medida entre dos fechas. Parametros: `molino_id`, `fecha_inicio`, `fecha_fin`
 
+Listo. El front anda como esperado en el tema del polling. Cierro boliche.
+
+Por ahora queda hardcodeado que la vista normal use los valores ajustados  
+El plan va a ser la pag full que solo cambie una flag que le diga que usar
+
 ## 08/07
 
 Cambia el sistemas de ajuste. Para el ajuste de temperatura se agrega la distincion entre salida negativa o positiva.

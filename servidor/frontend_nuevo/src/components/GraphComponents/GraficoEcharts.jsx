@@ -147,8 +147,8 @@ const GraficoTiempoReal = ({
   maxTB,
 }) => {
   const fullFechas = dataGrafico.listaFechas;
-  const dataTormenta = dataGrafico.listaTiempoTormenta;
-  const dataBueno = dataGrafico.listaTiempoBueno;
+  const dataTormenta = dataGrafico.listaTiempoTormentaAjustado;
+  const dataBueno = dataGrafico.listaTiempoBuenoAjustado;
   const dataDescargas = dataGrafico.listaDescargas;
 
   // const fullFechas = ({ listaDatos: dataFechas });
@@ -161,7 +161,15 @@ const GraficoTiempoReal = ({
     listaDatos: dataDescargas,
     hours: max_hours,
   });
-  // const
+  const fullTormentaOrdenado = [...fullTormenta].sort(
+    (a, b) => new Date(a[0]) - new Date(b[0])
+  );
+  const fullBuenoOrdenado = [...fullBueno].sort(
+    (a, b) => new Date(a[0]) - new Date(b[0])
+  );
+  const fullDescargasOrdenado = [...fullDescargas].sort(
+    (a, b) => new Date(a[0]) - new Date(b[0])
+  );
 
   // ---------------------------------------------------------
   // ----------------- CONFIG DEL GRAFICO --------------------
@@ -318,7 +326,7 @@ const GraficoTiempoReal = ({
         name: "Tiempo tormenta",
         type: "line",
         symbol: "none",
-        data: fullTormenta,
+        data: fullTormentaOrdenado,
 
         color: COLOR_TORMENTA,
         yAxisIndex: 0,
@@ -330,7 +338,7 @@ const GraficoTiempoReal = ({
         type: "line",
         symbol: "none",
 
-        data: fullBueno,
+        data: fullBuenoOrdenado,
 
         color: COLOR_BUENO,
         yAxisIndex: 1,
@@ -342,7 +350,7 @@ const GraficoTiempoReal = ({
         type: "line",
         symbol: "none",
 
-        data: fullDescargas,
+        data: fullDescargasOrdenado,
 
         color: COLOR_DESCARGAS,
         yAxisIndex: 2,
