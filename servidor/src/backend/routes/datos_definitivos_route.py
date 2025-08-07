@@ -10,8 +10,12 @@ from src.backend.core.datos_definitvos import (
     get_since_fecha_recibida,
 )
 
+from src.db.db_manager import get_interval_max_and_min
+from src.db.db_control_manager import get_control_info
+import time
 
-def formatear_datos(full_data):
+
+def formatear_datos(full_data, interval_data=None, control_data=None):
     formatted_data = {
         "fecha_medida": [],
         "tiempo_bueno": [],
@@ -39,6 +43,9 @@ def formatear_datos(full_data):
         formatted_data["voltaje_bateria"].append(entry.voltaje_bateria)
         formatted_data["fecha_recibido"].append(entry.fecha_recibido)
 
+    formatted_data["interval_data"] = interval_data if interval_data else []
+    formatted_data["control_info"] = control_data if control_data else []
+
     return formatted_data
 
 
@@ -61,7 +68,20 @@ async def get_las_n_hours_endpoint(molino: int, last_hours: float):
     }
     Los datos vienen ordenados
     """
-    return formatear_datos(get_last_n_hours(molino_id=molino, n_hours=last_hours))
+    t0 = time.time()
+    datos_mediciones = get_last_n_hours(molino_id=molino, n_hours=last_hours)
+    print(f"Tiempo para obtener mediciones: {time.time() - t0:.2f}")
+    t0 = time.time()
+    interval_data = get_interval_max_and_min(molino_id=molino)
+    print(f"Tiempo para obtener data intervalo: {time.time() - t0:.2f}")
+    t0 = time.time()
+    control_data = get_control_info(molino_id=molino)
+    print(f"Tiempo para obtener control: {time.time() - t0:.2f}")
+    return formatear_datos(
+        full_data=datos_mediciones,
+        interval_data=interval_data,
+        control_data=control_data,
+    )
 
 
 @router.get("/datos/entre/{molino}", tags=["datos"])
@@ -70,7 +90,7 @@ async def get_between_fechas_endpoint(
 ):
     """
     molino (int)       : molino id
-    fecha_inicio: datetime
+    fecha_inicio: datetime (e.g. 2025-08-07T14:00:00)
     fecha_fin: datetime
 
     Pide las mediciones donde cada dato esta en una lista entre un rango de fechas
@@ -86,12 +106,17 @@ async def get_between_fechas_endpoint(
     }
     Los datos vienen ordenados
     """
+    datos_mediciones = get_between_dates(
+        molino_id=molino,
+        fecha_inicio=fecha_inicio,
+        fecha_fin=fecha_fin,
+    )
+    interval_data = get_interval_max_and_min(molino_id=molino)
+    control_data = get_control_info(molino_id=molino)
     return formatear_datos(
-        get_between_dates(
-            molino_id=molino,
-            fecha_inicio=fecha_inicio,
-            fecha_fin=fecha_fin,
-        )
+        full_data=datos_mediciones,
+        interval_data=interval_data,
+        control_data=control_data,
     )
 
 
@@ -99,8 +124,17 @@ async def get_between_fechas_endpoint(
 async def get_since_fecha_medida_endpoint(
     molino: int, fecha_desde_medido: datetime, n_hours: float
 ):
+    """
+    2025-08-07T14:42:43
+    """
+
+    datos_mediciones = get_since_fecha_recibida(
+        molino_id=molino, fecha_recibida_inicial=fecha_desde_medido, n_hours=n_hours
+    )
+    interval_data = get_interval_max_and_min(molino_id=molino)
+    control_data = get_control_info(molino_id=molino)
     return formatear_datos(
-        get_since_fecha_recibida(
-            molino_id=molino, fecha_recibida_inicial=fecha_desde_medido, n_hours=n_hours
-        )
+        full_data=datos_mediciones,
+        interval_data=interval_data,
+        control_data=control_data,
     )
