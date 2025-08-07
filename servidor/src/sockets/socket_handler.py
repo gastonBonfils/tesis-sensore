@@ -28,6 +28,14 @@ from sockets.error_handler import (
     SERVER_ERROR,
 )
 
+from sockets.msg_process.constants import (
+    RUIDO,
+    NORMAL,
+    CONTROL,
+    ERROR_CONTROL,
+    ERROR_NORMAL,
+)
+
 """ 
 ########################### PARÁMETROS DE CONFIGURACIÓN ###########################
 Los parámetros a continuación pueden modificarse según se desee pero, en caso de 
@@ -38,56 +46,10 @@ puerto = 45000  # Puerto de escucha a los clientes
 max_data_size = 115  # Nro de bytes maximos por mensaje
 max_print_delay = 5  # Intervalo entre mensajes (intervalo de mensajes, no de tiempo)
 max_unpack_errors = 5  # Nro de intentos de salvar los errores por unpack
-max_timeout_errors = 6  # Nro de intentos de salvar errores de timeout
-
-# # Crear la carpeta de logs si no existe
-# log_dir = os.path.join(os.getcwd(), "src", "logs")
-# print(log_dir)
-# if not os.path.exists(log_dir):
-#     os.makedirs(log_dir)
-
-# # Configurar el handler de rotación de archivos basado en tiempo
-# log_handler = TimedRotatingFileHandler(
-#     # "logger-{:%Y-%m-%d}.log".format(datetime.datetime.now()),  # Nombre base del archivo
-#     # "logger_socket.log",
-#     # filename=log_dir,
-#     filename=os.path.join(log_dir, "socket_logger.log"),
-#     when="midnight",  # Rotación cada medianoche
-#     interval=1,  # Cada 1 unidad de "when" (en este caso, día)
-#     # backupCount=7,  # Mantener los últimos 7 archivos de logs
-#     encoding="utf-8",
-# )
-
-
-# # Formato del log
-# formatter = logging.Formatter(
-#     "%(levelname)s: %(asctime)s | %(message)s", datefmt="%Y-%m-%dT%H:%M:%S"
-# )
-
-# log_handler.setFormatter(formatter)
-
-# # Handler para imprimir en la terminal
-# console_handler = logging.StreamHandler()
-# console_handler.setLevel(logging.INFO)
-# console_handler.setFormatter(formatter)
-
-# # Configurar el logger
-# logger = logging.getLogger()
-# logger.setLevel(logging.DEBUG)
-# logger.addHandler(log_handler)
-# logger.addHandler(console_handler)
+max_timeout_errors = 6
 from sockets.logger import logger
 
-# NO_ERRORS = 0
-# DEFECTIVE_MSG_ERROR = 1
-# TIMEOUT_ERROR = 2
-# UNPACK_ERROR = 3
-# INCOMPLETE_ERROR = 4
-# DIVIDE_MSG_ERROR = 5
-# UPLOAD_ERROR = 6
-# ID_CLASH_ERROR = 7
 
-SUCCESS_FIRST_MESSAGE = True
 # ---------------- Bloque de manejo de diccionario de address: id  ------------
 """
 El propósito de este diccionario es poder designar a cada address de conexión
@@ -173,14 +135,81 @@ def rescueId(msg, address):
     ...
 
 
+from sockets.msg_process import msg_to_data, dicts_to_db
+
+
+def handle_first_msg(conn, address):
+    """
+    Maneja el primer mensaje
+    Es similar a como se maneja en el main pero con chequeos intermedios
+    """
+    err_final = -1
+    # Le damos 5 intentos de error
+    errors_counter = 5
+    timeout_counter = 0
+
+    # Entramos en bucle para procesar el mensaje, vamos a salir si hay extio
+    # o hay muchos errores
+    while errors_counter > 0:
+
+        try:
+            #  recibimos el mensaje y lo procesamos
+            first_msg = conn.recv(max_data_size)
+            data_dict = msg_to_data.classify_msg(
+                msg=first_msg, address=address, print_counter=0
+            )
+
+            # agregamos el chequeo si la id esta en uso
+            id_candidato = data_dict["id"]
+            if idInUse(id_candidate=id_candidato, address=address):
+                logger.warning(
+                    f"{address} ID EN USO {id_candidato} - CORTANDO CONEXION"
+                )
+                err_final = -1
+                break
+            # si id_candidato es None va a fallar en err, ya que se asume
+            # que es un tipo de error
+
+            # err siempre que data_dict devuelva ruido o error es negativo
+            # si falla dicts_to_db tmb es negativo
+            err = dicts_to_db.dicts_to_db(data_dict=data_dict)
+
+            if err < 0:
+                logger.warning("Hubo algun error xd")
+                errors_counter -= 1
+            else:  # CASO EXITO
+                logger.debug("Primer mensaje procesado con éxtio!")
+                err_final = 0
+                setIdIp(id_candidate=id_candidato, address=address)
+                break
+
+        except TimeoutError:  # except para timeouts
+            timeout_counter += 1
+            logging.info(
+                f"{address} Timeout agotado en primer msg. Quedan {max_timeout_errors - timeout_counter} intentos"
+            )
+            # si se excedió la cantidad de timeouts lo desconectamos
+            if timeout_counter >= max_timeout_errors:
+                logging.warning(f"{address} Demasiados errores de timeout")
+                err_final = -1
+                break
+            # sino se excede volvemos a probar si sigue vivo
+            continue
+
+        except Exception as e:  # except para problemas graves
+            logging.warning(f"{address} Error al procesar el primer mensaje {e}")
+            errors_counter -= 1
+            continue
+
+    return err_final
+
+
 """
 pseudo codigo para pensar la idea
 
 
 
 """
-
-from sockets.msg_process import msg_to_data, dicts_to_db
 
 
 def handleClient(conn, address):
@@ -210,23 +239,22 @@ def handleClient(conn, address):
     # queria hacerlo una variable global pero el tema de hilos se ve que
     # no anda como uno esperaria
 
-    # first_msg_success = handleFirstMsg(conn, address)
+    first_msg_success = handle_first_msg(conn, address)
+
+    # if first_msg_success < 0:
+    # conn.close()
+
     # # Si hubo un error, el id seria None. No deberia suceder eso
-    # this_id = getId(address=address)
+    this_id = getId(address=address)
 
     # # Este if es como medio "redudante" pero es el tipico chequeo por las dudas
-    # if first_msg_success and this_id is not None:
-    #     try:
-    #         # intentamos inicializar la columna de control
-    #         # y marcamos la hora de arranque
-    #         initControlRow(molino_id=this_id)
-    #         # update_hora_arranque(
-    #         #     molino_id=this_id,
-    #         #     hora_nueva=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-    #         # )
+    if first_msg_success and this_id is not None:
+        try:
+            # intentamos inicializar la columna de control
+            initControlRow(molino_id=this_id)
 
-    #     except Exception as e:
-    #         logger.exception(f"{address} Error al inicializar control row: {e}")
+        except Exception as e:
+            logger.exception(f"{address} Error al inicializar control row: {e}")
 
     """
     El manejo de expceciones dentro de la lógica del bucle while funciona 
@@ -237,10 +265,10 @@ def handleClient(conn, address):
     mientras no haya errores, el while se repite en
     recibir --> procesar --> subir
     """
-    this_id = "ID NO SETEADA"
+
     while True:
-        # if not first_msg_success:
-        #     break
+        if first_msg_success < 0:
+            break
 
         try:  # prueba ejecutar normal, sino salta en error desconocido critico
             try:  #  bloque que todo anda bien
@@ -311,8 +339,8 @@ def handleClient(conn, address):
     # Cerramos la conexión con el cliente. Sacamos su entry en el dict
     # y actualizamos su hora de arranque a null
     logger.warning(f"{address}, {this_id} Finalizando conexión con el cliente")
-    # removeIdIpEntry(this_id, address)
-    # update_hora_arranque(molino_id=this_id, hora_nueva=None)
+    removeIdIpEntry(this_id, address)
+    update_hora_arranque(molino_id=this_id, hora_nueva=None)
     conn.close()
 
 

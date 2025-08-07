@@ -120,7 +120,7 @@ def interpret_control_data(data_dict: dict):
     arranque xd.
     """
     fecha_arranque = data_dict[FECHA_ARRANQUE]
-    logger.info(f"Data_dict = {data_dict}")
+    # logger.info(f"Data_dict = {data_dict}")
     id = data_dict[ID]
     session = declarative_base.getSession()
 
