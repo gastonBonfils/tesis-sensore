@@ -1,5 +1,9 @@
 # Bitacora exclusiva de cliente
 
+## 08/08
+Con el pseudo moco que me mandé se reinició el funcionamiento del watchdog creo. 
+Le puse un trigger() en el loop del hilo entonces mientras mide sabemos que anda.   
+
 ## 06/08
 Cuando se generan los mensajes a mandar se le agregan espacios en blanco al último dato para asegurar que siempre son 115 caracteres.  
 

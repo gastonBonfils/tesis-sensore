@@ -109,7 +109,7 @@ FATFileSystem fs2("fat");
 
 //--Wachdog--
 Watchdog &watchdog = Watchdog::get_instance();      //! Obtengo instancia de watchdog
-const uint32_t TIMEOUT_MS = 60000;                  //! Tiempo de maximo del watchdog
+const uint32_t TIMEOUT_MS = 120000;                  //! Tiempo de maximo del watchdog
 uint32_t watchdog_timeout;                          //! Variable donde guardo el tiempo actual del watchdog
 
 //****Funciones Predeclaradas****
@@ -236,6 +236,8 @@ void medirThread() {
         listaCompartida_mutex.lock();
         listaCompartida.push_front(bufferDato);
         listaCompartida_mutex.unlock();
+
+        trigger();
 
         // sleep_for esta en ms
         //lo voy a hacer dorm
@@ -572,6 +574,7 @@ int main()
                     listaCompartida_mutex.lock();
                     listaCompartida.push_back(bufferDato);
                     listaCompartida_mutex.unlock();
+                    // led_blue=1;
 
                 }
                 batchCounter--;
