@@ -51,7 +51,7 @@ function Barra() {
             component="img"
             src={logoLRSR}
             alt="Home"
-            sx={{ width: 24, height: 24 }} // Ajustá el tamaño del ícono
+            sx={{ width: 30, height: 24 }} // Ajustá el tamaño del ícono
           />
         </IconButton>
 
