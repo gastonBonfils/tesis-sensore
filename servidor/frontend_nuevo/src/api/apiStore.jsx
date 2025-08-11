@@ -326,12 +326,17 @@ const useSensorDatosStore = create((set, get) => ({
 
         const nuevasFechas = nuevosDatos.fecha_medida;
         const nuevasFechasRecibidos = nuevosDatos.fecha_recibido;
+        // datos control
+        const controlData = nuevosDatos.control_info;
 
         if (!nuevasFechas || nuevasFechas.length === 0) {
           console.warn("No hay nuevos datos");
           set({
             isLoadingPolling: false,
             errorRequest: false,
+
+            dataControl: controlData,
+            hora_arranque: controlData.hora_arranque,
           });
           return;
         }
@@ -369,7 +374,6 @@ const useSensorDatosStore = create((set, get) => ({
         ]);
 
         const intervalData = nuevosDatos.interval_data;
-        const controlData = nuevosDatos.control_info;
 
         const ultimaFechaRecibida = nuevasFechasRecibidos.reduce(
           (max, curr) => (new Date(curr) > new Date(max) ? curr : max),

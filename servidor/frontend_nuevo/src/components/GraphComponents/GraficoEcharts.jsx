@@ -317,7 +317,7 @@ const GraficoTiempoReal = ({
         title: {
           text: null,
         },
-        startValue: 400, //esto no esta andando como esperado, ver bien dsp
+        startValue: 500, //esto no esta andando como esperado, ver bien dsp
       },
     ],
 
