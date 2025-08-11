@@ -56,7 +56,7 @@ def upload_data_normal(data_dict: dict):
     Primero debe realizar los ajustes
     """
     try:
-        id = data_dict[ID]
+        id = int(data_dict[ID])
         t_temperatura = float(data_dict[TEMP_INTERNA])
         x_canal_tormenta = float(data_dict[TIEMPO_TORMENTA])
         x_canal_bueno = float(data_dict[TIEMPO_BUENO])

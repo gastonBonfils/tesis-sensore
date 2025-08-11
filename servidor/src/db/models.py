@@ -46,7 +46,7 @@ class Medicion(Base):
     fecha_recibido = Column(DateTime)
 
     # no se si los sizes son correctos
-    molino_id_bin = Column(String(8))
+    molino_id_bin = Column(Integer)
     molino_id_hex = Column(String(32))
     tiempo_tormenta = Column(Float)
     tiempo_bueno = Column(Float)
@@ -151,7 +151,7 @@ class Control(Base):
 
     __tablename__ = "Control"
 
-    molino_id_bin = Column(String(8), primary_key=True)
+    molino_id_bin = Column(Integer, primary_key=True)
     hora_arranque = Column(DateTime, nullable=True)
 
     error_id_clash = Column(DateTime, nullable=True)

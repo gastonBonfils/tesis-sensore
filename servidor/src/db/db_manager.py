@@ -322,38 +322,44 @@ def get_all_molinos_activos(last_hours=12):
             f"Tiempo para obtener los datos de control: {time.time() - t0:.2f} segundos"
         )
         ids_existentes = [r.molino_id_bin for r in datos_control]
-        # print("Datos control", datos_control)
+        print("Datos control", datos_control)
 
-        # print("Ids existenes, ", ids_existentes)
+        print("Ids existenes, ", ids_existentes)
 
         t0 = time.time()
-        for molino_id in ids_existentes:
+        for s_molino_id in ids_existentes:
+            molino_id = int(s_molino_id)
             fila_medicion = (
                 session.query(Medicion)
                 .filter(Medicion.molino_id_bin == molino_id)
                 .order_by(Medicion.fecha_medida.desc())
                 .first()
             )
-            # print(f"fila medicion de id {molino_id}, {fila_medicion}")
+            print(f"fila medicion de id {molino_id}, {fila_medicion} \n")
             # si no existe una medicion de ese molino (por alguna razon mistica)
             # seguimos al siguiente
             if not fila_medicion:
-                # print("pasando por el continue")
+                print("pasando por el continue")
                 continue
 
             # Verificamos si el ultimo dato fue en el rango de las ultimas horas
             # para saber si lo devolvemos o no
+            print(f"{molino_id}: {fila_medicion.fecha_medida}")
             if fila_medicion.fecha_medida > fecha_actual - timedelta(hours=last_hours):
-                # print("Adentro del if")
+                print("Adentro del if")
                 # claramente existe  una mejor forma para hacer eso
                 # obtenemos su fila de control
-                # mi_control = session.query(Control).filter_by(id=molino_id).first()
-                # mi_control = datos_control
-                mi_control = next(
-                    (c for c in datos_control if c.molino_id_bin == molino_id), None
+                mi_control = (
+                    session.query(Control)
+                    .filter(Control.molino_id_bin == molino_id)
+                    .first()
                 )
+                # mi_control = datos_control
+                # mi_control = next(
+                #     (c for c in datos_control if c.molino_id_bin == molino_id), None
+                # )
 
-                # print("mi_control: ", mi_control)
+                print("mi_control: ", mi_control)
 
                 # armamos el objeto a devolver
                 result_fusionado = {
@@ -367,7 +373,7 @@ def get_all_molinos_activos(last_hours=12):
                     "hora_arranque": mi_control.hora_arranque,
                 }
 
-                # print("reuslt_fusionado", result_fusionado)
+                print("reuslt_fusionado", result_fusionado)
 
                 resultado_final.append(result_fusionado)
         print(
@@ -378,6 +384,63 @@ def get_all_molinos_activos(last_hours=12):
         session.rollback()
         session.close()
         return e
+
+    session.close()
+    return resultado_final
+
+
+def get_dashboard(last_hours=12):
+    """
+    Arma el dashboard. Los molinos a devolver son los que estuvieron
+    activos hace al menos 12 horas
+
+    Se usa en el dashboard inicial y creo que en los semaforos tambien
+    """
+    resultado_final = []
+    fecha_actual = datetime.now()
+    umbral_fecha = fecha_actual - timedelta(hours=last_hours)
+    session = declarative_base.getSession()
+
+    try:
+        datos_control = session.query(Control).all()
+        ids_existentes = [r.molino_id_bin for r in datos_control]
+
+        for s_molino_id in ids_existentes:
+            molino_id = int(s_molino_id)
+            fila_medicion = (
+                session.query(Medicion)
+                .filter(Medicion.molino_id_bin == molino_id)
+                .order_by(Medicion.fecha_medida.desc())
+                .first()
+            )
+            print(f"{molino_id} y {fila_medicion}")
+
+            # chequeamos si su ultima medicion fue en las ultimas horas
+            if fila_medicion.fecha_medida > umbral_fecha:
+                # obtenemos data de control especifica
+                mi_control = next(
+                    (c for c in datos_control if c.molino_id_bin == molino_id), None
+                )
+                print(f"{molino_id}: {mi_control}")
+
+                # armamos la fila
+                # ultima_medicion.hora_arranque = mi_control.hora_arranque
+                result_fusionado = {
+                    "molino_id": fila_medicion.molino_id_bin,
+                    "fecha_medida": fila_medicion.fecha_medida,
+                    "tiempo_bueno_ajustado": fila_medicion.tiempo_bueno_ajustado,
+                    "tiempo_tormenta_ajustado": fila_medicion.tiempo_tormenta_ajustado,
+                    "tiempo_bueno": fila_medicion.tiempo_bueno,
+                    "tiempo_tormenta": fila_medicion.tiempo_tormenta,
+                    "canal_descarga": fila_medicion.canal_descarga,
+                    "temp_interna": fila_medicion.temp_interna,
+                    "rpm": fila_medicion.rpm,
+                    "hora_arranque": mi_control.hora_arranque,
+                }
+
+                resultado_final.append(result_fusionado)
+    except Exception as e:
+        print(f"Error al armar dashboard {e}")
 
     session.close()
     return resultado_final

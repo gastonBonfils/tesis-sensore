@@ -7,6 +7,7 @@ from src.db.db_manager import (
     get_last_n_entries,
     get_ultima_varios_molinos,
     get_all_molinos_activos,
+    get_dashboard,
 )
 from datetime import datetime
 from typing import List
@@ -76,4 +77,5 @@ def get_all_info(last_hours: int = 12):
     """
     Devuelve los datos de todos los molinos activos
     """
-    return get_all_molinos_activos(last_hours=last_hours)
+    # return get_all_molinos_activos(last_hours=last_hours)
+    return get_dashboard(last_hours=last_hours)

@@ -170,6 +170,9 @@ def handle_first_msg(conn, address):
             # si id_candidato es None va a fallar en err, ya que se asume
             # que es un tipo de error
 
+            # iniciamos fila control
+            initControlRow(molino_id=id_candidato)
+
             # err siempre que data_dict devuelva ruido o error es negativo
             # si falla dicts_to_db tmb es negativo
             err = dicts_to_db.dicts_to_db(data_dict=data_dict)
@@ -240,13 +243,13 @@ def handleClient(conn, address):
     this_id = getId(address=address)
 
     # # Este if es como medio "redudante" pero es el tipico chequeo por las dudas
-    if first_msg_success and this_id is not None:
-        try:
-            # intentamos inicializar la columna de control
-            initControlRow(molino_id=this_id)
+    # if first_msg_success and this_id is not None:
+    #     try:
+    #         # intentamos inicializar la columna de control
+    #         initControlRow(molino_id=this_id)
 
-        except Exception as e:
-            logger.exception(f"{address} Error al inicializar control row: {e}")
+    #     except Exception as e:
+    #         logger.exception(f"{address} Error al inicializar control row: {e}")
 
     """
     El manejo de expceciones dentro de la lógica del bucle while funciona 
