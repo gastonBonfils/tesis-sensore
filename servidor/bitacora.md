@@ -1,5 +1,12 @@
 # Bitacora
 
+## 11/08
+
+### Cambios en back/db/etc
+
+Se cambia el tipo de id a int y se usan cada tanto casteos a int.  
+Se inicializa la fila de control en el handle_first_msg
+
 ## 07/08
 
 CAMIBOS EN LA ESTRUCTURA DE LOS SOCKETS  
