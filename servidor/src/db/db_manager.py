@@ -426,6 +426,10 @@ def get_dashboard(last_hours=12):
                     (c for c in datos_control if c.molino_id_bin == molino_id), None
                 )
                 print(f"{molino_id}: {mi_control}")
+                try:
+                    fecha_arranque = mi_control.hora_arranque
+                except:
+                    fecha_arranque = None
 
                 # armamos la fila
                 # ultima_medicion.hora_arranque = mi_control.hora_arranque
@@ -439,7 +443,7 @@ def get_dashboard(last_hours=12):
                     "canal_descarga": fila_medicion.canal_descarga,
                     "temp_interna": fila_medicion.temp_interna,
                     "rpm": fila_medicion.rpm,
-                    "hora_arranque": mi_control.hora_arranque,
+                    "hora_arranque": fecha_arranque,
                 }
 
                 resultado_final.append(result_fusionado)
