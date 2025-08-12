@@ -160,6 +160,9 @@ def get_control_info(molino_id):
 
     try:
         fila = session.query(Control).filter_by(molino_id_bin=molino_id).first()
+        if not fila:
+            session.close()
+            return None
 
         try:
             # voy a hacer una truchada

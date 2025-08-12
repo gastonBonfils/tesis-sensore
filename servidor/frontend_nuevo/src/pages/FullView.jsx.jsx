@@ -9,13 +9,14 @@ import { useTheme, useMediaQuery } from "@mui/material";
 
 import GraficoEntreFechas from "../components/DatePickerComponents/GraficoEntreFechas";
 // import GrupoSemaforo from "../components/SemaforoComponents/GrupoSemaforos";
-// import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
+import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
 
 import ConfigGrafico from "../components/GraphComponents/ConfigGrafico";
 import IntervalInfo from "../components/GraphComponents/InfoComponents/IntervalInfo";
 import TempRpm from "../components/GraphComponents/InfoComponents/TempRpm";
 
-import useSuperEntreFechas from "../api/apiSuperEntreFechas";
+// import useSuperEntreFechas from "../api/apiSuperEntreFechas";
+import useSensorDatosStore from "../api/apiStore";
 
 import SelectorFechas from "../components/DatePickerComponents/DatePicker";
 import ConfigEntreFechas from "../components/DatePickerComponents/ConfigEntreFechas";
@@ -45,39 +46,18 @@ const FullView = () => {
   // Estado para manejra el ID del sensor
   // const { sensorId } = useParams(); // esto te da la ID desde la URL
 
-  // Store
   const {
     dataGrafico,
-    dataTempRpmVoltaje,
+    dataTempRpm,
+    dataInterval,
     isLoadingAPI,
     errorRequest,
+    dataControl,
+    hora_arranque,
     fetchInitialData,
     startPolling,
     stopPolling,
-  } = useSuperEntreFechas();
-
-  // useEffect(() => {
-  //   if (sensorId) {
-  //     fetchInitialData(sensorId, selectedHours);
-  //   }
-  // }, [sensorId]); // agregamos selectedHours como dependencia
-  // const handleBuscarFechas = ({ desde, hasta, id }) => {
-  //   // Seteamos las fechas
-  //   setFechaInicio(desde);
-  //   setFechaFin(hasta);
-  //   setSensorId(id);
-
-  //   const formato = "YYYY-MM-DD HH:mm:ss";
-  //   const desdeStr = desde.format(formato);
-  //   const hastaStr = hasta.format(formato);
-
-  //   // Convertimos a string para el fetch
-  //   // const fechaInicioStr = desde.format("YYYY-MM-DDTHH:mm:ss");
-  //   // const fechaFinStr = hasta.format("YYYY-MM-DDTHH:mm:ss");
-
-  //   // Llamamos al fetch con las fechas
-  //   fetchData(id, desdeStr, hastaStr);
-  // };
+  } = useSensorDatosStore();
 
   useEffect(() => {
     if (sensorId) {
@@ -121,10 +101,12 @@ const FullView = () => {
               {/* acá ta el gráfico */}
 
               <PaperBox>
-                <GraficoEntreFechas
+                <GraficoTiempoReal
                   dataGrafico={dataGrafico}
                   isLoading={isLoadingAPI}
                   sensorId={sensorId}
+                  max_hours={1} //defaultaeamos a una hora porque si
+                  hora_arranque={hora_arranque}
                   minTT={minTT}
                   maxTT={maxTT}
                   minTB={minTB}
@@ -135,21 +117,6 @@ const FullView = () => {
             </Box>
           </Grid>
 
-          {/* Semaforo. El semaforo se oculta si estamos en celular
-           * Si estamos en pc se muestra en los ultimos 4/12
-           * Si estamos en celular, no lo mostramos
-           */}
-
-          {/* 🟩 Fila 2
-           * La idea por ahora es
-           * 3/12 Config grafico
-           * 3/12 Ultimos datos (ver de cambiar)
-           * 2/12 Tempertarura y rpm
-           * 4/12 Alertas
-           *
-           * ESto es sujeto a cambio pero los primeros elementos debe ser
-           * de 8 columnas para coordinar con el grafico
-           */}
           {/* Configuracion de grafico */}
           <Grid size={{ xs: 6, lg: 3 }}>
             <Box sx={{ width: "100%", height: "100%" }}>

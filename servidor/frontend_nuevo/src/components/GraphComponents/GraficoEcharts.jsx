@@ -145,11 +145,20 @@ const GraficoTiempoReal = ({
   maxTT,
   minTB,
   maxTB,
+  usarAjuste = true,
 }) => {
+  // usarAjuste = false;
+  // max_hours = 0;
   const fullFechas = dataGrafico.listaFechas;
-  const dataTormenta = dataGrafico.listaTiempoTormentaAjustado;
-  const dataBueno = dataGrafico.listaTiempoBuenoAjustado;
+  const dataTormenta = usarAjuste
+    ? dataGrafico.listaTiempoTormentaAjustado
+    : dataGrafico.listaTiempoTormenta;
+  const dataBueno = usarAjuste
+    ? dataGrafico.listaTiempoBuenoAjustado
+    : dataGrafico.listaTiempoTormenta;
   const dataDescargas = dataGrafico.listaDescargas;
+
+  const unidadDeMedida = usarAjuste ? "V/m" : "mV";
 
   // const fullFechas = ({ listaDatos: dataFechas });
 
@@ -205,11 +214,8 @@ const GraficoTiempoReal = ({
     // barrita de zoom
     dataZoom: [
       {
+        // show: false,
         type: "slider",
-        // start: 0,
-        // end: 10,
-      },
-      {
         // start: 0,
         // end: 10,
       },
@@ -226,7 +232,8 @@ const GraficoTiempoReal = ({
 
         params.forEach((serie) => {
           const valor = Math.round(serie.data[1]); // redondea el segundo elemento del array [fecha, valor]
-          const unidad = serie.seriesName === "Descargas" ? "mV" : "V/m";
+          const unidad =
+            serie.seriesName === "Descargas" ? "mV" : unidadDeMedida;
           texto += `${serie.marker} ${serie.seriesName}: ${valor} ${unidad} <br/>`;
         });
 
@@ -278,7 +285,7 @@ const GraficoTiempoReal = ({
         //eje 0
         //eje izq TIEMPO TORMENTA
         id: 0,
-        name: "Tiempo tormenta [V/m]",
+        name: `Tiempo tormenta [${unidadDeMedida}]`,
         nameTextStyle: {
           color: COLOR_TORMENTA,
         },
@@ -295,7 +302,7 @@ const GraficoTiempoReal = ({
       {
         // Eje der, tiempo bueno
         id: 1,
-        name: "Tiempo bueno [V/m]",
+        name: `Tiempo bueno [${unidadDeMedida}]`,
         nameTextStyle: {
           color: COLOR_BUENO,
         },
