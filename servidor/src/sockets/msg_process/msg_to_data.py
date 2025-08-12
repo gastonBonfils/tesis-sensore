@@ -239,6 +239,8 @@ def classify_msg(msg, address, print_counter):
         return dict_control(data=data_dividia, address=address)
 
     # si no es control, asusimos que es normal
-    else:
+    if print_counter <= 0:
         logger.info(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
-        return dict_normal(data=data_dividia, address=address)
+    else:
+        logger.debug(f"{address} | Normal | RECV [{msg_size}]: {str(unpacked_msg[0])}")
+    return dict_normal(data=data_dividia, address=address)

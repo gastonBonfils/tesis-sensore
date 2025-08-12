@@ -200,7 +200,7 @@ def handle_first_msg(conn, address):
             continue
 
         except Exception as e:  # except para problemas graves
-            logging.warning(f"{address} Error al procesar el primer mensaje {e}")
+            logging.exception(f"{address} Error al procesar el primer mensaje {e}")
             errors_counter -= 1
             continue
 
@@ -281,13 +281,18 @@ def handleClient(conn, address):
                     break
                 # PROCESAR MENSAJE
                 data_dict = msg_to_data.classify_msg(
-                    msg=msg, address=address, print_counter=0
+                    msg=msg, address=address, print_counter=print_counter
                 )
+                print_counter -= 1
 
                 err = dicts_to_db.dicts_to_db(data_dict=data_dict)
 
                 if err < 0:
                     logger.warning("Hubo algun error xd")
+                    print_counter = 1
+
+                if print_counter < 0:
+                    print_counter = 5
 
             # Excepcion de Timeout (el cliente no se desconectó pero no manda data)
             except TimeoutError as to:  # no se que es el to
