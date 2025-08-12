@@ -1,6 +1,6 @@
 import BotonesHoras from "./ConfigComponents/BotonesHoras";
 import SliderTTTB from "./ConfigComponents/SlidersEscalas";
-import { Box, Paper } from "@mui/material";
+import { Box, Paper, FormControlLabel, Switch } from "@mui/material";
 
 /** componets/GraphComponets/ConfigGrafico.jsx
  * Este componete es el que se ve abajo a la izquierda
@@ -34,6 +34,10 @@ const ConfigGrafico = ({
   maxTB,
   setMinTB,
   setMaxTB,
+  //ajustes
+  mostrarAjuste = false,
+  usarAjuste,
+  setUsarAjuste,
 }) => {
   return (
     <Box>
@@ -55,6 +59,15 @@ const ConfigGrafico = ({
         maxTB={maxTB}
         setMinTB={setMinTB}
         setMaxTB={setMaxTB}
+      />
+      <FormControlLabel
+        control={
+          <Switch
+            checked={usarAjuste}
+            onChange={(e) => setUsarAjuste(e.target.checked)}
+          />
+        }
+        label="¿Ajustar?"
       />
     </Box>
   );

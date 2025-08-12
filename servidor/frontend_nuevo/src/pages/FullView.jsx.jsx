@@ -10,6 +10,7 @@ import { useTheme, useMediaQuery } from "@mui/material";
 import GraficoEntreFechas from "../components/DatePickerComponents/GraficoEntreFechas";
 // import GrupoSemaforo from "../components/SemaforoComponents/GrupoSemaforos";
 import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
+import GraficoTempRpm from "../components/GraphComponents/GraficoTempRpm";
 
 import ConfigGrafico from "../components/GraphComponents/ConfigGrafico";
 import IntervalInfo from "../components/GraphComponents/InfoComponents/IntervalInfo";
@@ -37,7 +38,7 @@ const FullView = () => {
   const [maxTB, setMaxTB] = useState(3000);
 
   // Estado para manjear el ajuste
-  const [usarAjuste, setUsarAjuste] = useState(false);
+  const [usarAjuste, setUsarAjuste] = useState(true);
 
   // Estado para manejar las fechas seleccionadas
   const [fechaInicio, setFechaInicio] = useState(null);
@@ -105,8 +106,8 @@ const FullView = () => {
                   dataGrafico={dataGrafico}
                   isLoading={isLoadingAPI}
                   sensorId={sensorId}
-                  max_hours={1} //defaultaeamos a una hora porque si
-                  hora_arranque={hora_arranque}
+                  max_hours={selectedHours}
+                  hora_arranque={true} //le clavo true para que no se ponga en blanco y negro
                   minTT={minTT}
                   maxTT={maxTT}
                   minTB={minTB}
@@ -119,11 +120,15 @@ const FullView = () => {
 
           {/* Configuracion de grafico */}
           <Grid size={{ xs: 6, lg: 3 }}>
-            <Box sx={{ width: "100%", height: "100%" }}>
+            <Box sx={{ width: "100%", height: "50%" }}>
               <PaperBox>
-                <ConfigEntreFechas
-                  usarAjuste={usarAjuste}
-                  setUsarAjuste={setUsarAjuste}
+                <ConfigGrafico
+                  // Cosas de los botones
+                  selected={selectedHours}
+                  onChange={setSelectedHours}
+                  // Este es para que queden desactivados
+                  isLoadingAPI={isLoadingAPI}
+                  // Cosas de los sliders
                   minTT={minTT}
                   maxTT={maxTT}
                   setMinTT={setMinTT}
@@ -132,11 +137,43 @@ const FullView = () => {
                   maxTB={maxTB}
                   setMinTB={setMinTB}
                   setMaxTB={setMaxTB}
+                  mostrarAjuste={true}
+                  usarAjuste={usarAjuste}
+                  setUsarAjuste={setUsarAjuste}
                 />
               </PaperBox>
             </Box>
           </Grid>
           {/* Temperatura y rpm */}
+          <Grid size={{ xs: 12, lg: 9 }}>
+            <Box
+              sx={{
+                /**El espacio horizontal queda definido del size de la grid
+                 * Mientras que el espacio vertical lo definimos como
+                 * 80% del display en pantalla chica
+                 * De esta manera siempre se ve el grafico en cualquier screen
+                 */
+                width: "100%",
+                // PORQUE lvh Y NO dvh. lvh usa el espacio mas mas grandecito
+                // entonces arregla un problema de que el grafico se achucaba
+                // cuando aparecia la barra del navegador, lo cual era MUY molesto
+                height: { xs: "80lvh", lg: "80dvh" },
+              }}
+            >
+              {/* acá ta el gráfico */}
+
+              <PaperBox>
+                <GraficoTempRpm
+                  dataGrafico={dataGrafico}
+                  dataTempRpm={dataTempRpm}
+                  isLoading={isLoadingAPI}
+                  sensorId={sensorId}
+                  max_hours={selectedHours}
+                  hora_arranque={hora_arranque}
+                />
+              </PaperBox>
+            </Box>
+          </Grid>
           {/* Fin de toda la grilla */}
         </Grid>
       </Box>
