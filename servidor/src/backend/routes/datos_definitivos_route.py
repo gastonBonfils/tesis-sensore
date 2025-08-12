@@ -111,12 +111,12 @@ async def get_between_fechas_endpoint(
         fecha_inicio=fecha_inicio,
         fecha_fin=fecha_fin,
     )
-    interval_data = get_interval_max_and_min(molino_id=molino)
-    control_data = get_control_info(molino_id=molino)
+    # interval_data = get_interval_max_and_min(molino_id=molino)
+    # control_data = get_control_info(molino_id=molino)
     return formatear_datos(
         full_data=datos_mediciones,
-        interval_data=interval_data,
-        control_data=control_data,
+        # interval_data=interval_data,
+        # control_data=control_data,-
     )
 
 

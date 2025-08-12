@@ -328,7 +328,11 @@ def get_all_molinos_activos(last_hours=12):
 
         t0 = time.time()
         for s_molino_id in ids_existentes:
-            molino_id = int(s_molino_id)
+            try:
+                molino_id = int(s_molino_id)
+            except Exception as e:
+                print(f"Fallo al castear la id de un molino {e}")
+                continue
             fila_medicion = (
                 session.query(Medicion)
                 .filter(Medicion.molino_id_bin == molino_id)
