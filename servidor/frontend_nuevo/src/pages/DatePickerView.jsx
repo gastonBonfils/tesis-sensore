@@ -8,6 +8,7 @@ import { data, useParams } from "react-router-dom";
 import { useTheme, useMediaQuery } from "@mui/material";
 
 import GraficoEntreFechas from "../components/DatePickerComponents/GraficoEntreFechas";
+import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
 import GrupoSemaforo from "../components/SemaforoComponents/GrupoSemaforos";
 
 import ConfigGrafico from "../components/GraphComponents/ConfigGrafico";
@@ -105,10 +106,12 @@ const DatePickerView = () => {
 
               {fechaInicio && fechaFin ? (
                 <PaperBox>
-                  <GraficoEntreFechas
+                  <GraficoTiempoReal
                     dataGrafico={dataGrafico}
                     isLoading={isLoadingAPI}
                     sensorId={sensorId}
+                    max_hours={0}
+                    hora_arranque={true}
                     minTT={minTT}
                     maxTT={maxTT}
                     minTB={minTB}

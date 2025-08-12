@@ -1,5 +1,9 @@
 # Bitacora
 
+## 12/08 Cosas del front
+
+Estuve centralizando el `GraficoEcharts.jsx` para que sea el principal actor de graficos. De esta manera es usado para el grafico tiempo real, grafico entre fechas y grafico full.
+
 ## 11/08
 
 ### Cambios en back/db/etc
