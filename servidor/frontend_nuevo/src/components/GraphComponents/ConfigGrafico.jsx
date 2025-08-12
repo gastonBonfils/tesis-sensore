@@ -60,15 +60,17 @@ const ConfigGrafico = ({
         setMinTB={setMinTB}
         setMaxTB={setMaxTB}
       />
-      <FormControlLabel
-        control={
-          <Switch
-            checked={usarAjuste}
-            onChange={(e) => setUsarAjuste(e.target.checked)}
-          />
-        }
-        label="¿Ajustar?"
-      />
+      {mostrarAjuste ? (
+        <FormControlLabel
+          control={
+            <Switch
+              checked={usarAjuste}
+              onChange={(e) => setUsarAjuste(e.target.checked)}
+            />
+          }
+          label="¿Ajustar?"
+        />
+      ) : null}
     </Box>
   );
 };

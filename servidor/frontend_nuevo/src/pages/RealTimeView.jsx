@@ -131,6 +131,7 @@ const RealTimeChart = () => {
                   maxTT={maxTT}
                   minTB={minTB}
                   maxTB={maxTB}
+                  usarAjuste={true}
                 />
               </PaperBox>
             </Box>
