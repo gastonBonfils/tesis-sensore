@@ -173,8 +173,10 @@ def get_control_info(molino_id):
             # UPDATE: no anduvo
             t0 = time.time()
             ultima_fecha_recibida = (
-                session.query(func.max(Medicion.fecha_medida))
+                session.query(Medicion.fecha_medida)
                 .filter(Medicion.molino_id_bin == molino_id)
+                .order_by(Medicion.fecha_medida.desc())
+                .limit(1)
                 .scalar()
             )
             print(
