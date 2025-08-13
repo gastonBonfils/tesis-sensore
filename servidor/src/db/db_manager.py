@@ -9,7 +9,6 @@ from datetime import datetime, timedelta
 from . import declarative_base
 from .models import Medicion, Control
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import distinct
 import time
 
 
@@ -409,12 +408,7 @@ def get_dashboard(last_hours=12):
     try:
         t0 = time.time()
         datos_control = session.query(Control).all()
-
-        ids = session.query(distinct(Medicion.molino_id_bin)).all()
-        ids_feos = [i[0] for i in ids]  # Para obtener una lista simple de valores
-        ids_existentes = sorted({int(id_.strip()) for id_ in ids_feos})
-        print(ids_existentes)
-
+        ids_existentes = [r.molino_id_bin for r in datos_control]
         print(f"Tiempo para obtener molinos activos: {time.time() - t0:.2f} segundos")
 
         for s_molino_id in ids_existentes:
@@ -426,9 +420,7 @@ def get_dashboard(last_hours=12):
                 .order_by(Medicion.fecha_medida.desc())
                 .first()
             )
-            print(
-                f"Tiempo para obtener fila medicion de molino {molino_id}: {time.time() - t0:.2f} segundos"
-            )
+            print(f"Tiempo para obtener fila medicion: {time.time() - t0:.2f} segundos")
             # print(f"{molino_id} y {fila_medicion}")
 
             # si no existe la fila medicion, pasamos
@@ -438,11 +430,11 @@ def get_dashboard(last_hours=12):
             # chequeamos si su ultima medicion fue en las ultimas horas
             if fila_medicion.fecha_medida > umbral_fecha:
                 # obtenemos data de control especifica
+                mi_control = next(
+                    (c for c in datos_control if c.molino_id_bin == molino_id), None
+                )
+                # print(f"{molino_id}: {mi_control}")
                 try:
-                    mi_control = next(
-                        (c for c in datos_control if c.molino_id_bin == molino_id), None
-                    )
-                    # print(f"{molino_id}: {mi_control}")
                     fecha_arranque = mi_control.hora_arranque
                 except:
                     fecha_arranque = None
