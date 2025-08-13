@@ -438,11 +438,11 @@ def get_dashboard(last_hours=12):
             # chequeamos si su ultima medicion fue en las ultimas horas
             if fila_medicion.fecha_medida > umbral_fecha:
                 # obtenemos data de control especifica
-                mi_control = next(
-                    (c for c in datos_control if c.molino_id_bin == molino_id), None
-                )
-                # print(f"{molino_id}: {mi_control}")
                 try:
+                    mi_control = next(
+                        (c for c in datos_control if c.molino_id_bin == molino_id), None
+                    )
+                    # print(f"{molino_id}: {mi_control}")
                     fecha_arranque = mi_control.hora_arranque
                 except:
                     fecha_arranque = None
