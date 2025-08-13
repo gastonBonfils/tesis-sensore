@@ -406,18 +406,26 @@ def get_dashboard(last_hours=12):
     session = declarative_base.getSession()
 
     try:
+        t0 = time.time()
         datos_control = session.query(Control).all()
         ids_existentes = [r.molino_id_bin for r in datos_control]
+        print(f"Tiempo para obtener molinos activos: {time.time() - t0:.2f} segundos")
 
         for s_molino_id in ids_existentes:
             molino_id = int(s_molino_id)
+            t0 = time.time()
             fila_medicion = (
                 session.query(Medicion)
                 .filter(Medicion.molino_id_bin == molino_id)
                 .order_by(Medicion.fecha_medida.desc())
                 .first()
             )
-            print(f"{molino_id} y {fila_medicion}")
+            print(f"Tiempo para obtener fila medicion: {time.time() - t0:.2f} segundos")
+            # print(f"{molino_id} y {fila_medicion}")
+
+            # si no existe la fila medicion, pasamos
+            if not fila_medicion:
+                continue
 
             # chequeamos si su ultima medicion fue en las ultimas horas
             if fila_medicion.fecha_medida > umbral_fecha:
@@ -425,7 +433,7 @@ def get_dashboard(last_hours=12):
                 mi_control = next(
                     (c for c in datos_control if c.molino_id_bin == molino_id), None
                 )
-                print(f"{molino_id}: {mi_control}")
+                # print(f"{molino_id}: {mi_control}")
                 try:
                     fecha_arranque = mi_control.hora_arranque
                 except:
