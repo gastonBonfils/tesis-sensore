@@ -120,7 +120,7 @@ const FullView = () => {
 
           {/* Configuracion de grafico */}
           <Grid size={{ xs: 6, lg: 3 }}>
-            <Box sx={{ width: "100%", height: "50%" }}>
+            <Box sx={{ width: "100%", height: "100%" }}>
               <PaperBox>
                 <ConfigGrafico
                   // Cosas de los botones
@@ -148,15 +148,7 @@ const FullView = () => {
           <Grid size={{ xs: 12, lg: 9 }}>
             <Box
               sx={{
-                /**El espacio horizontal queda definido del size de la grid
-                 * Mientras que el espacio vertical lo definimos como
-                 * 80% del display en pantalla chica
-                 * De esta manera siempre se ve el grafico en cualquier screen
-                 */
                 width: "100%",
-                // PORQUE lvh Y NO dvh. lvh usa el espacio mas mas grandecito
-                // entonces arregla un problema de que el grafico se achucaba
-                // cuando aparecia la barra del navegador, lo cual era MUY molesto
                 height: { xs: "80lvh", lg: "80dvh" },
               }}
             >
@@ -172,6 +164,18 @@ const FullView = () => {
                   hora_arranque={hora_arranque}
                 />
               </PaperBox>
+            </Box>
+          </Grid>
+          <Grid size={{ xs: 12, lg: 9 }}>
+            <Box
+              sx={{
+                width: "100%",
+                height: { xs: "80lvh", lg: "80dvh" },
+              }}
+            >
+              {/* acá ta el gráfico */}
+
+              {/* <PaperBox></PaperBox> */}
             </Box>
           </Grid>
           {/* Fin de toda la grilla */}
