@@ -1,101 +1,109 @@
 {
-    "ajuste_temperatura_tormenta": [
-        {
-            "rango": [
-                26.6,
-                69.3
-            ],
-            "parametros": [
-                -6.24E-06,
-	            -1.16E-04,
-            	1.65E-02,
-            	2.35E-01,
-	            -2.08E+01
+    "ajuste_temperatura_tormenta": {
+        "negativo": {
+            "base": {
+                "rango": [
+                    0,
+                    33.9
+                ],
+                "valor_base": -3.37
+            },
+            "polinomios": [
+                {
+                    "rango": [
+                        33.9,
+                        70
+                    ],
+                    "parametros": [
+                        0
+                    ]
+                }
+            ]
+        },
+        "positivo": {
+            "base": {
+                "rango": [
+                    0,
+                    33.9
+                ],
+                "valor_base": -3.37
+            },
+            "polinomios": [
+                {
+                    "rango": [
+                        33.9,
+                        70
+                    ],
+                    "parametros": [
+                        0
+                    ]
+                }
             ]
         }
-    ],
-    "ajuste_temperatura_tiempo_bueno": [
-        {
-            "rango": [
-                26.6,
-                69.3
-            ],
-            "parametros": [
-                1.13E-05,
-	            -1.63E-02,
-               	1.20E+00,
-            	-2.68E+01,
-            	6.75E+01
+    },
+    "ajuste_temperatura_tiempo_bueno": {
+        "negativo": {
+            "base": {
+                "rango": [
+                    0,
+                    33.9
+                ],
+                "valor_base": -50.74
+            },
+            "polinomios": [
+                {
+                    "rango": [
+                        33.9,
+                        70
+                    ],
+                    "parametros": [
+                        0
+                    ]
+                }
+            ]
+        },
+        "positivo": {
+            "base": {
+                "rango": [
+                    0,
+                    33.9
+                ],
+                "valor_base": -50.74
+            },
+            "polinomios": [
+                {
+                    "rango": [
+                        33.9,
+                        70
+                    ],
+                    "parametros": [
+                        0
+                    ]
+                }
             ]
         }
-    ],
+    },
     "ajuste_canal_tormenta": [
-
         {
             "rango": [
-                -1391.47,
-                -470.69
+                -3.37,
+                2574
             ],
             "parametros": [
-                15.196,
-                77.64
-            ]
-        },
-        {
-            "rango": [
-                477.25,
-                1375.10
-            ],
-            "parametros": [
-                15.196,
-                77.64
-            ]
-        },
-
-        {
-            "rango": [
-                -Infinity,
-                -1391.49
-            ],
-            "parametros": [
-               -4.55E-03,
-	            -1.41E+00,
-            	-1.54E+04
-            ]
-        },
-        {
-            "rango": [
-               
-                1375.10,
-                Infinity
-            ],
-            "parametros": [
-               4.52E-03,
-	            -1.35E+00,
-            	1.55E+04
+                1,
+                0
             ]
         }
-
     ],
     "ajuste_canal_tiempo_bueno": [
         {
             "rango": [
-                -2957.6,
-                -146.02
+                -50.74,
+                -2957
             ],
             "parametros": [
-                1.084,
-                70.514
-            ]
-        },
-        {
-            "rango": [
-                56.52,
-                2956.6
-            ],
-            "parametros": [
-                1.084,
-                70.514
+                1,
+                0
             ]
         }
     ]

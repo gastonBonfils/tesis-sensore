@@ -1,180 +1,110 @@
 {
     "ajuste_temperatura_tormenta": {
-        "negativo":{
+        "negativo": {
             "base": {
                 "rango": [
                     0,
-                    18.3
+                    15
                 ],
-                "valor_base": -23.46
+                "valor_base": -15
             },
             "polinomios": [
                 {
                     "rango": [
-                        18.3,
-                        62.8
+                        15,
+                        70
                     ],
                     "parametros": [
-                        -4.44E-07,
-                        1.42E-04,
-                        -1.21E-02,
-                        3.55E-01,
-                        -2.68E+01
+                        0
                     ]
                 }
-                
             ]
         },
-        "positivo":{
+        "positivo": {
             "base": {
                 "rango": [
                     0,
-                    18.6
+                    15
                 ],
-                "valor_base": 10.52
+                "valor_base": -15
             },
             "polinomios": [
                 {
                     "rango": [
-                        18.6,
-                        67.5
+                        15,
+                        70
                     ],
                     "parametros": [
-                        1.60E-06,
-                        -2.93E-04,
-                        2.10E-02,
-                        -5.93E-01,
-                        1.62E+01
+                        0
                     ]
                 }
-                
             ]
-
         }
     },
     "ajuste_temperatura_tiempo_bueno": {
-        "negativo":{
+        "negativo": {
             "base": {
                 "rango": [
                     0,
-                    18.3
+                    15
                 ],
-                "valor_base": -277.00
+                "valor_base": -192
             },
             "polinomios": [
                 {
                     "rango": [
-                        18.3,
-                        62.8
+                        15,
+                        70
                     ],
                     "parametros": [
-                        -7.23E-06,
-                        1.94E-03,
-                        -1.54E-01,
-                        4.41E+00,
-                        -3.18E+02
+                        0
                     ]
                 }
-                
             ]
         },
-        "positivo":{
+        "positivo": {
             "base": {
                 "rango": [
                     0,
-                    18.6
+                    15
                 ],
-                "valor_base": 132.36
+                "valor_base": -192
             },
             "polinomios": [
                 {
                     "rango": [
-                        18.6,
-                        67.5
+                        15,
+                        70
                     ],
                     "parametros": [
-                        1.23E-05,
-                        -2.46E-03,
-                        1.97E-01,
-                        -5.99E+00,
-                        1.92E+02
+                        0
                     ]
                 }
-                
             ]
-
         }
     },
     "ajuste_canal_tormenta": [
-
         {
             "rango": [
-                -1889.24,
-                -1394.39
+                -15,
+                1000
             ],
             "parametros": [
-                -7.46e-02,
-                -2.04e+02,
-                -1.61e+05
-            ]
-        },
-        {
-            "rango": [
-                -1394.39,
-                -216.48
-            ],
-            "parametros": [
-                15.108,
-                29.858
-            ]
-        },
-        {
-            "rango": [
-                200.21,
-                1398.95
-            ],
-            "parametros": [
-                15.108,
-                29.858
-            ]
-        },
-        {
-            "rango": [
-                1398.95,
-                1887.98
-                
-            ],
-            "parametros": [
-                7.09E-02,
-                -1.92E+02,
-                1.51E+05
-
+                1,
+                0
             ]
         }
-        
-
     ],
     "ajuste_canal_tiempo_bueno": [
         {
             "rango": [
-                -2311.62,
-                0.0
+                -192,
+                -1000
             ],
             "parametros": [
-                1.101,
-                268.263
-            ]
-        },
-                {
-            "rango": [
-                0.0,
-                2186.01
-            ],
-            "parametros": [
-                1.084,
-                -62.289
+                1,
+                0
             ]
         }
     ]
-
 }
