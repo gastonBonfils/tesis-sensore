@@ -221,6 +221,7 @@ def classify_msg(msg, address, print_counter):
     except Exception as e:
         # Caso de error en procesarlo
         logger.warning(f"{address} Error en desempaquetar un mensaje {msg}, {e}")
+        logger.info(f"{address} | Ruido | RECV [{msg_size}]: {str(unpacked_msg[0])}")
         return dict_ruido()
 
     # Dividimos el mensaje
@@ -229,6 +230,7 @@ def classify_msg(msg, address, print_counter):
     except Exception as e:
         # Esta excepcion sucede sii no hay ningun | en el mensaje
         logger.warning(f"{address} Error al dividir el mensaje: `{msg}`, {e}")
+        logger.info(f"{address} | Ruido | RECV [{msg_size}]: {str(unpacked_msg[0])}")
         return dict_ruido()
 
     # Ahora podemos asumir que el mensaje es "algo razonable"
@@ -237,6 +239,12 @@ def classify_msg(msg, address, print_counter):
     if data_dividia[0].strip() == "c":
         logger.info(f"{address} | Control | RECV [{msg_size}]: {str(unpacked_msg[0])}")
         return dict_control(data=data_dividia, address=address)
+
+    if len(data_dividia) != 10:
+        logger.info(
+            f"{address} | Incompleto | RECV [{msg_size}]: {str(unpacked_msg[0])}"
+        )
+        return dict_ruido()
 
     # si no es control, asusimos que es normal
     if print_counter <= 0:

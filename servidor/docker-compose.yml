@@ -97,7 +97,6 @@ services:
 
     networks:
       my-network:
-        # Agrega esta sección de volúmenes
     volumes:
       - ./sockets_logs:/code/src/logs
       - ./src/sockets/offsets:/code/src/sockets/offsets

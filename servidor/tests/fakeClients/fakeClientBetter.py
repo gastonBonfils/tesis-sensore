@@ -87,6 +87,11 @@ def manualMsg(manual=True):
             hora_acutal = datetime.datetime.now().strftime("%Y-%m-%d - %H:%M:%S")
             message = f"{id_input} | {bicho} | {hora_acutal}"
 
+        elif entrada == 55:
+            sms = input("Escribi tal cual se va a mandar:")
+            message = sms
+
+
         else:
             message = formatearMsg(
                 defectuoso=False, full_msg_template=full_msg_template

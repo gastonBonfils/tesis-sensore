@@ -171,20 +171,23 @@ def handle_first_msg(conn, address):
             # que es un tipo de error
 
             # iniciamos fila control
-            if id_candidato is not None:
-                initControlRow(molino_id=id_candidato)
+            # if id_candidato is not None:
+            #     initControlRow(molino_id=id_candidato)
 
             # err siempre que data_dict devuelva ruido o error es negativo
             # si falla dicts_to_db tmb es negativo
             err = dicts_to_db.dicts_to_db(data_dict=data_dict)
 
             if err < 0:
-                logger.warning("Hubo algun error xd")
+                logger.warning(f"Hubo algun error. Quedan {errors_counter} intentos")
                 errors_counter -= 1
             else:  # CASO EXITO
                 logger.debug("Primer mensaje procesado con éxtio!")
                 err_final = 0
                 setIdIp(id_candidate=id_candidato, address=address)
+                # iniciamos fila control
+                if id_candidato is not None:
+                    initControlRow(molino_id=id_candidato)
                 break
 
         except TimeoutError:  # except para timeouts
@@ -289,7 +292,7 @@ def handleClient(conn, address):
                 err = dicts_to_db.dicts_to_db(data_dict=data_dict)
 
                 if err < 0:
-                    logger.warning("Hubo algun error xd")
+                    logger.warning("Hubo algun error. No se va a subir el mensaje")
                     print_counter = 1
 
                 if print_counter < 0:

@@ -11,6 +11,8 @@ def initControlRow(molino_id):
     Toma la id de un molino y crea su entrada en la tabla de control
     si es que no existe
     """
+    print(f"Iniciando fila de control para {molino_id}")
+
     session = declarative_base.getSession()
     # Primero chequeo si existe la fila para esa id
     # Suponé que querés agregar un `Molino` solo si no existe con cierto ID
@@ -37,6 +39,7 @@ def initControlRow(molino_id):
         try:
             session.add(control_vacio)
             session.commit()
+            print(f"Se inició con éxito{molino_id}")
         except SQLAlchemyError as e:
             session.rollback()
             session.close()
