@@ -62,3 +62,23 @@ async def subir_ajustes(payload: AjustesRequest):
         "archivo": str(ruta_final),
         "sePisoNombre": se_piso_nombre,
     }
+
+
+@router.get("/ajustes/pedir", tags=["ajustes"])
+async def pedir_ajustes(molino_id: int):
+    """
+    Pide el archivo de ajustes crudo del id que se le pase
+    """
+    nombre_archivo = f"offset_{molino_id}.json"
+    ruta_final = offsets_dir / nombre_archivo
+
+    # distinguimos si existe o no. Esto es porque si no existe usamos
+    # el ajuste del 1 por default
+    if not ruta_final.exists():
+        print("La ruta del json NO existe")
+        ruta_final = offsets_dir / "offset_1.json"
+
+    print(f"levantando de {ruta_final}")
+    with open(ruta_final, "r", encoding="utf-8") as f:
+        datos = json.load(f)
+    return datos
