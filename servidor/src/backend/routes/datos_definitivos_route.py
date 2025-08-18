@@ -1,6 +1,9 @@
 from datetime import datetime
 
 from fastapi import APIRouter
+from io import StringIO
+from fastapi.responses import StreamingResponse
+
 
 router = APIRouter()
 
@@ -137,4 +140,30 @@ async def get_since_fecha_medida_endpoint(
         full_data=datos_mediciones,
         interval_data=interval_data,
         control_data=control_data,
+    )
+
+
+@router.get("/datos/txt", tags=["datos, txt"])
+def exportar_mediciones_txt(molino: int, fecha_inicio: datetime, fecha_fin: datetime):
+    datos_mediciones = get_between_dates(
+        molino_id=molino,
+        fecha_inicio=fecha_inicio,
+        fecha_fin=fecha_fin,
+    )
+
+    buffer = StringIO()
+
+    for m in datos_mediciones:
+        buffer.write(
+            f"{m.molino_id_bin} | {m.molino_id_hex} | {m.tiempo_tormenta} | {m.tiempo_bueno} | {m.temp_interna} | {m.canal_descarga} | {m.rpm} | {m.status_sd} | {m.voltaje_bateria} | {m.fecha_medida}\n"
+        )
+
+    fecha_inicio_str = fecha_inicio.strftime("%Y%m%d%H%M%S")
+    fecha_fin_str = fecha_fin.strftime("%Y%m%d%H%M%S")
+    filename = f"mediciones_{fecha_inicio_str}_{fecha_fin_str}.txt"
+
+    return StreamingResponse(
+        iter([buffer.getvalue()]),
+        media_type="text/plain",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
     )

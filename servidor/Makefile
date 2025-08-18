@@ -1,5 +1,33 @@
 .PHONY: run
 
+run-local:
+	python3 src/main_sockets.py
+
+
+### lo que esta comentado es que era cuando no usabamos docker compose
+### Lo ideal es ignorarlo, pero queda por las dudas
+# # comandos para sockets
+# remove-sockets:
+# 	@sudo docker remove --force sockets-cont
+
+# build-sockets:
+# 	@sudo docker build -t sensore-sockets -f "configs/Dockerfile.socket" .
+
+# run-sockets: remove-sockets build-sockets
+# 	@sudo docker run  --name sockets-cont  -d -p 45000:45000 --network my-network -v ~/Documentos/sockets_logs:/code/src/logs sensore-sockets
+
+
+# # comandos para back
+# remove-back:
+# 	@sudo docker remove --force back-cont
+
+# build-back:
+# 	@sudo docker build -t sensore-back -f "configs/Dockerfile.back" .  
+
+# run-back: remove-back build-back
+# 	@sudo docker run  --name back-cont  -d --network my-network  -p 8000:8000 sensore-back
+
+
 # # comandos para db # este no se porque esta descomentado, pero qeuda por las duads
 old-remove-db:
 	@sudo docker remove --force my-mysql
@@ -25,16 +53,18 @@ remove-old:
 fake-client:
 	@python3 "tests/fakeClients/fakeClientBetter.py"
 
+molino-1:
+	@tail -f ./sockets_logs/socket_logger.log | grep -E "b'01"
 
 all:
-	@sudo docker -f docker-compose-molinos.yml compose up --build -d
+	@sudo docker compose up --build -d
 
 kill-all:
-	@sudo docker -f docker-compose-molinos.yml compose down
+	@sudo docker compose down
 
 # Sockets
 compose-sock:
-	@sudo docker compose  -f docker-compose-molinos.yml up --build -d socket
+	@sudo docker compose up --build -d socket
 	
 slow-logs:
 	@sudo docker logs -f --tail=1000 socket
@@ -49,15 +79,15 @@ ajutes-update:
 
 # Back
 compose-back:
-	@sudo docker compose  -f docker-compose-molinos.yml up --build -d backend-molinos
+	@sudo docker compose up --build -d backend
 
 back-logs:
-	@sudo docker logs -f --tail=1000 backend-molinos
+	@sudo docker logs -f --tail=1000 backend
 
 
 # Front
 compose-front:
-	@sudo docker compose up -f docker-compose-molinos.yml --build -d frontend
+	@sudo docker compose up --build -d frontend
 
 front-logs:
 	@sudo docker logs -f frontend
