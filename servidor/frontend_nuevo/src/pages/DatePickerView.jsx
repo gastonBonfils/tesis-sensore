@@ -18,7 +18,37 @@ import TempRpm from "../components/GraphComponents/InfoComponents/TempRpm";
 import useEntreFechas from "../api/apiEntreFechas";
 import SelectorFechas from "../components/DatePickerComponents/DatePicker";
 import ConfigEntreFechas from "../components/DatePickerComponents/ConfigEntreFechas";
+import axios from "axios";
+import { API_DESCARGAR_DATOS } from "../utils/ApiTypes";
 
+function BotonDescarga({ molino, fecha_inicio, fecha_fin }) {
+  const hacerRequest = async () => {
+    try {
+      const res = await axios.get(API_DESCARGAR_DATOS, {
+        params: {
+          molino: molino,
+          fecha_inicio: fecha_inicio,
+          fecha_fin: fecha_fin,
+        },
+      });
+      console.log("Respuesta:", res.data);
+    } catch (error) {
+      console.error("Error en la request:", error);
+    }
+  };
+
+  return (
+    <Grid size={{ xs: 6, lg: 3 }}>
+      <Box sx={{ width: "100%", height: "100%" }}>
+        <PaperBox>
+          <Button variant="contained" onClick={hacerRequest} sx={{ mt: 2 }}>
+            Descargar datos
+          </Button>
+        </PaperBox>
+      </Box>
+    </Grid>
+  );
+}
 const DatePickerView = () => {
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("lg")); // lg y más grande
@@ -72,6 +102,45 @@ const DatePickerView = () => {
 
     // Llamamos al fetch con las fechas
     fetchData(id, desdeStr, hastaStr);
+  };
+
+  const handleDescargarDatos = async () => {
+    try {
+      const formato = "YYYY-MM-DD HH:mm:ss";
+      const desdeStr = fechaInicio.format(formato);
+      const hastaStr = fechaFin.format(formato);
+
+      const res = await axios.get(API_DESCARGAR_DATOS, {
+        params: {
+          molino: sensorId,
+          fecha_inicio: desdeStr,
+          fecha_fin: hastaStr,
+        },
+        responseType: "blob", // 👈 importante para recibir el archivo
+      });
+
+      // 👇 Extraer filename del header Content-Disposition
+      let filename = `mediciones ${desdeStr} a ${hastaStr}.txt`;
+      const disposition = res.headers["content-disposition"];
+      if (disposition) {
+        const match = disposition.match(/filename="?([^"]+)"?/);
+        if (match && match[1]) {
+          filename = match[1];
+        }
+      }
+
+      // Crear URL temporal y disparar descarga
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error en la request:", error);
+    }
   };
 
   return (
@@ -146,7 +215,6 @@ const DatePickerView = () => {
             >
               {/* le pasamos el isDesktop para cortar el polling */}
               <PaperBox>
-                {" "}
                 <SelectorFechas onBuscar={handleBuscarFechas} />
               </PaperBox>
             </Box>
@@ -178,6 +246,25 @@ const DatePickerView = () => {
                   setMinTB={setMinTB}
                   setMaxTB={setMaxTB}
                 />
+              </PaperBox>
+            </Box>
+          </Grid>
+          <Grid size={{ xs: 6, lg: 3 }}>
+            <Box sx={{ width: "100%", height: "100%" }}>
+              <PaperBox>
+                {" "}
+                <Button
+                  variant="contained"
+                  onClick={handleDescargarDatos}
+                  sx={{ mt: 2 }}
+                  disabled={
+                    fechaInicio === null &&
+                    fechaFin === null &&
+                    sensorId === null
+                  }
+                >
+                  Descargar datos
+                </Button>
               </PaperBox>
             </Box>
           </Grid>

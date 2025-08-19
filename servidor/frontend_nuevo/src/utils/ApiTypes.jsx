@@ -22,3 +22,5 @@ export const API_SEMAFOROS = `${BASE_URL}/mediciones/ultimas`;
 export const API_DASHBOARD = `${BASE_URL}/mediciones/dashboard`;
 
 export const API_SUBIR_AJUSTES = `${BASE_URL}/ajustes/subir`;
+
+export const API_DESCARGAR_DATOS = `${BASE_URL}/datos/txt`;

@@ -158,9 +158,9 @@ def exportar_mediciones_txt(molino: int, fecha_inicio: datetime, fecha_fin: date
             f"{m.molino_id_bin} | {m.molino_id_hex} | {m.tiempo_tormenta} | {m.tiempo_bueno} | {m.temp_interna} | {m.canal_descarga} | {m.rpm} | {m.status_sd} | {m.voltaje_bateria} | {m.fecha_medida}\n"
         )
 
-    fecha_inicio_str = fecha_inicio.strftime("%Y%m%d%H%M%S")
-    fecha_fin_str = fecha_fin.strftime("%Y%m%d%H%M%S")
-    filename = f"mediciones_{fecha_inicio_str}_{fecha_fin_str}.txt"
+    fecha_inicio_str = fecha_inicio.strftime("%Y_%m_%d-%H_%M")
+    fecha_fin_str = fecha_fin.strftime("%Y_%m_%d-%H_%M")
+    filename = f"mediciones_{fecha_inicio_str}a{fecha_fin_str}.txt"
 
     return StreamingResponse(
         iter([buffer.getvalue()]),
