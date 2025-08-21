@@ -8,12 +8,15 @@ import { useTheme, useMediaQuery } from "@mui/material";
 
 import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
 import GraficoTempRpm from "../components/GraphComponents/GraficoTempRpm";
+import GraficoCampoVsTemp from "../components/GraphComponents/GraficoCampoVsTemp";
 
 import TempRpm from "../components/GraphComponents/InfoComponents/TempRpm";
 
 import useEntreFechas from "../api/apiEntreFechas";
 import SelectorFechas from "../components/DatePickerComponents/DatePicker";
 import ConfigEntreFechas from "../components/DatePickerComponents/ConfigEntreFechas";
+import { Fab } from "@mui/material";
+import { SwapHoriz } from "@mui/icons-material"; // ícono de ejemplo
 
 const DatePickerView = () => {
   const theme = useTheme();
@@ -34,6 +37,8 @@ const DatePickerView = () => {
   // Estado para manejar las fechas seleccionadas
   const [fechaInicio, setFechaInicio] = useState(null);
   const [fechaFin, setFechaFin] = useState(null);
+
+  const [usarGraficoTemp, setUsarGraficoTemp] = useState(false);
 
   // Store
   const { dataGrafico, dataTempRpm, isLoadingAPI, errorRequest, fetchData } =
@@ -137,13 +142,41 @@ const DatePickerView = () => {
             <Box sx={{ width: "100%", height: "100%" }}>
               {fechaInicio && fechaFin ? (
                 <PaperBox>
-                  <GraficoTempRpm
-                    dataGrafico={dataGrafico}
-                    dataTempRpm={dataTempRpm}
-                    isLoading={isLoadingAPI}
-                    sensorId={sensorId}
-                    max_hours={0}
-                  />
+                  <Fab
+                    size="small"
+                    color="primary"
+                    onClick={() => setUsarGraficoTemp((prev) => !prev)}
+                    sx={{
+                      position: "absolute",
+                      // top: 250,
+                      // right: 10,
+                      boxShadow: 0,
+                      backgroundColor: "rgba(27, 112, 161, 0.4)", // semitransparente
+                      "&:hover": {
+                        backgroundColor: "rgba(0,0,0,0.6)", // hover más oscuro
+                      },
+                    }}
+                  >
+                    <SwapHoriz />
+                  </Fab>
+
+                  {usarGraficoTemp ? (
+                    <GraficoTempRpm
+                      dataGrafico={dataGrafico}
+                      dataTempRpm={dataTempRpm}
+                      isLoading={isLoadingAPI}
+                      sensorId={sensorId}
+                      max_hours={0}
+                    />
+                  ) : (
+                    <GraficoCampoVsTemp
+                      dataGrafico={dataGrafico}
+                      dataTempRpm={dataTempRpm}
+                      isLoading={isLoadingAPI}
+                      sensorId={sensorId}
+                      max_hours={0}
+                    />
+                  )}
                 </PaperBox>
               ) : (
                 <PaperBox>

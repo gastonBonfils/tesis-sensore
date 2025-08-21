@@ -143,20 +143,14 @@ const GraficoTiempoReal = ({
   sensorId,
   max_hours,
   hora_arranque,
-  // onReady,
+
   minTT,
   maxTT,
   minTB,
   maxTB,
-  // usarAjuste = true,
 }) => {
-  // usarAjuste = false;
   const [usarAjuste, setUsarAjuste] = useState(true);
 
-  const handleClickAjuste = () => {
-    setUsarAjuste(!usarAjuste);
-  };
-  // max_hours = 0;
   const fullFechas = dataGrafico.listaFechas;
   const dataTormenta = usarAjuste
     ? dataGrafico.listaTiempoTormentaAjustado
@@ -167,8 +161,6 @@ const GraficoTiempoReal = ({
   const dataDescargas = dataGrafico.listaDescargas;
 
   const unidadDeMedida = usarAjuste ? "V/m" : "mV";
-
-  // const fullFechas = ({ listaDatos: dataFechas });
 
   const fullTormentaOrdenado = Array.isArray(dataTormenta)
     ? [...dataTormenta].sort((a, b) => new Date(a[0]) - new Date(b[0]))
