@@ -7,6 +7,7 @@ import {
   COLOR_TORMENTA,
 } from "../../utils/Colores";
 import { connect } from "echarts";
+import { useState } from "react";
 
 /** EXPLICACION FULL
  * En este archivo se maneja el componente de gráfico a tiempo real
@@ -145,9 +146,14 @@ const GraficoTiempoReal = ({
   maxTT,
   minTB,
   maxTB,
-  usarAjuste = true,
+  // usarAjuste = true,
 }) => {
   // usarAjuste = false;
+  const [usarAjuste, setUsarAjuste] = useState(true);
+
+  const handleClickAjuste = () => {
+    setUsarAjuste(!usarAjuste);
+  };
   // max_hours = 0;
   const fullFechas = dataGrafico.listaFechas;
   const dataTormenta = usarAjuste
@@ -198,6 +204,19 @@ const GraficoTiempoReal = ({
     // toolbox son los botones de arriba a la derecha
     toolbox: {
       feature: {
+        myUsarAjuste: {
+          show: true,
+          title: "Alternar ajuste?",
+          icon: "path://M16 8a8 8 0 1 1 -16 0a8 8 0 1 1 16 0z",
+          iconStyle: {
+            color: usarAjuste ? "#3496bdff" : "white", // color sólido de relleno
+            borderColor: "black", // borde opcional
+            borderWidth: 1,
+          },
+          onclick: function () {
+            setUsarAjuste((prev) => !prev);
+          },
+        },
         // dataZoom: {
         //   yAxisIndex: "none",
         // },
