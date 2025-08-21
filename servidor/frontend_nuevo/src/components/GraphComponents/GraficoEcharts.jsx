@@ -89,10 +89,12 @@ const rellenarNulls = ({ listaDatos, hours } = {}) => {
 
   // Subimos un null al final
   // el divisor determina que tan lejos va ese dato
-  const fechaRellenaFinal = new Date(
-    ahora.getTime() + (hours / 20) * 60 * 60 * 1000
-  );
-  listaRellena.push([fechaRellenaFinal, null]);
+  if (hours > 0) {
+    const fechaRellenaFinal = new Date(
+      ahora.getTime() + (hours / 20) * 60 * 60 * 1000
+    );
+    listaRellena.push([fechaRellenaFinal, null]);
+  }
   // }
 
   return listaRellena;

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import axios from "axios";
 
-import { API_ENDPOINT_FORMATTED_ENTRE } from "../utils/ApiTypes";
+import { API_ENDPOINT_DATOS_BETWEEN_DATES } from "../utils/ApiTypes";
 
 const EST_POR_MINUTO = 40;
 
@@ -57,7 +57,7 @@ const useEntreFechas = create((set, get) => ({
      * y fecha fin
      */
 
-    const API_SENSOR_FORMATTED_ENTRE = `${API_ENDPOINT_FORMATTED_ENTRE}/${sensorId}`;
+    const API_SENSOR_FORMATTED_ENTRE = `${API_ENDPOINT_DATOS_BETWEEN_DATES}/${sensorId}`;
 
     // restemaos los datos y seteamos para el fetch
     set({
@@ -86,8 +86,8 @@ const useEntreFechas = create((set, get) => ({
 
       const response = await axios.get(API_SENSOR_FORMATTED_ENTRE, {
         params: {
-          hora_inicio: fecha_inicio,
-          hora_fin: fecha_fin,
+          fecha_inicio: fecha_inicio,
+          fecha_fin: fecha_fin,
         },
       });
 

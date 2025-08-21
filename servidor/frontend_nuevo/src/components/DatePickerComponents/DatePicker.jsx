@@ -1,13 +1,16 @@
 // SelectorFechas.js
 import React, { useState } from "react";
-import { Box, Button, TextField } from "@mui/material";
-// import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
+import { Box, Button, TextField, Stack, Divider } from "@mui/material";
+
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-// import { DateTimeRangePicker } from "@mui/x-date-pickers-pro/DateTimeRangePicker";
+
 import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
-// import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+
 import dayjs from "dayjs";
+
+import axios from "axios";
+import { API_DESCARGAR_DATOS } from "../../utils/ApiTypes";
 
 const SelectorFechas = ({ onBuscar }) => {
   const [fechaInicio, setFechaInicio] = useState(dayjs());
@@ -28,6 +31,45 @@ const SelectorFechas = ({ onBuscar }) => {
     });
   };
 
+  const handleDescargarDatos = async () => {
+    try {
+      const formato = "YYYY-MM-DD HH:mm:ss";
+      const desdeStr = fechaInicio.format(formato);
+      const hastaStr = fechaFin.format(formato);
+
+      const res = await axios.get(API_DESCARGAR_DATOS, {
+        params: {
+          molino: sensorId,
+          fecha_inicio: desdeStr,
+          fecha_fin: hastaStr,
+        },
+        responseType: "blob", // 👈 importante para recibir el archivo
+      });
+
+      // 👇 Extraer filename del header Content-Disposition
+      let filename = `mediciones ${desdeStr} a ${hastaStr}.txt`;
+      const disposition = res.headers["content-disposition"];
+      if (disposition) {
+        const match = disposition.match(/filename="?([^"]+)"?/);
+        if (match && match[1]) {
+          filename = match[1];
+        }
+      }
+
+      // Crear URL temporal y disparar descarga
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error en la request:", error);
+    }
+  };
+
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <Box display="flex" flexDirection="column" gap={2}>
@@ -38,20 +80,38 @@ const SelectorFechas = ({ onBuscar }) => {
           onChange={(e) => setSensorId(e.target.value)}
         />
 
-        <DateTimePicker
-          label="Inicio"
-          ampm={false}
-          value={fechaInicio}
-          onChange={(value) => setFechaInicio(value)}
-        />
-        <DateTimePicker
-          label="Fin"
-          ampm={false}
-          value={fechaFin}
-          onChange={(value) => setFechaFin(value)}
-        />
-        <Button variant="contained" onClick={handleClick}>
+        <Stack direction="row" spacing={1}>
+          <DateTimePicker
+            label="Inicio"
+            ampm={false}
+            value={fechaInicio}
+            onChange={(value) => setFechaInicio(value)}
+          />
+          <DateTimePicker
+            label="Fin"
+            ampm={false}
+            value={fechaFin}
+            onChange={(value) => setFechaFin(value)}
+          />
+        </Stack>
+        <Button
+          variant="contained"
+          onClick={handleClick}
+          disabled={
+            fechaInicio === null || fechaFin === null || sensorId === ""
+          }
+        >
           Buscar
+        </Button>
+
+        <Button
+          variant="contained"
+          onClick={handleDescargarDatos}
+          disabled={
+            fechaInicio === null || fechaFin === null || sensorId === ""
+          }
+        >
+          Descargar datos
         </Button>
       </Box>
     </LocalizationProvider>
