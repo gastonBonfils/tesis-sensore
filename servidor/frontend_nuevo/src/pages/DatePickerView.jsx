@@ -38,7 +38,7 @@ const DatePickerView = () => {
   const [fechaInicio, setFechaInicio] = useState(null);
   const [fechaFin, setFechaFin] = useState(null);
 
-  const [usarGraficoTemp, setUsarGraficoTemp] = useState(false);
+  const [usarGraficoTemp, setUsarGraficoTemp] = useState(true);
 
   // Store
   const { dataGrafico, dataTempRpm, isLoadingAPI, errorRequest, fetchData } =
@@ -138,8 +138,8 @@ const DatePickerView = () => {
               </PaperBox>
             </Box>
           </Grid>
-          <Grid size={{ xs: 6, lg: 6 }}>
-            <Box sx={{ width: "100%", height: "100%" }}>
+          <Grid size={{ xs: 12, lg: 6 }}>
+            <Box sx={{ width: "100%", height: { xs: "80lvh", lg: "100%" } }}>
               {fechaInicio && fechaFin ? (
                 <PaperBox>
                   <Fab
