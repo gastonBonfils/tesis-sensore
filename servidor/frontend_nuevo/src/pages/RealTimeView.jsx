@@ -2,11 +2,12 @@
 import { useEffect, useState } from "react";
 import { data, useParams } from "react-router-dom";
 
-import { Box, Grid } from "@mui/material";
+import { Box, Grid, Button } from "@mui/material";
 import { useTheme, useMediaQuery } from "@mui/material";
 
 import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
 import GrupoSemaforo from "../components/SemaforoComponents/GrupoSemaforos";
+import GraficoTempRpm from "../components/GraphComponents/GraficoTempRpm";
 
 import ConfigGrafico from "../components/GraphComponents/ConfigGrafico";
 import IntervalInfo from "../components/GraphComponents/InfoComponents/IntervalInfo";
@@ -18,6 +19,10 @@ import PaperBox from "../components/StyleComponentes/PaperBox";
 import SuperCaja from "../components/StyleComponentes/SuperCaja";
 
 import useSensorDatosStore from "../api/apiStore";
+
+import { Fab } from "@mui/material";
+import { SwapHoriz } from "@mui/icons-material"; // ícono de ejemplo
+
 // Esto sería la pagina invocando al componente de grafico
 const RealTimeChart = () => {
   const { sensorId } = useParams(); // esto te da la ID desde la URL
@@ -33,6 +38,8 @@ const RealTimeChart = () => {
   const [maxTT, setMaxTT] = useState(30000);
   const [minTB, setMinTB] = useState(-3000);
   const [maxTB, setMaxTB] = useState(3000);
+
+  const [usarGraficoTemp, setUsarGraficoTemp] = useState(false);
 
   /** -------- logica del store de datos -----------------------
    * El store es como un bicho que maneja los datos del molino actual
@@ -196,15 +203,44 @@ const RealTimeChart = () => {
           {/* Temperatura y rpm */}
           <Grid size={{ xs: 6, lg: 3 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
-              <PaperBox>
-                <TempRpm
-                  dataTempRpm={dataTempRpm}
-                  isLoadingAPI={isLoadingAPI}
-                  sensorId={sensorId}
-                  molinoApagado={molinoApagado}
-                  // info control
-                  dataControl={dataControl}
-                />
+              <PaperBox sx={{ position: "relative" }}>
+                {/* Botón circular flotante */}
+                <Fab
+                  size="small"
+                  color="primary"
+                  onClick={() => setUsarGraficoTemp((prev) => !prev)}
+                  sx={{
+                    position: "absolute",
+                    // top: 250,
+                    // right: 10,
+                    boxShadow: 0,
+                    backgroundColor: "rgba(27, 112, 161, 0.4)", // semitransparente
+                    "&:hover": {
+                      backgroundColor: "rgba(0,0,0,0.6)", // hover más oscuro
+                    },
+                  }}
+                >
+                  <SwapHoriz />
+                </Fab>
+                {usarGraficoTemp ? (
+                  <GraficoTempRpm
+                    dataGrafico={dataGrafico}
+                    dataTempRpm={dataTempRpm}
+                    isLoading={isLoadingAPI}
+                    sensorId={sensorId}
+                    max_hours={0}
+                  />
+                ) : (
+                  <TempRpm
+                    dataTempRpm={dataTempRpm}
+                    isLoadingAPI={isLoadingAPI}
+                    sensorId={sensorId}
+                    molinoApagado={molinoApagado}
+                    // info control
+                    dataControl={dataControl}
+                  />
+                )}
+                {/* boton aca */}
               </PaperBox>
             </Box>
           </Grid>
