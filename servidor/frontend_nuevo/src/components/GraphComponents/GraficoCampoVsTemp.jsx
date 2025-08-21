@@ -159,6 +159,8 @@ const GraficoCampoVsTemp = ({
   // ----------------- CONFIG DEL GRAFICO --------------------
   // ---------------------------------------------------------
   const options = {
+    animation: false, // 🔴 Desactiva todas las animaciones
+
     // el title capaz lo pasamos a la sidebar
     title: {
       text: `Sensor ${sensorId}`,
@@ -181,9 +183,9 @@ const GraficoCampoVsTemp = ({
             setUsarAjuste((prev) => !prev);
           },
         },
-        // dataZoom: {
-        //   yAxisIndex: "none",
-        // },
+        dataZoom: {
+          yAxisIndex: "none",
+        },
         restore: {
           title: "reset zoom",
         },
@@ -195,34 +197,34 @@ const GraficoCampoVsTemp = ({
     },
 
     // barrita de zoom
-    // dataZoom: [
-    //   {
-    //     // show: false,
-    //     type: "slider",
-    //     // start: 0,
-    //     // end: 10,
-    //   },
-    // ],
-    // tooltip es lo que se muestra cuando pasas la manito
-    tooltip: {
-      trigger: "axis",
-      // position: function (pt) {
-      //   return [pt[0], "10%"];
-      // },
-      formatter: function (params) {
-        let fecha = params[0].axisValueLabel;
-        let texto = `${fecha}<br/>`;
-
-        params.forEach((serie) => {
-          const valor = Math.round(serie.data[1]); // redondea el segundo elemento del array [fecha, valor]
-          const unidad =
-            serie.seriesName === "Descargas" ? "mV" : unidadDeMedida;
-          texto += `${serie.marker} ${serie.seriesName}: ${valor} ${unidad} <br/>`;
-        });
-
-        return texto;
+    dataZoom: [
+      {
+        // show: false,
+        type: "slider",
+        // start: 0,
+        // end: 10,
       },
-    },
+    ],
+    // tooltip es lo que se muestra cuando pasas la manito
+    // tooltip: {
+    //   trigger: "axis",
+    //   // position: function (pt) {
+    //   //   return [pt[0], "10%"];
+    //   // },
+    //   formatter: function (params) {
+    //     let fecha = params[0].axisValueLabel;
+    //     let texto = `${fecha}<br/>`;
+
+    //     params.forEach((serie) => {
+    //       const valor = Math.round(serie.data[1]); // redondea el segundo elemento del array [fecha, valor]
+    //       const unidad =
+    //         serie.seriesName === "Descargas" ? "mV" : unidadDeMedida;
+    //       texto += `${serie.marker} ${serie.seriesName}: ${valor} ${unidad} <br/>`;
+    //     });
+
+    //     return texto;
+    //   },
+    // },
 
     /**
      * EJE Y Y EL DOBLE EJE
@@ -235,7 +237,7 @@ const GraficoCampoVsTemp = ({
      */
 
     xAxis: {
-      min: 30,
+      min: 10,
       max: 60,
     },
     yAxis: [
@@ -256,6 +258,7 @@ const GraficoCampoVsTemp = ({
         // min: 20,
         // max: 60,
         opposite: false, // Eje izquierdo
+        animation: false,
       },
       {
         // Eje der, tiempo bueno
@@ -272,26 +275,31 @@ const GraficoCampoVsTemp = ({
         // max: Math.max(maxAbsBueno, 200),
 
         opposite: true, // Eje derecho
+        animation: false,
       },
     ],
     series: [
       {
         name: "Tiempo Tormenta",
         type: "scatter",
-        symbolSize: 10,
+        symbolSize: 1,
         data: scatterTormenta,
 
         color: COLOR_TORMENTA,
         yAxisIndex: 0,
+
+        animation: false,
       },
       {
         name: "Tiempo Bueno",
         type: "scatter",
-        symbolSize: 10,
+        symbolSize: 1,
         data: scatterBueno,
 
         color: COLOR_BUENO,
         yAxisIndex: 1,
+
+        animation: false,
       },
     ],
   };
