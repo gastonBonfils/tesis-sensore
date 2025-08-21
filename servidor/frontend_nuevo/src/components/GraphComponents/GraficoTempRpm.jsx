@@ -84,11 +84,12 @@ const rellenarNulls = ({ listaDatos, hours } = {}) => {
 
   // Subimos un null al final
   // el divisor determina que tan lejos va ese dato
-  const fechaRellenaFinal = new Date(
-    ahora.getTime() + (hours / 20) * 60 * 60 * 1000
-  );
-  listaRellena.push([fechaRellenaFinal, null]);
-  // }
+  if (hours > 0) {
+    const fechaRellenaFinal = new Date(
+      ahora.getTime() + (hours / 20) * 60 * 60 * 1000
+    );
+    listaRellena.push([fechaRellenaFinal, null]);
+  }
 
   return listaRellena;
 };
@@ -136,13 +137,6 @@ const GraficoTempRpm = ({
   isLoading,
   sensorId,
   max_hours,
-  hora_arranque,
-  // onReady,
-  // minTT,
-  // maxTT,
-  // minTB,
-  // maxTB,
-  // usarAjuste = true,
 }) => {
   // console.log("TempRpm> dataTempRpm:", dataTempRpm);
   // usarAjuste = false;
@@ -205,14 +199,14 @@ const GraficoTempRpm = ({
     },
 
     // barrita de zoom
-    dataZoom: [
-      {
-        // show: false,
-        type: "slider",
-        // start: 0,
-        // end: 10,
-      },
-    ],
+    // dataZoom: [
+    //   {
+    //     // show: false,
+    //     type: "slider",
+    //     // start: 0,
+    //     // end: 10,
+    //   },
+    // ],
     // tooltip es lo que se muestra cuando pasas la manito
     tooltip: {
       trigger: "axis",
@@ -287,8 +281,8 @@ const GraficoTempRpm = ({
         },
         // min: -30000,
         // max: 30000,
-        min: 0,
-        max: 70,
+        min: 20,
+        max: 60,
         opposite: false, // Eje izquierdo
       },
       {
@@ -307,16 +301,6 @@ const GraficoTempRpm = ({
         min: 0,
         max: 3000,
         opposite: true, // Eje derecho
-      },
-      {
-        //eje oculto descargas
-        id: 2,
-        show: false,
-
-        title: {
-          text: null,
-        },
-        startValue: 500, //esto no esta andando como esperado, ver bien dsp
       },
     ],
 

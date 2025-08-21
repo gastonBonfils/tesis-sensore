@@ -38,7 +38,7 @@ const useEntreFechas = create((set, get) => ({
   },
 
   // Datos de temp/rpm
-  dataTempRpmVoltaje: {
+  dataTempRpm: {
     listaTemp: [],
     listaRpm: [],
     listaVoltaje: [],

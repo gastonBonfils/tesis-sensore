@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useTheme, useMediaQuery } from "@mui/material";
 
 import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
+import GraficoTempRpm from "../components/GraphComponents/GraficoTempRpm";
 
 import TempRpm from "../components/GraphComponents/InfoComponents/TempRpm";
 
@@ -35,13 +36,8 @@ const DatePickerView = () => {
   const [fechaFin, setFechaFin] = useState(null);
 
   // Store
-  const {
-    dataGrafico,
-    dataTempRpmVoltaje,
-    isLoadingAPI,
-    errorRequest,
-    fetchData,
-  } = useEntreFechas();
+  const { dataGrafico, dataTempRpm, isLoadingAPI, errorRequest, fetchData } =
+    useEntreFechas();
 
   const handleBuscarFechas = ({ desde, hasta, id }) => {
     // Seteamos las fechas
@@ -137,25 +133,27 @@ const DatePickerView = () => {
               </PaperBox>
             </Box>
           </Grid>
-          {/* <Grid size={{ xs: 6, lg: 3 }}>
+          <Grid size={{ xs: 6, lg: 6 }}>
             <Box sx={{ width: "100%", height: "100%" }}>
-              <PaperBox>
-                {" "}
-                <Button
-                  variant="contained"
-                  onClick={handleDescargarDatos}
-                  sx={{ mt: 2 }}
-                  disabled={
-                    fechaInicio === null &&
-                    fechaFin === null &&
-                    sensorId === null
-                  }
-                >
-                  Descargar datos
-                </Button>
-              </PaperBox>
+              {fechaInicio && fechaFin ? (
+                <PaperBox>
+                  <GraficoTempRpm
+                    dataGrafico={dataGrafico}
+                    dataTempRpm={dataTempRpm}
+                    isLoading={isLoadingAPI}
+                    sensorId={sensorId}
+                    max_hours={0}
+                  />
+                </PaperBox>
+              ) : (
+                <PaperBox>
+                  <Typography variant="h6" align="center">
+                    Seleccioná fecha de inicio y fin para ver el gráfico.
+                  </Typography>
+                </PaperBox>
+              )}
             </Box>
-          </Grid> */}
+          </Grid>
           {/* Temperatura y rpm */}
           {/* Fin de toda la grilla */}
         </Grid>
