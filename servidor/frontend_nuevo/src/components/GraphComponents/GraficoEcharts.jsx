@@ -161,7 +161,7 @@ const GraficoTiempoReal = ({
     : dataGrafico.listaTiempoTormenta;
   const dataBueno = usarAjuste
     ? dataGrafico.listaTiempoBuenoAjustado
-    : dataGrafico.listaTiempoTormenta;
+    : dataGrafico.listaTiempoBueno;
   const dataDescargas = dataGrafico.listaDescargas;
 
   const unidadDeMedida = usarAjuste ? "V/m" : "mV";
