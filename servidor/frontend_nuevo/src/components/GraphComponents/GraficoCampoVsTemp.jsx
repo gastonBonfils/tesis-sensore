@@ -167,8 +167,15 @@ const GraficoCampoVsTemp = ({
     },
 
     // toolbox son los botones de arriba a la derecha
-    // toolbox son los botones de arriba a la derecha
     toolbox: {
+      tooltip: {
+        // same as option.tooltip
+        show: true,
+        formatter: function (param) {
+          return "<div>" + param.title + "</div>"; // user-defined DOM structure
+        },
+      },
+      showTitle: false,
       feature: {
         myUsarAjuste: {
           show: true,
@@ -190,6 +197,8 @@ const GraficoCampoVsTemp = ({
           title: "reset zoom",
         },
         saveAsImage: {},
+        // dataView: {},
+        magicType: {},
       },
     },
     legend: {
@@ -197,14 +206,14 @@ const GraficoCampoVsTemp = ({
     },
 
     // barrita de zoom
-    dataZoom: [
-      {
-        // show: false,
-        type: "slider",
-        // start: 0,
-        // end: 10,
-      },
-    ],
+    // dataZoom: [
+    //   {
+    //     // show: false,
+    //     type: "slider",
+    //     // start: 0,
+    //     // end: 10,
+    //   },
+    // ],
     // tooltip es lo que se muestra cuando pasas la manito
     // tooltip: {
     //   trigger: "axis",
@@ -237,6 +246,7 @@ const GraficoCampoVsTemp = ({
      */
 
     xAxis: {
+      animation: false,
       min: 10,
       max: 60,
     },

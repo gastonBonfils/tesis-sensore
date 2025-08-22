@@ -197,10 +197,20 @@ const GraficoTiempoReal = ({
 
     // toolbox son los botones de arriba a la derecha
     toolbox: {
+      orient: "horizontal",
+      tooltip: {
+        // same as option.tooltip
+        show: true,
+        formatter: function (param) {
+          return "<div>" + param.title + "</div>"; // user-defined DOM structure
+        },
+      },
+      showTitle: false,
       feature: {
         myUsarAjuste: {
+          //si osi tiene que tener el my al inicio
           show: true,
-          title: "Alternar ajuste?",
+          title: usarAjuste ? "Desactivar ajuste" : "Aplicar ajuste",
           icon: "path://M16 8a8 8 0 1 1 -16 0a8 8 0 1 1 16 0z",
           iconStyle: {
             color: usarAjuste ? "#3496bdff" : "white", // color sólido de relleno
@@ -215,9 +225,11 @@ const GraficoTiempoReal = ({
         //   yAxisIndex: "none",
         // },
         restore: {
-          title: "reset zoom",
+          title: "Reiniciar zoom",
         },
-        saveAsImage: {},
+        saveAsImage: {
+          title: "Guardar como imagen",
+        },
       },
     },
     legend: {

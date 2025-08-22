@@ -179,7 +179,7 @@ const RealTimeChart = () => {
 
           {/* Configuracion de grafico */}
           <Grid size={{ xs: 6, lg: 3 }}>
-            <Box sx={{ width: "100%", height: "100%" }}>
+            <Box sx={{ width: "100%", height: { xs: "40lvh", lg: "100%" } }}>
               <PaperBox>
                 <ConfigGrafico
                   // Cosas de los botones
@@ -202,7 +202,7 @@ const RealTimeChart = () => {
           </Grid>
           {/* Temperatura y rpm */}
           <Grid size={{ xs: 6, lg: 3 }}>
-            <Box sx={{ width: "100%", height: "100%" }}>
+            <Box sx={{ width: "100%", height: { xs: "40lvh", lg: "100%" } }}>
               <PaperBox sx={{ position: "relative" }}>
                 {/* Botón circular flotante */}
                 <Fab
