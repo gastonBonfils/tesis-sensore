@@ -75,7 +75,7 @@ TCPSocket socket;
 //const char ipServer[] = "200.16.17.162"; //! Ip del Servidor (NO ES ESTA)
 // const char ipServer[] = "200.16.17.18";  //! Ip del servidor  (ESTA ES!!!!!!!!)
 // const char ipServer[] = "192.168.2.127"; //ip casa gaston
-const char ipServer[] = "172.18.1.30";      //ip pc laburo gaston
+const char ipServer[] = "172.18.3.101";      //ip pc laburo gaston
 //const char ipServer[] = "172.18.5.28";  //! Ip de prueba de [pc andy]
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
@@ -248,6 +248,7 @@ void medirThread() {
     }
 }
 void mostrarCausaReinicio();
+void print_memory_info();
 
 int main()
 {
@@ -314,7 +315,7 @@ int main()
     const int MAX_GUARDADO = 100;  //hard limit al guardado de datos
     const int BATCH_MAX_SIZE = 20; //cuantos datos levantamos de la sd
 
-    const int SIZE_SIN_SD = 1000; //cuantos datos se levantan en 20 mins
+    const int SIZE_SIN_SD = 800; //cuantos datos se levantan en 20 mins
 
 
     Tick_Contador.attach(&Contar_Vueltas,1.0);  //Interrupcion c/d 1 seg para medir la velocidad del motor
@@ -329,6 +330,8 @@ int main()
     hiloSensor.start(medirThread);
 
     int archivosPendientes = 0;
+
+    print_memory_info();
 
     //cosas de reinicio
     if(MiDato.statusSd==0) {
@@ -598,6 +601,13 @@ int main()
         }
         listaCompartida_mutex.unlock();
 
+        // ver ram
+        // listaCompartida_mutex.lock();
+        if (listaCompartida.size() % 20 == 0) {
+            print_memory_info();
+        }
+        // listaCompartida_mutex.unlock();
+
         // --------- FIN de bloqeu no tengo SD y toy hasta la teta -----------
 
 
@@ -608,6 +618,7 @@ int main()
         // No es algo grave pero si es algo medio molesto. A efecto de esto, 
         // voy a subir la cant de vueltas hasta recofigurar la hora
         wait_us(100000); // Espero sin dormir EN TEORIA
+        // printf("-V-");
         trigger();
         //printf("\n");
     }
@@ -659,6 +670,7 @@ void protocoloDesmonturaParticiones(FileSystem *fs1,FileSystem *fs2,BlockDevice 
 * por lo cual primero se detecta el primer pico mayor aproximadamente y luego el pico menor en ese momento se sabe que esta pasando un pulso. Para mas informacion ver informe(introducir pagina del informe y que version del informe)
 */
 void detectarPulsoPaleta(){ //PUNTO CRITICO del programa
+    // printf("Entrando a detectarPulsoPaleta\n");
     //paleta=signo2=0;
     //--Espero el paso  de un ciclo completo para lograr la sincronizacion-- ????
     //--Este caso aplica cuando el pulso tiene forma de M y no es un pulso como tal
@@ -670,6 +682,7 @@ void detectarPulsoPaleta(){ //PUNTO CRITICO del programa
     while((inAdc_5.read())>0.6) wait_us(100);
     pinDescarga=0;  
     pinGenerador=1;   // Pongo en "1" el pin PTB9, de esta forma genero una señal auxiliar para sincronizar la toma de muestras
+    // printf("Saliendo de detectarPulsoPaleta\n");
 }
 
 /**
@@ -798,4 +811,24 @@ void mostrarCausaReinicio() {
     if (srs1 & RCM_SRS1_SW_MASK)         printf(" - Software Reset\n");
     if (srs1 & RCM_SRS1_MDM_AP_MASK)     printf(" - MDM-AP System Reset\n");
     if (srs1 & RCM_SRS1_SACKERR_MASK)    printf(" - Stop Mode Acknowledge Error\n");
+}
+
+// #include "mbed.h"
+#include "mbed_mem_trace.h"
+
+void print_memory_info() {
+    // allocate enough room for every thread's stack statistics
+    int cnt = osThreadGetCount();
+    mbed_stats_stack_t *stats = (mbed_stats_stack_t*) malloc(cnt * sizeof(mbed_stats_stack_t));
+
+    cnt = mbed_stats_stack_get_each(stats, cnt);
+    for (int i = 0; i < cnt; i++) {
+        printf("Thread: 0x%X, Stack size: %u / %u\r\n", stats[i].thread_id, stats[i].max_size, stats[i].reserved_size);
+    }
+    free(stats);
+
+    // Grab the heap statistics
+    mbed_stats_heap_t heap_stats;
+    mbed_stats_heap_get(&heap_stats);
+    printf("Heap size: %u / %u bytes\r\n", heap_stats.current_size, heap_stats.reserved_size);
 }
