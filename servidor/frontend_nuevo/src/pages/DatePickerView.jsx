@@ -17,6 +17,7 @@ import SelectorFechas from "../components/DatePickerComponents/DatePicker";
 import ConfigEntreFechas from "../components/DatePickerComponents/ConfigEntreFechas";
 import { Fab } from "@mui/material";
 import { SwapHoriz } from "@mui/icons-material"; // ícono de ejemplo
+import ShowChartIcon from "@mui/icons-material/ShowChart";
 
 const DatePickerView = () => {
   const theme = useTheme();
@@ -77,7 +78,7 @@ const DatePickerView = () => {
             <Box
               sx={{
                 width: "100%",
-                height: { xs: "80lvh", lg: "55dvh" },
+                height: { xs: "90lvh", lg: "55dvh" },
               }}
             >
               {/* acá ta el gráfico */}
@@ -141,23 +142,23 @@ const DatePickerView = () => {
           <Grid size={{ xs: 12, lg: 6 }}>
             <Box sx={{ width: "100%", height: { xs: "80lvh", lg: "100%" } }}>
               {fechaInicio && fechaFin ? (
-                <PaperBox>
+                <PaperBox sx={{ position: "relative" }}>
                   <Fab
                     size="small"
-                    color="primary"
+                    color="secondary"
                     onClick={() => setUsarGraficoTemp((prev) => !prev)}
                     sx={{
                       position: "absolute",
-                      // top: 250,
+                      top: 250,
                       // right: 10,
                       boxShadow: 0,
-                      backgroundColor: "rgba(27, 112, 161, 0.4)", // semitransparente
+                      backgroundColor: "rgba(255, 125, 00, 0.85)", // semitransparente
                       "&:hover": {
                         backgroundColor: "rgba(0,0,0,0.6)", // hover más oscuro
                       },
                     }}
                   >
-                    <SwapHoriz />
+                    <ShowChartIcon />
                   </Fab>
 
                   {usarGraficoTemp ? (

@@ -22,6 +22,7 @@ import useSensorDatosStore from "../api/apiStore";
 
 import { Fab } from "@mui/material";
 import { SwapHoriz } from "@mui/icons-material"; // ícono de ejemplo
+import ShowChartIcon from "@mui/icons-material/ShowChart";
 
 // Esto sería la pagina invocando al componente de grafico
 const RealTimeChart = () => {
@@ -122,7 +123,7 @@ const RealTimeChart = () => {
                 // PORQUE lvh Y NO dvh. lvh usa el espacio mas mas grandecito
                 // entonces arregla un problema de que el grafico se achucaba
                 // cuando aparecia la barra del navegador, lo cual era MUY molesto
-                height: { xs: "80lvh", lg: "55dvh" },
+                height: { xs: "90lvh", lg: "55dvh" },
               }}
             >
               {/* acá ta el gráfico */}
@@ -179,7 +180,7 @@ const RealTimeChart = () => {
 
           {/* Configuracion de grafico */}
           <Grid size={{ xs: 6, lg: 3 }}>
-            <Box sx={{ width: "100%", height: { xs: "40lvh", lg: "100%" } }}>
+            <Box sx={{ width: "100%", height: { xs: "90lvh", lg: "100%" } }}>
               <PaperBox>
                 <ConfigGrafico
                   // Cosas de los botones
@@ -202,25 +203,25 @@ const RealTimeChart = () => {
           </Grid>
           {/* Temperatura y rpm */}
           <Grid size={{ xs: 6, lg: 3 }}>
-            <Box sx={{ width: "100%", height: { xs: "40lvh", lg: "100%" } }}>
+            <Box sx={{ width: "100%", height: { xs: "90lvh", lg: "100%" } }}>
               <PaperBox sx={{ position: "relative" }}>
                 {/* Botón circular flotante */}
                 <Fab
                   size="small"
-                  color="primary"
+                  color="secondary"
                   onClick={() => setUsarGraficoTemp((prev) => !prev)}
                   sx={{
                     position: "absolute",
-                    // top: 250,
+                    top: 250,
                     // right: 10,
                     boxShadow: 0,
-                    backgroundColor: "rgba(27, 112, 161, 0.4)", // semitransparente
+                    backgroundColor: "rgba(255, 125, 00, 0.85)", // semitransparente
                     "&:hover": {
                       backgroundColor: "rgba(0,0,0,0.6)", // hover más oscuro
                     },
                   }}
                 >
-                  <SwapHoriz />
+                  <ShowChartIcon />
                 </Fab>
                 {usarGraficoTemp ? (
                   <GraficoTempRpm
