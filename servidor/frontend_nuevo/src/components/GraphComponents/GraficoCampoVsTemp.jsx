@@ -113,16 +113,12 @@ const GraficoCampoVsTemp = ({
     : dataGrafico.listaTiempoTormenta;
   const dataBueno = usarAjuste
     ? dataGrafico.listaTiempoBuenoAjustado
-    : dataGrafico.listaTiempoTormenta;
+    : dataGrafico.listaTiempoBueno;
   const dataDescargas = dataGrafico.listaDescargas;
   const dataTemp = dataTempRpm.listaTemp;
   const dataRpm = dataTempRpm.listaRpm;
 
   const unidadDeMedida = usarAjuste ? "V/m" : "mV";
-
-  const fullTempOrdenado = Array.isArray(dataTemp)
-    ? [...dataTemp].sort((a, b) => new Date(a[0]) - new Date(b[0]))
-    : [];
 
   //   const fullRpmOrdenado = Array.isArray(dataRpm)
   //     ? [...dataRpm].sort((a, b) => new Date(a[0]) - new Date(b[0]))
@@ -132,18 +128,6 @@ const GraficoCampoVsTemp = ({
   //     listaDatos: fullRpmOrdenado,
   //     hours: max_hours,
   //   });
-
-  const fullTormentaOrdenado = Array.isArray(dataTormenta)
-    ? [...dataTormenta].sort((a, b) => new Date(a[0]) - new Date(b[0]))
-    : [];
-
-  const fullBuenoOrdenado = Array.isArray(dataBueno)
-    ? [...dataBueno].sort((a, b) => new Date(a[0]) - new Date(b[0]))
-    : [];
-
-  const fullDescargasOrdenado = Array.isArray(dataDescargas)
-    ? [...dataDescargas].sort((a, b) => new Date(a[0]) - new Date(b[0]))
-    : [];
 
   const scatterTormenta = armarDatos({
     datosTemp: dataTemp,
@@ -191,7 +175,7 @@ const GraficoCampoVsTemp = ({
           },
         },
         dataZoom: {
-          yAxisIndex: "none",
+          // yAxisIndex: "none",
         },
         restore: {
           title: "reset zoom",
@@ -206,14 +190,37 @@ const GraficoCampoVsTemp = ({
     },
 
     // barrita de zoom
-    // dataZoom: [
-    //   {
-    //     // show: false,
-    //     type: "slider",
-    //     // start: 0,
-    //     // end: 10,
-    //   },
-    // ],
+    dataZoom: [
+      {
+        type: "slider",
+        show: true,
+        xAxisIndex: [0],
+      },
+      {
+        type: "slider",
+        show: true,
+        yAxisIndex: [0],
+        fillerColor: COLOR_TORMENTA,
+      },
+      {
+        type: "slider",
+        show: true,
+        yAxisIndex: [1],
+        fillerColor: COLOR_BUENO,
+      },
+      {
+        type: "inside",
+        xAxisIndex: [0],
+      },
+      {
+        type: "inside",
+        yAxisIndex: [0],
+      },
+      {
+        type: "inside",
+        yAxisIndex: [1],
+      },
+    ],
     // tooltip es lo que se muestra cuando pasas la manito
     // tooltip: {
     //   trigger: "axis",
@@ -255,7 +262,7 @@ const GraficoCampoVsTemp = ({
         //   //eje 0
         //   //eje izq TIEMPO TORMENTA
         id: 0,
-        name: `Tiempo Tormenta`,
+        name: `Tiempo Tormenta [${unidadDeMedida}]`,
         nameTextStyle: {
           color: COLOR_TORMENTA,
         },
@@ -273,7 +280,7 @@ const GraficoCampoVsTemp = ({
       {
         // Eje der, tiempo bueno
         id: 1,
-        name: `Tiempo Bueno`,
+        name: `Tiempo Bueno [${unidadDeMedida}]`,
         nameTextStyle: {
           color: COLOR_BUENO,
         },
