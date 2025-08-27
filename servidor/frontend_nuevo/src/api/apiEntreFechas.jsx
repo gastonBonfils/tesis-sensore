@@ -42,6 +42,7 @@ const useEntreFechas = create((set, get) => ({
     listaTemp: [],
     listaRpm: [],
     listaVoltaje: [],
+    listaTempVsBueno: [],
   },
 
   // Flag de isLoadingAPI
@@ -173,6 +174,11 @@ const useEntreFechas = create((set, get) => ({
           voltajeArray[i],
         ]);
 
+        const tempVsBuenoProcesadas = buenoArray.map((campo, i) => [
+          tempArray[i],
+          campo,
+        ]);
+
         // Actualizo los estados
         set({
           ultimaFecha: fechasArray[fechasArray.length - 1],
@@ -192,6 +198,7 @@ const useEntreFechas = create((set, get) => ({
             listaTemp: tempArrayProcesadas,
             listaRpm: rpmArrayProcesadas,
             listaVoltaje: voltajeArrayProcesadas,
+            listaTempVsBueno: tempVsBuenoProcesadas,
           },
         });
       }

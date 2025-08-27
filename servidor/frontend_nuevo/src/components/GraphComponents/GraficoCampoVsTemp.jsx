@@ -118,7 +118,8 @@ const GraficoCampoVsTemp = ({
   const dataTemp = dataTempRpm.listaTemp;
   const dataRpm = dataTempRpm.listaRpm;
 
-  const unidadDeMedida = usarAjuste ? "V/m" : "mV";
+  // const unidadDeMedida = usarAjuste ? "V/m" : "mV";
+  const unidadDeMedida = "mV";
 
   //   const fullRpmOrdenado = Array.isArray(dataRpm)
   //     ? [...dataRpm].sort((a, b) => new Date(a[0]) - new Date(b[0]))
@@ -134,10 +135,12 @@ const GraficoCampoVsTemp = ({
     datosCampo: dataTormenta,
   });
 
-  const scatterBueno = armarDatos({
-    datosTemp: dataTemp,
-    datosCampo: dataBueno,
-  });
+  // const scatterBueno = armarDatos({
+  //   datosTemp: dataTemp,
+  //   datosCampo: dataBueno,
+  // });
+  const scatterBueno = dataTempRpm.listaTempVsBueno;
+  console.log(scatterBueno);
 
   // ---------------------------------------------------------
   // ----------------- CONFIG DEL GRAFICO --------------------
@@ -161,19 +164,19 @@ const GraficoCampoVsTemp = ({
       },
       showTitle: false,
       feature: {
-        myUsarAjuste: {
-          show: true,
-          title: "Alternar ajuste?",
-          icon: "path://M16 8a8 8 0 1 1 -16 0a8 8 0 1 1 16 0z",
-          iconStyle: {
-            color: usarAjuste ? "#3496bdff" : "white", // color sólido de relleno
-            borderColor: "black", // borde opcional
-            borderWidth: 1,
-          },
-          onclick: function () {
-            setUsarAjuste((prev) => !prev);
-          },
-        },
+        // myUsarAjuste: {
+        //   show: true,
+        //   title: "Alternar ajuste?",
+        //   icon: "path://M16 8a8 8 0 1 1 -16 0a8 8 0 1 1 16 0z",
+        //   iconStyle: {
+        //     color: usarAjuste ? "#3496bdff" : "white", // color sólido de relleno
+        //     borderColor: "black", // borde opcional
+        //     borderWidth: 1,
+        //   },
+        //   onclick: function () {
+        //     setUsarAjuste((prev) => !prev);
+        //   },
+        // },
         dataZoom: {
           // yAxisIndex: "none",
         },
@@ -196,16 +199,16 @@ const GraficoCampoVsTemp = ({
         show: true,
         xAxisIndex: [0],
       },
+      // {
+      //   type: "slider",
+      //   show: true,
+      //   yAxisIndex: [0],
+      //   fillerColor: COLOR_TORMENTA,
+      // },
       {
         type: "slider",
         show: true,
         yAxisIndex: [0],
-        fillerColor: COLOR_TORMENTA,
-      },
-      {
-        type: "slider",
-        show: true,
-        yAxisIndex: [1],
         fillerColor: COLOR_BUENO,
       },
       {
@@ -216,10 +219,10 @@ const GraficoCampoVsTemp = ({
         type: "inside",
         yAxisIndex: [0],
       },
-      {
-        type: "inside",
-        yAxisIndex: [1],
-      },
+      // {
+      //   type: "inside",
+      //   yAxisIndex: [1],
+      // },
     ],
     // tooltip es lo que se muestra cuando pasas la manito
     // tooltip: {
@@ -254,32 +257,43 @@ const GraficoCampoVsTemp = ({
 
     xAxis: {
       animation: false,
-      min: 10,
-      max: 60,
+      // min: 10,
+      // max: 60,
     },
+    // xAxis: [
+    //   //eje del x de tiempo
+    //   {
+    //     type: "time",
+
+    //     labels: {
+    //       formatter: function () {
+    //         const axis = this.axis;
+    //         const range = axis.max - axis.min;
+
+    //         // const FIVE_MINUTES = 5 * 60 * 1000; // en milisegundos
+
+    //         if (range <= 8 * 60 * 1000) {
+    //           return new Date(this.value).toLocaleTimeString([], {
+    //             hour: "2-digit",
+    //             minute: "2-digit",
+    //             second: "2-digit",
+    //             hour12: false,
+    //           });
+    //         } else {
+    //           return new Date(this.value).toLocaleTimeString([], {
+    //             hour: "2-digit",
+    //             minute: "2-digit",
+    //             hour12: false,
+    //           });
+    //         }
+    //       },
+    //     },
+    //   },
+    // ],
     yAxis: [
       {
-        //   //eje 0
-        //   //eje izq TIEMPO TORMENTA
-        id: 0,
-        name: `Tiempo Tormenta [${unidadDeMedida}]`,
-        nameTextStyle: {
-          color: COLOR_TORMENTA,
-        },
-        axisLabel: {
-          formatter: `{value}`,
-          color: COLOR_TORMENTA,
-        },
-        // min: -30000,
-        // max: 30000,
-        // min: 20,
-        // max: 60,
-        opposite: false, // Eje izquierdo
-        animation: false,
-      },
-      {
         // Eje der, tiempo bueno
-        id: 1,
+        id: 0,
         name: `Tiempo Bueno [${unidadDeMedida}]`,
         nameTextStyle: {
           color: COLOR_BUENO,
@@ -296,27 +310,37 @@ const GraficoCampoVsTemp = ({
       },
     ],
     series: [
-      {
-        name: "Tiempo Tormenta",
-        type: "scatter",
-        symbolSize: 1,
-        data: scatterTormenta,
+      // {
+      //   name: "Tiempo Tormenta",
+      //   // type: "scatter",
+      //   type: "line",
+      //   symbolSize: 1,
+      //   data: scatterTormenta,
 
-        color: COLOR_TORMENTA,
-        yAxisIndex: 0,
+      //   color: COLOR_TORMENTA,
+      //   yAxisIndex: 0,
 
-        animation: false,
-      },
+      //   animation: false,
+      // },
       {
         name: "Tiempo Bueno",
-        type: "scatter",
-        symbolSize: 1,
+        // type: "scatter",
+        type: "line",
+        symbol: "none",
+
+        symbolSize: 0.2,
         data: scatterBueno,
 
         color: COLOR_BUENO,
-        yAxisIndex: 1,
+        yAxisIndex: 0,
 
         animation: false,
+
+        lineStyle: {
+          type: "dashed", // "solid" | "dashed" | "dotted"
+          width: 1, // grosor de la línea
+          opacity: 0.8, // transparencia
+        },
       },
     ],
   };
