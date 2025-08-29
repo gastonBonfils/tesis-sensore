@@ -11,6 +11,7 @@ import GraficoEntreFechas from "../components/DatePickerComponents/GraficoEntreF
 // import GrupoSemaforo from "../components/SemaforoComponents/GrupoSemaforos";
 import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
 import GraficoTempRpm from "../components/GraphComponents/GraficoTempRpm";
+import GraficoTempConCampo from "../components/GraphComponents/GraficoTempConCampo";
 
 import ConfigGrafico from "../components/GraphComponents/ConfigGrafico";
 import IntervalInfo from "../components/GraphComponents/InfoComponents/IntervalInfo";
@@ -175,7 +176,16 @@ const FullView = () => {
             >
               {/* acá ta el gráfico */}
 
-              {/* <PaperBox></PaperBox> */}
+              <PaperBox>
+                <GraficoTempConCampo
+                  dataGrafico={dataGrafico}
+                  dataTempRpm={dataTempRpm}
+                  isLoading={isLoadingAPI}
+                  sensorId={sensorId}
+                  max_hours={selectedHours}
+                  hora_arranque={hora_arranque}
+                />
+              </PaperBox>
             </Box>
           </Grid>
           {/* Fin de toda la grilla */}
