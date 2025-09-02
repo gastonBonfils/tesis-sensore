@@ -3,21 +3,24 @@
 export const BASE_URL = "https://api-sensores-lrsr.duckdns.org";
 // export const BASE_URL = "http://localhost:8000";
 
-export const API_ENDPOINT_HOURS = `${BASE_URL}/mediciones/horas`;
-export const API_ENDPOINT_DESDE = `${BASE_URL}/mediciones/desde`;
-export const API_ENDPOINT_MAXMIN = `${BASE_URL}/mediciones/maxmin`;
-export const API_ENDPOINT_ULTIMAS_N = `${BASE_URL}/mediciones/n`;
+// export const API_ENDPOINT_HOURS = `${BASE_URL}/mediciones/horas`;
+// export const API_ENDPOINT_DESDE = `${BASE_URL}/mediciones/desde`;
+// export const API_ENDPOINT_MAXMIN = `${BASE_URL}/mediciones/maxmin`;
+// export const API_ENDPOINT_ULTIMAS_N = `${BASE_URL}/mediciones/n`;
 
-export const API_ENDPOINT_FORMATTED_HOURS = `${BASE_URL}/datos_formateados/horas`;
-export const API_ENDPOINT_FORMATTED_DESDE = `${BASE_URL}/datos_formateados/desde`;
-export const API_ENDPOINT_FORMATTED_ENTRE = `${BASE_URL}/datos_formateados/entre`;
+// export const API_ENDPOINT_FORMATTED_HOURS = `${BASE_URL}/datos_formateados/horas`;
+// export const API_ENDPOINT_FORMATTED_DESDE = `${BASE_URL}/datos_formateados/desde`;
+// export const API_ENDPOINT_FORMATTED_ENTRE = `${BASE_URL}/datos_formateados/entre`;
 
+// Apis para los datos definitivas
 export const API_ENDPOINT_DATOS_LAST_N_HOURS = `${BASE_URL}/datos/horas`;
 export const API_ENDPOINT_DATOS_BETWEEN_DATES = `${BASE_URL}/datos/entre`;
 export const API_ENDPOINT_DATOS_SINCE_FECHA_RECIBIDO = `${BASE_URL}/datos/desde`;
 
+// Endpoint sin usar
 export const API_CONTROl = `${BASE_URL}/control`;
 
+//Usado para semaforos, capaz se puede reciclar con el dashboard
 export const API_SEMAFOROS = `${BASE_URL}/mediciones/ultimas`;
 export const API_DASHBOARD = `${BASE_URL}/mediciones/dashboard`;
 

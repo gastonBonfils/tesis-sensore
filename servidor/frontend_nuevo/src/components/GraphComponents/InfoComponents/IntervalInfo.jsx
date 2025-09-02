@@ -1,12 +1,6 @@
-import { useEffect, useState } from "react";
-
-import axios from "axios";
-
 import { Box, Typography, Grid, Tooltip } from "@mui/material";
 
 import DatoCaja from "../../StyleComponentes/DatoCaja";
-
-import { API_ENDPOINT_MAXMIN } from "../../../utils/ApiTypes";
 
 /** IntervalInfo.jsx
  * Devuelve los datos de intervalo
@@ -60,11 +54,33 @@ const IntervalInfo = ({ dataInterval, isLoadingAPI, sensorId }) => {
   const minTb10 = dataInterval?.mins_10?.min_tb || [null, null];
   const maxTb10 = dataInterval?.mins_10?.max_tb || [null, null];
 
+  const minTt12 = dataInterval?.horas_12?.min_tt || [null, null];
+  const maxTt12 = dataInterval?.horas_12?.max_tt || [null, null];
+  const minTt1 = dataInterval?.hora_1?.min_tt || [null, null];
+  const maxTt1 = dataInterval?.hora_1?.max_tt || [null, null];
+  const minTt10 = dataInterval?.mins_10?.min_tt || [null, null];
+  const maxTt10 = dataInterval?.mins_10?.max_tt || [null, null];
+
+  const max10Mins = maxTt10 > maxTb10 ? maxTt10 : maxTb10;
+  const min10Mins = minTt10 < minTb10 ? minTt10 : minTb10;
+  const max1Hora = maxTt1 > maxTb1 ? maxTt1 : maxTb1;
+  const min1Hora = minTt1 < minTb1 ? minTt1 : minTb1;
+  const max12Horas = maxTt12 > maxTb12 ? maxTt12 : maxTb12;
+  const min12Horas = minTt12 < minTb12 ? minTt12 : minTb12;
+
   return (
     <Box>
-      <DatosMinMax label="Últimos 10 min" maxVal={maxTb10} minVal={minTb10} />
-      <DatosMinMax label="Última hora" maxVal={maxTb1} minVal={minTb1} />
-      <DatosMinMax label="Últimas 12 horas" maxVal={maxTb12} minVal={minTb12} />
+      <DatosMinMax
+        label="Últimos 10 min"
+        maxVal={max10Mins}
+        minVal={min10Mins}
+      />
+      <DatosMinMax label="Última hora" maxVal={max1Hora} minVal={min1Hora} />
+      <DatosMinMax
+        label="Últimas 12 horas"
+        maxVal={max12Horas}
+        minVal={min12Horas}
+      />
     </Box>
   );
 };

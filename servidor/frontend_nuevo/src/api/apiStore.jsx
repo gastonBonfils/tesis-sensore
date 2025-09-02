@@ -2,10 +2,7 @@ import { create } from "zustand";
 import axios from "axios";
 
 import {
-  API_ENDPOINT_FORMATTED_DESDE,
-  API_ENDPOINT_FORMATTED_HOURS,
   API_ENDPOINT_DATOS_LAST_N_HOURS,
-  API_ENDPOINT_DATOS_BETWEEN_DATES,
   API_ENDPOINT_DATOS_SINCE_FECHA_RECIBIDO,
 } from "../utils/ApiTypes";
 
@@ -58,6 +55,8 @@ const useSensorDatosStore = create((set, get) => ({
     listaVoltaje: [],
   },
 
+  //esto queda comentado porque no lo hago explicito aca, sino que guardo
+  //tal cual el objeto que recibo desde el server, que de casualidad es asi
   dataInterval: {
     // hora_1: {
     //   max_tb: null,

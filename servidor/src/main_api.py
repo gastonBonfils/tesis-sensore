@@ -6,7 +6,6 @@ from fastapi.responses import RedirectResponse
 from src.backend.routes import (
     mediciones,
     graficos,
-    datos_route,
     control_route,
     ajustes_route,
     datos_definitivos_route,
@@ -34,7 +33,6 @@ app.add_middleware(
 
 app.include_router(mediciones.router)
 app.include_router(graficos.router)
-app.include_router(datos_route.router)
 app.include_router(control_route.router)
 app.include_router(ajustes_route.router)
 app.include_router(datos_definitivos_route.router)

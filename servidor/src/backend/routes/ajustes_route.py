@@ -7,6 +7,13 @@ import json
 
 router = APIRouter()
 
+"""
+Ruta de ajustes. En este archivo se encuentran los endpoints relacionados a ajustes
+- post para subir los ajustes
+- get para obtrener los ajustes
+
+"""
+
 offsets_dir = Path(__file__).resolve().parent.parent.parent / "sockets" / "offsets"
 
 

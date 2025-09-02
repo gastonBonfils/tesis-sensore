@@ -1,11 +1,6 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
-
 import { Box, Typography, Tooltip } from "@mui/material";
 
 import DatoCaja from "../../StyleComponentes/DatoCaja";
-import { API_CONTROl } from "../../../utils/ApiTypes";
-import { data } from "react-router-dom";
 
 /** ControlInfo.jsx
  * Esto sería el bichito que muestra la información de control
@@ -31,10 +26,6 @@ const msToLejible = (tiempo_ms) => {
 };
 
 const ApagadoComponent = ({ horaUltimoDato }) => {
-  // const ultima_formateado = new Date(horaUltimoDato);
-  // const ahora = new Date();
-  // const diff = ahora - ultima_formateado;
-
   return (
     <Tooltip title={horaUltimoDato} arrow>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
@@ -65,8 +56,6 @@ const PrendidoComponent = ({ horaArranque }) => {
 };
 
 const ControlInfo = ({ sensorId, dataControl }) => {
-  const API_CONTROl_ID = `${API_CONTROl}/${sensorId}`;
-
   const horaArranque = dataControl?.hora_arranque;
   const ultimoDato = dataControl?.ultima_fecha_recibida;
 

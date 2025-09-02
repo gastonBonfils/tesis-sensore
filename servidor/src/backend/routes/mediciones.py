@@ -14,51 +14,60 @@ from typing import List
 
 router = APIRouter()
 
+"""
+Aca actualmente se usan
+/ultimas
+/dashboard
 
-@router.get("/mediciones/horas/{molino}", tags=["mediciones"])
-def get_mediciones(molino: int, last_hours: float):
-    return getLastHours(molino_id=molino, last_hours=last_hours)
+Ver de moverlas a otra ruta o modificar este bicho.
 
-
-@router.get("/mediciones/desde/{molino}", tags=["mediciones"])
-def get_desde_Fecha(molino: int, hora_inicio: datetime):
-    """
-    Toma una hora inico y te devuelve los datos entre esa hora
-    y la hora actual (del servidor)
-    Se usa en el front para obtener los datos nuevos
-    """
-    return getBetweenHours(
-        molino_id=molino, hora_inicio=hora_inicio, hora_final=datetime.now()
-    )
+"""
 
 
-@router.get("/mediciones/ultima/{molino}", tags=["mediciones"])
-def get_last_medicion(molino: int):
-    return getLastMedicion(molino_id=molino)
+# @router.get("/mediciones/horas/{molino}", tags=["mediciones"])
+# def get_mediciones(molino: int, last_hours: float):
+#     return getLastHours(molino_id=molino, last_hours=last_hours)
 
 
-@router.get("/mediciones/fechas/{molino}", tags=["mediciones"])
-def get_mediciones_entre(molino: int, hora_inicio: datetime, hora_fin: datetime):
-    return getBetweenHours(
-        molino_id=molino, hora_inicio=hora_inicio, hora_final=hora_fin
-    )
+# @router.get("/mediciones/desde/{molino}", tags=["mediciones"])
+# def get_desde_Fecha(molino: int, hora_inicio: datetime):
+#     """
+#     Toma una hora inico y te devuelve los datos entre esa hora
+#     y la hora actual (del servidor)
+#     Se usa en el front para obtener los datos nuevos
+#     """
+#     return getBetweenHours(
+#         molino_id=molino, hora_inicio=hora_inicio, hora_final=datetime.now()
+#     )
 
 
-@router.get("/mediciones/maxmin/{molino}", tags=["mediciones"])
-def get_max_min(molino: int):
-    """
-    Devuelve el maximo y el minimo de los ultimos 10 minutos
-    de la ultima hora y de las ultimas 12 horas
-    """
-    return get_interval_max_and_min(molino_id=molino)
+# @router.get("/mediciones/ultima/{molino}", tags=["mediciones"])
+# def get_last_medicion(molino: int):
+#     return getLastMedicion(molino_id=molino)
 
 
-@router.get("/mediciones/n/{molino}", tags=["mediciones"])
-def get_n_mediciones(molino: int, n: int):
-    """
-    Devuelve las ultimas n mediciones
-    """
-    return get_last_n_entries(molino_id=molino, n=n)
+# @router.get("/mediciones/fechas/{molino}", tags=["mediciones"])
+# def get_mediciones_entre(molino: int, hora_inicio: datetime, hora_fin: datetime):
+#     return getBetweenHours(
+#         molino_id=molino, hora_inicio=hora_inicio, hora_final=hora_fin
+#     )
+
+
+# @router.get("/mediciones/maxmin/{molino}", tags=["mediciones"])
+# def get_max_min(molino: int):
+#     """
+#     Devuelve el maximo y el minimo de los ultimos 10 minutos
+#     de la ultima hora y de las ultimas 12 horas
+#     """
+#     return get_interval_max_and_min(molino_id=molino)
+
+
+# @router.get("/mediciones/n/{molino}", tags=["mediciones"])
+# def get_n_mediciones(molino: int, n: int):
+#     """
+#     Devuelve las ultimas n mediciones
+#     """
+#     return get_last_n_entries(molino_id=molino, n=n)
 
 
 @router.get("/mediciones/ultimas", tags=["mediciones"])

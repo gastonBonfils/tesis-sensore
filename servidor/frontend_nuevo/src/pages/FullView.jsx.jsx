@@ -1,27 +1,19 @@
 import SuperCaja from "../components/StyleComponentes/SuperCaja";
 import PaperBox from "../components/StyleComponentes/PaperBox";
-import { Box, TextField, Typography, Button, Grid } from "@mui/material";
+import { Box, Grid } from "@mui/material";
 // Gráficos de los sensores a tiempo real
 import { useEffect, useState } from "react";
-import { data, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import { useTheme, useMediaQuery } from "@mui/material";
 
-import GraficoEntreFechas from "../components/DatePickerComponents/GraficoEntreFechas";
-// import GrupoSemaforo from "../components/SemaforoComponents/GrupoSemaforos";
 import GraficoTiempoReal from "../components/GraphComponents/GraficoEcharts";
 import GraficoTempRpm from "../components/GraphComponents/GraficoTempRpm";
 import GraficoTempConCampo from "../components/GraphComponents/GraficoTempConCampo";
 
 import ConfigGrafico from "../components/GraphComponents/ConfigGrafico";
-import IntervalInfo from "../components/GraphComponents/InfoComponents/IntervalInfo";
-import TempRpm from "../components/GraphComponents/InfoComponents/TempRpm";
 
-// import useSuperEntreFechas from "../api/apiSuperEntreFechas";
 import useSensorDatosStore from "../api/apiStore";
-
-import SelectorFechas from "../components/DatePickerComponents/DatePicker";
-import ConfigEntreFechas from "../components/DatePickerComponents/ConfigEntreFechas";
 
 const FullView = () => {
   const theme = useTheme();

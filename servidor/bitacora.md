@@ -1,5 +1,10 @@
 # Bitacora
 
+## 02/09
+
+Estuve emprolijando todo el código. Borrando archivos que ya definitivamente no son usados o modificando imports que no se usan etc.  
+Quedan pendientes algunos archivos de ordenar/borrar (la pag de ajustes viejos, el codigo de los sockets, la ruta de `mediciones.py`)
+
 ## 12/08 Cosas del front
 
 Estuve centralizando el `GraficoEcharts.jsx` para que sea el principal actor de graficos. De esta manera es usado para el grafico tiempo real, grafico entre fechas y grafico full.

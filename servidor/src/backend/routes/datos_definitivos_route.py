@@ -4,6 +4,8 @@ from fastapi import APIRouter
 from io import StringIO
 from fastapi.responses import StreamingResponse
 
+from fastapi import HTTPException
+from datetime import timedelta
 
 router = APIRouter()
 
@@ -16,6 +18,21 @@ from src.backend.core.datos_definitvos import (
 from src.db.db_manager import get_interval_max_and_min
 from src.db.db_control_manager import get_control_info
 import time
+
+"""
+src/backend/datos_definitivos_route.py
+
+Archivo donde estan los endpoints "definitivos" para el frontend
+
+Los endpoints mas importantes son
+- Obtener ultimas N horas
+- Obtener datos desde cierta hora
+Estos dos se usan para el gráfico a tiempo real. 
+- Obtener datos entre dos fechas
+Y este para obtener en un rango de fechas
+
+Luego esta el endpoint para descargar un txt crudo
+"""
 
 
 def formatear_datos(full_data, interval_data=None, control_data=None):
@@ -145,6 +162,13 @@ async def get_since_fecha_medida_endpoint(
 
 @router.get("/datos/txt", tags=["datos, txt"])
 def exportar_mediciones_txt(molino: int, fecha_inicio: datetime, fecha_fin: datetime):
+
+    HORAS_MAX = 48
+    if fecha_fin - fecha_inicio > timedelta(hours=HORAS_MAX):
+        raise HTTPException(
+            status_code=400,
+            detail=f"El rango de fechas no puede superar las {HORAS_MAX} horas.",
+        )
     datos_mediciones = get_between_dates(
         molino_id=molino,
         fecha_inicio=fecha_inicio,

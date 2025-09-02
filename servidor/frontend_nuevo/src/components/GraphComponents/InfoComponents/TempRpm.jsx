@@ -11,8 +11,6 @@ const TempRpm = ({
   molinoApagado,
   dataControl,
 }) => {
-  // const API_N_ID = `${API_ENDPOINT_ULTIMAS_N}/${sensorId}`;
-  // const [tempList, setTempList] = useState([]);
   let tempList = dataTempRpm.listaTemp || [];
   let rpmList = dataTempRpm.listaRpm || [];
 

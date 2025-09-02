@@ -7,7 +7,11 @@ import numpy as np
 RUTA_JSONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "offsets")
 
 # NO BORRAR AAAA
-
+"""
+Este archivo se usa para aplicar los ajustes en la generacion de graficos 
+(pag vieja) pero no se que tan bien se esta usando. Creeria que se esta usando
+mal.
+"""
 """
 ¿Que es un ajuste?
 estoy llamando a los ajustes a los archivos .json que se encuentran en la
