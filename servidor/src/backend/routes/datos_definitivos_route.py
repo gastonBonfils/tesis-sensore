@@ -126,6 +126,12 @@ async def get_between_fechas_endpoint(
     }
     Los datos vienen ordenados
     """
+    HORAS_MAX = 192
+    if fecha_fin - fecha_inicio > timedelta(hours=HORAS_MAX):
+        raise HTTPException(
+            status_code=400,
+            detail=f"El rango de fechas no puede superar las {HORAS_MAX} horas.",
+        )
     datos_mediciones = get_between_dates(
         molino_id=molino,
         fecha_inicio=fecha_inicio,
