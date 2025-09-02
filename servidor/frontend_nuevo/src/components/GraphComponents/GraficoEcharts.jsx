@@ -244,6 +244,10 @@ const GraficoTiempoReal = ({
         // start: 0,
         // end: 10,
       },
+      {
+        type: "inside",
+        xAxisIndex: [0],
+      },
     ],
     // tooltip es lo que se muestra cuando pasas la manito
     tooltip: {
