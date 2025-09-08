@@ -46,7 +46,7 @@ const IntervalInfo = ({ dataInterval, isLoadingAPI, sensorId }) => {
   // const [maxTb1, setMaxTb1] = useState(null);
   // const [minTb10, setMinTb10] = useState(null);
   // const [maxTb10, setMaxTb10] = useState(null);
-
+  // tiempos buenos
   const minTb12 = dataInterval?.horas_12?.min_tb || [null, null];
   const maxTb12 = dataInterval?.horas_12?.max_tb || [null, null];
   const minTb1 = dataInterval?.hora_1?.min_tb || [null, null];
@@ -54,6 +54,7 @@ const IntervalInfo = ({ dataInterval, isLoadingAPI, sensorId }) => {
   const minTb10 = dataInterval?.mins_10?.min_tb || [null, null];
   const maxTb10 = dataInterval?.mins_10?.max_tb || [null, null];
 
+  // tiempos tormentas
   const minTt12 = dataInterval?.horas_12?.min_tt || [null, null];
   const maxTt12 = dataInterval?.horas_12?.max_tt || [null, null];
   const minTt1 = dataInterval?.hora_1?.min_tt || [null, null];
@@ -61,12 +62,16 @@ const IntervalInfo = ({ dataInterval, isLoadingAPI, sensorId }) => {
   const minTt10 = dataInterval?.mins_10?.min_tt || [null, null];
   const maxTt10 = dataInterval?.mins_10?.max_tt || [null, null];
 
-  const max10Mins = maxTt10 > maxTb10 ? maxTt10 : maxTb10;
-  const min10Mins = minTt10 < minTb10 ? minTt10 : minTb10;
-  const max1Hora = maxTt1 > maxTb1 ? maxTt1 : maxTb1;
-  const min1Hora = minTt1 < minTb1 ? minTt1 : minTb1;
-  const max12Horas = maxTt12 > maxTb12 ? maxTt12 : maxTb12;
-  const min12Horas = minTt12 < minTb12 ? minTt12 : minTb12;
+  // maximos. Para el max vemos si tt > tb
+  const max10Mins = maxTt10[0] > maxTb10[0] ? maxTt10 : maxTb10;
+  const max1Hora = maxTt1[0] > maxTb1[0] ? maxTt1 : maxTb1;
+  const max12Horas = maxTt12[0] > maxTb12[0] ? maxTt12 : maxTb12;
+
+  // minimos. Si tb < 3000 entonces siempre tb
+  // const min10Mins = minTt10[0] < minTb10[0] ? minTt10 : minTb10;
+  const min10Mins = minTb10;
+  const min1Hora = minTb1;
+  const min12Horas = minTb12;
 
   return (
     <Box>
