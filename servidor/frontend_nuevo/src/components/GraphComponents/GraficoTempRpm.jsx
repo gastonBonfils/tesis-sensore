@@ -271,7 +271,7 @@ const GraficoTempRpm = ({
         //eje 0
         //eje izq TIEMPO TORMENTA
         id: 0,
-        name: `Temperatura [C]`,
+        name: `T [C]`,
         nameTextStyle: {
           color: COLOR_TEMPERATURA,
         },
@@ -281,7 +281,7 @@ const GraficoTempRpm = ({
         },
         // min: -30000,
         // max: 30000,
-        min: 20,
+        min: 0,
         max: 60,
         opposite: false, // Eje izquierdo
       },

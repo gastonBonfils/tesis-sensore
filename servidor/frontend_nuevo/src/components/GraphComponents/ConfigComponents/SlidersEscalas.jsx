@@ -19,6 +19,8 @@ const SliderTTTB = ({
   const rangoTT = usarAjuste ? 40000 : 4000;
   const saltoTT = usarAjuste ? 5000 : 250;
   const saltoTB = usarAjuste ? 500 : 250;
+  // tt: -100 y 0
+  // tb: -1125 y 0
   return (
     <Box>
       <Typography align="center">Tiempo Tormenta</Typography>
