@@ -324,8 +324,8 @@ const GraficoTiempoReal = ({
         },
         // min: -30000,
         // max: 30000,
-        min: minTT,
-        max: maxTT,
+        min: usarAjuste ? minTT : minTT / 10,
+        max: usarAjuste ? maxTT : maxTT / 10,
         opposite: false, // Eje izquierdo
       },
       {
