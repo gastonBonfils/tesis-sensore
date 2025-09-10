@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { Box, TextField, Typography, Divider } from "@mui/material";
 const Polinomio = ({ onChange }) => {
-  const [grado, setGrado] = useState(1);
-  const [rango, setRango] = useState({ desde: -100, hasta: 100 });
+  const [grado, setGrado] = useState(0);
+  const [rango, setRango] = useState({ desde: 0, hasta: 0 });
   const [coeficientes, setCoeficientes] = useState(Array(grado + 1).fill(0));
 
   /* Enviar datos al padre cuando algo cambia

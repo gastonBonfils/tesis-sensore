@@ -10,9 +10,9 @@ import PaperBox from "../StyleComponentes/PaperBox";
 
 const InputTempBase = ({ onChange }) => {
   //   const [grado, setGrado] = useState(1);
-  const [rango, setRango] = useState({ desde: 0.0, hasta: 20.0 });
+  const [rango, setRango] = useState({ desde: 0.0, hasta: 0.0 });
   //   const [coeficientes, setCoeficientes] = useState(Array(grado + 1).fill(0));
-  const [valorBase, setValorBase] = useState(100.0);
+  const [valorBase, setValorBase] = useState(0.0);
 
   /* Enviar datos al padre cuando algo cambia
    * Este bichito (de alguna manera) le pasa los datos al padre
