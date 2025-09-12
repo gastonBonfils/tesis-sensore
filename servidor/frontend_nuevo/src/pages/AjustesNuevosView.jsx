@@ -1,10 +1,14 @@
 import SuperCaja from "../components/StyleComponentes/SuperCaja";
 import PaperBox from "../components/StyleComponentes/PaperBox";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Box, TextField, Typography, Button, Tabs, Tab } from "@mui/material";
 import PropTypes from "prop-types";
+import axios from "axios";
 
 import GraficoCampoCalibracion from "../components/CalibracionComponents/GraficoCampoCalibracion";
+import { API_PEDIR_AJUSTES, API_SUBIR_AJUSTES } from "../utils/ApiTypes";
+
+import { jsonAStringPolinomios } from "../funciones_calibracion/FuncionesCalibracion";
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -192,6 +196,35 @@ const AjustesNuevosView = () => {
   const [valorBaseTempBueno, setValorBaseTempBueno] = useState(0);
   const [polinomiosTempBueno, setPolinomiosTempBueno] = useState([]);
 
+  // pedir datos del ajuste anterior
+  const [ajusteViejoJson, setAjusteViejoJson] = useState({});
+  useEffect(() => {
+    const fetchDatos = async () => {
+      try {
+        console.log(`Calibracion> Request de calibracion...`);
+        const response = await axios.get(API_PEDIR_AJUSTES, {
+          params: {
+            molino_id: 1,
+          },
+        });
+
+        const nuevosDatos = response.data;
+
+        console.log("Dashboard> Datos de dashboards recibidos:", nuevosDatos);
+
+        // Actualizamos el estado con los nuevos datos
+        setAjusteViejoJson(nuevosDatos);
+      } catch (error) {
+        console.error("Calibracion> Error al pedir:", error);
+        // setErrorRequest(true);
+      }
+      // setIsLoading(false);
+    };
+
+    // Llamamos a la función inmediatamente al montar
+    fetchDatos();
+  }, []);
+
   return (
     <SuperCaja>
       <Box sx={{ width: "100%" }}>
@@ -206,6 +239,7 @@ const AjustesNuevosView = () => {
             <Tab label="Offset Temp Tormenta" {...a11yProps(2)} />
             <Tab label="Offset Temp Bueno" {...a11yProps(3)} />
             <Tab label="Chequeo" {...a11yProps(4)} />
+            <Tab label="Ajuste viejo" {...a11yProps(5)} />
           </Tabs>
         </PaperBox>
         <CustomTabPanel value={selectedTab} index={0}>
@@ -331,6 +365,7 @@ const AjustesNuevosView = () => {
           {/* offset temperatura bueno */}
         </CustomTabPanel>
         <CustomTabPanel value={selectedTab} index={4}>
+          {/* pag chequeo */}
           <Box
             sx={{
               width: "100%",
@@ -339,6 +374,22 @@ const AjustesNuevosView = () => {
               alignItems: "flex-start",
             }}
           ></Box>
+        </CustomTabPanel>
+        <CustomTabPanel value={selectedTab} index={5}>
+          {/* pag ajustes viejos */}
+          <Box
+            sx={{
+              width: "100%",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-start",
+            }}
+          >
+            <Typography variant="h6" gutterBottom>
+              Resultado formateado:
+            </Typography>
+            <pre>{JSON.stringify(ajusteViejoJson, null, 2)}</pre>
+          </Box>
         </CustomTabPanel>
       </Box>
     </SuperCaja>
