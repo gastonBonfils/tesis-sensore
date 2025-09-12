@@ -97,7 +97,7 @@ function Navbar() {
             <ListItemIcon>
               <SettingsIcon fontSize="small" />
             </ListItemIcon>
-            <ListItemText>Calibraci'on</ListItemText>
+            <ListItemText>Calibración</ListItemText>
           </MenuItem>
         </Menu>
       </Toolbar>
