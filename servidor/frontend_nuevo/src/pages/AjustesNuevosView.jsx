@@ -239,7 +239,7 @@ const AjustesNuevosView = () => {
             <Tab label="Offset Temp Tormenta" {...a11yProps(2)} />
             <Tab label="Offset Temp Bueno" {...a11yProps(3)} />
             <Tab label="Chequeo" {...a11yProps(4)} />
-            <Tab label="Ajuste viejo" {...a11yProps(5)} />
+            <Tab label="Ajuste actual" {...a11yProps(5)} />
           </Tabs>
         </PaperBox>
         <CustomTabPanel value={selectedTab} index={0}>
@@ -376,7 +376,7 @@ const AjustesNuevosView = () => {
           ></Box>
         </CustomTabPanel>
         <CustomTabPanel value={selectedTab} index={5}>
-          {/* pag ajustes viejos */}
+          {/* pag ajustes actuales */}
           <Box
             sx={{
               width: "100%",
