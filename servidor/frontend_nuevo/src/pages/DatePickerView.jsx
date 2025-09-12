@@ -19,6 +19,9 @@ import { Fab } from "@mui/material";
 import { SwapHoriz } from "@mui/icons-material"; // ícono de ejemplo
 import ShowChartIcon from "@mui/icons-material/ShowChart";
 
+import { API_PEDIR_AJUSTES } from "../utils/ApiTypes";
+import axios from "axios";
+
 const DatePickerView = () => {
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("lg")); // lg y más grande
@@ -41,6 +44,10 @@ const DatePickerView = () => {
 
   const [usarGraficoTemp, setUsarGraficoTemp] = useState(true);
 
+  //ajustes acutales
+  const [usarAjusteActual, setUsarAjusteActual] = useState(true);
+  const [ajusteViejoJson, setAjusteViejoJson] = useState({});
+
   // Store
   const { dataGrafico, dataTempRpm, isLoadingAPI, errorRequest, fetchData } =
     useEntreFechas();
@@ -61,6 +68,33 @@ const DatePickerView = () => {
 
     // Llamamos al fetch con las fechas
     fetchData(id, desdeStr, hastaStr);
+
+    // pedir datos del ajuste anterior
+
+    const fetchAjuste = async () => {
+      try {
+        console.log(`Calibracion> Request de calibracion...`);
+        const response = await axios.get(API_PEDIR_AJUSTES, {
+          params: {
+            molino_id: id,
+          },
+        });
+
+        const nuevosDatos = response.data;
+
+        console.log("Dashboard> Datos de dashboards recibidos:", nuevosDatos);
+
+        // Actualizamos el estado con los nuevos datos
+        setAjusteViejoJson(nuevosDatos);
+      } catch (error) {
+        console.error("Calibracion> Error al pedir:", error);
+        // setErrorRequest(true);
+      }
+      // setIsLoading(false);
+    };
+
+    // Llamamos a la función inmediatamente al montar
+    fetchAjuste();
   };
 
   return (
@@ -95,6 +129,8 @@ const DatePickerView = () => {
                     maxTT={maxTT}
                     minTB={minTB}
                     maxTB={maxTB}
+                    usarAjusteActual={usarAjusteActual}
+                    ajusteActualJson={ajusteViejoJson}
                   />
                 </PaperBox>
               ) : (
@@ -115,7 +151,11 @@ const DatePickerView = () => {
               }}
             >
               <PaperBox>
-                <SelectorFechas onBuscar={handleBuscarFechas} />
+                <SelectorFechas
+                  onBuscar={handleBuscarFechas}
+                  usarAjusteActual={usarAjusteActual}
+                  setUsarAjusteActual={setUsarAjusteActual}
+                />
               </PaperBox>
             </Box>
           </Grid>

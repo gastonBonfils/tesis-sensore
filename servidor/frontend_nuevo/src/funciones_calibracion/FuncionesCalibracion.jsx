@@ -1,4 +1,4 @@
-function ajustarValorCampo(x_canal, jsonTotal, tipo) {
+export function ajustarValorCampo(x_canal, jsonTotal, tipo) {
   /**
    * Funcion encargda de procesar un json y aplicar el ajuste de campo
    */

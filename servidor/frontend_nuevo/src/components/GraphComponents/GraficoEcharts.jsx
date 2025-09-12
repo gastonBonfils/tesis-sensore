@@ -9,6 +9,8 @@ import {
 import { connect } from "echarts";
 import { useState } from "react";
 
+import { ajustarValorCampo } from "../../funciones_calibracion/FuncionesCalibracion";
+
 /** EXPLICACION FULL
  * En este archivo se maneja el componente de gráfico a tiempo real
  * Esto incluye
@@ -148,17 +150,42 @@ const GraficoTiempoReal = ({
   maxTT,
   minTB,
   maxTB,
+
+  usarAjusteActual = false,
+  ajusteActualJson = {},
 }) => {
   const [usarAjuste, setUsarAjuste] = useState(true);
 
   const fullFechas = dataGrafico.listaFechas;
-  const dataTormenta = usarAjuste
-    ? dataGrafico.listaTiempoTormentaAjustado
-    : dataGrafico.listaTiempoTormenta;
-  const dataBueno = usarAjuste
-    ? dataGrafico.listaTiempoBuenoAjustado
-    : dataGrafico.listaTiempoBueno;
+  // const dataTormenta = usarAjuste
+  //   ? dataGrafico.listaTiempoTormentaAjustado
+  //   : dataGrafico.listaTiempoTormenta;
+  // const dataBueno = usarAjuste
+  //   ? dataGrafico.listaTiempoBuenoAjustado
+  //   : dataGrafico.listaTiempoBueno;
   const dataDescargas = dataGrafico.listaDescargas;
+  let dataTormenta = null;
+  let dataBueno = null;
+  if (!usarAjuste) {
+    // CAOS SIN AJUSTE
+    dataTormenta = dataGrafico.listaTiempoTormenta;
+    dataBueno = dataGrafico.listaTiempoBueno;
+  } else if (usarAjuste && !usarAjusteActual) {
+    // CASO AJUSTE SERVE
+    dataTormenta = dataGrafico.listaTiempoTormentaAjustado;
+    dataBueno = dataGrafico.listaTiempoBuenoAjustado;
+  } else if (usarAjuste && usarAjusteActual && !isLoading) {
+    // CASO AJUSTE ACTUAL
+    console.log("USANDO AJUSTE ACUTAL");
+    dataTormenta = dataGrafico.listaTiempoTormenta.map(([fecha, valor]) => [
+      fecha,
+      ajustarValorCampo(valor, ajusteActualJson, "campoTormenta"),
+    ]);
+    dataBueno = dataGrafico.listaTiempoBueno.map(([fecha, valor]) => [
+      fecha,
+      ajustarValorCampo(valor, ajusteActualJson, "campoBueno"),
+    ]);
+  }
 
   const unidadDeMedida = usarAjuste ? "V/m" : "mV";
 

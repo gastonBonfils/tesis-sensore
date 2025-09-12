@@ -1,6 +1,7 @@
 // SelectorFechas.js
 import React, { useState } from "react";
 import { Box, Button, TextField, Stack, Divider } from "@mui/material";
+import { Checkbox, FormControlLabel } from "@mui/material";
 
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -12,7 +13,11 @@ import dayjs from "dayjs";
 import axios from "axios";
 import { API_DESCARGAR_DATOS } from "../../utils/ApiTypes";
 
-const SelectorFechas = ({ onBuscar }) => {
+const SelectorFechas = ({
+  onBuscar,
+  usarAjusteActual,
+  setUsarAjusteActual,
+}) => {
   const [fechaInicio, setFechaInicio] = useState(dayjs());
   const [fechaFin, setFechaFin] = useState(dayjs());
   const [sensorId, setSensorId] = useState("");
@@ -113,6 +118,15 @@ const SelectorFechas = ({ onBuscar }) => {
         >
           Descargar datos
         </Button>
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={usarAjusteActual}
+              onChange={(e) => setUsarAjusteActual(e.target.checked)}
+            />
+          }
+          label="Usar Ajuste actual"
+        />
       </Box>
     </LocalizationProvider>
   );
