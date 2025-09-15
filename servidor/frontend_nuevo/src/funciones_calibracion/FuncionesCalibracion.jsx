@@ -37,6 +37,8 @@ export function ajustarValorCampo(x_canal, jsonTotal, tipo) {
   return x_final === null ? x_canal : x_final;
 }
 
+// export function ajustarLineal
+
 export function jsonAStringPolinomios(jsonTotal, tipo) {
   /**
    * Dado un json de ajustes y un tipo, devuelve la (lista de) string con el

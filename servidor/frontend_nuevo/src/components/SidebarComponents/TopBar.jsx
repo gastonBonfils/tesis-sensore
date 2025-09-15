@@ -93,7 +93,7 @@ function Navbar() {
             </ListItemIcon>
             <ListItemText>Datos Viejos</ListItemText>
           </MenuItem>
-          <MenuItem onClick={() => handleNavigate("/calibracion")}>
+          <MenuItem onClick={() => handleNavigate("/ajustes")}>
             <ListItemIcon>
               <SettingsIcon fontSize="small" />
             </ListItemIcon>
