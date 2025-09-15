@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Box, TextField, Typography, Divider } from "@mui/material";
 const PolinomioAjusteFinal = ({ onChange }) => {
-  const [grado, setGrado] = useState(0);
+  const [grado, setGrado] = useState(1);
   //   const [rango, setRango] = useState({ desde: 0, hasta: 0 });
   const [coeficientes, setCoeficientes] = useState(Array(grado + 1).fill(0));
 
@@ -43,7 +43,7 @@ const PolinomioAjusteFinal = ({ onChange }) => {
       gap={2}
     >
       {/* Grado */}
-      <TextField
+      {/* <TextField
         label="Grado"
         type="number"
         value={grado}
@@ -53,9 +53,9 @@ const PolinomioAjusteFinal = ({ onChange }) => {
         helperText={
           isNaN(parseFloat(grado)) && grado !== "" ? "Número inválido" : ""
         }
-      />
+      /> */}
 
-      <Divider orientation="vertical" flexItem />
+      {/* <Divider orientation="vertical" flexItem /> */}
       {/* Coeficientes */}
       {coeficientes.map((valor, i) => (
         <Box
@@ -66,16 +66,27 @@ const PolinomioAjusteFinal = ({ onChange }) => {
           alignItems="center"
           flexDirection="row"
         >
-          <TextField
-            label={`a${i}`}
-            value={valor}
-            onChange={(e) => handleCoefChange(i, e.target.value)}
-            // inputProps={{ step: "any" }}
-            sx={{ width: 100 }}
-          />
-          <Typography variant="h6">
-            {grado !== i ? `* x^${grado - i} + ` : ""}
-          </Typography>
+          {i === 0 && ( //al final esto es una constante que multiplica todo
+            //simulamos haciendo un poli de grado 1 con ordenada 0
+            <Box
+              display="flex"
+              gap={2}
+              flexWrap="wrap"
+              alignItems="center"
+              flexDirection="row"
+            >
+              <TextField
+                label={`a${i}`}
+                value={valor}
+                onChange={(e) => handleCoefChange(i, e.target.value)}
+                sx={{ width: 100 }}
+              />
+              <Typography variant="h6">
+                {/* {grado !== i ? `* x^${grado - i} + ` : ""} */}
+                {"* P(x)"}
+              </Typography>
+            </Box>
+          )}
         </Box>
       ))}
 

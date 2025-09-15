@@ -60,7 +60,7 @@ const AjusteGrande = ({
           }}
         >
           <Typography variant="h6" align="center" gutterBottom>
-            Ajuste lineal
+            Constante de sitio
           </Typography>
         </PaperBox>
         <PaperBox>

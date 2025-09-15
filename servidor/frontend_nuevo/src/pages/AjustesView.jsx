@@ -116,10 +116,10 @@ const AjustesView = () => {
             tipo="tt"
           />
           {/* para debugeart, despues borrar */}
-          {/* <Box sx={{ mt: 2 }}>
+          <Box sx={{ mt: 2 }}>
             <Typography variant="subtitle1">Raw lieanTormenta:</Typography>
             <pre>{JSON.stringify(linealTormenta, null, 2)}</pre>
-          </Box> */}
+          </Box>
         </CustomTabPanel>
         {/*  */}
         <CustomTabPanel value={selectedTab} index={1}>
@@ -131,10 +131,10 @@ const AjustesView = () => {
             setLineal={setLinealBueno}
             tipo="tb"
           />
-          {/* <Box sx={{ mt: 2 }}>
+          <Box sx={{ mt: 2 }}>
             <Typography variant="subtitle1">Raw linealBueno:</Typography>
             <pre>{JSON.stringify(linealBueno, null, 2)}</pre>
-          </Box> */}
+          </Box>
         </CustomTabPanel>
 
         <CustomTabPanel value={selectedTab} index={2}>
