@@ -3,6 +3,7 @@ import os
 import matplotlib.pyplot as plt
 import numpy as np
 
+
 # RUTA_JSONS = os.path.join("src", "offsets")
 RUTA_JSONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "offsets")
 
@@ -183,7 +184,12 @@ def aplicar_ambos_ajustes_tormenta(x_canal_tormenta, molino):
         x_canal_tormenta,
         molino,
     )
-    x_final = aplicar_constante_lineal_tormenta(x_campo, molino)
+    try:
+        x_final = aplicar_constante_lineal_tormenta(x_campo, molino)
+    except:
+        print(f"No hay ajuste lineal para molino {molino}")
+        x_final = x_campo
+
     return x_final
 
 
@@ -192,7 +198,11 @@ def aplicar_ambos_ajustes_tiempo_bueno(x_canal_bueno, molino):
         x_canal_bueno,
         molino,
     )
-    x_final = aplicar_constante_lineal_bueno(x_campo, molino)
+    try:
+        x_final = aplicar_constante_lineal_bueno(x_campo, molino)
+    except:
+        print(f"No hay ajuste lineal para molino {molino}")
+        x_final = x_campo
     return x_final
 
 
