@@ -18,6 +18,19 @@ function linspace(start, end, num) {
   return result;
 }
 
+function encontrarMinMax(ajuste) {
+  let min = null;
+  let max = null;
+
+  for (const caso of ajuste) {
+    const [desde, hasta] = caso.rango;
+    if (min === null || desde < min) min = desde;
+    if (max === null || hasta > max) max = hasta;
+  }
+
+  return [min, max];
+}
+
 function ajustarValor(x_canal, ajuste) {
   let x_final = null;
 
@@ -43,6 +56,26 @@ function ajustarValor(x_canal, ajuste) {
   return x_final === null ? x_canal : x_final;
 }
 
+function ajustarLineal(x_canal, coeficientes) {
+  if (!coeficientes) {
+    return x_canal;
+  }
+  const grado = coeficientes.length;
+  let x_final = 0;
+
+  for (let i = 0; i < grado; i++) {
+    x_final += parseFloat(coeficientes[i]) * Math.pow(x_canal, grado - (i + 1));
+  }
+
+  return x_final;
+}
+
+function aplicarFullAjuste(x_canal, ajustePoli, ajusteLineal) {
+  const valorAjustadoPoli = ajustarValor(x_canal, ajustePoli);
+  const valorAjustadoLineal = ajustarLineal(valorAjustadoPoli, ajusteLineal);
+  return valorAjustadoLineal;
+}
+
 const formatear = (datos) =>
   (datos || [])
     .filter(
@@ -58,8 +91,10 @@ const formatear = (datos) =>
       parametros: item.coeficientes.map(parseFloat),
     }));
 
-const GraficoAjustes = ({ datosGrafico, tipo }) => {
+const GraficoAjustes = ({ datosGrafico, ajusteLineal, tipo }) => {
   // datos grafico en realidad son los polinomios crudos
+  // ajuste lineal es el ajuste lineal, llegan como
+  // {"coeficientes": ["124", "2"]}
   /**
    * tipo
    * tt = tiempo tormenta
@@ -69,6 +104,8 @@ const GraficoAjustes = ({ datosGrafico, tipo }) => {
    */
   // console.log(datosGrafico);
   if (!datosGrafico || datosGrafico.length === 0) return;
+  console.log("datosGrafico", datosGrafico);
+  console.log("ajusteLineal", ajusteLineal);
 
   // SETEO DE COSAS SEGUN EL TIPO
   let color;
@@ -86,10 +123,16 @@ const GraficoAjustes = ({ datosGrafico, tipo }) => {
 
   const [valorPrueba, setValorPrueba] = useState("");
 
-  const mv_values = linspace(-3000, 3000, 6000);
+  // encontrar min max
+  const [minX, maxX] = encontrarMinMax(ajustesFormateados);
+  console.log("minX, maxX", minX, maxX);
+
+  // Generar datos para el gráfico
+  // const mv_values = linspace(-3000, 3000, 6000);
+  const mv_values = linspace(minX, maxX, 6000);
 
   const adjusted_values = mv_values.map((mv) =>
-    ajustarValor(mv, ajustesFormateados)
+    aplicarFullAjuste(mv, ajustesFormateados, ajusteLineal.coeficientes)
   );
 
   // Arreglo final: [[x0, y0], [x1, y1], ...]
@@ -199,7 +242,11 @@ const GraficoAjustes = ({ datosGrafico, tipo }) => {
           onChange={(e) => {
             const x = parseFloat(e.target.value);
             if (!isNaN(x)) {
-              const ajustado = ajustarValor(x, ajustesFormateados);
+              const ajustado = aplicarFullAjuste(
+                x,
+                ajustesFormateados,
+                ajusteLineal.coeficientes
+              );
               setValorPrueba(ajustado);
               // alert(`Valor ajustado: ${ajustado}`);
             }
@@ -212,7 +259,7 @@ const GraficoAjustes = ({ datosGrafico, tipo }) => {
       </Box>
 
       {tipo !== "temp_tt" && tipo !== "temp_tb" && (
-        <Box height={800}>
+        <Box height={600}>
           <ReactEcharts
             option={options}
             className="react_for_echarts"

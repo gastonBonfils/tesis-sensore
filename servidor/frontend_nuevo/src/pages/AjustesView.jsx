@@ -5,7 +5,6 @@ import { Box, TextField, Typography, Button, Tabs, Tab } from "@mui/material";
 import PropTypes from "prop-types";
 
 import AjusteGrande from "../components/AjustesComponents/ProcesadorAjuste";
-import TemperaturaGrande from "../components/AjustesComponents/ProcesadorTemperatura";
 
 import AjustesDialog from "../components/AjustesComponents/UploadDialog";
 
@@ -24,37 +23,10 @@ const formatear = (datos) =>
       rango: [parseFloat(item.rango.desde), parseFloat(item.rango.hasta)],
       parametros: item.coeficientes.map(parseFloat),
     }));
-
-function formatearTemperatura(datosCrudos) {
-  const transformarBase = (base) => {
-    if (!base || !base.rango) return null;
-    return {
-      rango: [parseFloat(base.rango.desde), parseFloat(base.rango.hasta)],
-      valor_base: parseFloat(base.valorBase),
-    };
-  };
-
-  const transformarPolinomios = (polis) =>
-    Array.isArray(polis)
-      ? polis
-          .filter((p) => p && p.rango && p.coeficientes) // <- Evita nulos o incompletos
-          .map((p) => ({
-            rango: [parseFloat(p.rango.desde), parseFloat(p.rango.hasta)],
-            parametros: p.coeficientes.map(Number),
-          }))
-      : [];
-
-  return {
-    negativo: {
-      base: transformarBase(datosCrudos.base_negativo),
-      polinomios: transformarPolinomios(datosCrudos.polinomios_negativos),
-    },
-    positivo: {
-      base: transformarBase(datosCrudos.base_positivo),
-      polinomios: transformarPolinomios(datosCrudos.polinomios_positivos),
-    },
-  };
-}
+const formatearLineal = (item) =>
+  item && Array.isArray(item.coeficientes)
+    ? { parametros: item.coeficientes.map(parseFloat) }
+    : null;
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -89,19 +61,22 @@ const AjustesView = () => {
   const [selectedTab, setSelectedTab] = useState(0);
 
   //datos de cada tab
+  // de campo
   const [datosTormenta, setDatosTormenta] = useState([]);
   const [datosBueno, setDatosBueno] = useState([]);
-  const [offsetTormenta, setOffsetTormenta] = useState([]);
-  const [offsetBueno, setOffsetBueno] = useState([]);
+
+  // lineales
+  const [linealTormenta, setLinealTormenta] = useState([]);
+  const [linealBueno, setLinealBueno] = useState([]);
 
   // fuera del return
   const jsonResultado = {
-    ajuste_temperatura_tormenta: formatearTemperatura(offsetTormenta || []),
-    ajuste_temperatura_tiempo_bueno: formatearTemperatura(offsetBueno || []),
-    // ajuste_temperatura_tormenta: offsetTormenta,
-    // ajuste_temperatura_tiempo_bueno: offsetBueno,
+    // de campo
     ajuste_canal_tormenta: formatear(datosTormenta || []),
     ajuste_canal_tiempo_bueno: formatear(datosBueno || []),
+    // lineales
+    ajuste_lineal_canal_tormenta: formatearLineal(linealTormenta || []),
+    ajuste_lineal_canal_tiempo_bueno: formatearLineal(linealBueno || []),
   };
 
   const handleCambioTab = (event, newValue) => {
@@ -128,9 +103,7 @@ const AjustesView = () => {
           >
             <Tab label="Ajuste Tiempo Tormenta" {...a11yProps(0)} />
             <Tab label="Ajuste Tiempo Bueno" {...a11yProps(1)} />
-            <Tab label="Offset Temp Tormenta" {...a11yProps(2)} />
-            <Tab label="Offset Temp Bueno" {...a11yProps(3)} />
-            <Tab label="Chequeo" {...a11yProps(4)} />
+            <Tab label="Subir ajustes" {...a11yProps(2)} />
           </Tabs>
         </PaperBox>
         <CustomTabPanel value={selectedTab} index={0}>
@@ -138,34 +111,33 @@ const AjustesView = () => {
           <AjusteGrande
             datosTotales={datosTormenta}
             setDatosTotales={setDatosTormenta}
+            datosLineal={linealTormenta}
+            setLineal={setLinealTormenta}
             tipo="tt"
           />
+          {/* para debugeart, despues borrar */}
+          {/* <Box sx={{ mt: 2 }}>
+            <Typography variant="subtitle1">Raw lieanTormenta:</Typography>
+            <pre>{JSON.stringify(linealTormenta, null, 2)}</pre>
+          </Box> */}
         </CustomTabPanel>
+        {/*  */}
         <CustomTabPanel value={selectedTab} index={1}>
           {/* tiempo bueno */}
           <AjusteGrande
             datosTotales={datosBueno}
             setDatosTotales={setDatosBueno}
+            datosLineal={linealBueno}
+            setLineal={setLinealBueno}
             tipo="tb"
           />
+          {/* <Box sx={{ mt: 2 }}>
+            <Typography variant="subtitle1">Raw linealBueno:</Typography>
+            <pre>{JSON.stringify(linealBueno, null, 2)}</pre>
+          </Box> */}
         </CustomTabPanel>
+
         <CustomTabPanel value={selectedTab} index={2}>
-          {/* offset temperatura tormenta */}
-          <TemperaturaGrande
-            datosTotales={offsetTormenta}
-            setDatosTotales={setOffsetTormenta}
-            tipo="temp_tt"
-          />
-        </CustomTabPanel>
-        <CustomTabPanel value={selectedTab} index={3}>
-          {/* offset temperatura bueno */}
-          <TemperaturaGrande
-            datosTotales={offsetBueno}
-            setDatosTotales={setOffsetBueno}
-            tipo="temp_tb"
-          />
-        </CustomTabPanel>
-        <CustomTabPanel value={selectedTab} index={4}>
           <Box
             sx={{
               width: "100%",
