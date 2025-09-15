@@ -4,15 +4,15 @@
             "base": {
                 "rango": [
                     0,
-                    15
+                    0
                 ],
-                "valor_base": -15
+                "valor_base": 0
             },
             "polinomios": [
                 {
                     "rango": [
-                        15,
-                        70
+                        0,
+                        0
                     ],
                     "parametros": [
                         0
@@ -24,15 +24,15 @@
             "base": {
                 "rango": [
                     0,
-                    15
+                    0
                 ],
-                "valor_base": -15
+                "valor_base": 0
             },
             "polinomios": [
                 {
                     "rango": [
-                        15,
-                        70
+                        0,
+                        0
                     ],
                     "parametros": [
                         0
@@ -46,15 +46,15 @@
             "base": {
                 "rango": [
                     0,
-                    15
+                    0
                 ],
-                "valor_base": -192
+                "valor_base": 0
             },
             "polinomios": [
                 {
                     "rango": [
-                        15,
-                        70
+                        0,
+                        0
                     ],
                     "parametros": [
                         0
@@ -66,15 +66,15 @@
             "base": {
                 "rango": [
                     0,
-                    15
+                    0
                 ],
-                "valor_base": -192
+                "valor_base": 0
             },
             "polinomios": [
                 {
                     "rango": [
-                        15,
-                        70
+                        0,
+                        0
                     ],
                     "parametros": [
                         0
@@ -86,23 +86,43 @@
     "ajuste_canal_tormenta": [
         {
             "rango": [
-                -15,
-                1000
+                -3000,
+                3000
             ],
             "parametros": [
-                1,
-                0
+                10.9,
+                99
             ]
         }
     ],
     "ajuste_canal_tiempo_bueno": [
         {
             "rango": [
-                -192,
-                -1000
+                110,
+                2500
             ],
             "parametros": [
-                1,
+                1.1,
+                -122
+            ]
+        },
+        {
+            "rango": [
+                -2500,
+                -289
+            ],
+            "parametros": [
+                1.1,
+                317
+            ]
+        },
+        {
+            "rango": [
+                -289,
+                110
+            ],
+            "parametros": [
+                0,
                 0
             ]
         }
