@@ -57,7 +57,7 @@ def upload_data_normal(data_dict: dict):
     """
     try:
         id = int(data_dict[ID])
-        t_temperatura = float(data_dict[TEMP_INTERNA])
+        # t_temperatura = float(data_dict[TEMP_INTERNA])
         x_canal_tormenta = float(data_dict[TIEMPO_TORMENTA])
         x_canal_bueno = float(data_dict[TIEMPO_BUENO])
     except Exception as e:
@@ -67,12 +67,10 @@ def upload_data_normal(data_dict: dict):
     try:
         tiempo_bueno_ajustado = aplicar_ambos_ajustes_tiempo_bueno(
             x_canal_bueno=x_canal_bueno,
-            temperatura=t_temperatura,
             molino=id,
         )
         tiempo_tormenta_ajustado = aplicar_ambos_ajustes_tormenta(
             x_canal_tormenta=x_canal_tormenta,
-            temperatura=t_temperatura,
             molino=id,
         )
 

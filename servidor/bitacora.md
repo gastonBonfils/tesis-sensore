@@ -1,5 +1,38 @@
 # Bitacora
 
+## 15/09 NUEVOS AJUSTES
+
+Nuevo tipo de ajuste. La formula basica es
+
+```
+Sea x_canal el dato crudo del molino
+
+x_final = B * P(x_canal) + A
+
+donde P es el polinomio de ajuste de campo clasico
+```
+
+La implementacion es agregar a los json
+
+```
+...
+    "ajuste_lineal_canal_tormenta" : {
+        "parametros" : [
+            2,
+            1
+        ]
+    },
+    "ajuste_lineal_canal_tiempo_bueno" : {
+        "parametros" : [
+            0.5,
+            -15
+        ]
+    }
+    ...
+```
+
+Y se aplicar posterior al ajuste de campo
+
 ## 02/09
 
 Estuve emprolijando todo el código. Borrando archivos que ya definitivamente no son usados o modificando imports que no se usan etc.  

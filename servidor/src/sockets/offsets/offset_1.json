@@ -1,96 +1,12 @@
 {
-    "ajuste_temperatura_tormenta": {
-        "negativo": {
-            "base": {
-                "rango": [
-                    0,
-                    15
-                ],
-                "valor_base": -15
-            },
-            "polinomios": [
-                {
-                    "rango": [
-                        15,
-                        70
-                    ],
-                    "parametros": [
-                        0
-                    ]
-                }
-            ]
-        },
-        "positivo": {
-            "base": {
-                "rango": [
-                    0,
-                    15
-                ],
-                "valor_base": -15
-            },
-            "polinomios": [
-                {
-                    "rango": [
-                        15,
-                        70
-                    ],
-                    "parametros": [
-                        0
-                    ]
-                }
-            ]
-        }
-    },
-    "ajuste_temperatura_tiempo_bueno": {
-        "negativo": {
-            "base": {
-                "rango": [
-                    0,
-                    15
-                ],
-                "valor_base": -192
-            },
-            "polinomios": [
-                {
-                    "rango": [
-                        15,
-                        70
-                    ],
-                    "parametros": [
-                        0
-                    ]
-                }
-            ]
-        },
-        "positivo": {
-            "base": {
-                "rango": [
-                    0,
-                    15
-                ],
-                "valor_base": -192
-            },
-            "polinomios": [
-                {
-                    "rango": [
-                        15,
-                        70
-                    ],
-                    "parametros": [
-                        0
-                    ]
-                }
-            ]
-        }
-    },
     "ajuste_canal_tormenta": [
         {
             "rango": [
-                -15,
-                1000
+                -2000,
+                2000
             ],
             "parametros": [
-                1,
+                2,
                 0
             ]
         }
@@ -98,13 +14,25 @@
     "ajuste_canal_tiempo_bueno": [
         {
             "rango": [
-                -192,
-                -1000
+                -2000,
+                2000
             ],
             "parametros": [
-                1,
+                0.5,
                 0
             ]
         }
-    ]
+    ],
+    "ajuste_lineal_canal_tormenta" : {
+        "parametros" : [
+            2,
+            1
+        ]
+    },
+    "ajuste_lineal_canal_tiempo_bueno" : {
+        "parametros" : [
+            0.5,
+            -15
+        ]
+    }
 }
