@@ -131,7 +131,7 @@ services:
     ports:
       # con esto exponemos este puerto que sirve para entrar por localhost
       - "3000:3000"
-    #restart: unless-stopped
+    restart: unless-stopped
     #depends_on:
     #  my-mysql:
     #    condition: service_healthy
