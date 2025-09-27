@@ -11,6 +11,8 @@ const ConfigEntreFechas = ({
   maxTB,
   setMinTB,
   setMaxTB,
+  pisoDescargas,
+  setPisoDescargas,
 }) => {
   return (
     <Box>
@@ -24,6 +26,9 @@ const ConfigEntreFechas = ({
         maxTB={maxTB}
         setMinTB={setMinTB}
         setMaxTB={setMaxTB}
+        // descargas
+        pisoDescargas={pisoDescargas}
+        setPisoDescargas={setPisoDescargas}
       />
     </Box>
   );

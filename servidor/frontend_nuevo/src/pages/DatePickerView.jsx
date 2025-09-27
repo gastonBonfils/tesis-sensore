@@ -35,6 +35,9 @@ const DatePickerView = () => {
   const [minTB, setMinTB] = useState(-3000);
   const [maxTB, setMaxTB] = useState(3000);
 
+  // Estado para el piso de descargas
+  const [pisoDescargas, setPisoDescargas] = useState(100);
+
   // Estado para manjear el ajuste
   const [usarAjuste, setUsarAjuste] = useState(false);
 
@@ -45,7 +48,7 @@ const DatePickerView = () => {
   const [usarGraficoTemp, setUsarGraficoTemp] = useState(true);
 
   //ajustes acutales
-  const [usarAjusteActual, setUsarAjusteActual] = useState(true);
+  const [usarAjusteActual, setUsarAjusteActual] = useState(false);
   const [ajusteViejoJson, setAjusteViejoJson] = useState({});
 
   // Store
@@ -131,6 +134,7 @@ const DatePickerView = () => {
                     maxTB={maxTB}
                     usarAjusteActual={usarAjusteActual}
                     ajusteActualJson={ajusteViejoJson}
+                    pisoDescargas={pisoDescargas}
                   />
                 </PaperBox>
               ) : (
@@ -175,6 +179,8 @@ const DatePickerView = () => {
                   maxTB={maxTB}
                   setMinTB={setMinTB}
                   setMaxTB={setMaxTB}
+                  pisoDescargas={pisoDescargas}
+                  setPisoDescargas={setPisoDescargas}
                 />
               </PaperBox>
             </Box>
