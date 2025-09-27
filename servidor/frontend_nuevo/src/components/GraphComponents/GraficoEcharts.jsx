@@ -151,6 +151,8 @@ const GraficoTiempoReal = ({
   minTB,
   maxTB,
 
+  pisoDescargas,
+
   usarAjusteActual = false,
   ajusteActualJson = {},
 }) => {
@@ -380,7 +382,7 @@ const GraficoTiempoReal = ({
         title: {
           text: null,
         },
-        startValue: 100, //esto no esta andando como esperado, ver bien dsp
+        startValue: pisoDescargas, //esto no esta andando como esperado, ver bien dsp
       },
     ],
 

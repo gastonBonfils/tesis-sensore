@@ -40,6 +40,8 @@ const RealTimeChart = () => {
   const [minTB, setMinTB] = useState(-3000);
   const [maxTB, setMaxTB] = useState(3000);
 
+  const [pisoDescargas, setPisoDescargas] = useState(100);
+
   const [usarGraficoTemp, setUsarGraficoTemp] = useState(false);
 
   /** -------- logica del store de datos -----------------------
@@ -139,6 +141,7 @@ const RealTimeChart = () => {
                   maxTT={maxTT}
                   minTB={minTB}
                   maxTB={maxTB}
+                  pisoDescargas={pisoDescargas}
                   usarAjuste={true}
                 />
               </PaperBox>
@@ -197,6 +200,9 @@ const RealTimeChart = () => {
                   maxTB={maxTB}
                   setMinTB={setMinTB}
                   setMaxTB={setMaxTB}
+                  // descargas
+                  pisoDescargas={pisoDescargas}
+                  setPisoDescargas={setPisoDescargas}
                 />
               </PaperBox>
             </Box>

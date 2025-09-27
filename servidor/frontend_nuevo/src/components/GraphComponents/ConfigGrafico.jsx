@@ -34,6 +34,9 @@ const ConfigGrafico = ({
   maxTB,
   setMinTB,
   setMaxTB,
+  pisoDescargas,
+  setPisoDescargas,
+
   //ajustes
   mostrarAjuste = false,
   usarAjuste,
@@ -59,6 +62,9 @@ const ConfigGrafico = ({
         maxTB={maxTB}
         setMinTB={setMinTB}
         setMaxTB={setMaxTB}
+        // descargas
+        pisoDescargas={pisoDescargas}
+        setPisoDescargas={setPisoDescargas}
       />
       {mostrarAjuste ? (
         <FormControlLabel

@@ -1,5 +1,9 @@
 import { Slider, Box, Typography } from "@mui/material";
-import { COLOR_TORMENTA, COLOR_BUENO } from "../../../utils/Colores";
+import {
+  COLOR_TORMENTA,
+  COLOR_BUENO,
+  COLOR_DESCARGAS,
+} from "../../../utils/Colores";
 
 /**
  * Para detalle full ver ConfigGrafico.jsx
@@ -14,6 +18,9 @@ const SliderTTTB = ({
   maxTB,
   setMinTB,
   setMaxTB,
+  // descargas
+  pisoDescargas,
+  setPisoDescargas,
   usarAjuste = true,
 }) => {
   const rangoTT = usarAjuste ? 40000 : 4000;
@@ -54,6 +61,23 @@ const SliderTTTB = ({
         valueLabelDisplay="auto"
         sx={{
           color: COLOR_BUENO,
+        }}
+      />
+      <Typography align="center">Piso descargas</Typography>
+      <Slider
+        value={pisoDescargas}
+        onChange={(e, newVal) => {
+          setPisoDescargas(newVal);
+          // setMaxTB(newVal[1]);
+        }}
+        // min={-1000}
+        min={0}
+        max={1000}
+        step={50}
+        marks
+        valueLabelDisplay="auto"
+        sx={{
+          color: COLOR_DESCARGAS,
         }}
       />
     </Box>
