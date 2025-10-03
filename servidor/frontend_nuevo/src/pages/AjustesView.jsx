@@ -4,29 +4,9 @@ import { useState } from "react";
 import { Box, TextField, Typography, Button, Tabs, Tab } from "@mui/material";
 import PropTypes from "prop-types";
 
-import AjusteGrande from "../components/AjustesComponents/ProcesadorAjuste";
-
 import AjustesDialog from "../components/AjustesComponents/UploadDialog";
 
-// formatea los datos para que sean compatibles con el backend
-const formatear = (datos) =>
-  (datos || [])
-    .filter(
-      (item) =>
-        item &&
-        item.rango &&
-        item.rango.desde != null &&
-        item.rango.hasta != null &&
-        Array.isArray(item.coeficientes)
-    )
-    .map((item) => ({
-      rango: [parseFloat(item.rango.desde), parseFloat(item.rango.hasta)],
-      parametros: item.coeficientes.map(parseFloat),
-    }));
-const formatearLineal = (item) =>
-  item && Array.isArray(item.coeficientes)
-    ? { parametros: item.coeficientes.map(parseFloat) }
-    : null;
+import CajaFuncCond from "../components/AjustesComponents/CajaFuncionCondificon";
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -59,28 +39,17 @@ function a11yProps(index) {
 
 const AjustesView = () => {
   const [selectedTab, setSelectedTab] = useState(0);
-
+  const handleCambioTab = (event, newValue) => {
+    setSelectedTab(newValue);
+  };
   //datos de cada tab
   // de campo
-  const [datosTormenta, setDatosTormenta] = useState([]);
-  const [datosBueno, setDatosBueno] = useState([]);
-
-  // lineales
-  const [linealTormenta, setLinealTormenta] = useState([]);
-  const [linealBueno, setLinealBueno] = useState([]);
+  const [casosTormenta, setCasosTormenta] = useState([]);
+  const [casosBueno, setCasosBueno] = useState([]);
 
   // fuera del return
   const jsonResultado = {
     // de campo
-    ajuste_canal_tormenta: formatear(datosTormenta || []),
-    ajuste_canal_tiempo_bueno: formatear(datosBueno || []),
-    // lineales
-    ajuste_lineal_canal_tormenta: formatearLineal(linealTormenta || []),
-    ajuste_lineal_canal_tiempo_bueno: formatearLineal(linealBueno || []),
-  };
-
-  const handleCambioTab = (event, newValue) => {
-    setSelectedTab(newValue);
   };
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -90,6 +59,19 @@ const AjustesView = () => {
 
   const handleCerrarDialog = () => {
     setDialogOpen(false);
+  };
+
+  // funciones comunes
+  const handleChange = (setState, index, newData) => {
+    setState((prev) => prev.map((item, i) => (i === index ? newData : item)));
+  };
+
+  const handleRemove = (setState, index) => {
+    setState((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleAdd = (setState) => {
+    setState((prev) => [...prev, { expression: "", condition: "" }]);
   };
 
   return (
@@ -107,33 +89,84 @@ const AjustesView = () => {
           </Tabs>
         </PaperBox>
         <CustomTabPanel value={selectedTab} index={0}>
-          {/* tiempo tormenta */}
-          <AjusteGrande
-            datosTotales={datosTormenta}
-            setDatosTotales={setDatosTormenta}
-            datosLineal={linealTormenta}
-            setLineal={setLinealTormenta}
-            tipo="tt"
-          />
-          {/* para debugeart, despues borrar */}
+          {/* tormenta */}
+          <PaperBox
+            sx={{
+              width: "80%",
+              mx: "auto", // centra horizontalmente
+              mt: 2,
+              p: 2,
+              display: "flex",
+              flexDirection: "column",
+              gap: 3, // espacio mayor entre los items
+            }}
+          >
+            {casosTormenta.map((c, i) => (
+              <CajaFuncCond
+                key={i}
+                index={i}
+                data={c}
+                onChange={(i, newData) =>
+                  handleChange(setCasosTormenta, i, newData)
+                }
+                onRemove={(i) => handleRemove(setCasosTormenta, i)}
+              />
+            ))}
+
+            {/* Botón centrado y sólido */}
+            <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
+              <Button
+                variant="contained" // botón sólido
+                color="primary"
+                onClick={() => handleAdd(setCasosTormenta)}
+              >
+                Agregar caso
+              </Button>
+            </Box>
+          </PaperBox>
           <Box sx={{ mt: 2 }}>
-            <Typography variant="subtitle1">Raw lieanTormenta:</Typography>
-            <pre>{JSON.stringify(linealTormenta, null, 2)}</pre>
+            <Typography variant="h6">Casos Tormenta actuales:</Typography>
+            <pre>{JSON.stringify(casosTormenta, null, 2)}</pre>
           </Box>
         </CustomTabPanel>
-        {/*  */}
+
         <CustomTabPanel value={selectedTab} index={1}>
-          {/* tiempo bueno */}
-          <AjusteGrande
-            datosTotales={datosBueno}
-            setDatosTotales={setDatosBueno}
-            datosLineal={linealBueno}
-            setLineal={setLinealBueno}
-            tipo="tb"
-          />
+          {/* bueno */}
+          <PaperBox
+            sx={{
+              width: "80%",
+              mx: "auto", // centra horizontalmente
+              mt: 2,
+              p: 2,
+              display: "flex",
+              flexDirection: "column",
+              gap: 3, // espacio mayor entre los items
+            }}
+          >
+            {casosBueno.map((c, i) => (
+              <CajaFuncCond
+                key={i}
+                index={i}
+                data={c}
+                onChange={(i, newData) =>
+                  handleChange(setCasosBueno, i, newData)
+                }
+                onRemove={(i) => handleRemove(setCasosBueno, i)}
+              />
+            ))}
+            <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
+              <Button
+                variant="contained" // botón sólido
+                color="primary"
+                onClick={() => handleAdd(setCasosBueno)}
+              >
+                Agregar caso
+              </Button>
+            </Box>
+          </PaperBox>
           <Box sx={{ mt: 2 }}>
-            <Typography variant="subtitle1">Raw linealBueno:</Typography>
-            <pre>{JSON.stringify(linealBueno, null, 2)}</pre>
+            <Typography variant="h6">Casos Bueno actuales:</Typography>
+            <pre>{JSON.stringify(casosBueno, null, 2)}</pre>
           </Box>
         </CustomTabPanel>
 
