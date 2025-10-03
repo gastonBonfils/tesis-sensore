@@ -6,7 +6,9 @@ import PropTypes from "prop-types";
 
 import AjustesDialog from "../components/AjustesComponents/UploadDialog";
 
-import CajaFuncCond from "../components/AjustesComponents/CajaFuncionCondificon";
+import CajaFuncCond from "../components/AjustesLibresComponents/CajaFuncionCondificon";
+
+import GraficoAjustesLibres from "../components/AjustesLibresComponents/GraficoAjustesLibres";
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -123,6 +125,13 @@ const AjustesView = () => {
               />
             ))}
           </PaperBox>
+
+          {/* GRAFICO TORMENTA */}
+          {/* <PaperBox>
+            <GraficoAjustesLibres
+
+          />
+          </PaperBox> */}
           <Box sx={{ mt: 2 }}>
             <Typography variant="h6">Casos Tormenta actuales:</Typography>
             <pre>{JSON.stringify(casosTormenta, null, 2)}</pre>
