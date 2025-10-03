@@ -5,6 +5,12 @@ from pathlib import Path
 from datetime import datetime
 import json
 
+from src.backend.core.procesador_ajustes import (
+    generar_datos,
+    json_a_funcion,
+    validar_expresion,
+)
+
 router = APIRouter()
 
 """
@@ -89,3 +95,19 @@ async def pedir_ajustes(molino_id: int):
     with open(ruta_final, "r", encoding="utf-8") as f:
         datos = json.load(f)
     return datos
+
+
+# ---- funciones nuevas
+
+# @router.get("/ajustes/datos_prueba", tags=["ajustes"])
+# async def pedir_datos_prueba(molino_id: int, canal):
+
+
+@router.get("/ajustes/validar_expresion", tags=["ajustes"])
+async def validar_expresion_route(expr_string: str):
+    err, res = validar_expresion(expresion_string=expr_string)
+    # err es 0 si todo bien
+    #        1 si todo mal
+    # res es la fun si todo bien
+    #        la excepcion si todo mal
+    return err, str(res)

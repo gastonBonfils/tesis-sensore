@@ -1,5 +1,49 @@
 # Bitacora
 
+## 03/10 VALIDACION DE AJUSTES
+
+Ahora si le pasas un simboloro raro o una `,` te dice nao nao
+
+## 01/10 Nuevos nuevos ajutes
+
+El plan ahora es usar la libreria `sympy` para cargar las funciones de calibración. Esta librería permite cargar funciones simbolicas de manera directa
+Por ejemplo si tengo la string `"x**2 + x + 5 "` eso se interpreta como lo esperamos.
+
+Requerimientos:
+
+1. Poder cargar funciones por partes
+2. Que se actualice a tiempo real (es decir, si cargo un nuevo ajuste entonces no tengo que reiniciar el servidor) (y que si reinicio no se pierde)
+3. Probar desde el front
+
+MIS IDEAS  
+Para 1. se puede definir usar piecewise y por 2. tengo que guardarlos de alguna manera. Mi idea es hacer un json similar a los que tenia antes del estilo
+
+```
+
+    {
+        "ajuste_canal_tiempo_tormenta" : [
+
+            {"expression": "x*10", "condition": "True?"},
+        ],
+        "ajuste_canal_tiempo_bueno" : [
+            {"expression": "x*10", "condition": "(-100<x) & (x<100)"},
+            {"expression": "x*2", "condition": "(x>100) | (x<-100)"},
+            ...
+        ]
+    }
+```
+
+luego se levanta en cada aplicada de ajuste.  
+Para procesarlo mi idea es
+
+```
+input del front --> validar --es valido?--> crear json
+```
+
+Donde si no es valido se rebota
+
+Para 3. la idea sería similar pero despues de validar se generan los valores y se devuelven para ser usado en el grafico
+
 ## 15/09 NUEVOS AJUSTES
 
 Nuevo tipo de ajuste. La formula basica es
