@@ -1,0 +1,10 @@
+{
+    "ajuste_canal_tiempo_tormenta" : [
+
+        {"expression": "x*10", "condition": "1"}
+    ],
+    "ajuste_canal_tiempo_bueno" : [
+        {"expression": "x*2", "condition": "x>0"},
+        {"expression": "x*0.5", "condition": "x<=0"}
+    ]
+}

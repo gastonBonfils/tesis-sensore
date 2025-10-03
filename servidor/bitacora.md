@@ -4,6 +4,18 @@
 
 Ahora si le pasas un simboloro raro o una `,` te dice nao nao
 
+### Estructura de archivos
+
+Cambio para que los archivos sean
+
+```
+-- ajustes
+-- backend
+-- sockets
+```
+
+De manera tal que ajustes actua como una biblioteca comun y se guardan ahi los archivos.
+
 ## 01/10 Nuevos nuevos ajutes
 
 El plan ahora es usar la libreria `sympy` para cargar las funciones de calibración. Esta librería permite cargar funciones simbolicas de manera directa
