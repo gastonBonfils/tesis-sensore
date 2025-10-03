@@ -101,6 +101,16 @@ const AjustesView = () => {
               gap: 3, // espacio mayor entre los items
             }}
           >
+            {/* Botón centrado y sólido */}
+            <Box sx={{ display: "flex", justifyContent: "center" }}>
+              <Button
+                variant="contained" // botón sólido
+                color="primary"
+                onClick={() => handleAdd(setCasosTormenta)}
+              >
+                Agregar caso
+              </Button>
+            </Box>
             {casosTormenta.map((c, i) => (
               <CajaFuncCond
                 key={i}
@@ -112,17 +122,6 @@ const AjustesView = () => {
                 onRemove={(i) => handleRemove(setCasosTormenta, i)}
               />
             ))}
-
-            {/* Botón centrado y sólido */}
-            <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
-              <Button
-                variant="contained" // botón sólido
-                color="primary"
-                onClick={() => handleAdd(setCasosTormenta)}
-              >
-                Agregar caso
-              </Button>
-            </Box>
           </PaperBox>
           <Box sx={{ mt: 2 }}>
             <Typography variant="h6">Casos Tormenta actuales:</Typography>
@@ -143,6 +142,20 @@ const AjustesView = () => {
               gap: 3, // espacio mayor entre los items
             }}
           >
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+              }}
+            >
+              <Button
+                variant="contained" // botón sólido
+                color="primary"
+                onClick={() => handleAdd(setCasosBueno)}
+              >
+                Agregar caso
+              </Button>
+            </Box>
             {casosBueno.map((c, i) => (
               <CajaFuncCond
                 key={i}
@@ -154,15 +167,6 @@ const AjustesView = () => {
                 onRemove={(i) => handleRemove(setCasosBueno, i)}
               />
             ))}
-            <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
-              <Button
-                variant="contained" // botón sólido
-                color="primary"
-                onClick={() => handleAdd(setCasosBueno)}
-              >
-                Agregar caso
-              </Button>
-            </Box>
           </PaperBox>
           <Box sx={{ mt: 2 }}>
             <Typography variant="h6">Casos Bueno actuales:</Typography>
