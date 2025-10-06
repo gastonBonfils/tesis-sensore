@@ -13,11 +13,7 @@ const GraficoAjustesLibres = ({ pares, tipo }) => {
   // Arreglo final: [[x0, y0], [x1, y1], ...]
   console.log("Grafico ajustes libre> ", pares, tipo);
 
-  let color,
-    minY,
-    maxY,
-    nombreEje,
-    nombreCampo = null;
+  let color, minY, maxY, nombreEje;
 
   if (tipo === "tormenta") {
     color = COLOR_TORMENTA;
@@ -73,9 +69,10 @@ const GraficoAjustesLibres = ({ pares, tipo }) => {
       //   return [pt[0], "10%"];
       // },
       formatter: function (params) {
-        // params es un array de objetos, cada uno con info de un punto
         const [x, y] = params[0].value;
-        return `x: ${x.toFixed(2)} mV<br/>y: ${y.toFixed(2)} V/m`;
+        const xVal = x != null ? x.toFixed(2) : "-";
+        const yVal = y != null ? y.toFixed(2) : "-";
+        return `x: ${xVal} mV<br/>y: ${yVal} V/m`;
       },
     },
 
@@ -136,3 +133,10 @@ const GraficoAjustesLibres = ({ pares, tipo }) => {
 };
 
 export default GraficoAjustesLibres;
+
+import React from "react";
+// Memoizado
+export const GraficoAjustesMemo = React.memo(({ pares, tipo }) => {
+  console.log("Renderizando gráfico:", tipo);
+  return <GraficoAjustesLibres pares={pares} tipo={tipo} />;
+});

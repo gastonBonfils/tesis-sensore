@@ -36,6 +36,60 @@ def validar_expresion(expresion_string):
         return ERROR, e
 
 
+def caso_a_funcion(json, canal):
+    """
+    Dado un "ajutes_canal_tiempo_tormenta" o un "
+    ....
+    devuelve solo la funcion de ese
+
+    """
+
+    json_caso = None
+    if canal in [TORMENTA, "tormenta"]:
+        json_caso = json.get(f"ajuste_canal_{TORMENTA}", {})
+    elif canal in [TIEMPO_BUENO, "bueno"]:
+        json_caso = json.get(f"ajuste_canal_{TIEMPO_BUENO}", {})
+    else:
+        return ERROR, "Canal mal especificado"
+
+    x = symbols("x")
+
+    casos = []
+    func_final = None
+    for item in json_caso:
+        condicion = item["condition"]
+        expresion = item["expression"]
+
+        # cond es la fun si todo bien, la exp ci todo mal
+        err_cond, cond = validar_expresion(expresion_string=condicion)
+        if err_cond != 0:
+            return ERROR, cond
+
+        err_fun, expr = validar_expresion(expresion_string=expresion)
+        if err_fun != 0:
+            return ERROR, expr
+
+        casos.append((expr, cond))
+
+    # terminé de procesar los casos
+    try:
+        if len(casos) == 0:
+            return TODO_OK, func_final
+        else:
+            # Pruebo armar la h_final
+            expr = Piecewise(*casos)
+            func_final = lambdify(x, expr, "math")
+            # print(h_tormenta(1000))
+    except Exception as e:
+        print("Error al crear la expresion final", e)
+        return (
+            ERROR,
+            e,
+        )
+
+    return TODO_OK, func_final
+
+
 def json_a_funcion(json):
     """
     @returns:  err, h_tormenta, h_bueno

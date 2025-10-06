@@ -10,6 +10,9 @@ from src.ajustes.procesador_ajustes import (
     # generar_datos,
     json_a_funcion,
     validar_expresion,
+    caso_a_funcion,
+    TORMENTA,
+    TIEMPO_BUENO,
 )
 
 router = APIRouter()
@@ -150,18 +153,16 @@ async def pedir_datos_prueba(payload: AjustesRequest):
     """
     ajustes_json = payload.ajustes
     canal = payload.canal
-    err, h_tormenta, h_bueno = json_a_funcion(ajustes_json)
+    err, func = caso_a_funcion(ajustes_json, canal)
 
     if err != 0:
-        print("Error al pedir datos", h_tormenta)
+        print("Error al pedir datos", func)
         return None
 
     x_vals = np.linspace(-3000, 3000, 8000)
     y_vals = []
-    if canal == "tormenta":
-        y_vals = [h_tormenta(x) for x in x_vals]
-    else:
-        y_vals = [h_bueno(x) for x in x_vals]
+
+    y_vals = [func(x) for x in x_vals]
 
     # Combinar en pares [x, y]
     xy_pairs = [[x, y] for x, y in zip(x_vals, y_vals)]

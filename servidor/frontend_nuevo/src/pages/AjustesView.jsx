@@ -10,6 +10,7 @@ import AjustesDialog from "../components/AjustesComponents/UploadDialog";
 import CajaFuncCond from "../components/AjustesLibresComponents/CajaFuncionCondificon";
 
 import GraficoAjustesLibres from "../components/AjustesLibresComponents/GraficoAjustesLibres";
+import { GraficoAjustesMemo } from "../components/AjustesLibresComponents/GraficoAjustesLibres";
 import { API_PEDIR_DATOS_PRUEBA } from "../utils/ApiTypes";
 
 function CustomTabPanel(props) {
@@ -199,24 +200,10 @@ const AjustesView = () => {
           </PaperBox>
 
           {/* GRAFICO TORMENTA */}
+          {/* GRAFICO TORMENTA */}
           {graficoTormentaData && (
-            <PaperBox
-              sx={
-                {
-                  // width: "80%",
-                  // mx: "auto", // centra horizontalmente
-                  // mt: 2,
-                  // p: 2,
-                  // display: "flex",
-                  // flexDirection: "column",
-                  // gap: 3, // espacio mayor entre los items
-                }
-              }
-            >
-              <GraficoAjustesLibres
-                pares={graficoTormentaData}
-                tipo={"tormenta"}
-              />
+            <PaperBox>
+              <GraficoAjustesMemo pares={graficoTormentaData} tipo="tormenta" />
             </PaperBox>
           )}
           <Box sx={{ mt: 2 }}>
@@ -285,18 +272,8 @@ const AjustesView = () => {
 
           {/* GRAFICO BUENO */}
           {graficoBuenoData && (
-            <PaperBox
-            // sx={{
-            //   width: "80%",
-            //   mx: "auto", // centra horizontalmente
-            //   mt: 2,
-            //   p: 2,
-            //   display: "flex",
-            //   flexDirection: "column",
-            //   gap: 3, // espacio mayor entre los items
-            // }}
-            >
-              <GraficoAjustesLibres pares={graficoBuenoData} tipo={"bueno"} />
+            <PaperBox>
+              <GraficoAjustesMemo pares={graficoBuenoData} tipo="bueno" />
             </PaperBox>
           )}
           <Box sx={{ mt: 2 }}>
