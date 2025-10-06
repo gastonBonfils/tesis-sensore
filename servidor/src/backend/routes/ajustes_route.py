@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from pathlib import Path
 from datetime import datetime
 import json
+import numpy as np
 
 from src.ajustes.procesador_ajustes import (
     # generar_datos,
@@ -119,6 +120,7 @@ async def validar_expresion_route(expr_string: str):
 class AjustesRequest(BaseModel):
     sensorId: int
     ajustes: dict[str, Any]  # puede ser más específico si querés
+    canal: str
 
 
 @router.post("/ajustes/subir", tags=["ajustes"])
@@ -139,11 +141,28 @@ async def subir_ajustes(payload: AjustesRequest):
 
 
 # --
-@router.get("/ajustes/datos_prueba", tags=["ajustes"])
+@router.post("/ajustes/datos_prueba", tags=["ajustes"])
 async def pedir_datos_prueba(payload: AjustesRequest):
     """
     Genera datos de ejemplos a partir de un json.
     Se usa para generar los graficos de prueba en el front
 
     """
-    ...
+    ajustes_json = payload.ajustes
+    canal = payload.canal
+    err, h_tormenta, h_bueno = json_a_funcion(ajustes_json)
+
+    if err != 0:
+        print("Error al pedir datos", h_tormenta)
+        return None
+
+    x_vals = np.linspace(-3000, 3000, 8000)
+    y_vals = []
+    if canal == "tormenta":
+        y_vals = [h_tormenta(x) for x in x_vals]
+    else:
+        y_vals = [h_bueno(x) for x in x_vals]
+
+    result = [[float(x), float(y)] for x, y in zip(x_vals, y_vals)]
+    return result
+    # return x_vals, y_vals

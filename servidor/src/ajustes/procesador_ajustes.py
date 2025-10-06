@@ -38,6 +38,7 @@ def validar_expresion(expresion_string):
 
 def json_a_funcion(json):
     """
+    @returns:  err, h_tormenta, h_bueno
     Funcion encargada de tomar el json, parsearlo y
     devolver la funcion lambidifccada
 
@@ -72,11 +73,11 @@ def json_a_funcion(json):
         # cond es la fun si todo bien, la exp ci todo mal
         err_cond, cond = validar_expresion(expresion_string=condicion)
         if err_cond != 0:
-            return ERROR, cond
+            return ERROR, cond, None
 
         err_fun, expr = validar_expresion(expresion_string=expresion)
         if err_fun != 0:
-            return ERROR, expr
+            return ERROR, expr, None
 
         # try:
         #     # probamos pasarlas a simbolos
@@ -89,13 +90,16 @@ def json_a_funcion(json):
 
     # terminé de procesar los casos
     try:
-        # Pruebo armar la h_final
-        expr_tormenta = Piecewise(*casos_tormenta)
-        h_tormenta = lambdify(x, expr_tormenta, "math")
-        # print(h_tormenta(1000))
+        if len(casos_tormenta) == 0:
+            h_tormenta = None
+        else:
+            # Pruebo armar la h_final
+            expr_tormenta = Piecewise(*casos_tormenta)
+            h_tormenta = lambdify(x, expr_tormenta, "math")
+            # print(h_tormenta(1000))
     except Exception as e:
-        print("Error al crear la expresion final", e)
-        return ERROR, e
+        print("Error al crear la expresion final TORMENTA", e)
+        return ERROR, e, None
 
     # ya tengo la h_tormenta lista en h_tormenta xd!
 
@@ -109,11 +113,11 @@ def json_a_funcion(json):
 
         err_cond, cond = validar_expresion(expresion_string=condicion)
         if err_cond != 0:
-            return ERROR, cond
+            return ERROR, cond, None
 
         err_fun, expr = validar_expresion(expresion_string=expresion)
         if err_fun != 0:
-            return ERROR, expr
+            return ERROR, expr, None
 
         casos_buenos.append((expr, cond))
 
@@ -128,13 +132,16 @@ def json_a_funcion(json):
 
     # terminé de procesar los casos
     try:
-        # Pruebo armar la h_final
-        expr_bueno = Piecewise(*casos_buenos)
-        h_buenos = lambdify(x, expr_bueno, "math")
+        if len(casos_buenos) == 0:
+            h_buenos = None
+        else:
+            # Pruebo armar la h_final
+            expr_bueno = Piecewise(*casos_buenos)
+            h_buenos = lambdify(x, expr_bueno, "math")
 
     except Exception as e:
-        print("Error al crear la expresion final", e)
-        return ERROR, e
+        print("Error al crear la expresion final BUENO", e)
+        return ERROR, e, None
 
     # TA TO BIEN!!!
 
