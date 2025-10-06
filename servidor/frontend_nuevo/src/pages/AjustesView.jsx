@@ -49,6 +49,13 @@ const AjustesView = () => {
   const [casosTormenta, setCasosTormenta] = useState([]);
   const [casosBueno, setCasosBueno] = useState([]);
 
+  // ticks
+  const [validacionesTormenta, setValidacionesTormenta] = useState([]);
+  const [validacionesBueno, setValidacionesBueno] = useState([]);
+
+  const [todoTormentaValido, setTodoTormentaValido] = useState(false);
+  const [todoBuenoValido, setTodoBuenoValido] = useState(false);
+
   // fuera del return
   const jsonResultado = {
     // de campo
@@ -74,6 +81,26 @@ const AjustesView = () => {
 
   const handleAdd = (setState) => {
     setState((prev) => [...prev, { expression: "", condition: "" }]);
+  };
+
+  const handleValidChange = (
+    setValidaciones,
+    index,
+    newValidData,
+    setTodoValido
+  ) => {
+    setValidaciones((prev) => {
+      const newArray = [...prev];
+      newArray[index] = { ...newArray[index], ...newValidData };
+
+      // Verificamos si todas las condiciones y expresiones son válidas
+      const allValid = newArray.every(
+        (v) => v?.validExpression === true && v?.validCondition === true
+      );
+
+      setTodoValido(allValid);
+      return newArray;
+    });
   };
 
   return (
@@ -122,8 +149,23 @@ const AjustesView = () => {
                   handleChange(setCasosTormenta, i, newData)
                 }
                 onRemove={(i) => handleRemove(setCasosTormenta, i)}
+                onValidateChange={(i, validData) =>
+                  handleValidChange(
+                    setValidacionesTormenta,
+                    i,
+                    validData,
+                    setTodoTormentaValido
+                  )
+                }
               />
             ))}
+            <Button
+              variant="contained"
+              color="success"
+              disabled={!todoTormentaValido}
+            >
+              Generar gráfico tiempo tormenta
+            </Button>
           </PaperBox>
 
           {/* GRAFICO TORMENTA */}
@@ -135,6 +177,7 @@ const AjustesView = () => {
           <Box sx={{ mt: 2 }}>
             <Typography variant="h6">Casos Tormenta actuales:</Typography>
             <pre>{JSON.stringify(casosTormenta, null, 2)}</pre>
+            <pre>{JSON.stringify(validacionesTormenta, null, 2)}</pre>
           </Box>
         </CustomTabPanel>
 
@@ -174,12 +217,30 @@ const AjustesView = () => {
                   handleChange(setCasosBueno, i, newData)
                 }
                 onRemove={(i) => handleRemove(setCasosBueno, i)}
+                onValidateChange={(i, validData) =>
+                  handleValidChange(
+                    setValidacionesBueno,
+                    i,
+                    validData,
+                    setTodoBuenoValido
+                  )
+                }
               />
             ))}
+
+            <Button
+              variant="contained"
+              color="success"
+              disabled={!todoBuenoValido}
+            >
+              Generar gráfico tiempo bueno
+            </Button>
           </PaperBox>
+
           <Box sx={{ mt: 2 }}>
             <Typography variant="h6">Casos Bueno actuales:</Typography>
             <pre>{JSON.stringify(casosBueno, null, 2)}</pre>
+            <pre>{JSON.stringify(validacionesBueno, null, 2)}</pre>
           </Box>
         </CustomTabPanel>
 
