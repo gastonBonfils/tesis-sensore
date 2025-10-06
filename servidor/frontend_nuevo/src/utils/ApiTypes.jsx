@@ -27,6 +27,7 @@ export const API_DASHBOARD = `${BASE_URL}/mediciones/dashboard`;
 //Apis ajustes
 export const API_SUBIR_AJUSTES = `${BASE_URL}/ajustes/subir`;
 export const API_PEDIR_AJUSTES = `${BASE_URL}/ajustes/pedir`;
+export const API_PEDIR_DATOS_PRUEBA = `${BASE_URL}/ajustes/datos_prueba`;
 
 export const API_VALIDAR_AJUSTE = `${BASE_URL}/ajustes/validar_expresion`;
 

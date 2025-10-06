@@ -3,12 +3,14 @@ import PaperBox from "../components/StyleComponentes/PaperBox";
 import { useState } from "react";
 import { Box, TextField, Typography, Button, Tabs, Tab } from "@mui/material";
 import PropTypes from "prop-types";
+import axios from "axios";
 
 import AjustesDialog from "../components/AjustesComponents/UploadDialog";
 
 import CajaFuncCond from "../components/AjustesLibresComponents/CajaFuncionCondificon";
 
 import GraficoAjustesLibres from "../components/AjustesLibresComponents/GraficoAjustesLibres";
+import { API_PEDIR_DATOS_PRUEBA } from "../utils/ApiTypes";
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -55,6 +57,10 @@ const AjustesView = () => {
 
   const [todoTormentaValido, setTodoTormentaValido] = useState(false);
   const [todoBuenoValido, setTodoBuenoValido] = useState(false);
+
+  //datos del grafico
+  const [graficoTormentaData, setGraficoTormentaData] = useState(null);
+  const [graficoBuenoData, setGraficoBuenoData] = useState(null);
 
   // fuera del return
   const jsonResultado = {
@@ -103,6 +109,29 @@ const AjustesView = () => {
     });
   };
 
+  //handler para pedir los datos
+  const handleGenerarGrafico = async (tipo) => {
+    const payload = {
+      ajuste_canal_tiempo_tormenta: casosTormenta,
+      ajuste_canal_tiempo_bueno: casosBueno,
+    };
+
+    try {
+      const res = await axios.post(API_PEDIR_DATOS_PRUEBA, {
+        sensorId: 0,
+        ajustes: payload,
+        canal: tipo,
+      });
+
+      // suponiendo que devuelve una lista de pares [x, y]
+      const data = res.data;
+
+      if (tipo === "tormenta") setGraficoTormentaData(data);
+      else setGraficoBuenoData(data);
+    } catch (err) {
+      alert("Error al generar gráfico: " + err.message);
+    }
+  };
   return (
     <SuperCaja>
       <Box sx={{ width: "100%" }}>
@@ -163,17 +192,33 @@ const AjustesView = () => {
               variant="contained"
               color="success"
               disabled={!todoTormentaValido}
+              onClick={() => handleGenerarGrafico("tormenta")}
             >
               Generar gráfico tiempo tormenta
             </Button>
           </PaperBox>
 
           {/* GRAFICO TORMENTA */}
-          {/* <PaperBox>
-            <GraficoAjustesLibres
-
-          />
-          </PaperBox> */}
+          {graficoTormentaData && (
+            <PaperBox
+              sx={
+                {
+                  // width: "80%",
+                  // mx: "auto", // centra horizontalmente
+                  // mt: 2,
+                  // p: 2,
+                  // display: "flex",
+                  // flexDirection: "column",
+                  // gap: 3, // espacio mayor entre los items
+                }
+              }
+            >
+              <GraficoAjustesLibres
+                pares={graficoTormentaData}
+                tipo={"tormenta"}
+              />
+            </PaperBox>
+          )}
           <Box sx={{ mt: 2 }}>
             <Typography variant="h6">Casos Tormenta actuales:</Typography>
             <pre>{JSON.stringify(casosTormenta, null, 2)}</pre>
@@ -230,13 +275,30 @@ const AjustesView = () => {
 
             <Button
               variant="contained"
-              color="success"
+              color="primary"
               disabled={!todoBuenoValido}
+              onClick={() => handleGenerarGrafico("bueno")}
             >
               Generar gráfico tiempo bueno
             </Button>
           </PaperBox>
 
+          {/* GRAFICO BUENO */}
+          {graficoBuenoData && (
+            <PaperBox
+            // sx={{
+            //   width: "80%",
+            //   mx: "auto", // centra horizontalmente
+            //   mt: 2,
+            //   p: 2,
+            //   display: "flex",
+            //   flexDirection: "column",
+            //   gap: 3, // espacio mayor entre los items
+            // }}
+            >
+              <GraficoAjustesLibres pares={graficoBuenoData} tipo={"bueno"} />
+            </PaperBox>
+          )}
           <Box sx={{ mt: 2 }}>
             <Typography variant="h6">Casos Bueno actuales:</Typography>
             <pre>{JSON.stringify(casosBueno, null, 2)}</pre>

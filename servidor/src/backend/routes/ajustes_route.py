@@ -163,6 +163,11 @@ async def pedir_datos_prueba(payload: AjustesRequest):
     else:
         y_vals = [h_bueno(x) for x in x_vals]
 
-    result = [[float(x), float(y)] for x, y in zip(x_vals, y_vals)]
-    return result
-    # return x_vals, y_vals
+    # Combinar en pares [x, y]
+    xy_pairs = [[x, y] for x, y in zip(x_vals, y_vals)]
+
+    # Ahora xy_pairs es de la forma [[x1,y1], [x2,y2], ...]
+    return xy_pairs
+
+
+# return x_vals, y_vals
