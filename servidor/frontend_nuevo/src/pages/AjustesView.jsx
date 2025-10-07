@@ -87,12 +87,13 @@ const AjustesView = () => {
     setValidaciones((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleAdd = (setState, setValidaciones) => {
+  const handleAdd = (setState, setValidaciones, setTodoValidado) => {
     setState((prev) => [...prev, { expression: "", condition: "" }]);
     setValidaciones((prev) => [
       ...prev,
       { validExpression: false, validCondition: false },
     ]);
+    setTodoValidado(false);
   };
 
   const handleValidChange = (
@@ -171,7 +172,11 @@ const AjustesView = () => {
                 variant="contained" // botón sólido
                 color="primary"
                 onClick={() =>
-                  handleAdd(setCasosTormenta, setValidacionesTormenta)
+                  handleAdd(
+                    setCasosTormenta,
+                    setValidacionesTormenta,
+                    setTodoTormentaValido
+                  )
                 }
               >
                 Agregar caso
@@ -244,7 +249,13 @@ const AjustesView = () => {
               <Button
                 variant="contained" // botón sólido
                 color="primary"
-                onClick={() => handleAdd(setCasosBueno, setValidacionesBueno)}
+                onClick={() =>
+                  handleAdd(
+                    setCasosBueno,
+                    setValidacionesBueno,
+                    setTodoBuenoValido
+                  )
+                }
               >
                 Agregar caso
               </Button>
