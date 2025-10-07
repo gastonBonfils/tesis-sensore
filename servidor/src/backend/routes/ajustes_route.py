@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from typing import Any
 from pydantic import BaseModel
 from pathlib import Path
@@ -24,61 +24,68 @@ Ruta de ajustes. En este archivo se encuentran los endpoints relacionados a ajus
 
 """
 
-offsets_dir = Path(__file__).resolve().parent.parent.parent / "sockets" / "offsets"
+offsets_dir = Path(__file__).resolve().parent.parent.parent / "ajustes" / "ajustes_json"
 
 
 class AjustesRequest(BaseModel):
     sensorId: int
     ajustes: dict[str, Any]  # puede ser más específico si querés
+    canal: str
 
 
-# @router.post("/ajustes/subir", tags=["ajustes"])
-# async def subir_ajustes(payload: AjustesRequest):
-#     """
-#     Subir ajustes para un sensor específico.
+@router.post("/ajustes/subir", tags=["ajustes"])
+async def subir_ajustes(payload: AjustesRequest):
+    """
+    Subir ajustes para un sensor específico.
 
-#     - **sensorId**: ID del sensor al que se le aplicarán los ajustes.
-#     - **ajustes**: Diccionario con los ajustes a aplicar.
-#     """
+    - **sensorId**: ID del sensor al que se le aplicarán los ajustes.
+    - **ajustes**: Diccionario con los ajustes a aplicar.
+    """
 
-#     sensor_id = payload.sensorId
-#     ajustes = payload.ajustes
-#     # Aquí podrías procesar los ajustes, guardarlos en la base de datos, etc.
+    sensor_id = payload.sensorId
+    ajustes = payload.ajustes
 
-#     nombre_archivo = f"offset_{sensor_id}.json"
-#     print(f"Ajustes> nombre final {nombre_archivo}")
+    # PROBAR QUE LOS AJUSTES SEAN VALIDOS
 
-#     se_piso_nombre = False
+    err, h, g = json_a_funcion(json=ajustes)
 
-#     # Chequemos si existe un archivo con ese nombre
-#     ruta_final = offsets_dir / nombre_archivo
-#     if ruta_final.exists():
-#         print(f"Ajustes> El archivo {nombre_archivo} ya existe. Se renombrará.")
-#         # Renombramos el archivo para evitar sobrescribirlo
-#         # Le ponemos la fecha, hora y minuto actual
-#         timestamp = datetime.now().strftime("%Y%m%d_%H%M")
-#         nuevo_nombre = f"offset_{sensor_id}_{timestamp}.json"
-#         nuevo_archivo = offsets_dir / nuevo_nombre
-#         ruta_final.rename(nuevo_archivo)
-#         print(f"Ajustes> Archivo renombrado a {nuevo_nombre}")
-#         se_piso_nombre = True
-#     else:
-#         print(f"Ajustes> El archivo {nombre_archivo} no existe, se creará uno nuevo.")
-#         # Guardamos los ajustes en el archivo
+    if err != 0:
+        raise HTTPException(status_code=422, detail={"error": str(h)})
 
-#     # se guarda en ambos casos
-#     with open(ruta_final, "w") as file:
+    nombre_archivo = f"ajustes_{sensor_id}.json"
+    print(f"Ajustes> nombre final {nombre_archivo}")
 
-#         json.dump(ajustes, file, indent=4)
-#         print(f"Ajustes> Ajustes guardados en {ruta_final}")
+    se_piso_nombre = False
 
-#     return {
-#         "message": "Ajustes subidos correctamente",
-#         "sensorId": sensor_id,
-#         "ajustes": ajustes,
-#         "archivo": str(ruta_final),
-#         "sePisoNombre": se_piso_nombre,
-#     }
+    # Chequemos si existe un archivo con ese nombre
+    ruta_final = offsets_dir / nombre_archivo
+    if ruta_final.exists():
+        print(f"Ajustes> El archivo {nombre_archivo} ya existe. Se renombrará.")
+        # Renombramos el archivo para evitar sobrescribirlo
+        # Le ponemos la fecha, hora y minuto actual
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M")
+        nuevo_nombre = f"ajustes_{sensor_id}_{timestamp}.json"
+        nuevo_archivo = offsets_dir / nuevo_nombre
+        ruta_final.rename(nuevo_archivo)
+        print(f"Ajustes> Archivo renombrado a {nuevo_nombre}")
+        se_piso_nombre = True
+    else:
+        print(f"Ajustes> El archivo {nombre_archivo} no existe, se creará uno nuevo.")
+        # Guardamos los ajustes en el archivo
+
+    # se guarda en ambos casos
+    with open(ruta_final, "w") as file:
+
+        json.dump(ajustes, file, indent=4)
+        print(f"Ajustes> Ajustes guardados en {ruta_final}")
+
+    return {
+        "message": "Ajustes subidos correctamente",
+        "sensorId": sensor_id,
+        "ajustes": ajustes,
+        "archivo": str(ruta_final),
+        "sePisoNombre": se_piso_nombre,
+    }
 
 
 # @router.get("/ajustes/pedir", tags=["ajustes"])
@@ -120,29 +127,6 @@ async def validar_expresion_route(expr_string: str):
     return err, str(res)
 
 
-class AjustesRequest(BaseModel):
-    sensorId: int
-    ajustes: dict[str, Any]  # puede ser más específico si querés
-    canal: str
-
-
-@router.post("/ajustes/subir", tags=["ajustes"])
-async def subir_ajustes(payload: AjustesRequest):
-    """
-    La lógica de esto debe ser
-
-    err, h, g = json_a_funcion(json)
-
-    Si err != TODO_OK:
-        no subo el json, devuelvo los errores
-
-    Si err == TODO_OK:
-        subo el json
-
-    """
-    ...
-
-
 # --
 @router.post("/ajustes/datos_prueba", tags=["ajustes"])
 async def pedir_datos_prueba(payload: AjustesRequest):
@@ -157,7 +141,7 @@ async def pedir_datos_prueba(payload: AjustesRequest):
 
     if err != 0:
         print("Error al pedir datos", func)
-        return None
+        raise HTTPException(status_code=422, detail={"error": str(func)})
 
     x_vals = np.linspace(-3000, 3000, 8000)
     y_vals = []

@@ -5,7 +5,7 @@ import time
 import datetime
 
 
-def formatearMsg(defectuoso=False, full_msg_template="", id=1):
+def formatearMsg(defectuoso=False, full_msg_template="", id=1, malas_vibras=1):
     fecha_actual = datetime.datetime.now().strftime("%Y-%m-%d - %H:%M:%S")
     tt = random.uniform(700, 800) + datetime.datetime.now().minute * 10.0
     # tt = tt * datetime.datetime.now().hour % 2
@@ -15,8 +15,8 @@ def formatearMsg(defectuoso=False, full_msg_template="", id=1):
         tt = 0.0
     nuevo_msg = (
         full_msg_template.format(
-            tt,
-            tb,
+            tt * malas_vibras,
+            tb * malas_vibras,
             random.uniform(10, 40),
             random.uniform(30, 40),
             random.uniform(2800, 3000),
@@ -67,6 +67,18 @@ def manualMsg(manual=True):
                 time.sleep(delay)
                 s.sendall(message.encode("utf8"))
 
+        elif entrada == 11:
+            while True:
+                message = formatearMsg(
+                    defectuoso=False,
+                    full_msg_template=full_msg_template,
+                    id=id_input,
+                    malas_vibras=-1,
+                )
+                print("Enviando ", message)
+                time.sleep(delay)
+                s.sendall(message.encode("utf8"))
+
         elif entrada == 2:
             message = formatearMsg(defectuoso=True, full_msg_template=full_msg_template)
         elif entrada == 3:
@@ -90,7 +102,6 @@ def manualMsg(manual=True):
         elif entrada == 55:
             sms = input("Escribi tal cual se va a mandar:")
             message = sms
-
 
         else:
             message = formatearMsg(

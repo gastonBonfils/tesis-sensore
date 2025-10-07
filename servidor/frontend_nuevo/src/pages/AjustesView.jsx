@@ -82,12 +82,17 @@ const AjustesView = () => {
     setState((prev) => prev.map((item, i) => (i === index ? newData : item)));
   };
 
-  const handleRemove = (setState, index) => {
+  const handleRemove = (setState, setValidaciones, index) => {
     setState((prev) => prev.filter((_, i) => i !== index));
+    setValidaciones((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleAdd = (setState) => {
+  const handleAdd = (setState, setValidaciones) => {
     setState((prev) => [...prev, { expression: "", condition: "" }]);
+    setValidaciones((prev) => [
+      ...prev,
+      { validExpression: false, validCondition: false },
+    ]);
   };
 
   const handleValidChange = (
@@ -165,7 +170,9 @@ const AjustesView = () => {
               <Button
                 variant="contained" // botón sólido
                 color="primary"
-                onClick={() => handleAdd(setCasosTormenta)}
+                onClick={() =>
+                  handleAdd(setCasosTormenta, setValidacionesTormenta)
+                }
               >
                 Agregar caso
               </Button>
@@ -178,7 +185,9 @@ const AjustesView = () => {
                 onChange={(i, newData) =>
                   handleChange(setCasosTormenta, i, newData)
                 }
-                onRemove={(i) => handleRemove(setCasosTormenta, i)}
+                onRemove={(i) =>
+                  handleRemove(setCasosTormenta, setValidacionesTormenta, i)
+                }
                 onValidateChange={(i, validData) =>
                   handleValidChange(
                     setValidacionesTormenta,
@@ -235,7 +244,7 @@ const AjustesView = () => {
               <Button
                 variant="contained" // botón sólido
                 color="primary"
-                onClick={() => handleAdd(setCasosBueno)}
+                onClick={() => handleAdd(setCasosBueno, setValidacionesBueno)}
               >
                 Agregar caso
               </Button>
@@ -248,7 +257,9 @@ const AjustesView = () => {
                 onChange={(i, newData) =>
                   handleChange(setCasosBueno, i, newData)
                 }
-                onRemove={(i) => handleRemove(setCasosBueno, i)}
+                onRemove={(i) =>
+                  handleRemove(setCasosBueno, setValidacionesBueno, i)
+                }
                 onValidateChange={(i, validData) =>
                   handleValidChange(
                     setValidacionesBueno,
@@ -306,15 +317,12 @@ const AjustesView = () => {
             <AjustesDialog
               open={dialogOpen}
               onClose={handleCerrarDialog}
-              jsonData={jsonResultado}
+              jsonData={{
+                ajuste_canal_tiempo_tormenta: casosTormenta,
+                ajuste_canal_tiempo_bueno: casosBueno,
+              }}
+              todoFullValido={todoBuenoValido && todoTormentaValido}
             />
-
-            <Box sx={{ width: "100%" }}>
-              <Typography variant="h6" gutterBottom>
-                Resultado formateado:
-              </Typography>
-              <pre>{JSON.stringify(jsonResultado, null, 2)}</pre>
-            </Box>
           </Box>
         </CustomTabPanel>
       </Box>
