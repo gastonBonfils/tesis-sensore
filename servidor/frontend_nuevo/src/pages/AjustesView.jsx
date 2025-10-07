@@ -321,6 +321,7 @@ const AjustesView = () => {
               color="primary"
               onClick={handleSubirAjustes}
               sx={{ mb: 2 }}
+              disabled={!todoBuenoValido || !todoTormentaValido}
             >
               Subir ajustes
             </Button>

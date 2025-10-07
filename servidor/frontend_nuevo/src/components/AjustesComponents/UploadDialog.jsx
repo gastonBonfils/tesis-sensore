@@ -86,7 +86,7 @@ const AjustesDialog = ({ open, onClose, jsonData, todoFullValido }) => {
                 }
               />
             }
-            label="Acepto que si escribo algo mal y es 100% mi responsabilidad"
+            label="Acepto que si escribo algo mal es 100% mi responsabilidad"
           />
           <FormControlLabel
             control={
