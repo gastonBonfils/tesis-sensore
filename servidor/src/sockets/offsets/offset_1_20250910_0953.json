@@ -1,0 +1,124 @@
+{
+    "ajuste_temperatura_tormenta": {
+        "negativo": {
+            "base": {
+                "rango": [
+                    0,
+                    20
+                ],
+                "valor_base": 100
+            },
+            "polinomios": [
+                {
+                    "rango": [
+                        -100,
+                        100
+                    ],
+                    "parametros": [
+                        0,
+                        0
+                    ]
+                }
+            ]
+        },
+        "positivo": {
+            "base": {
+                "rango": [
+                    0,
+                    20
+                ],
+                "valor_base": 100
+            },
+            "polinomios": [
+                {
+                    "rango": [
+                        -100,
+                        100
+                    ],
+                    "parametros": [
+                        0,
+                        0
+                    ]
+                }
+            ]
+        }
+    },
+    "ajuste_temperatura_tiempo_bueno": {
+        "negativo": {
+            "base": {
+                "rango": [
+                    0,
+                    20
+                ],
+                "valor_base": 100
+            },
+            "polinomios": [
+                {
+                    "rango": [
+                        -100,
+                        100
+                    ],
+                    "parametros": [
+                        0,
+                        0
+                    ]
+                }
+            ]
+        },
+        "positivo": {
+            "base": {
+                "rango": [
+                    0,
+                    20
+                ],
+                "valor_base": 100
+            },
+            "polinomios": [
+                {
+                    "rango": [
+                        -100,
+                        100
+                    ],
+                    "parametros": [
+                        0,
+                        0
+                    ]
+                }
+            ]
+        }
+    },
+    "ajuste_canal_tormenta": [
+        {
+            "rango": [
+                -100,
+                100
+            ],
+            "parametros": [
+                0,
+                0
+            ]
+        }
+    ],
+    "ajuste_canal_tiempo_bueno": [
+        {
+            "rango": [
+                -2000,
+                0
+            ],
+            "parametros": [
+                1.25,
+                -700
+            ]
+        },
+        {
+            "rango": [
+                0,
+                2000
+            ],
+            "parametros": [
+                1.25,
+                -700
+            ]
+        }
+    ]
+}
