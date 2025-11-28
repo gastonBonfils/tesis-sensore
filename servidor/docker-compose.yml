@@ -1,77 +1,37 @@
-#version: '3.3'
+# Stack de app molinos
+
 services:
-  # servicio de Traefik. Este debería correr 24/7
-  traefik:
-    image: traefik:v3.0
-    container_name: traefik
-    restart: always
-    command:
-      - "--api.insecure=true" # si esta el dashboard
-      - "--providers.docker=true"
-      - "--providers.docker.exposedbydefault=false" # exponer los docker by default
-      # puertos por los que se entra el traefik
-      - "--entrypoints.web.address=:80"
-      - "--entrypoints.websecure.address=:443" # Agregar HTTPS
-
-      # estas dos lineas en teoria son para rediccionar automaticamente a https
-      # el drama que por alguna razon no permitian que se haga el lets encrypt challenge
-
-      # 09/05 LO COMENTO BIEN ACA
-      # comentar estas dos lineas permite que el lets encrypt adne
-      # es medio trucho pero cada vez que se vence el cerficiado, con comentar
-      # estas dos lineas y tirar correr ya estamos
-      # Lo que hacen estos bichitos es lo de redirigte al puerto 433 cuando
-      # entras al link de la pag
-      - "--entrypoints.web.http.redirections.entryPoint.to=websecure"
-      - "--entrypoints.web.http.redirections.entryPoint.scheme=https"
-        # lineas relacionadas a https
-      - "--certificatesresolvers.letsencryptresolver.acme.httpchallenge=true"
-      - "--certificatesresolvers.letsencryptresolver.acme.httpchallenge.entrypoint=web"
-      - "--certificatesresolvers.letsencryptresolver.acme.email=gastonbonfils@gmail.com"
-      - "--certificatesresolvers.letsencryptresolver.acme.storage=/letsencrypt/acme.json"
-
-    ports:
-      - "80:80"
-      - "443:443"
-      # entras al dashboard por localhost:8080
-      - "8080:8080"
-    volumes:
-      - "./letsencrypt:/letsencrypt"
-      - "/var/run/docker.sock:/var/run/docker.sock"
-    networks:
-      my-network:
-
   backend:
     build:
-      # esto de build capaz haya que cambiarlo en el futuro
       context: .
       dockerfile: configs/Dockerfile.back
     container_name: backend
-    ports:
-      # con esto exponemos este puerto que sirve para entrar por localhost
-      - "8000:8000"
     restart: unless-stopped
     depends_on:
       my-mysql:
         condition: service_healthy
+    networks:
+      - mi-app-interna # Red interna para hablar con la DB
+      - traefik-proxy # Red externa para que Traefik lo vea
     labels:
       - "traefik.enable=true"
-      # hosts en los cuales redirigirse
-      # el primero es para cuando tengamos el dominio
-      # el segundo es por el localhost
-      # - "traefik.http.routers.backend.rule=Host(`www.sensore.lrsr.ohmc.ar`) || Host(`backend.localhost`)"
-      # - "traefik.http.routers.backend.rule=Host(`www.sensore.lrsr.ohmc.ar`) || Host(`sensores-lrsr.duckdns.org`)"
-      - "traefik.http.routers.backend.rule=Host(`api-sensores-lrsr.duckdns.org`)"
-      - "traefik.http.services.backend.loadbalancer.server.port=8000"
-      # cosas https
-      - "traefik.http.routers.backend.entrypoints=websecure" # Usar HTTPS
-      - "traefik.http.routers.backend.tls=true" # Habilitar TLS
-      - "traefik.http.routers.backend.tls.certresolver=letsencryptresolver"
+      - "traefik.docker.network=traefik-proxy" # ¡NUEVO Y CRÍTICO!
 
-    networks:
-      my-network:
+      # --- Router HTTP (solo para redirección) ---
+      - "traefik.http.routers.backend-http.rule=Host(`api-sensores-lrsr.duckdns.org`)"
+      - "traefik.http.routers.backend-http.entrypoints=web"
+      # ¡CORREGIDO! Volvemos a activar el middleware para este router
+      - "traefik.http.routers.backend-http.middlewares=https-redirect"
+
+      # --- Router HTTPS (el principal) ---
+      - "traefik.http.routers.backend-secure.rule=Host(`api-sensores-lrsr.duckdns.org`)"
+      - "traefik.http.routers.backend-secure.entrypoints=websecure"
+      - "traefik.http.routers.backend-secure.tls=true"
+      - "traefik.http.routers.backend-secure.tls.certresolver=letsencryptresolver"
+      - "traefik.http.services.backend.loadbalancer.server.port=8000"
     volumes:
       - ./src/sockets/offsets:/code/src/sockets/offsets
+      - ./srcajustes/ajustes_json:/code/src/ajustes/ajustes_json
 
   socket:
     build:
@@ -80,86 +40,77 @@ services:
     container_name: socket
     restart: unless-stopped
     ports:
-      # exponer este puerto permite el funcionamineto normal para los sockets
-      # que seria el conectarse por ip
-      - "45000:45000" # expongo el puerto para acceso directo
+      - "45000:45000"
     depends_on:
       my-mysql:
         condition: service_healthy
+    networks:
+      - mi-app-interna
+      - traefik-proxy
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=traefik-proxy"
+      # Config para localhost, no necesita HTTPS, así que está bien
       - "traefik.http.routers.socket.rule=Host(`socket.localhost`)"
       - "traefik.http.services.socket.loadbalancer.server.port=45000"
-      # cosas https
-      # - "traefik.http.routers.socket.entrypoints=websecure"  # Usar HTTPS
-      # - "traefik.http.routers.socket.tls=true"  # Habilitar TLS
-      # - "traefik.http.routers.socket.tls.certresolver=letsencryptresolver"
-
-    networks:
-      my-network:
     volumes:
       - ./sockets_logs:/code/src/logs
       - ./src/sockets/offsets:/code/src/sockets/offsets
+      - ./src/ajustes/ajustes_json:/code/src/ajustes/ajustes_json
 
   my-mysql:
     image: mysql:latest
     container_name: my-mysql
     restart: unless-stopped
     environment:
-      # esto deberia esconderlo
       MYSQL_ROOT_PASSWORD: 2025sensore_lrsr
       MYSQL_DATABASE: sensore
-
     healthcheck:
-      # testeo para que este bien y asi se pueden levantar los otros
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
       timeout: 5s
       retries: 5
     volumes:
-      - my-db-volume:/var/lib/mysql # Volumen persistente
+      - my-db-volume:/var/lib/mysql
     networks:
-      my-network:
+      - mi-app-interna # La DB solo necesita estar en la red interna
 
-  # Configuracion front
   frontend:
     build:
-      # esto de build capaz haya que cambiarlo en el futuro
       context: ./frontend_nuevo
       dockerfile: Dockerfile.front
     container_name: frontend
-    ports:
-      # con esto exponemos este puerto que sirve para entrar por localhost
-      - "3000:3000"
     restart: unless-stopped
-    #depends_on:
-    #  my-mysql:
-    #    condition: service_healthy
+    networks:
+      - mi-app-interna 
+      - traefik-proxy
     labels:
       - "traefik.enable=true"
-      # hosts en los cuales redirigirse
-      # el primero es para cuando tengamos el dominio
-      # el segundo es por el localhost
-      - "traefik.http.routers.frontend.rule=Host(`sensores-lrsr.duckdns.org`)"
+      - "traefik.docker.network=traefik-proxy"
+
+      # --- Router HTTP (solo para redirección) ---
+      - "traefik.http.routers.frontend-http.rule=Host(`sensores-lrsr.duckdns.org`)"
+      - "traefik.http.routers.frontend-http.entrypoints=web"
+      # ¡CORREGIDO! Volvemos a activar el middleware para este router
+      - "traefik.http.routers.frontend-http.middlewares=https-redirect"
+
+      # --- Router HTTPS (el principal) ---
+      - "traefik.http.routers.frontend-secure.rule=Host(`sensores-lrsr.duckdns.org`)"
+      - "traefik.http.routers.frontend-secure.entrypoints=websecure"
+      - "traefik.http.routers.frontend-secure.tls=true"
+      - "traefik.http.routers.frontend-secure.tls.certresolver=letsencryptresolver"
       - "traefik.http.services.frontend.loadbalancer.server.port=3000"
-      # cosas https
-      - "traefik.http.routers.frontend.entrypoints=websecure" # Usar HTTPS
-      - "traefik.http.routers.frontend.tls=true" # Habilitar TLS
-      - "traefik.http.routers.frontend.tls.certresolver=letsencryptresolver"
-    networks:
-      my-network:
 
 volumes:
-  # volumen de db
   my-db-volume:
-    # external: true
-  # volumen de certificado https
-  letsencrypt:
 
 networks:
-  my-network:
+  mi-app-interna: # Red interna, gestionada por este compose
     driver: bridge
     ipam:
       config:
-        - subnet: 172.20.0.0/16
-        # No poner este rango hace que dejen de andar las conexiones normales
+        - subnet: 172.21.0.0/16
+        # NO CAMBIAR ESE RANGO SINO SE MATA EL SSH
+
+  traefik-proxy: # Red externa, gestionada manualmente
+    external: true
