@@ -7,6 +7,8 @@ import {
   DialogActions,
   Button,
   TextField,
+  Box,
+  Typography,
 } from "@mui/material";
 
 import { Checkbox, FormControlLabel, FormGroup } from "@mui/material";
@@ -14,7 +16,7 @@ import { Checkbox, FormControlLabel, FormGroup } from "@mui/material";
 import axios from "axios";
 import { API_SUBIR_AJUSTES } from "../../utils/ApiTypes";
 
-const AjustesDialog = ({ open, onClose, jsonData }) => {
+const AjustesDialog = ({ open, onClose, jsonData, todoFullValido }) => {
   const [sensorId, setSensorId] = useState("");
 
   const [checks, setChecks] = useState({
@@ -28,10 +30,15 @@ const AjustesDialog = ({ open, onClose, jsonData }) => {
     // Aquí podés usar jsonData para hacer tu request, por ej:
     console.log("Subiendo ajustes:", jsonData);
 
+    if (!todoFullValido) {
+      alert("Falta validar los inputs");
+    }
+
     try {
       const response = axios.post(API_SUBIR_AJUSTES, {
         sensorId: sensorId,
         ajustes: jsonData,
+        canal: "",
       });
       console.log("Ajustes subidos exitosamente:", response);
     } catch (error) {
@@ -116,6 +123,12 @@ const AjustesDialog = ({ open, onClose, jsonData }) => {
           Confirmar
         </Button>
       </DialogActions>
+      <Box sx={{ width: "100%" }}>
+        <Typography variant="h6" gutterBottom>
+          Resultado formateado:
+        </Typography>
+        <pre>{JSON.stringify(jsonData, null, 2)}</pre>
+      </Box>
     </Dialog>
   );
 };

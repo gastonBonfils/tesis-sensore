@@ -3,30 +3,15 @@ import PaperBox from "../components/StyleComponentes/PaperBox";
 import { useState } from "react";
 import { Box, TextField, Typography, Button, Tabs, Tab } from "@mui/material";
 import PropTypes from "prop-types";
-
-import AjusteGrande from "../components/AjustesComponents/ProcesadorAjuste";
+import axios from "axios";
 
 import AjustesDialog from "../components/AjustesComponents/UploadDialog";
 
-// formatea los datos para que sean compatibles con el backend
-const formatear = (datos) =>
-  (datos || [])
-    .filter(
-      (item) =>
-        item &&
-        item.rango &&
-        item.rango.desde != null &&
-        item.rango.hasta != null &&
-        Array.isArray(item.coeficientes)
-    )
-    .map((item) => ({
-      rango: [parseFloat(item.rango.desde), parseFloat(item.rango.hasta)],
-      parametros: item.coeficientes.map(parseFloat),
-    }));
-const formatearLineal = (item) =>
-  item && Array.isArray(item.coeficientes)
-    ? { parametros: item.coeficientes.map(parseFloat) }
-    : null;
+import CajaFuncCond from "../components/AjustesLibresComponents/CajaFuncionCondificon";
+
+import GraficoAjustesLibres from "../components/AjustesLibresComponents/GraficoAjustesLibres";
+import { GraficoAjustesMemo } from "../components/AjustesLibresComponents/GraficoAjustesLibres";
+import { API_PEDIR_DATOS_PRUEBA } from "../utils/ApiTypes";
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -59,28 +44,28 @@ function a11yProps(index) {
 
 const AjustesView = () => {
   const [selectedTab, setSelectedTab] = useState(0);
-
+  const handleCambioTab = (event, newValue) => {
+    setSelectedTab(newValue);
+  };
   //datos de cada tab
   // de campo
-  const [datosTormenta, setDatosTormenta] = useState([]);
-  const [datosBueno, setDatosBueno] = useState([]);
+  const [casosTormenta, setCasosTormenta] = useState([]);
+  const [casosBueno, setCasosBueno] = useState([]);
 
-  // lineales
-  const [linealTormenta, setLinealTormenta] = useState([]);
-  const [linealBueno, setLinealBueno] = useState([]);
+  // ticks
+  const [validacionesTormenta, setValidacionesTormenta] = useState([]);
+  const [validacionesBueno, setValidacionesBueno] = useState([]);
+
+  const [todoTormentaValido, setTodoTormentaValido] = useState(false);
+  const [todoBuenoValido, setTodoBuenoValido] = useState(false);
+
+  //datos del grafico
+  const [graficoTormentaData, setGraficoTormentaData] = useState(null);
+  const [graficoBuenoData, setGraficoBuenoData] = useState(null);
 
   // fuera del return
   const jsonResultado = {
     // de campo
-    ajuste_canal_tormenta: formatear(datosTormenta || []),
-    ajuste_canal_tiempo_bueno: formatear(datosBueno || []),
-    // lineales
-    ajuste_lineal_canal_tormenta: formatearLineal(linealTormenta || []),
-    ajuste_lineal_canal_tiempo_bueno: formatearLineal(linealBueno || []),
-  };
-
-  const handleCambioTab = (event, newValue) => {
-    setSelectedTab(newValue);
   };
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -92,6 +77,67 @@ const AjustesView = () => {
     setDialogOpen(false);
   };
 
+  // funciones comunes
+  const handleChange = (setState, index, newData) => {
+    setState((prev) => prev.map((item, i) => (i === index ? newData : item)));
+  };
+
+  const handleRemove = (setState, setValidaciones, index) => {
+    setState((prev) => prev.filter((_, i) => i !== index));
+    setValidaciones((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleAdd = (setState, setValidaciones) => {
+    setState((prev) => [...prev, { expression: "", condition: "" }]);
+    setValidaciones((prev) => [
+      ...prev,
+      { validExpression: false, validCondition: false },
+    ]);
+  };
+
+  const handleValidChange = (
+    setValidaciones,
+    index,
+    newValidData,
+    setTodoValido
+  ) => {
+    setValidaciones((prev) => {
+      const newArray = [...prev];
+      newArray[index] = { ...newArray[index], ...newValidData };
+
+      // Verificamos si todas las condiciones y expresiones son válidas
+      const allValid = newArray.every(
+        (v) => v?.validExpression === true && v?.validCondition === true
+      );
+
+      setTodoValido(allValid);
+      return newArray;
+    });
+  };
+
+  //handler para pedir los datos
+  const handleGenerarGrafico = async (tipo) => {
+    const payload = {
+      ajuste_canal_tiempo_tormenta: casosTormenta,
+      ajuste_canal_tiempo_bueno: casosBueno,
+    };
+
+    try {
+      const res = await axios.post(API_PEDIR_DATOS_PRUEBA, {
+        sensorId: 0,
+        ajustes: payload,
+        canal: tipo,
+      });
+
+      // suponiendo que devuelve una lista de pares [x, y]
+      const data = res.data;
+
+      if (tipo === "tormenta") setGraficoTormentaData(data);
+      else setGraficoBuenoData(data);
+    } catch (err) {
+      alert("Error al generar gráfico: " + err.message);
+    }
+  };
   return (
     <SuperCaja>
       <Box sx={{ width: "100%" }}>
@@ -107,33 +153,144 @@ const AjustesView = () => {
           </Tabs>
         </PaperBox>
         <CustomTabPanel value={selectedTab} index={0}>
-          {/* tiempo tormenta */}
-          <AjusteGrande
-            datosTotales={datosTormenta}
-            setDatosTotales={setDatosTormenta}
-            datosLineal={linealTormenta}
-            setLineal={setLinealTormenta}
-            tipo="tt"
-          />
-          {/* para debugeart, despues borrar */}
+          {/* tormenta */}
+          <PaperBox
+            sx={{
+              width: "80%",
+              mx: "auto", // centra horizontalmente
+              mt: 2,
+              p: 2,
+              display: "flex",
+              flexDirection: "column",
+              gap: 3, // espacio mayor entre los items
+            }}
+          >
+            {/* Botón centrado y sólido */}
+            <Box sx={{ display: "flex", justifyContent: "center" }}>
+              <Button
+                variant="contained" // botón sólido
+                color="primary"
+                onClick={() =>
+                  handleAdd(setCasosTormenta, setValidacionesTormenta)
+                }
+              >
+                Agregar caso
+              </Button>
+            </Box>
+            {casosTormenta.map((c, i) => (
+              <CajaFuncCond
+                key={i}
+                index={i}
+                data={c}
+                onChange={(i, newData) =>
+                  handleChange(setCasosTormenta, i, newData)
+                }
+                onRemove={(i) =>
+                  handleRemove(setCasosTormenta, setValidacionesTormenta, i)
+                }
+                onValidateChange={(i, validData) =>
+                  handleValidChange(
+                    setValidacionesTormenta,
+                    i,
+                    validData,
+                    setTodoTormentaValido
+                  )
+                }
+              />
+            ))}
+            <Button
+              variant="contained"
+              color="success"
+              disabled={!todoTormentaValido}
+              onClick={() => handleGenerarGrafico("tormenta")}
+            >
+              Generar gráfico tiempo tormenta
+            </Button>
+          </PaperBox>
+
+          {/* GRAFICO TORMENTA */}
+          {/* GRAFICO TORMENTA */}
+          {graficoTormentaData && (
+            <PaperBox>
+              <GraficoAjustesMemo pares={graficoTormentaData} tipo="tormenta" />
+            </PaperBox>
+          )}
           <Box sx={{ mt: 2 }}>
-            <Typography variant="subtitle1">Raw lieanTormenta:</Typography>
-            <pre>{JSON.stringify(linealTormenta, null, 2)}</pre>
+            <Typography variant="h6">Casos Tormenta actuales:</Typography>
+            <pre>{JSON.stringify(casosTormenta, null, 2)}</pre>
+            <pre>{JSON.stringify(validacionesTormenta, null, 2)}</pre>
           </Box>
         </CustomTabPanel>
-        {/*  */}
+
         <CustomTabPanel value={selectedTab} index={1}>
-          {/* tiempo bueno */}
-          <AjusteGrande
-            datosTotales={datosBueno}
-            setDatosTotales={setDatosBueno}
-            datosLineal={linealBueno}
-            setLineal={setLinealBueno}
-            tipo="tb"
-          />
+          {/* bueno */}
+          <PaperBox
+            sx={{
+              width: "80%",
+              mx: "auto", // centra horizontalmente
+              mt: 2,
+              p: 2,
+              display: "flex",
+              flexDirection: "column",
+              gap: 3, // espacio mayor entre los items
+            }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+              }}
+            >
+              <Button
+                variant="contained" // botón sólido
+                color="primary"
+                onClick={() => handleAdd(setCasosBueno, setValidacionesBueno)}
+              >
+                Agregar caso
+              </Button>
+            </Box>
+            {casosBueno.map((c, i) => (
+              <CajaFuncCond
+                key={i}
+                index={i}
+                data={c}
+                onChange={(i, newData) =>
+                  handleChange(setCasosBueno, i, newData)
+                }
+                onRemove={(i) =>
+                  handleRemove(setCasosBueno, setValidacionesBueno, i)
+                }
+                onValidateChange={(i, validData) =>
+                  handleValidChange(
+                    setValidacionesBueno,
+                    i,
+                    validData,
+                    setTodoBuenoValido
+                  )
+                }
+              />
+            ))}
+
+            <Button
+              variant="contained"
+              color="primary"
+              disabled={!todoBuenoValido}
+              onClick={() => handleGenerarGrafico("bueno")}
+            >
+              Generar gráfico tiempo bueno
+            </Button>
+          </PaperBox>
+
+          {/* GRAFICO BUENO */}
+          {graficoBuenoData && (
+            <PaperBox>
+              <GraficoAjustesMemo pares={graficoBuenoData} tipo="bueno" />
+            </PaperBox>
+          )}
           <Box sx={{ mt: 2 }}>
-            <Typography variant="subtitle1">Raw linealBueno:</Typography>
-            <pre>{JSON.stringify(linealBueno, null, 2)}</pre>
+            <Typography variant="h6">Casos Bueno actuales:</Typography>
+            <pre>{JSON.stringify(casosBueno, null, 2)}</pre>
+            <pre>{JSON.stringify(validacionesBueno, null, 2)}</pre>
           </Box>
         </CustomTabPanel>
 
@@ -160,15 +317,12 @@ const AjustesView = () => {
             <AjustesDialog
               open={dialogOpen}
               onClose={handleCerrarDialog}
-              jsonData={jsonResultado}
+              jsonData={{
+                ajuste_canal_tiempo_tormenta: casosTormenta,
+                ajuste_canal_tiempo_bueno: casosBueno,
+              }}
+              todoFullValido={todoBuenoValido && todoTormentaValido}
             />
-
-            <Box sx={{ width: "100%" }}>
-              <Typography variant="h6" gutterBottom>
-                Resultado formateado:
-              </Typography>
-              <pre>{JSON.stringify(jsonResultado, null, 2)}</pre>
-            </Box>
           </Box>
         </CustomTabPanel>
       </Box>

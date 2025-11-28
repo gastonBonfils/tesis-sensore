@@ -48,6 +48,14 @@ from sockets.msg_process.constants import (
     ERROR_CONTROL,
 )
 
+from ajustes.procesador_ajustes import (
+    # generar_datos,
+    json_a_funcion,
+    validar_expresion,
+    caso_a_funcion,
+    get_funcion_ajuste,
+)
+
 
 def upload_data_normal(data_dict: dict):
     """
@@ -65,14 +73,17 @@ def upload_data_normal(data_dict: dict):
         return -1
 
     try:
-        tiempo_bueno_ajustado = aplicar_ambos_ajustes_tiempo_bueno(
-            x_canal_bueno=x_canal_bueno,
-            molino=id,
-        )
-        tiempo_tormenta_ajustado = aplicar_ambos_ajustes_tormenta(
-            x_canal_tormenta=x_canal_tormenta,
-            molino=id,
-        )
+        h_tormenta, h_bueno = get_funcion_ajuste(sensor_id=id)
+        # tiempo_bueno_ajustado = aplicar_ambos_ajustes_tiempo_bueno(
+        #     x_canal_bueno=x_canal_bueno,
+        #     molino=id,
+        # )
+        # tiempo_tormenta_ajustado = aplicar_ambos_ajustes_tormenta(
+        #     x_canal_tormenta=x_canal_tormenta,
+        #     molino=id,
+        # )
+        tiempo_bueno_ajustado = h_bueno(x_canal_bueno)
+        tiempo_tormenta_ajustado = h_tormenta(x_canal_tormenta)
 
     except Exception as e:
         logger.critical(f"Hubo un errro al aplicar los ajustes | {data_dict} | {e}")
