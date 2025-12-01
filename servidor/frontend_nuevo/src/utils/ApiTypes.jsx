@@ -21,7 +21,8 @@ export const API_ENDPOINT_DATOS_SINCE_FECHA_RECIBIDO = `${BASE_URL}/datos/desde`
 export const API_CONTROl = `${BASE_URL}/control`;
 
 //Usado para semaforos, capaz se puede reciclar con el dashboard
-export const API_SEMAFOROS = `${BASE_URL}/mediciones/ultimas`;
+export const API_IDS_ACTIVAS = `${BASE_URL}/control/semaforo/ids`;
+export const API_SEMAFOROS = `${BASE_URL}/control/semaforo/full`;
 export const API_DASHBOARD = `${BASE_URL}/mediciones/dashboard`;
 
 //Apis ajustes

@@ -40,8 +40,15 @@ def manualMsg(manual=True):
         f"{id_input}"
         + " | abbaffffabbaffffabbaffff | {:9.2f} | {:9.2f} | {:4.1f} | {:9.2f} | {:4.0f} | {:1.0f} | {:4.2f} | "
     )
+
+    msg_control = (
+        f" c | {id_input}"
+        + f" | abbaffffabbaffffabbaffff | {datetime.datetime.now()} | {datetime.datetime.now()} | - | - | -  "
+    )
     delay = 1.5
     s.connect((address, port))
+
+    s.sendall(msg_control.encode("utf8"))
 
     while True:
         entrada = int(

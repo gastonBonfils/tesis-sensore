@@ -4,69 +4,116 @@ import { Box, Divider, Stack, Typography } from "@mui/material";
 import React from "react";
 import { useEffect, useState } from "react";
 import FullSemaforo from "./FullSemaforo";
-import IdCheckmark from "./IdCheckmark";
 
 import axios from "axios";
 import { API_SEMAFOROS } from "../../utils/ApiTypes";
+import useSemaforoStore from "../../api/apiSemaforos";
+
+import OutlinedInput from "@mui/material/OutlinedInput";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import FormControl from "@mui/material/FormControl";
+import ListItemText from "@mui/material/ListItemText";
+import Select from "@mui/material/Select";
+import Checkbox from "@mui/material/Checkbox";
+
+const ITEM_HEIGHT = 48;
+const ITEM_PADDING_TOP = 8;
+const MenuProps = {
+  PaperProps: {
+    style: {
+      maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
+      width: 250,
+    },
+  },
+};
+
+// cambiar para que use ids de molinos que tengan datos
+// const ids = [];
+
+const IdCheckmark = ({ activeIds, selectedIds, onIdsChange }) => {
+  // Eliminamos el estado local personName ya que no es necesario
+  const ids = activeIds;
+  const handleChange = (event) => {
+    const { value } = event.target;
+
+    const newIds = Array.isArray(value) ? value.map((v) => Number(v)) : [];
+
+    onIdsChange(newIds);
+  };
+
+  return (
+    <Box
+      sx={{
+        width: "100%",
+
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
+      <FormControl sx={{ m: 1, width: 300 }}>
+        <InputLabel id="molinos-checkbox-label">Ids</InputLabel>
+        <Select
+          labelId="molinos-checkbox-label"
+          id="molinos-checkbox-select"
+          multiple
+          value={selectedIds}
+          onChange={handleChange}
+          input={<OutlinedInput label="Molinos" />}
+          renderValue={(selected) => selected.join(", ")}
+          MenuProps={MenuProps}
+        >
+          {ids.map((id) => (
+            <MenuItem key={id} value={Number(id)}>
+              <Checkbox checked={selectedIds.includes(Number(id))} />
+              <ListItemText primary={id} />
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+    </Box>
+  );
+};
 
 const GrupoSemaforo = () => {
   /**
-   * Este componente es el grupo de semáforos que se renderiza en la pagina
-   * de los semáforos. Es decir, el contenedor de los semáforos.
-   * Este se debe componener de los diferentes semaforos, una checklist para
-   * elegirlos
-   *
-   * Este componente deberia hacer polling de los datos de semaforos.
-   * Devolverian un json? de id, tb y tt.
-   * Luego a estos elementos los mapeamos en componentes FullSemaforo
-   * y los pasamos a un stack horizontal?
-   *
-   *
+
    */
 
-  const [listaIds, setListaIds] = useState([]); // IDs de los molinos a consultar
+  const [idsSeleccionadas, setidsSeleccionadas] = useState([]); // IDs de los molinos a consultar
 
   const [listaDatos, setListaDatos] = useState([]);
 
+  const {
+    listaDatosSemaforos,
+
+    fetchSemaforos,
+    startPollingSemaforos,
+    stopPolling,
+  } = useSemaforoStore();
+
   useEffect(() => {
-    const fetchDatos = async () => {
-      if (listaIds.length === 0) {
-        console.log(
-          "Semaforo> No hay IDs seleccionados, no se realizará el polling."
-        );
-        return; // Si no hay IDs, no hacemos la petición
-      }
-      try {
-        console.log(`Semaforo> Polling de semaforos...`);
-        const response = await axios.get(API_SEMAFOROS, {
-          params: {
-            molinos: listaIds,
-          },
-          paramsSerializer: {
-            indexes: null, // Esto evita que Axios agregue corchetes a los arrays
-          },
-        });
+    // fetchIdsActivas();
+    // startPollingIdsActivas();
 
-        const nuevosDatos = response.data;
+    fetchSemaforos();
 
-        console.log("Semaforo> Datos de semáforos recibidos:", nuevosDatos);
+    startPollingSemaforos();
 
-        // Actualizamos el estado con los nuevos datos
-        setListaDatos(nuevosDatos);
-      } catch (error) {
-        console.error("Semaforo> Error en el polling:", error);
-        // setErrorRequest(true);
-      }
+    return () => {
+      // stopPollingIdsActivas();
+      stopPolling();
     };
+  }, [idsSeleccionadas]); // agregamos selectedHours como dependencia
 
-    // Llamamos a la función inmediatamente al montar
-    fetchDatos();
-
-    // Luego hacemos polling cada 15 segundos
-    const interval = setInterval(fetchDatos, 15000);
-
-    return () => clearInterval(interval); // Limpiamos el intervalo al desmontar
-  }, [listaIds]);
+  const idsUnicos = [
+    ...new Set(
+      listaDatosSemaforos
+        .map((item) => Number(item.molino_id))
+        .filter((n) => !Number.isNaN(n))
+    ),
+  ].sort((a, b) => a - b);
 
   return (
     <Box
@@ -79,7 +126,11 @@ const GrupoSemaforo = () => {
         alignItems: "center",
       }}
     >
-      <IdCheckmark selectedIds={listaIds} onIdsChange={setListaIds} />
+      <IdCheckmark
+        activeIds={idsUnicos}
+        selectedIds={idsSeleccionadas}
+        onIdsChange={setidsSeleccionadas}
+      />
       <Box
         sx={{
           display: "flex",
@@ -89,7 +140,7 @@ const GrupoSemaforo = () => {
           width: "100%",
         }}
       >
-        {listaIds.length === 0 ? (
+        {idsSeleccionadas.length === 0 ? (
           <Box
             sx={{
               display: "flex",
@@ -104,19 +155,24 @@ const GrupoSemaforo = () => {
             </Typography>
           </Box>
         ) : (
-          listaDatos.map((data_molino) => (
-            <FullSemaforo
-              key={data_molino.molino_id}
-              id={data_molino.molino_id}
-              tiempo_bueno={data_molino.tiempo_bueno_ajustado}
-              tiempo_tormenta={data_molino.tiempo_tormenta_ajustado}
-              temperatura={data_molino.temp_interna}
-              rpm={data_molino.rpm}
-              hora_arranque={data_molino.hora_arranque}
-              ultimo_dato={data_molino.fecha_medida}
-              // data={data_molino}
-            />
-          ))
+          listaDatosSemaforos
+            .filter((data_molino) =>
+              idsSeleccionadas.includes(Number(data_molino.molino_id))
+            )
+
+            .map((data_molino) => (
+              <FullSemaforo
+                key={data_molino.molino_id}
+                id={data_molino.molino_id}
+                tiempo_bueno={data_molino.tiempo_bueno_ajustado}
+                tiempo_tormenta={data_molino.tiempo_tormenta_ajustado}
+                temperatura={data_molino.temp_interna}
+                rpm={data_molino.rpm}
+                hora_arranque={data_molino.hora_arranque}
+                ultimo_dato={data_molino.fecha_medida}
+                // data={data_molino}
+              />
+            ))
         )}
       </Box>
     </Box>
