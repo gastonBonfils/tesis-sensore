@@ -1,10 +1,22 @@
 {
-    "ajuste_canal_tiempo_tormenta" : [
-
-        {"expression": "x*10", "condition": "1"}
+    "ajuste_canal_tiempo_tormenta": [
+        {
+            "expression": "(-5.52e+03*x**2 + -1.79e+07*x + 7.55e+06) / (-2.27e+03*x + -6.05e+06)",
+            "condition": "x<0"
+        },
+        {
+            "expression": "(-2.52e+01*x**2 + 8.16e+04*x + 5.03e+05) / (-1.03e+01*x + 2.76e+04)",
+            "condition": "x>=0"
+        }
     ],
-    "ajuste_canal_tiempo_bueno" : [
-        {"expression": "x*2", "condition": "x>0"},
-        {"expression": "x*0.5", "condition": "x<=0"}
+    "ajuste_canal_tiempo_bueno": [
+        {
+            "expression": "(0.324*x)+86.713",
+            "condition": "(x>-3000)&(x<=0)"
+        },
+        {
+            "expression": "(0.326*x)-56.044",
+            "condition": "(x>0)&(x<3000)"
+        }
     ]
 }
