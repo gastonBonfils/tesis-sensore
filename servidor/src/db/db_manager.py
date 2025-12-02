@@ -158,24 +158,31 @@ def getLastHours(molino_id, last_hours, minimal=False):
 
 def encontrar_max_min(mediciones):
     """
-    Dada una lista de mediciones devuelve el maximo y el minimo
+    Dada una lista de mediciones devuelve el maximo y el minimo.
+    Ignora valores None.
     """
     if not mediciones:
         return None, None, None, None
-    # Si la lista está vacía, devuelve None para todos los valores
 
-    max_tb = max(
-        ((abs(dato.tiempo_bueno_ajustado), dato.fecha_medida) for dato in mediciones)
-    )
-    min_tb = min(
-        ((abs(dato.tiempo_bueno_ajustado), dato.fecha_medida) for dato in mediciones)
-    )
-    max_tt = max(
-        ((abs(dato.tiempo_tormenta_ajustado), dato.fecha_medida) for dato in mediciones)
-    )
-    min_tt = min(
-        ((abs(dato.tiempo_tormenta_ajustado), dato.fecha_medida) for dato in mediciones)
-    )
+    # Filtrar valores válidos
+    tb_validos = [
+        (abs(d.tiempo_bueno_ajustado), d.fecha_medida)
+        for d in mediciones
+        if d.tiempo_bueno_ajustado is not None
+    ]
+
+    tt_validos = [
+        (abs(d.tiempo_tormenta_ajustado), d.fecha_medida)
+        for d in mediciones
+        if d.tiempo_tormenta_ajustado is not None
+    ]
+
+    # Si todos los valores eran None → devolver None
+    max_tb = max(tb_validos) if tb_validos else None
+    min_tb = min(tb_validos) if tb_validos else None
+
+    max_tt = max(tt_validos) if tt_validos else None
+    min_tt = min(tt_validos) if tt_validos else None
 
     return max_tb, min_tb, max_tt, min_tt
 
@@ -245,7 +252,32 @@ def get_last_n_entries(molino_id, n):
     return result
 
 
-def get_ultima_varios_molinos(molinos_id):
+def get_ids_activas(hours=24):
+    """
+    Devuelve los ids de los molinos que tuvieron mediciones en las ultimas `hours` horas
+    """
+    session = declarative_base.getSession()
+    tiempo_limite = datetime.now() - timedelta(hours=hours)
+
+    try:
+        ids = (
+            session.query(Medicion.molino_id_bin)
+            .filter(Medicion.fecha_medida >= tiempo_limite)
+            .distinct()
+            .all()
+        )
+        session.close()
+        # ids es una lista de tuplas, asi que la transformo a lista simple
+        ids_lista = [id_tuple[0] for id_tuple in ids]
+        return ids_lista
+
+    except SQLAlchemyError as e:
+        session.rollback()
+        session.close()
+        return e
+
+
+def get_ultima_varios_molinos(molinos_id=[]):
     """
     Dado una lista de molinos_id, devuelve la ultima medicion de cada uno
     con agregados
@@ -263,6 +295,10 @@ def get_ultima_varios_molinos(molinos_id):
     """
     final_result = []
     session = declarative_base.getSession()
+
+    if molinos_id == []:
+        molinos_id = get_ids_activas()
+
     try:
         for molino_id in molinos_id:
             result = (
@@ -293,10 +329,13 @@ def get_ultima_varios_molinos(molinos_id):
                     "hora_arranque": fila_control.hora_arranque,
                 }
                 final_result.append(result_fusionado)
+
     except SQLAlchemyError as e:
         session.rollback()
         session.close()
         return e
+
+    final_result.sort(key=lambda r: int(r.get("molino_id", 0)))
 
     session.close()
     return final_result
