@@ -245,7 +245,32 @@ def get_last_n_entries(molino_id, n):
     return result
 
 
-def get_ultima_varios_molinos(molinos_id):
+def get_ids_activas(hours=24):
+    """
+    Devuelve los ids de los molinos que tuvieron mediciones en las ultimas `hours` horas
+    """
+    session = declarative_base.getSession()
+    tiempo_limite = datetime.now() - timedelta(hours=hours)
+
+    try:
+        ids = (
+            session.query(Medicion.molino_id_bin)
+            .filter(Medicion.fecha_medida >= tiempo_limite)
+            .distinct()
+            .all()
+        )
+        session.close()
+        # ids es una lista de tuplas, asi que la transformo a lista simple
+        ids_lista = [id_tuple[0] for id_tuple in ids]
+        return ids_lista
+
+    except SQLAlchemyError as e:
+        session.rollback()
+        session.close()
+        return e
+
+
+def get_ultima_varios_molinos(molinos_id=[]):
     """
     Dado una lista de molinos_id, devuelve la ultima medicion de cada uno
     con agregados
@@ -263,6 +288,10 @@ def get_ultima_varios_molinos(molinos_id):
     """
     final_result = []
     session = declarative_base.getSession()
+
+    if molinos_id == []:
+        molinos_id = get_ids_activas()
+
     try:
         for molino_id in molinos_id:
             result = (
@@ -293,10 +322,13 @@ def get_ultima_varios_molinos(molinos_id):
                     "hora_arranque": fila_control.hora_arranque,
                 }
                 final_result.append(result_fusionado)
+
     except SQLAlchemyError as e:
         session.rollback()
         session.close()
         return e
+
+    final_result.sort(key=lambda r: int(r.get("molino_id", 0)))
 
     session.close()
     return final_result

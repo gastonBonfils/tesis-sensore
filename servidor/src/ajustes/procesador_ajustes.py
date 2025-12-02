@@ -208,9 +208,13 @@ def get_funcion_ajuste(sensor_id):
     """
     # lo pasamos a int por tema de consistencia
     sensor_id = int(sensor_id)
-    with open(os.path.join(RUTA_JSONS, f"ajustes_{sensor_id}.json")) as file:
-        err, h_tormenta, h_buenos = json_a_funcion(json.load(file))
-        return h_tormenta, h_buenos
+    try:
+        with open(os.path.join(RUTA_JSONS, f"ajustes_{sensor_id}.json")) as file:
+            err, h_tormenta, h_buenos = json_a_funcion(json.load(file))
+            return h_tormenta, h_buenos
+    except Exception as e:
+        identity_function = lambda x: x
+        return identity_function, identity_function
 
 
 # def generar_datos(func_ajuste, min=-3000, max=3000):

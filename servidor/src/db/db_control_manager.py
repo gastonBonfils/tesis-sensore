@@ -200,3 +200,28 @@ def get_control_info(molino_id):
         session.rollback()
         session.close()
         return e
+
+
+def get_ids_activas(hours=24):
+    """
+    Devuelve los ids de los molinos que tuvieron mediciones en las ultimas `hours` horas
+    """
+    session = declarative_base.getSession()
+    tiempo_limite = datetime.now() - timedelta(hours=hours)
+
+    try:
+        ids = (
+            session.query(Medicion.molino_id_bin)
+            .filter(Medicion.fecha_medida >= tiempo_limite)
+            .distinct()
+            .all()
+        )
+        session.close()
+        # ids es una lista de tuplas, asi que la transformo a lista simple
+        ids_lista = [id_tuple[0] for id_tuple in ids]
+        return ids_lista
+
+    except SQLAlchemyError as e:
+        session.rollback()
+        session.close()
+        return e
