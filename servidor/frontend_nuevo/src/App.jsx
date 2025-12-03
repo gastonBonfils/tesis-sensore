@@ -38,7 +38,7 @@ const router = createBrowserRouter([
   },
   {
     name: "StoreTest",
-    path: "/test/:sensorId",
+    path: "/test",
     element: <StoreTest />,
   },
   {

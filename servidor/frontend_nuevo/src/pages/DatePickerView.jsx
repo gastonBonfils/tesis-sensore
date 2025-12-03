@@ -189,7 +189,7 @@ const DatePickerView = () => {
             <Box sx={{ width: "100%", height: { xs: "80lvh", lg: "100%" } }}>
               {fechaInicio && fechaFin ? (
                 <PaperBox sx={{ position: "relative" }}>
-                  <Fab
+                  {/* <Fab
                     size="small"
                     color="secondary"
                     onClick={() => setUsarGraficoTemp((prev) => !prev)}
@@ -205,7 +205,7 @@ const DatePickerView = () => {
                     }}
                   >
                     <ShowChartIcon />
-                  </Fab>
+                  </Fab> */}
 
                   {usarGraficoTemp ? (
                     <GraficoTempRpm
