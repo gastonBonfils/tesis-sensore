@@ -14,7 +14,7 @@ function combinarFechaDato(fechas, datos) {
   return fechas.map((fecha, i) => [fecha, datos[i]]);
 }
 
-const EST_POR_MINUTO = 50;
+const EST_POR_MINUTO = 60;
 
 const useSensorDatosStore = create((set, get) => ({
   /** Que es este modulo y como funciona???

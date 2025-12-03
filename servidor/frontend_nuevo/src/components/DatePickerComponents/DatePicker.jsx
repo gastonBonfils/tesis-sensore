@@ -118,7 +118,7 @@ const SelectorFechas = ({
         >
           Descargar datos
         </Button>
-        <FormControlLabel
+        {/* <FormControlLabel
           control={
             <Checkbox
               checked={usarAjusteActual}
@@ -126,7 +126,7 @@ const SelectorFechas = ({
             />
           }
           label="Usar Ajuste actual"
-        />
+        /> */}
       </Box>
     </LocalizationProvider>
   );
