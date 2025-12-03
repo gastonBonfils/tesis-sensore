@@ -158,24 +158,31 @@ def getLastHours(molino_id, last_hours, minimal=False):
 
 def encontrar_max_min(mediciones):
     """
-    Dada una lista de mediciones devuelve el maximo y el minimo
+    Dada una lista de mediciones devuelve el maximo y el minimo.
+    Ignora valores None.
     """
     if not mediciones:
         return None, None, None, None
-    # Si la lista está vacía, devuelve None para todos los valores
 
-    max_tb = max(
-        ((abs(dato.tiempo_bueno_ajustado), dato.fecha_medida) for dato in mediciones)
-    )
-    min_tb = min(
-        ((abs(dato.tiempo_bueno_ajustado), dato.fecha_medida) for dato in mediciones)
-    )
-    max_tt = max(
-        ((abs(dato.tiempo_tormenta_ajustado), dato.fecha_medida) for dato in mediciones)
-    )
-    min_tt = min(
-        ((abs(dato.tiempo_tormenta_ajustado), dato.fecha_medida) for dato in mediciones)
-    )
+    # Filtrar valores válidos
+    tb_validos = [
+        (abs(d.tiempo_bueno_ajustado), d.fecha_medida)
+        for d in mediciones
+        if d.tiempo_bueno_ajustado is not None
+    ]
+
+    tt_validos = [
+        (abs(d.tiempo_tormenta_ajustado), d.fecha_medida)
+        for d in mediciones
+        if d.tiempo_tormenta_ajustado is not None
+    ]
+
+    # Si todos los valores eran None → devolver None
+    max_tb = max(tb_validos) if tb_validos else None
+    min_tb = min(tb_validos) if tb_validos else None
+
+    max_tt = max(tt_validos) if tt_validos else None
+    min_tt = min(tt_validos) if tt_validos else None
 
     return max_tb, min_tb, max_tt, min_tt
 
