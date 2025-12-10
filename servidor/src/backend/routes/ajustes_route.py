@@ -11,6 +11,7 @@ from src.ajustes.procesador_ajustes import (
     json_a_funcion,
     validar_expresion,
     caso_a_funcion,
+    get_funcion_ajuste,
     TORMENTA,
     TIEMPO_BUENO,
 )
@@ -106,6 +107,30 @@ async def subir_ajustes(payload: AjustesRequest):
 #     with open(ruta_final, "r", encoding="utf-8") as f:
 #         datos = json.load(f)
 #     return datos
+
+
+# @routet.get("")
+@router.get("/ajustes/evaluar", tags=["ajustes"])
+async def evaluar_ajuste(molino_id: int, valor_campo_mv: float):
+    """
+    Evalua un ajuste dado un id y un valor de cmapo
+    """
+    h_tormenta, h_buenos = get_funcion_ajuste(sensor_id=molino_id)
+
+    # if err != 0:
+    #     print("Error al evaluar ajuste", func)
+    #     raise HTTPException(status_code=422, detail={"error": str(func)})
+
+    # resultado = func(valor_campo)
+    resultado_tormenta = h_tormenta(valor_campo_mv)
+    resultado_buenos = h_buenos(valor_campo_mv)
+
+    return {
+        "molinoId": molino_id,
+        "valorCampo_mv": valor_campo_mv,
+        "resultadoTormenta_VM": resultado_tormenta,
+        "resultadoBuenos_VM": resultado_buenos,
+    }
 
 
 # ---- funciones nuevas

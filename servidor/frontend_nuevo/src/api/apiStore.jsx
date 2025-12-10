@@ -30,6 +30,7 @@ const useSensorDatosStore = create((set, get) => ({
   // "configuracion del store"
   // Setear las horas cuando hay que "resetear" el store
   selectedHours: 12,
+  // pollingRate: 5000 //
   // MAX_SLICE: get({ selectedHours }) * 60 * EST_POR_MINUTO,
 
   //
@@ -271,7 +272,7 @@ const useSensorDatosStore = create((set, get) => ({
 
   /**----------------------------- ZONA DE POLLING */
   pollingIntervalId: null,
-  startPolling: (sensorId) => {
+  startPolling: (sensorId, pollingRate = 5000) => {
     const intervalId = setInterval(async () => {
       // chequeo de si hay un polling en curso
       const { isLoadingAPI, isLoadingPolling } = get();
@@ -434,7 +435,7 @@ const useSensorDatosStore = create((set, get) => ({
         // finalizamos el polling
         set({ isLoadingPolling: false });
       }
-    }, 5000); // cada 5 segundos
+    }, pollingRate); // cada 5 segundos
 
     set({ pollingIntervalId: intervalId });
   },

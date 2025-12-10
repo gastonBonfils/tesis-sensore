@@ -64,7 +64,7 @@ const StoreTest = () => {
   useEffect(() => {
     if (sensorId) {
       fetchInitialData(sensorId, selectedHours);
-      startPolling(sensorId);
+      startPolling(sensorId, 1000);
     }
 
     return () => {
@@ -129,6 +129,7 @@ const StoreTest = () => {
                 <TableCell>Fecha</TableCell>
                 <TableCell>Tiempo Tormenta</TableCell>
                 <TableCell>Tiempo Bueno</TableCell>
+                {/* <TableCell> Temperatura </TableCell> */}
               </TableRow>
             </TableHead>
 

@@ -286,7 +286,7 @@ const GraficoTempRpm = ({
         // min: -30000,
         // max: 30000,
         min: 0,
-        max: 60,
+        max: 70,
         opposite: false, // Eje izquierdo
       },
       {
