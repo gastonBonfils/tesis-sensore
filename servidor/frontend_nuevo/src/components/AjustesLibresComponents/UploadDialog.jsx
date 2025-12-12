@@ -123,12 +123,6 @@ const AjustesDialog = ({ open, onClose, jsonData, todoFullValido }) => {
           Confirmar
         </Button>
       </DialogActions>
-      <Box sx={{ width: "100%" }}>
-        <Typography variant="h6" gutterBottom>
-          Resultado formateado:
-        </Typography>
-        <pre>{JSON.stringify(jsonData, null, 2)}</pre>
-      </Box>
     </Dialog>
   );
 };

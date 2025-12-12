@@ -16,7 +16,7 @@ const ConfigEntreFechas = ({
 }) => {
   return (
     <Box>
-      <Divider />
+      {/* <Divider /> */}
       <SliderTTTB
         minTT={minTT}
         maxTT={maxTT}
