@@ -85,13 +85,13 @@ function Navbar() {
             <ListItemIcon>
               <HomeIcon fontSize="small" />
             </ListItemIcon>
-            <ListItemText>Dashboard</ListItemText>
+            <ListItemText>Home</ListItemText>
           </MenuItem>
           <MenuItem onClick={() => handleNavigate("/fechas")}>
             <ListItemIcon>
               <CalendarMonthIcon fontSize="small" />
             </ListItemIcon>
-            <ListItemText>Datos Viejos</ListItemText>
+            <ListItemText>Rango de fechas</ListItemText>
           </MenuItem>
           <MenuItem onClick={() => handleNavigate("/ajustes")}>
             <ListItemIcon>
