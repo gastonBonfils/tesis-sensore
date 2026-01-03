@@ -1,6 +1,8 @@
 # from servidor.src.sockets.socket_handler import socket_main
 from sockets.socket_handler import socket_main
 
+from db.declarative_base import Base, engine
+
 
 def main():
     """
@@ -8,6 +10,9 @@ def main():
 
     Por ahora solo ejecuta el socket handler
     """
+
+    Base.metadata.create_all(engine)
+
     socket_main()
 
 
