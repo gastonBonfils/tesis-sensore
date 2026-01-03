@@ -184,18 +184,6 @@ const GraficoTiempoReal = ({
     dataTormenta = dataGrafico.listaTiempoTormentaAjustado;
     dataBueno = dataGrafico.listaTiempoBuenoAjustado;
   }
-  // } else if (usarAjuste && usarAjusteActual && !isLoading) {
-  //   // CASO AJUSTE ACTUAL
-  //   console.log("USANDO AJUSTE ACUTAL");
-  //   dataTormenta = dataGrafico.listaTiempoTormenta.map(([fecha, valor]) => [
-  //     fecha,
-  //     ajustarValorCampo(valor, ajusteActualJson, "campoTormenta"),
-  //   ]);
-  //   dataBueno = dataGrafico.listaTiempoBueno.map(([fecha, valor]) => [
-  //     fecha,
-  //     ajustarValorCampo(valor, ajusteActualJson, "campoBueno"),
-  //   ]);
-  // }
 
   const unidadDeMedida = usarAjuste ? "V/m" : "mV";
 
