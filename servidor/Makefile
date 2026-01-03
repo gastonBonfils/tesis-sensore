@@ -94,3 +94,7 @@ front-logs:
 
 run-local-front: #3003 por las dudas para que no choque con el otro
 	@npm run dev -- --port 3003  --host
+
+
+test-local:
+	@PYTHONPATH=. pytest
