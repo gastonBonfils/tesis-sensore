@@ -97,4 +97,4 @@ run-local-front: #3003 por las dudas para que no choque con el otro
 
 
 test-local:
-	@PYTHONPATH=. pytest
+	@PYTHONPATH=.:./src pytest

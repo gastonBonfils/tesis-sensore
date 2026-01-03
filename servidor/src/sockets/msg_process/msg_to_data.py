@@ -221,7 +221,7 @@ def classify_msg(msg, address, print_counter):
     except Exception as e:
         # Caso de error en procesarlo
         logger.warning(f"{address} Error en desempaquetar un mensaje {msg}, {e}")
-        logger.info(f"{address} | Ruido | RECV [{msg_size}]: {str(unpacked_msg[0])}")
+        # logger.info(f"{address} | Ruido | RECV [{msg_size}]: {str(unpacked_msg[0])}")
         return dict_ruido()
 
     # Dividimos el mensaje
