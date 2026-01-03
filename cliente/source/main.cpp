@@ -74,8 +74,8 @@ const char netMask[] = "255.255.255.0"; //! NetMask del cliente
 TCPSocket socket;
 //const char ipServer[] = "200.16.17.162"; //! Ip del Servidor (NO ES ESTA)
 // const char ipServer[] = "200.16.17.18";  //! Ip del servidor  (ESTA ES!!!!!!!!)
-// const char ipServer[] = "192.168.2.127"; //ip casa gaston
-const char ipServer[] = "172.18.3.101";      //ip pc laburo gaston
+const char ipServer[] = "192.168.2.127"; //ip casa gaston
+// const char ipServer[] = "172.18.3.101";      //ip pc laburo gaston
 //const char ipServer[] = "172.18.5.28";  //! Ip de prueba de [pc andy]
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 

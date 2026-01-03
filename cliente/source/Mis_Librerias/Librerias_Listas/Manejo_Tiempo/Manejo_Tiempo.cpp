@@ -49,24 +49,24 @@ void getDate(char *buffer){
     strftime(buffer, 22, "%Y-%m-%d - %H:%M:%S", localtime(&seconds)); 
 }
 
-/**
-*   @brief Metodo usado para obtener y configurar el formato de la fecha,
-*   un ejemplo de la configuracion resultante seria el siguiente: 2023-10-30
-*
-*   @param buffer: Array char de 20 posiciones donde se va a almacenar el formato de fecha
-*/
-void getDateSinHora(char *buffer) {
-    time_t seconds = time(NULL);
-    strftime(buffer, 22, "%Y-%m-%d", localtime(&seconds)); 
-}
+// /**
+// *   @brief Metodo usado para obtener y configurar el formato de la fecha,
+// *   un ejemplo de la configuracion resultante seria el siguiente: 2023-10-30
+// *
+// *   @param buffer: Array char de 20 posiciones donde se va a almacenar el formato de fecha
+// */
+// void getDateSinHora(char *buffer) {
+//     time_t seconds = time(NULL);
+//     strftime(buffer, 22, "%Y-%m-%d", localtime(&seconds)); 
+// }
 
 
-std::string getDateSinHoraStr() {
-    time_t seconds = time(NULL);
-    char buffer[22];
-    strftime(buffer, sizeof(buffer), "%Y-%m-%d", localtime(&seconds));
-    return std::string(buffer);
-}
+// std::string getDateSinHoraStr() {
+//     time_t seconds = time(NULL);
+//     char buffer[22];
+//     strftime(buffer, sizeof(buffer), "%Y-%m-%d", localtime(&seconds));
+//     return std::string(buffer);
+// }
 
 
 /**

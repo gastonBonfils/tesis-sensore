@@ -1,0 +1,253 @@
+--INICIO--
+IP cliente: '192.168.2.114'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 31
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+-C-=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 60 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.---INICIO--
+--INICIO--
+IP cliente: '192.168.2.114'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 31
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+-C-=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 60 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-Pasando 51 datos del stack a archivo...
+-G--G--G--.--G--G--G--G--G--G--.--G--G--G--G--G--G--G--.--G--G--G--G--G--G-
+Simulando apagon 
+Vaciando lista
+Se guardaron 22 datos
+Se borraron 32, para un total de 32
+
+Encendido de nuevo
+
+Simulando 60 segundos de nada 
+-.--.--C--/-Archivo levantado: /lfs/2026-01-02 - 20:10:53
+-/--S--.--/--S--/--S--.--/--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--S--.--/--S--/--S--/--S--.--/--S--/--S--/--S--.--/--S--/--S--/--S--/--.--S--/-Borrando el archivo buffer /lfs/2026-01-02 - 20:10:53 
+Tiempo en recorrer un archivo: 12188 ms
+-/--.--/--/--/--/--.--/--/--/--/--.--/--/--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/-
+Bloqueando net por 60 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-Pasando 51 datos del stack a archivo...
+-G--G--.--G--G--G--G--G--G--.--G--G--G--G--G--G--G--G--.--G--G--G-
+Simulando apagon 
+Vaciando lista
+Se guardaron 19 datos
+Se borraron 35, para un total de 67
+
+Encendido de nuevo
+
+Simulando 60 segundos de nada 
+-.--.--C--/-Archivo levantado: /lfs/2026-01-02 - 20:12:55
+-/--S--/--.--S--/--S--/--S--.--/--S--/--S--/--.--S--/--S--/--S--/--.--S--/--S--/--S--/--.--S--/--S--/--S--/--.--S--/--S--/--S--/--S--.--/-Borrando el archivo buffer /lfs/2026-01-02 - 20:12:55 
+Tiempo en recorrer un archivo: 8895 ms
+-/--/--.--/--/--/--.--/--/--/--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.-
+Bloqueando net por 60 segundos
+-/--.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-Pasando 51 datos del stack a archivo...
+-G--G--G--.--G--G--G--G--G--G--.--G--G--G--G--G--G--G--.--G--G--G--G-
+Simulando apagon 
+Vaciando lista
+Se guardaron 20 datos
+Se borraron 34, para un total de 101
+
+Encendido de nuevo
+
+Simulando 60 segundos de nada 
+-.--C--.--/-Archivo levantado: /lfs/2026-01-02 - 20:14:55
+-/--S--/--.--S--/--S--/--S--.--/--S--/--S--/--S--.--/--S--/--S--/--.--S--/--S--/--S--/--.--S--/--S--/--S--/--S--.--/--S--/--S--/--S--/--.--S--/-Borrando el archivo buffer /lfs/2026-01-02 - 20:14:55 
+Tiempo en recorrer un archivo: 9470 ms
+-/--.--/--/--/--/--.--/--/--/--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.-
+Bloqueando net por 60 segundos
+-/--.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-Pasando 51 datos del stack a archivo...
+-G--.--G--G--G--G--G--G--G--.--G--G--G--G--G--G--G-
+Simulando apagon 
+-G-Vaciando lista
+-.-Se guardaron 16 datos
+Se borraron 37, para un total de 138
+
+Encendido de nuevo
+
+Simulando 60 segundos de nada 
+-.--C--.--C--.--C--.--C--.--C--.--C--.--C--.--C--.--C--/-Archivo levantado: /lfs/2026-01-02 - 20:16:57
+-.--/--S--/--S--/--S--.--/--S--/--S--/--S--.--/--S--/--S--/--S--/--.--S--/--S--/--S--/--.--S--/--S--/--S--/--S--/--.-Borrando el archivo buffer /lfs/2026-01-02 - 20:16:57 
+Tiempo en recorrer un archivo: 7228 ms
+-/--/--.--/--/--/--/--.--/--/--/--/--.--/--/--/--/--.--/--/--/--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/-
+===Bloqueo de mediciones para últimos datos
+-.--/-Fin de bloqueo de medicioens, 0 
+
+========
+==Fin del experimento 31
+==Parámetros: 60, 60, 50
+==Datos medidos: 410
+==Datos perdidos: 138
+==Datos enviados: 272
+==Datos guardados SD: 77
+==Tiempo total: 08:02 (mm:ss)
+
+========
+-.--/-=Empezando experimento 32
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 60 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 56, para un total de 56
+
+Encendido de nuevo
+
+Simulando 60 segundos de nada 
+-C--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.-
+Bloqueando net por 60 segundos
+-/--.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 56, para un total de 112
+
+Encendido de nuevo
+
+Simulando 60 segundos de nada 
+-C--.--C--.--.--C--.--C--.--C--.--C--.--C--.--C--.--C--/--/--.--/--/--/--.--/--/--/--/--.--/--/--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/-
+Bloqueando net por 60 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+-.-Se borraron 56, para un total de 168
+
+Encendido de nuevo
+
+Simulando 60 segundos de nada 
+-C--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/-
+Bloqueando net por 60 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 55, para un total de 223
+
+Encendido de nuevo
+
+Simulando 60 segundos de nada 
+-C--.--C--.--.--C--.--C--.--C--.--C--.--C--.--C--/--/--.--/--/--/--/--.--/--/--/--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/-
+===Bloqueo de mediciones para últimos datos
+-.-Fin de bloqueo de medicioens, 0 
+-/-
+========
+==Fin del experimento 32
+==Parámetros: 60, 60, 75
+==Datos medidos: 417
+==Datos perdidos: 223
+==Datos enviados: 194
+==Datos guardados SD: 0
+==Tiempo total: 08:02 (mm:ss)
+
+========
+-.--/-=Empezando experimento 33
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 60 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 56, para un total de 56
+
+Encendido de nuevo
+
+Simulando 60 segundos de nada 
+-C--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/-
+Bloqueando net por 60 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 56, para un total de 112
+-C-
+Encendido de nuevo
+
+Simulando 60 segundos de nada 
+-.--.--C--.--C--.--C--.--C--.--C--.--C--.--C--.--C--/--.--/--/--/--/--.--/--/--/--/--.--/--/--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/-
+Bloqueando net por 60 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 56, para un total de 168
+
+Encendido de nuevo
+
+Simulando 60 segundos de nada 
+-C--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/-
+Bloqueando net por 60 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+-C-Se borraron 55, para un total de 223
+
+Encendido de nuevo
+
+Simulando 60 segundos de nada 
+-.--C--.--.--C--.--C--.--C--.--C--.--C--.--C--.--C--/--/--.--/--/--/--/--.--/--/--/--/--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/-
+===Bloqueo de mediciones para últimos datos
+-.--/-Fin de bloqueo de medicioens, 0 
+
+========
+==Fin del experimento 33
+==Parámetros: 60, 60, 100
+==Datos medidos: 417
+==Datos perdidos: 223
+==Datos enviados: 194
+==Datos guardados SD: 0
+==Tiempo total: 08:02 (mm:ss)
+
+========
+-.--/-==FIN==

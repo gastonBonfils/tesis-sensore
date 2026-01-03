@@ -34,8 +34,8 @@ const char *nameBBDD = "fat/bbdd.txt";
 void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarMsj){
     //--Variables--
     fstream  fich1;
-    char fechaActual[22];
-    getDateSinHora(fechaActual);
+    // char fechaActual[22];
+    // getDateSinHora(fechaActual);
     //
     
     //--Abro los archivos--
@@ -47,102 +47,6 @@ void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarM
 
     //--Tecnicamente no hace falta porque se llama a los destructores automaticamente pero por las dudas--
     fich1.close();
-}
-
-/** NO SE USA NO ANDA NO ANDA AAAA, leer bitacota 05/08
-*   @brief: Metodo que implementa un protocolo para guardar datos linea a linea al final de un archivo en una memoria sd
-*
-*   @param nombreArchivoOriginal: Vector de caracteres que contiene la ruta con el nombre del archivo que va a contener los datos originales, ejemplo: "fs/miArchivo.txt"
-*   @param dato: Vector char del dato que quiero guardar
-*   @param mostrarMsj: Bandera para indicar si quiero(true) o no(false) que aparesca mensajes en la consola de si la operacion salio o no con exito
-*/
-void guardarDatoEnBBDD(char *dato){
-    Timer timer;
-
-    // timer.start();
-    //--Variables--
-    // char fechaActual[11];
-    // getDateSinHora(fechaActual);
-    //
-    
-    // std::string fullPath = std::string(fechaActual) + ".txt";
-
-    std::string fechaActual = getDateSinHoraStr();
-    std::string fullPath = "fat/" + fechaActual + ".txt";
-
-    printf("El path es %s \n", fullPath.c_str());
-    // timer.stop();
-    // printf("Tiempo en crear el file path: %d ms\n", timer.read_ms());
-    // timer.reset();
-
-
-    //--Abro los archivos--
-    timer.start();
-    // std::fstream ficheroBBDD(fullPath, std::ios::app); 
-    
-    // fstream ficheroBBDD = openFile(fullPath.c_str(), false);
-    std::fstream ficheroBBDD(fullPath, std::ios::app);
-    if (!ficheroBBDD.is_open()) {
-        printf("Error al abrir el archivo de guardar en hilo\n");
-        return;
-    }
-    ficheroBBDD.seekg(0,ficheroBBDD.end);   
-
-    timer.stop();
-    printf("Tiempo en abrir el archivo: %d ms\n", timer.read_ms());
-    timer.reset();
-
-
-    timer.start();
-    ficheroBBDD<<dato<<'\n'; //El "\n" es mucho muy importante es para diferenciar un dato de otro con un salto de linea
-    timer.stop();
-    printf("Tiempo en escribir el archivo: %d ms\n", timer.read_ms());
-    timer.reset();
-
-
-    //--Tecnicamente no hace falta porque se llama a los destructores automaticamente pero por las dudas--
-    ficheroBBDD.close();
-
-    // printf("-B-");
-}
-
-/** NO SE ESTA USANDO
-*   @brief Metodo que extrae una linea de dato de un archivo y elimina los datos extraidos del archivo cada cierta nro de datos extraidos
-*
-*   @param f1: Puntero a fichero fstream que contiene el archivo
-*   @param fileName: Nombre del archivo que incluye la ruta dodne esta alojado ej "lfs/directorio/miArchivo.txt"  
-*   @param linea: Puntero a variable string que va a contener el dato extraido
-*   @param nroUpdate: Nro que indica cada cuantos nro de vuetlas de bucle o datos extraidos quiero eliminar los datos previamente extraidos del archivo dejando solo los datos que aun no se extrajeron
-*   
-*   @return 0: Todo ok - 1: No hay nada para enviar
-*/
-int extractDataMemory(fstream *f1,const char * fileName,string *linea,int nroUpdate){
-    static int cont=0,posAux=0;
-    // printf("posAux = %d\n", posAux);
-    linea->clear(); 
-    if(!f1->eof() && sizeFile(f1)>0){ //Si no estoy en el final de archivo y el tamaño del archivo es mayor a cero
-        posAux=(int)(posAux)<0 ? 0: posAux;
-        f1->seekg(posAux, f1->beg);  
-        getline(*f1,*linea);         //Si aplico getline a un archivo que no tiene nada, esto me genera error
-        posAux=f1->tellg();        
-    }
-    if((int)(posAux)==-1 || f1->eof()){ //Medida de seguridad
-        f1->close();
-        deleteFile(fileName, false);
-        *f1=openFile(fileName, false); //TECNICAMENTE PODRIA COMENTAR ESTA LINEA
-        posAux=0; //Reseto la posicion actual del cursor para evitar errores
-        cont=0; //Reseteo contador
-        return 1;
-    }
-    //--Cada cierta cantidad de vueltas(cont3) actualizo el archivo de "bufferOriginal" elimnando los datos enviados--
-    cont++;
-    if(cont>=nroUpdate){
-        printf("Entrando a 'borrar' data\n");
-        if((int)(posAux)>=0) deleteData(f1,fileName);           
-        posAux=0; //Reseto la posicion actual del cursor para evitar errores
-        cont=0;
-    }
-    return 0;
 }
 
 /** 
@@ -308,56 +212,6 @@ void controlFormat(Dato *MiDato, string *dataFormatted, char* fechaArranque, cha
 }
 
 
-/** NO SE ESTA USANDO
-*   @brief Metodo que actualiza un archivo conservando los datos desde donde se este parado con el cursor
-*          hasta el final del archivo, todos los datos que esten antes del cursor se eliminan, ademas implementa
-*          refresca el wachdog en cada dato elimina para asegurarse el renicio de la placa en caso de que se clave
-*          mientras esta borrando
-*
-*   @param f1: Puntero a al arhcivo fstream
-*   @param file: Ruta en formato de caracteres al nombre del archivo que maneja f1 ej: "lfs/prueba.txt"
-*/
-void deleteData(fstream *f1,const char* file){
-    
-   
-    // variables prueba
-    int pasadas = 0;
-    //--Variables--
-    const char *fileAux="lfs/tmpDeleteData.txt";
-    fstream f2=openFile(fileAux,false);
-    string linea;
-    Watchdog &watchdog = Watchdog::get_instance();      //! Obtengo instancia de watchdog
-    int tamano_archivo = sizeFile(f1);
-    printf("SizeFile = %d\n", tamano_archivo);
-    while(sizeFile(f1)>0 && !f1->eof()){
-        pasadas++;
-        printf("Pasada numero: %d\n", pasadas);
-        
-        Watchdog::get_instance().kick(); //Refresco watchdog
-        // printf("watchdog refrescado delete data\n%s\n",linea.c_str());
-        
-        linea.clear();
-        getline(*f1,linea);
-        if(linea.size()>=80)f2 << linea.c_str()<<"\n"; //Copio el dato si su tamaño es mayor a un numero determinado para evitar datos basura
-        fflush(stdout);
-        //--Si llego al final del archivo--
-        if(f1->eof()){ 
-            f1->close();
-            f2.close();
-            deleteFile(file, false);
-            renameFile(fileAux,file ,false);
-            *f1=openFile(file, false);
-            printf("Se llegó al final del archivo en Delete\n");
-            return;
-        }
-    }
-    tamano_archivo = sizeFile(f1);
-    printf("SizeFile = %d\n", tamano_archivo);
-    f2.close();
-    
-}
-
-
 
 
 
@@ -407,6 +261,7 @@ std::vector<std::string> listarArchivos() {
     @returns err: valor de error (2025-08-04 no se usa)
 */
 int guardarDatoEnArchivo(std:: string linea, std::string fileName) {
+    // Path final del archivo
     std::string fullPath = "/lfs/" + fileName;  
     std::fstream ficheroBuffer(fullPath, std::ios::app);
 
