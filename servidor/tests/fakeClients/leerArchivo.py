@@ -91,7 +91,8 @@ def main():
     else:
         print("Error?")
         exit(1)
-    leer_linea_y_mandar(s, filename, id_a_usar, salteo_int) 
+    while True:
+        leer_linea_y_mandar(s, filename, id_a_usar, salteo_int) 
 
 
 if __name__ == "__main__":

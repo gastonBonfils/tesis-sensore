@@ -100,6 +100,8 @@ services:
     volumes:
       - ./sockets_logs:/code/src/logs
       - ./src/sockets/offsets:/code/src/sockets/offsets
+      - ./src/ajustes/ajustes_json:/code/src/ajustes/ajustes_json
+
 
   my-mysql:
     image: mysql:latest

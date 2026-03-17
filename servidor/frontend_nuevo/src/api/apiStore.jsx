@@ -272,7 +272,7 @@ const useSensorDatosStore = create((set, get) => ({
 
   /**----------------------------- ZONA DE POLLING */
   pollingIntervalId: null,
-  startPolling: (sensorId, pollingRate = 5000) => {
+  startPolling: (sensorId, pollingRate = 1000) => {
     const intervalId = setInterval(async () => {
       // chequeo de si hay un polling en curso
       const { isLoadingAPI, isLoadingPolling } = get();
