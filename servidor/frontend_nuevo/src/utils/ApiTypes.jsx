@@ -1,7 +1,7 @@
 // Este archivo tiene los endpoints
 
-export const BASE_URL = "https://api-sensores-lrsr.duckdns.org";
-// export const BASE_URL = "http://localhost:8000";
+//export const BASE_URL = "https://api-sensores-lrsr.duckdns.org";
+export const BASE_URL = "http://localhost:8000";
 
 // export const API_ENDPOINT_HOURS = `${BASE_URL}/mediciones/horas`;
 // export const API_ENDPOINT_DESDE = `${BASE_URL}/mediciones/desde`;
