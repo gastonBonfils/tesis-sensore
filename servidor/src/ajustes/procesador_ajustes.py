@@ -226,21 +226,21 @@ def get_funcion_ajuste(sensor_id):
 #     return x_vals, y_vals
 
 
-if __name__ == "__main__":
-    # with open(os.path.join(RUTA_JSONS, "ajustes_01.json")) as file:
-    #     err, h_tormenta, h_buenos = json_a_funcion(json.load(file))
+# if __name__ == "__main__":
+#     # with open(os.path.join(RUTA_JSONS, "ajustes_01.json")) as file:
+#     #     err, h_tormenta, h_buenos = json_a_funcion(json.load(file))
 
-    #     if err == TODO_OK:
-    #         print(f"ht(100) = {h_tormenta(100)}")
-    #         print(f"hb(0) = {h_buenos(0)}")
+#     #     if err == TODO_OK:
+#     #         print(f"ht(100) = {h_tormenta(100)}")
+#     #         print(f"hb(0) = {h_buenos(0)}")
 
-    f_tormenta, h_bueno = get_funcion_ajuste(sensor_id=1)
+#     f_tormenta, h_bueno = get_funcion_ajuste(sensor_id=1)
 
-    while True:
-        try:
-            entrada = float(input("numerito waso: "))
-            print(f_tormenta(entrada))
-            print(h_bueno(entrada))
-        except:
-            print("chau")
-            break
+#     while True:
+#         try:
+#             entrada = float(input("numerito waso: "))
+#             print(f_tormenta(entrada))
+#             print(h_bueno(entrada))
+#         except:
+#             print("chau")
+#             break

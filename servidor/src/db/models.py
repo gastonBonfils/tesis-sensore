@@ -171,15 +171,15 @@ class Control(Base):
         self,
         molino_id_bin,
         hora_arranque,
-        error_id_clash,
-        error_timeout,
-        error_tiempo_tormenta,
-        error_tiempo_bueno,
-        error_temp_interna,
-        error_canal_descarga,
-        error_rpm,
-        error_status_sd,
-        error_voltaje_bateria,
+        error_id_clash=None,
+        error_timeout=None,
+        error_tiempo_tormenta=None,
+        error_tiempo_bueno=None,
+        error_temp_interna=None,
+        error_canal_descarga=None,
+        error_rpm=None,
+        error_status_sd=None,
+        error_voltaje_bateria=None,
     ):
         self.molino_id_bin = molino_id_bin
         self.hora_arranque = hora_arranque
@@ -206,4 +206,4 @@ class Control(Base):
             """
 
 
-Base.metadata.create_all(engine)
+# Base.metadata.create_all(engine)
