@@ -58,7 +58,7 @@ const rellenarNulls = ({ listaDatos, hours } = {}) => {
       for (let j = 0; j < cantidadNulls; j++) {
         // agregamos un null
         const fechaRellena = new Date(
-          fecha_i.getTime() + (j + 1) * DIFF_TOLREADA * 1000
+          fecha_i.getTime() + (j + 1) * DIFF_TOLREADA * 1000,
         );
         listaRellena.push([fechaRellena, null]);
       }
@@ -86,7 +86,7 @@ const rellenarNulls = ({ listaDatos, hours } = {}) => {
   // el divisor determina que tan lejos va ese dato
   if (hours > 0) {
     const fechaRellenaFinal = new Date(
-      ahora.getTime() + (hours / 20) * 60 * 60 * 1000
+      ahora.getTime() + (hours / 20) * 60 * 60 * 1000,
     );
     listaRellena.push([fechaRellenaFinal, null]);
   }
@@ -137,6 +137,7 @@ const GraficoTempRpm = ({
   isLoading,
   sensorId,
   max_hours,
+  modo = "vivo",
 }) => {
   // console.log("TempRpm> dataTempRpm:", dataTempRpm);
   // usarAjuste = false;
@@ -342,12 +343,16 @@ const GraficoTempRpm = ({
   };
 
   // TODO: estos dos return, hacelos mas lindos (una cajita algo)
-  // (o un gif de loading algo algo algo)
   if (!fullFechas && !isLoading) {
-    const msgVacio =
-      max_hours === 1
-        ? `No hay datos en la última hora`
-        : `No hay datos en las últimas ${max_hours} horas`;
+    let msgVacio = "";
+    if (modo === "fechas") {
+      msgVacio = "No se encontraron datos en ese rango de fechas";
+    } else {
+      msgVacio =
+        max_hours === 1
+          ? `No hay datos en la última hora`
+          : `No hay datos en las últimas ${max_hours} horas`;
+    }
     return <ErrorComponent message={msgVacio} />;
   }
   if (isLoading || !fullFechas) {

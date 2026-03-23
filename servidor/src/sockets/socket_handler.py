@@ -171,8 +171,8 @@ def handle_first_msg(conn, address):
             # que es un tipo de error
 
             # iniciamos fila control
-            # if id_candidato is not None:
-            #     initControlRow(molino_id=id_candidato)
+            if id_candidato is not None:
+                initControlRow(molino_id=id_candidato)
 
             # err siempre que data_dict devuelva ruido o error es negativo
             # si falla dicts_to_db tmb es negativo
@@ -186,8 +186,8 @@ def handle_first_msg(conn, address):
                 err_final = 0
                 setIdIp(id_candidate=id_candidato, address=address)
                 # iniciamos fila control
-                if id_candidato is not None:
-                    initControlRow(molino_id=id_candidato)
+                # if id_candidato is not None:
+                #     initControlRow(molino_id=id_candidato)
                 break
 
         except TimeoutError:  # except para timeouts

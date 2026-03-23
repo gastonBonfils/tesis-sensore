@@ -74,30 +74,30 @@ const DatePickerView = () => {
 
     // pedir datos del ajuste anterior
 
-    const fetchAjuste = async () => {
-      try {
-        console.log(`Calibracion> Request de calibracion...`);
-        const response = await axios.get(API_PEDIR_AJUSTES, {
-          params: {
-            molino_id: id,
-          },
-        });
+    // const fetchAjuste = async () => {
+    //   try {
+    //     console.log(`Calibracion> Request de calibracion...`);
+    //     const response = await axios.get(API_PEDIR_AJUSTES, {
+    //       params: {
+    //         molino_id: id,
+    //       },
+    //     });
 
-        const nuevosDatos = response.data;
+    //     const nuevosDatos = response.data;
 
-        console.log("Dashboard> Datos de dashboards recibidos:", nuevosDatos);
+    //     console.log("Dashboard> Datos de dashboards recibidos:", nuevosDatos);
 
-        // Actualizamos el estado con los nuevos datos
-        setAjusteViejoJson(nuevosDatos);
-      } catch (error) {
-        console.error("Calibracion> Error al pedir:", error);
-        // setErrorRequest(true);
-      }
-      // setIsLoading(false);
-    };
+    //     // Actualizamos el estado con los nuevos datos
+    //     setAjusteViejoJson(nuevosDatos);
+    //   } catch (error) {
+    //     console.error("Calibracion> Error al pedir:", error);
+    //     // setErrorRequest(true);
+    //   }
+    //   // setIsLoading(false);
+    // };
 
     // Llamamos a la función inmediatamente al montar
-    fetchAjuste();
+    // fetchAjuste();
   };
 
   return (
@@ -135,6 +135,7 @@ const DatePickerView = () => {
                     usarAjusteActual={usarAjusteActual}
                     ajusteActualJson={ajusteViejoJson}
                     pisoDescargas={pisoDescargas}
+                    modo={"fechas"}
                   />
                 </PaperBox>
               ) : (
@@ -214,6 +215,7 @@ const DatePickerView = () => {
                       isLoading={isLoadingAPI}
                       sensorId={sensorId}
                       max_hours={0}
+                      modo="fechas"
                     />
                   ) : (
                     <GraficoCampoVsTemp

@@ -100,7 +100,7 @@ const AjustesView = () => {
     setValidaciones,
     index,
     newValidData,
-    setTodoValido
+    setTodoValido,
   ) => {
     setValidaciones((prev) => {
       const newArray = [...prev];
@@ -108,7 +108,7 @@ const AjustesView = () => {
 
       // Verificamos si todas las condiciones y expresiones son válidas
       const allValid = newArray.every(
-        (v) => v?.validExpression === true && v?.validCondition === true
+        (v) => v?.validExpression === true && v?.validCondition === true,
       );
 
       setTodoValido(allValid);
@@ -175,7 +175,7 @@ const AjustesView = () => {
                   handleAdd(
                     setCasosTormenta,
                     setValidacionesTormenta,
-                    setTodoTormentaValido
+                    setTodoTormentaValido,
                   )
                 }
               >
@@ -198,7 +198,7 @@ const AjustesView = () => {
                     setValidacionesTormenta,
                     i,
                     validData,
-                    setTodoTormentaValido
+                    setTodoTormentaValido,
                   )
                 }
               />
@@ -216,15 +216,15 @@ const AjustesView = () => {
           {/* GRAFICO TORMENTA */}
           {/* GRAFICO TORMENTA */}
           {graficoTormentaData && (
-            <PaperBox>
+            <PaperBox sx={{ width: "100%", maxWidth: "80%", mx: "auto" }}>
               <GraficoAjustesMemo pares={graficoTormentaData} tipo="tormenta" />
             </PaperBox>
           )}
-          <Box sx={{ mt: 2 }}>
+          {/* <Box sx={{ mt: 2 }}>
             <Typography variant="h6">Casos Tormenta actuales:</Typography>
             <pre>{JSON.stringify(casosTormenta, null, 2)}</pre>
             <pre>{JSON.stringify(validacionesTormenta, null, 2)}</pre>
-          </Box>
+          </Box> */}
         </CustomTabPanel>
 
         <CustomTabPanel value={selectedTab} index={1}>
@@ -253,7 +253,7 @@ const AjustesView = () => {
                   handleAdd(
                     setCasosBueno,
                     setValidacionesBueno,
-                    setTodoBuenoValido
+                    setTodoBuenoValido,
                   )
                 }
               >
@@ -276,7 +276,7 @@ const AjustesView = () => {
                     setValidacionesBueno,
                     i,
                     validData,
-                    setTodoBuenoValido
+                    setTodoBuenoValido,
                   )
                 }
               />
@@ -294,15 +294,15 @@ const AjustesView = () => {
 
           {/* GRAFICO BUENO */}
           {graficoBuenoData && (
-            <PaperBox>
+            <PaperBox sx={{ width: "100%", maxWidth: "80%", mx: "auto" }}>
               <GraficoAjustesMemo pares={graficoBuenoData} tipo="bueno" />
             </PaperBox>
           )}
-          <Box sx={{ mt: 2 }}>
+          {/* <Box sx={{ mt: 2 }}>
             <Typography variant="h6">Casos Bueno actuales:</Typography>
             <pre>{JSON.stringify(casosBueno, null, 2)}</pre>
             <pre>{JSON.stringify(validacionesBueno, null, 2)}</pre>
-          </Box>
+          </Box> */}
         </CustomTabPanel>
 
         <CustomTabPanel value={selectedTab} index={2}>
@@ -336,6 +336,16 @@ const AjustesView = () => {
               todoFullValido={todoBuenoValido && todoTormentaValido}
             />
           </Box>
+          {graficoTormentaData && (
+            <PaperBox sx={{ width: "100%", maxWidth: "80%", mx: "auto" }}>
+              <GraficoAjustesMemo pares={graficoTormentaData} tipo="tormenta" />
+            </PaperBox>
+          )}
+          {graficoBuenoData && (
+            <PaperBox sx={{ width: "100%", maxWidth: "80%", mx: "auto" }}>
+              <GraficoAjustesMemo pares={graficoBuenoData} tipo="bueno" />
+            </PaperBox>
+          )}
         </CustomTabPanel>
       </Box>
     </SuperCaja>

@@ -41,8 +41,10 @@ const AjustesDialog = ({ open, onClose, jsonData, todoFullValido }) => {
         canal: "",
       });
       console.log("Ajustes subidos exitosamente:", response);
+      alert("Ajustes subidos exitosamente");
     } catch (error) {
       console.error("Error al subir los ajustes:", error);
+      alert("Error al subir los ajustes:", error);
       // Aquí podrías manejar el error, mostrar un mensaje al usuario, etc.
     }
 
@@ -51,6 +53,7 @@ const AjustesDialog = ({ open, onClose, jsonData, todoFullValido }) => {
       termino2: false,
       termino3: false,
     });
+    setSensorId("");
     // Una vez que subiste los ajustes, podés hacer lo que necesites
 
     // luego cerrás el diálogo
