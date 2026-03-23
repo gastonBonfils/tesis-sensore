@@ -6,26 +6,36 @@ import {
   COLOR_DESCARGAS,
   COLOR_TORMENTA,
 } from "../../utils/Colores";
-import { connect } from "echarts";
-import { useState } from "react";
 
-import { ajustarValorCampo } from "../../funciones_calibracion/FuncionesCalibracion";
+import { useState } from "react";
 
 /** EXPLICACION FULL
  * En este archivo se maneja el componente de gráfico a tiempo real
- * Esto incluye
- *  Request de datos iniciales
- *  Polling de datos nuevos
- *  Cualquier juguetito que le agregue al grafico
  *
  * Primero que todo, este grafico es llamado desde RealTime (que seria la vista
  *  de todo lo relacionado al monitoreo de a tiempo real)
  * Cuando es llamado se le pasan los props
- *  sensorId: id del bicho a monitorear
- *  max_hours: cantidad de horas maximas, se pasa a traves de los botones
- *    en BotonesHoras.jsx
- *  onReady: funcion? para manejar los botones habilitados. Se llama en el
- *    request inicial nomas
+    dataGrafico: dictionario con todos los datos de tipo grafico
+      en especifico son
+        listaFechas
+        listaTiempoTormenta
+        listaTiempoBueno
+        listaDescargas
+
+    isLoading: bool para saber si esta cargando
+    sensorId: id del bicho
+    max_hours: cantidad de horas a mostrar
+    hora_arranque: hora de arranque del sensor (null si no esta andando)
+
+    minTT,
+    maxTT,
+    minTB,
+    maxTB,
+      : escalas de los ejes Y
+
+    pisoDescargas: piso para el eje de descargas
+
+    
  *
  *
  * El camino de los datos es
@@ -152,9 +162,6 @@ const GraficoTiempoReal = ({
   maxTB,
 
   pisoDescargas,
-
-  usarAjusteActual = false,
-  ajusteActualJson = {},
 }) => {
   const [usarAjuste, setUsarAjuste] = useState(true);
 
@@ -172,21 +179,10 @@ const GraficoTiempoReal = ({
     // CAOS SIN AJUSTE
     dataTormenta = dataGrafico.listaTiempoTormenta;
     dataBueno = dataGrafico.listaTiempoBueno;
-  } else if (usarAjuste && !usarAjusteActual) {
+  } else if (usarAjuste) {
     // CASO AJUSTE SERVE
     dataTormenta = dataGrafico.listaTiempoTormentaAjustado;
     dataBueno = dataGrafico.listaTiempoBuenoAjustado;
-  } else if (usarAjuste && usarAjusteActual && !isLoading) {
-    // CASO AJUSTE ACTUAL
-    console.log("USANDO AJUSTE ACUTAL");
-    dataTormenta = dataGrafico.listaTiempoTormenta.map(([fecha, valor]) => [
-      fecha,
-      ajustarValorCampo(valor, ajusteActualJson, "campoTormenta"),
-    ]);
-    dataBueno = dataGrafico.listaTiempoBueno.map(([fecha, valor]) => [
-      fecha,
-      ajustarValorCampo(valor, ajusteActualJson, "campoBueno"),
-    ]);
   }
 
   const unidadDeMedida = usarAjuste ? "V/m" : "mV";

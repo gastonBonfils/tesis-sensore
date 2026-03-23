@@ -94,3 +94,39 @@ front-logs:
 
 run-local-front: #3003 por las dudas para que no choque con el otro
 	@npm run dev -- --port 3003  --host
+
+
+test-local:
+	@PYTHONPATH=.:./src pytest
+
+
+
+# Define los paquetes que querés medir
+PACKAGES := src/ajustes src/db
+
+# Carpeta donde están los tests
+TEST_DIR := $(addsuffix /tests,$(PACKAGES))
+
+# Comando base
+PYTEST := PYTHONPATH=. pytest 
+
+# Reporte HTML
+HTML_REPORT := --cov-report=html
+
+MODULE_TEST_PAIRS := \
+	"src/ajustes src/ajustes/tests" \
+	"src/db src/db/tests_db" \
+	"src/backend/routes src/backend/routes/test"
+
+
+coverage-pairs:
+	@modules=""
+	@tests=""
+	@for pair in $(MODULE_TEST_PAIRS); do \
+	    module=$$(echo $$pair | cut -d' ' -f1); \
+	    testdir=$$(echo $$pair | cut -d' ' -f2); \
+	    modules="$$modules --cov=$$module"; \
+	    tests="$$tests $$testdir"; \
+	done; \
+	echo "Running coverage for modules: $$modules"; \
+	$(PYTEST) $$modules $$tests $(HTML_REPORT)

@@ -5,7 +5,7 @@ import { Box, TextField, Typography, Button, Tabs, Tab } from "@mui/material";
 import PropTypes from "prop-types";
 import axios from "axios";
 
-import AjustesDialog from "../components/AjustesComponents/UploadDialog";
+import AjustesDialog from "../components/AjustesLibresComponents/UploadDialog";
 
 import CajaFuncCond from "../components/AjustesLibresComponents/CajaFuncionCondificon";
 
