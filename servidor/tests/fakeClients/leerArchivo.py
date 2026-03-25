@@ -1,30 +1,35 @@
 from datetime import datetime
 import socket
 import time
+
+
 def parsear_linea(linea):
     """
     la forma de la linea es
     1 |  0016ffffffffffff4e454832  | -53.84 | -614.17 | 36.4 | 10.78 | 2611 | 1 | 11.01 | 2025-09-26 11:16:37
 
-    te debe retornar la string si la id 
+    te debe retornar la string si la id
     y sin la fecha
     """
 
-    partes = [p.strip() for p in linea.split('|')]
+    partes = [p.strip() for p in linea.split("|")]
     resultado = " | ".join(partes[1:-1])
 
     return resultado
 
+
 def agregar_id_fecha(linea_recortada, id, fecha):
     """
-    agrega id y fecha a la linea linea_recortada de 
+    agrega id y fecha a la linea linea_recortada de
     parsear_linea
     """
     linea_final = f"{id} | {linea_recortada} | {fecha}"
     return linea_final
 
+
 def recomponer_linea(linea, id, fecha):
     return agregar_id_fecha(parsear_linea(linea), id, fecha)
+
 
 def ahora():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -34,13 +39,10 @@ def leer_linea_y_mandar(s, archivo, id, salteo=0):
     """
     lee linea por linea el archivo y va mandando los datos
     """
-    s = socket.socket()
-    # address = input("Dir del host: ")
-    address = "127.0.0.1"
-    port = 45000
-    s.connect((address, port))
-    
-    linea_control = f"c | {id} |  0008ffffffffffff4e454832 | {ahora()} | {ahora()} | - | - | 0"
+
+    linea_control = (
+        f"c | {id} |  0008ffffffffffff4e454832 | {ahora()} | {ahora()} | - | - | 0"
+    )
     enviar_por_socket(s, linea_control)
 
     time.sleep(1)
@@ -58,11 +60,9 @@ def leer_linea_y_mandar(s, archivo, id, salteo=0):
             time.sleep(1)
 
 
-
 def enviar_por_socket(s, linea):
     print("Enviando", linea)
     s.sendall(linea.encode("utf8"))
-
 
 
 def main():
@@ -77,22 +77,22 @@ def main():
     salteo_int = 0
     try:
         salteo_int = int(salteo)
-    except: 
-        salteo_int=0
-        
+    except:
+        salteo_int = 0
+
     print("Iniciando socket")
     s = socket.socket()
     # address = input("Dir del host: ")
-    address = "127.0.0.1"
+    address = "200.16.17.18"
     port = 45000
     s.connect((address, port))
-    if s: 
+    if s:
         print("Exito al conectar")
     else:
         print("Error?")
         exit(1)
     while True:
-        leer_linea_y_mandar(s, filename, id_a_usar, salteo_int) 
+        leer_linea_y_mandar(s, filename, id_a_usar, salteo_int)
 
 
 if __name__ == "__main__":
@@ -101,8 +101,12 @@ if __name__ == "__main__":
 linea_prueba = "1 |  0016ffffffffffff4e454832  | -53.84 | -614.17 | 36.4 | 10.78 | 2611 | 1 | 11.01 | 2025-09-26 11:16:37"
 linea_recortada = parsear_linea(linea_prueba)
 
-linea_renovada = agregar_id_fecha(linea_recortada, "55", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+linea_renovada = agregar_id_fecha(
+    linea_recortada, "55", datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+)
 
 print(linea_renovada)
 
-linea_renovada2 = recomponer_linea(linea_prueba, "55", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+linea_renovada2 = recomponer_linea(
+    linea_prueba, "55", datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+)
