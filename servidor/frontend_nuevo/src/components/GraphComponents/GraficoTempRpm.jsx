@@ -174,6 +174,13 @@ const GraficoTempRpm = ({
     hours: max_hours,
   });
 
+  const maxRpm = fullRpm.reduce((max, d) => {
+    const val = Number(d[1]);
+    return !isNaN(val) && val > max ? val : max;
+  }, -Infinity);
+
+  const maxRpmReal = maxRpm === -Infinity ? null : maxRpm;
+
   // ---------------------------------------------------------
   // ----------------- CONFIG DEL GRAFICO --------------------
   // ---------------------------------------------------------
@@ -304,7 +311,7 @@ const GraficoTempRpm = ({
         // min: Math.min(-maxAbsBueno, -200),
         // max: Math.max(maxAbsBueno, 200),
         min: 0,
-        max: 3000,
+        max: Math.max(3000, maxRpm ?? 0),
         opposite: true, // Eje derecho
       },
     ],

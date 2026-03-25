@@ -3,29 +3,38 @@ import { Box, Slider, Typography, TextField } from "@mui/material";
 import Semaforo from "../components/SemaforoComponents/BarraSemaforo";
 import { COLOR_BUENO, COLOR_TORMENTA } from "../utils/Colores";
 
-const calcularPorcentajeSemaforo = (tiempoBueno, tiempoTormenta) => {
-  // Lógica de cálculo de porcentaje (puede cambiar según lo que definas)
-  // Por ahora devuelve un número entre 0 y 100
+const funcionPorcentaje = (tiempo_bueno, tiempo_tormenta) => {
+  /** Lógica de calculo de porcentaje para los semaforos
+   * Lo correcto es que
+   * Verde llega hasta saturar tiempo bueno (tiempo_bueno = 3000)
+   * El resto sube hasta saturar tiempo_tormenta (tiempo_tormenta = 30000)
+   */
 
-  // Ejemplo de fórmula temporal: porcentaje arbitrario
-  const total = tiempoBueno + tiempoTormenta;
+  const tiempoBuenoSaturacion = 2500;
+  const tiempoTormentaSaturacion = 20000;
 
-  // Normalizamos a 0–100 (esto es arbitrario, podés cambiarlo)
-  const porcentaje = Math.max(
-    0,
-    Math.min(100, ((total + 33000) / 66000) * 100)
+  // es maximo el 33%
+  const porcentajeTBueno = Math.min(
+    (Math.abs(tiempo_bueno) / tiempoBuenoSaturacion) * 33,
+    33,
   );
 
-  console.log("Porcentaje calculado = ", porcentaje);
+  // es maximo el 67%
+  const porcentajeTTormenta = Math.min(
+    (Math.abs(tiempo_tormenta) / tiempoTormentaSaturacion) * 67,
+    67,
+  );
 
-  return porcentaje;
+  const porcentajeTotal = porcentajeTBueno + porcentajeTTormenta;
+
+  console.log("Porcentaje calculado:", porcentajeTotal);
+  return porcentajeTotal;
 };
-
 const SemaforoTest = () => {
   const [tiempoBueno, setTiempoBueno] = useState(0);
   const [tiempoTormenta, setTiempoTormenta] = useState(0);
 
-  const porcentaje = calcularPorcentajeSemaforo(tiempoBueno, tiempoTormenta);
+  const porcentaje = funcionPorcentaje(tiempoBueno, tiempoTormenta);
 
   const handleInputChange = (setter, min, max) => (e) => {
     const val = parseInt(e.target.value, 10);

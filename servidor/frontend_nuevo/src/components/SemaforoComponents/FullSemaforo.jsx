@@ -11,19 +11,19 @@ const funcionPorcentaje = (tiempo_bueno, tiempo_tormenta) => {
    * El resto sube hasta saturar tiempo_tormenta (tiempo_tormenta = 30000)
    */
 
-  const tiempoBuenoSaturacion = 3000;
-  const tiempoTormentaSaturacion = 30000;
+  const tiempoBuenoSaturacion = 2500;
+  const tiempoTormentaSaturacion = 20000;
 
   // es maximo el 33%
   const porcentajeTBueno = Math.min(
     (Math.abs(tiempo_bueno) / tiempoBuenoSaturacion) * 33,
-    33
+    33,
   );
 
   // es maximo el 67%
   const porcentajeTTormenta = Math.min(
     (Math.abs(tiempo_tormenta) / tiempoTormentaSaturacion) * 67,
-    67
+    67,
   );
 
   const porcentajeTotal = porcentajeTBueno + porcentajeTTormenta;
