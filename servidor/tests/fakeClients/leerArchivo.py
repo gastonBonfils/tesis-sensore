@@ -65,25 +65,32 @@ def enviar_por_socket(s, linea):
     s.sendall(linea.encode("utf8"))
 
 
+import sys
+
+
 def main():
     """
     inicializa el socket
     te pide nombre del archivo e id
     arranca el socket si el archivo y el id son validos
     """
-    id_a_usar = input("Id a usar: ")
-    filename = input("Nombre del arhivo: ")
-    salteo = input("Lineas a saltear (vacio para 0): ")
-    salteo_int = 0
-    try:
-        salteo_int = int(salteo)
-    except:
-        salteo_int = 0
+    if len(sys.argv) < 3:
+        print("Uso: python script.py <id> <filename> [salteo]")
+        sys.exit(1)
+
+    id_a_usar = sys.argv[1]
+    filename = sys.argv[2]
+    salteo_int = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+
+    print(f"id: {id_a_usar}")
+    print(f"file: {filename}")
+    print(f"salteo: {salteo_int}")
 
     print("Iniciando socket")
     s = socket.socket()
     # address = input("Dir del host: ")
-    address = "200.16.17.18"
+    # address = "200.16.17.18"
+    address = "0.0.0.0"
     port = 45000
     s.connect((address, port))
     if s:
