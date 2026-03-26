@@ -89,8 +89,8 @@ def main():
     print("Iniciando socket")
     s = socket.socket()
     # address = input("Dir del host: ")
-    # address = "200.16.17.18"
-    address = "0.0.0.0"
+    address = "200.16.17.18"
+    # address = "0.0.0.0"
     port = 45000
     s.connect((address, port))
     if s:
