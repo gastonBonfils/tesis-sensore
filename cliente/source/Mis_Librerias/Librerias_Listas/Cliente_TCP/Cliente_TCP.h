@@ -7,6 +7,7 @@
 int connectToServer(TCPSocket* , EthernetInterface*,const char *,int,bool,bool);
 int connectionClient(TCPSocket* ,EthernetInterface* ,const char *,int,bool);
 int connectionEthernet(EthernetInterface *,bool );
+int connectionEthernet2(EthernetInterface *);
 int sendData(TCPSocket *,char *,int );
 //int sendData(TCPSocket *,Dato ,int );
 

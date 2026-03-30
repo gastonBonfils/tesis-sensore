@@ -13,4 +13,6 @@ int desinitBlockDevice(BlockDevice *);
 int erase(BlockDevice *);
 bool statusSD(BlockDevice *);
 
+bool isSdAvailable(BlockDevice *bd);
+
 #endif

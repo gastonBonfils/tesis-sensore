@@ -34,9 +34,9 @@ const char *nameBBDD = "fat/bbdd.txt";
 void saveDataMemorySd(const char *nombreArchivoOriginal,char *dato,bool mostrarMsj){
     //--Variables--
     fstream  fich1;
-    char fechaActual[22];
-    getDateSinHora(fechaActual);
-    //
+    // char fechaActual[22];
+    // getDateSinHora(fechaActual);
+    // //
     
     //--Abro los archivos--
     fich1=openFile(nombreArchivoOriginal,mostrarMsj);     

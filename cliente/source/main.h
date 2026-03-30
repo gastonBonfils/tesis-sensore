@@ -2,7 +2,7 @@
 #define MAIN_H
 
 //--Constantes para Dispositivo--
-#define IdDispositivo "01"
+#define IdDispositivo "66"
 //#define NroSeriePlaca "0123456789"
 #define voltApagado 10.00            //! Valor de voltaje para el la cual la placa debera "apagarse" si el voltaje cae por debajo de este valor
 #define UID ((uint32_t *)0x40048054) //! Direccion de memoria que contiene uno de 4 identificadores unicos del microcontrolador(del micro no de la placa)

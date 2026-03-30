@@ -103,8 +103,9 @@ int erase(BlockDevice *bd) {
 *   @return devuelve un 0 en caso de exito y un 1 en caso de algun error
 */
 bool statusSD(BlockDevice *bd){
-    bool flag=true;
+    bool noDisp=true;
     int count=0;
+    int check = bd->init();
     char buffer[bd->get_program_size()];
     memset(buffer, 0, sizeof(buffer));
     if(bd->size()==0) return true; //De esta manera si de entrada es cero no pasa por el for de 1000 vueltas
@@ -112,6 +113,32 @@ bool statusSD(BlockDevice *bd){
         if(bd->read(buffer, i*10000, sizeof(buffer))>=0) count++; //i*10000: entre cada bloque que compruebo hay 10000 bloques de distancia
         memset(buffer, 0, sizeof(buffer));
     }
-    flag = count>1 ? false:true; //Con esto ya se que si hay una sd o por lo menos una alta probabilidad de que si hay una sd conectada
-    return flag;
+    noDisp = count>1 ? false:true; //Con esto ya se que si hay una sd o por lo menos una alta probabilidad de que si hay una sd conectada
+    return noDisp;
+}
+
+bool isSdAvailable(BlockDevice *bd) {
+    if (bd->init() != 0) {
+        printf("Init distinto de 0\n");
+        return false;
+    }
+
+    bd_size_t size = bd->size();
+    if (size == 0) {
+        bd->deinit();
+        printf("size igual a 0\n");
+        return false;
+    }
+
+    bd_size_t read_size = bd->get_read_size();
+    char buffer[read_size];
+
+    if (bd->read(buffer, 0, read_size) != 0) {
+        bd->deinit();
+        printf("el read distinto de 0\n");
+        return false;
+    }
+
+    bd->deinit();
+    return true;
 }

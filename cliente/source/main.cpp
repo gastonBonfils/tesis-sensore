@@ -75,7 +75,7 @@ TCPSocket socket;
 //const char ipServer[] = "200.16.17.162"; //! Ip del Servidor (NO ES ESTA)
 // const char ipServer[] = "200.16.17.18";  //! Ip del servidor  (ESTA ES!!!!!!!!)
 // const char ipServer[] = "192.168.2.127"; //ip casa gaston
-const char ipServer[] = "172.18.3.101";      //ip pc laburo gaston
+const char ipServer[] = "172.18.4.157";      //ip pc laburo gaston
 //const char ipServer[] = "172.18.5.28";  //! Ip de prueba de [pc andy]
 const int portServer = 45000;            //! Puerto del Servidor, usar 58001 para molino viejo
 
@@ -286,7 +286,7 @@ int main()
     //     printf("Dirección: 0x%08X\n", last_error.error_address);
     //     printf("Thread ID: 0x%08X\n", last_error.thread_id);
     //     // Más detalles según sea necesario
-    // }
+    // }    
 
     // Vemos la causa del reinicio
     mostrarCausaReinicio();
@@ -294,7 +294,7 @@ int main()
     getUidString(&MiDato);
 
     // -- bloque iniciar conexion
-    while(connectionEthernet(&eth, true)!=0);
+    while(connectionEthernet(&eth,true)!=0);
     // printf("Configurando hora inicial\n"); //BORRAR
     conexionNtp(&eth); //Configuro fecha y hora*/
     led_green=1; //marcamos el fin de la config del net
@@ -331,15 +331,15 @@ int main()
 
     int archivosPendientes = 0;
 
-    print_memory_info();
+    // print_memory_info();
 
     //cosas de reinicio
     if(MiDato.statusSd==0) {
         //if de inicializacion. El estimado no es realista
         //esto lo dejo para cuando quiero borrar los datos
         std::vector<std::string> listaArchivosPendientes = listarArchivos();
-        // printf("\n---Archivos pendientes --- \n");
-        // for (const auto& nombre : lista) {
+        printf("\n---Archivos pendientes --- \n");
+        // for (const auto& nombre : listaArchivosPendientes) {
         //     printf("- Archivo: %s\n", nombre.c_str());
         // }
         archivosPendientes = listaArchivosPendientes.size();
@@ -385,11 +385,14 @@ int main()
 
         //--Inicio el cliente TCP--
         // este if se "prueba" cada nroTcp intentos (10)
+        //contReconnect = -1 inicialmente
+        // nroTcp -- Cada cuantas vueltas del bucle while se va a intentar conectar al servidor
         // connectionClient prueba 3 veces, sino mide de vuelta 10 veces y vuelve a probar
         if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect>(nroTcp-1) || contReconnect<0)){ //NSAPI_ERROR_WOULD_BLOCK: error en caso de que se desconecto el cable de internet 
         // if(resp<0 && (contReconnect>(nroTcp-1) || contReconnect<0)) { //
             printf("Reiniciando la conexión TCP algo así resp= %d \n", resp);
             resp=connectionClient(&socket,&eth,ipServer,portServer,true);
+            printf("main dsp de connectionClient: resp:%d\n",resp);
             contReconnect=0;
         }
         else if((resp<0 && resp!=NSAPI_ERROR_WOULD_BLOCK) && (contReconnect<nroTcp || contReconnect<0)) {
@@ -545,45 +548,35 @@ int main()
 
 
         //--- inicio de bloque de levantar datos viejos ---
-        if (resp >= 0 && MiDato.statusSd == 0 && listaCompartida.size() < 20) {
+        if (resp >= 0 && MiDato.statusSd == 0 && listaCompartida.empty()) {
             //hay nt && hay sd && hay espeacio
 
-
             std::string linea;
-            int batchCounter = BATCH_MAX_SIZE; //levantamos de a maximo -- datos la pasada
-            // Vamos a llenar la lista hasta un MAX_SIZE - 10 por riesgo de que
-            // se rebalse y vuelva a mandar los datos a sd
-            // while(listaCompartida.size() < MAX_SIZE_LISTA-10 && batchCounter > 0) {
+            // levanto la linea. Err no se esta usando
+            linea.clear();
+            int err = levantarDatosPendientes(&linea);
 
-                // levanto la linea. Err no se esta usando
-                linea.clear();
-                int err = levantarDatosPendientes(&linea);
+            //verifico si la linea esta vacia
+            if (linea.empty()) {
+                // printf("Linea vacia, cortando el while\n");
+                // printf("$");
+                // break;
+            } else {
+                //caso que la linea si tiene algo
+                char bufferDato[linea.size()];
+                memset(bufferDato,0,sizeof(bufferDato));  // Limpieza del buffer previametne creado
+                strncat(bufferDato, linea.c_str(), linea.size());
+                // printf("Dato levantado: %s \n", bufferDato);
 
-                //verifico si la linea esta vacia
-                if (linea.empty()) {
-                    // printf("Linea vacia, cortando el while\n");
-                    // printf("$");
-                    // break;
-                } else {
-                    //caso que la linea si tiene algo
-                    char bufferDato[linea.size()];
-                    memset(bufferDato,0,sizeof(bufferDato));  // Limpieza del buffer previametne creado
-                    strncat(bufferDato, linea.c_str(), linea.size());
-                    // printf("Dato levantado: %s \n", bufferDato);
+                // printf("Se levantó el dato %s \n", bufferDato);
+                printf("-S-");
+                
+                listaCompartida_mutex.lock();
+                listaCompartida.push_back(bufferDato);
+                listaCompartida_mutex.unlock();
+                // led_blue=1;
 
-                    // printf("Se levantó el dato %s \n", bufferDato);
-                    printf("-S-");
-                    
-                    listaCompartida_mutex.lock();
-                    listaCompartida.push_back(bufferDato);
-                    listaCompartida_mutex.unlock();
-                    // led_blue=1;
-
-                }
-                batchCounter--;
-            // }
-
-
+            }
         }
         
         // ------- FIN de bloque de levantar datos SD ---------
@@ -603,9 +596,9 @@ int main()
 
         // ver ram
         // listaCompartida_mutex.lock();
-        if (listaCompartida.size() % 20 == 0) {
-            print_memory_info();
-        }
+        // if (listaCompartida.size() % 20 == 0) {
+        //     print_memory_info();
+        // }
         // listaCompartida_mutex.unlock();
 
         // --------- FIN de bloqeu no tengo SD y toy hasta la teta -----------
@@ -742,7 +735,7 @@ void medicionBat(){
     int valor1 = inAdc_8.read()*3300;        // Referencia 1 de la fuente;      
     int valor2 = inAdc_7.read()*3300;        // Referencia 2 de la fuente;    
     /*k=8.02 proporción que de la el valor de voltaje
-      ejemplo (ad1-ad2)*K=(2.96-1.47)*8.04*/
+      ejemplo (ad1-ad2)*K=(2.96-1.47)*8.04*/    
     MiDato.voltBat = (valor2-valor1)*(0.008499328); // Guardo valor del voltage de bateria 0.008599328
 }
 
