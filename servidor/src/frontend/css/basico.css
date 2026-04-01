@@ -1,0 +1,96 @@
+.container {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    grid-template-rows: 50% 50%;
+    gap: 10px;
+    width: 100vw;
+    height: 100vh;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+.image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.image-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.text-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-size: 2rem;
+    text-align: center;
+    border: none; /* Elimina cualquier borde */
+    outline: none; /* Elimina contornos adicionales */
+    box-shadow: none; /* Evita sombras que puedan simular un borde */
+}
+
+.thermometer-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.input-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    background-color: #f0f0f0;
+    position: relative;
+}
+
+.input-container2 {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10px;
+    background-color: #f0f0f0;
+    position: relative;
+}
+
+.top-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bottom-row {
+    display: flex;
+    gap: 10px;
+}
+
+.input-container input {
+    padding: 10px;
+    font-size: 1rem;
+    margin-right: 10px;
+}
+
+.input-container button {
+    padding: 10px 20px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.input-container a {
+    position: absolute;
+    right: 10px;
+    text-decoration: none;
+    font-size: 1rem;
+    color: blue;
+}
+

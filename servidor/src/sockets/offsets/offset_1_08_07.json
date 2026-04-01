@@ -1,0 +1,118 @@
+{
+    "ajuste_temperatura_tormenta": [
+        {
+            "rango": [
+                26.5,
+                70.0
+            ],
+            "parametros": [
+                2.82e-06,
+                -0.000532,
+                0.0416,
+                -1.38,
+                20.1
+            ]
+        }
+    ],
+    "ajuste_temperatura_tiempo_bueno": [
+        {
+            "rango": [
+                26.5,
+                70.0
+            ],
+            "parametros": [
+                2.14e-05,
+                -0.00425,
+                0.365,
+                -12.9,
+                214.0
+            ]
+        }
+    ],
+    "ajuste_canal_tormenta": [
+        {
+            "rango": [
+                -200.64,
+                -9.28
+            ],
+            "parametros": [
+                11.732,
+                3.676
+            ]
+        },
+        {
+            "rango": [
+                9.06,
+                200.0
+            ],
+            "parametros": [
+                11.732,
+                3.676
+            ]
+        },
+        {
+            "rango": [
+                -1386.0,
+                -200.64
+            ],
+            "parametros": [
+                15.209,
+                18.915
+            ]
+        },
+        {
+            "rango": [
+                200.01,
+                1386.0
+            ],
+            "parametros": [
+                15.209,
+                18.915
+            ]
+        },
+        {
+            "rango": [
+                1386.0,
+                Infinity
+            ],
+            "parametros": [
+                0.0839,
+                -231.0,
+                181000.0
+            ]
+        },
+        {
+            "rango": [
+                -Infinity,
+                -1386.0
+            ],
+            "parametros": [
+                -0.0884,
+                -245.0,
+                -192000.0
+            ]
+        }
+    ],
+    "ajuste_canal_tiempo_bueno": [
+        {
+            "rango": [
+                -Infinity,
+                -9.28
+            ],
+            "parametros": [
+                1.054,
+                3.909
+            ]
+        },
+        {
+            "rango": [
+                9.06,
+                Infinity
+            ],
+            "parametros": [
+                1.054,
+                3.909
+            ]
+        }
+    ]
+}

@@ -1,0 +1,24 @@
+FROM python:3.10
+
+
+# Establecer la zona horaria de Argentina
+ENV TZ=America/Argentina/Buenos_Aires
+
+# Instalar tzdata para configurar la zona horaria
+RUN apt-get update && apt-get install -y tzdata \
+    && rm -rf /var/lib/apt/lists/*
+
+# Configurar la zona horaria
+RUN dpkg-reconfigure -f noninteractive tzdata
+
+EXPOSE 8000
+
+WORKDIR /code
+
+COPY configs/requirements.txt /code/requirements.txt
+
+RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
+
+COPY . /code
+
+CMD ["uvicorn", "src.main_api:app", "--host", "0.0.0.0", "--port", "8000"]

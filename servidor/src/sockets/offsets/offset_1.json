@@ -1,0 +1,47 @@
+{
+    "ajuste_canal_tormenta": [
+        {
+            "rango": [
+                0,
+                0
+            ],
+            "parametros": [
+                0
+            ]
+        }
+    ],
+    "ajuste_canal_tiempo_bueno": [
+        {
+            "rango": [
+                -2135,
+                -228
+            ],
+            "parametros": [
+                0.348,
+                80.97
+            ]
+        },
+        {
+            "rango": [
+                173,
+                1849
+            ],
+            "parametros": [
+                0.337,
+                -43.89
+            ]
+        }
+    ],
+    "ajuste_lineal_canal_tormenta": {
+        "parametros": [
+            0,
+            0
+        ]
+    },
+    "ajuste_lineal_canal_tiempo_bueno": {
+        "parametros": [
+            1,
+            0
+        ]
+    }
+}
