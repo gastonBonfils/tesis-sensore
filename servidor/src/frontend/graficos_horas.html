@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graficos entre fechas</title>
+    <link rel="stylesheet" href="css/basico.css">
+    <style>
+        .top-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bottom-row {
+            display: flex;
+            gap: 10px;
+        }
+
+    </style>
+
+</head>
+<body>
+    <div class="input-container">
+        <div class="top-row">
+            <div style="display: flex; flex-direction: column;">
+                <label for="inputValue">Id del Molino</label>
+                <input type="number" id="inputValue" placeholder="Ingrese id del molino">
+            </div>
+            <a href="index.html">Monitor a tiempo real</a>
+        </div>
+    
+        <div class="bottom-row">
+            <div style="display: flex; flex-direction: column;">
+                <label for="fechaInicio">Fecha inicial</label>
+                <input type="datetime-local" id="fechaInicio" value="2025-03-11T18:00">
+            </div>
+            
+            <div style="display: flex; flex-direction: column;">
+                <label for="fechaFinal">Fecha final</label>
+                <input type="datetime-local" id="fechaFinal" value="2025-03-11T19:00">
+            </div>
+            <div style="display: flex; flex-direction: column;">
+                <label for="pisoDescargas">Piso descargas</label>
+                <input type="number" id="pisoDescargas" value="100" placeholder="Ingrese piso descargas">
+            </div>
+
+            <div style="display: flex; align-items: center;">
+                <!-- <input type="checkbox" id="ajustarCheck"> -->
+                <label for="ajustar">Ajustar</label>
+                <input type="checkbox" id="ajustarCheck" style="width: 20px; height: 20px;">
+            </div>
+
+        </div>
+    
+        <button onclick="generarGrafico()">Generar gráfico</button>
+
+    </div>
+    <p>Genera gráficos entre fechas. A la hora de elegir la fecha tenga cuidado con los rangos válidos. (ojo con 12 A.M.)</p>   
+    <p>Puede ver los datos con o sin ajuste.</p>   
+
+
+
+    <!-- grilla de imagenes -->
+    <div class="container">
+        <div class="image-container">
+            <img id="image1" class="image" src="" alt="Imagen 1">
+        </div>
+
+
+    </div>
+    <script>
+        let inputValue = 1; // Valor por defecto
+        // const API_URL = "https://lrsr-sensores.serveo.net"
+        const API_URL = window.location.origin;
+
+        let molinoID;
+        let horaInicio;
+        let horaFin;
+
+        function generarGrafico() {
+            molinoID = document.getElementById('inputValue').value;
+            horaInicio = document.getElementById('fechaInicio').value;
+            horaFin = document.getElementById('fechaFinal').value;
+            let ajustar = document.getElementById('ajustarCheck').checked;
+            let pisoDescargas = document.getElementById('pisoDescargas').value;
+
+            if (!molinoID || isNaN(molinoID)) {
+                alert('Por favor, ingrese un ID de molino válido.');
+                return;
+            }
+
+            if (!horaInicio || !horaFin) {
+                alert('Por favor, ingrese ambas fechas de inicio y fin.');
+                return;
+            }
+            // Mostrar imagen de carga antes de realizar el fetch
+            const imgElement = document.getElementById('image1');
+            imgElement.src = "images/loading.gif";  // Asegúrate de tener un gif de carga en tu carpeta de imágenes
+            imgElement.alt = "Cargando gráfico...";
+
+            // fetchData(horaInicio, horaFin);
+            fetch(`${API_URL}/graficos/fechas/${molinoID}?fecha_inicio=${encodeURIComponent(horaInicio)}&fecha_fin=${encodeURIComponent(horaFin)}&ajustar=${ajustar}&piso_descargas=${pisoDescargas}`)
+            .then(response => response.blob())
+            .then(imageBlob => {
+                document.getElementById('image1').src = URL.createObjectURL(imageBlob);
+                imgElement.alt = "Gráfico generado";
+
+            })
+            .catch(error => console.error('Error cargando la imagen 1:', error));
+
+
+        }
+
+
+        // setInterval(fetchData, 5000);
+    </script>
+
+</body>
+</html>
+

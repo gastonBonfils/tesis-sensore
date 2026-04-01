@@ -1,0 +1,46 @@
+.barra {
+  width: 60px;
+  height: 300px;
+  border: 2px solid black;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-top: 1rem;
+}
+
+.segmento {
+  height: 33.33%;
+  width: 100%;
+  position: relative;
+}
+
+.fondo-verde {
+  background-color: #0a3; /* verde oscuro */
+}
+
+.fondo-amarillo {
+  background-color: #aa0; /* amarillo oscuro */
+}
+
+.fondo-rojo {
+  background-color: #800; /* rojo oscuro */
+}
+
+.relleno {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+}
+
+.verde {
+  background-color: #0f0;
+}
+
+.amarillo {
+  background-color: #ff0;
+}
+
+.rojo {
+  background-color: #f00;
+}

@@ -1,0 +1,116 @@
+# Stack de app molinos
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: configs/Dockerfile.back
+    container_name: backend
+    restart: unless-stopped
+    depends_on:
+      my-mysql:
+        condition: service_healthy
+    networks:
+      - mi-app-interna # Red interna para hablar con la DB
+      - traefik-proxy # Red externa para que Traefik lo vea
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-proxy" # ¡NUEVO Y CRÍTICO!
+
+      # --- Router HTTP (solo para redirección) ---
+      - "traefik.http.routers.backend-http.rule=Host(`api-sensores-lrsr.duckdns.org`)"
+      - "traefik.http.routers.backend-http.entrypoints=web"
+      # ¡CORREGIDO! Volvemos a activar el middleware para este router
+      - "traefik.http.routers.backend-http.middlewares=https-redirect"
+
+      # --- Router HTTPS (el principal) ---
+      - "traefik.http.routers.backend-secure.rule=Host(`api-sensores-lrsr.duckdns.org`)"
+      - "traefik.http.routers.backend-secure.entrypoints=websecure"
+      - "traefik.http.routers.backend-secure.tls=true"
+      - "traefik.http.routers.backend-secure.tls.certresolver=letsencryptresolver"
+      - "traefik.http.services.backend.loadbalancer.server.port=8000"
+    volumes:
+      - ./src/sockets/offsets:/code/src/sockets/offsets
+      - ./src/ajustes/ajustes_json:/code/src/ajustes/ajustes_json
+
+  socket:
+    build:
+      context: .
+      dockerfile: configs/Dockerfile.socket
+    container_name: socket
+    restart: unless-stopped
+    ports:
+      - "45000:45000"
+    depends_on:
+      my-mysql:
+        condition: service_healthy
+    networks:
+      - mi-app-interna
+      - traefik-proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-proxy"
+      # Config para localhost, no necesita HTTPS, así que está bien
+      - "traefik.http.routers.socket.rule=Host(`socket.localhost`)"
+      - "traefik.http.services.socket.loadbalancer.server.port=45000"
+    volumes:
+      - ./sockets_logs:/code/src/logs
+      - ./src/sockets/offsets:/code/src/sockets/offsets
+      - ./src/ajustes/ajustes_json:/code/src/ajustes/ajustes_json
+
+  my-mysql:
+    image: mysql:latest
+    container_name: my-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: 2025sensore_lrsr
+      MYSQL_DATABASE: sensore
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - my-db-volume:/var/lib/mysql
+    networks:
+      - mi-app-interna # La DB solo necesita estar en la red interna
+
+  frontend:
+    build:
+      context: ./frontend_nuevo
+      dockerfile: Dockerfile.front
+    container_name: frontend
+    restart: unless-stopped
+    networks:
+      - mi-app-interna 
+      - traefik-proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-proxy"
+
+      # --- Router HTTP (solo para redirección) ---
+      - "traefik.http.routers.frontend-http.rule=Host(`sensores-lrsr.duckdns.org`)"
+      - "traefik.http.routers.frontend-http.entrypoints=web"
+      # ¡CORREGIDO! Volvemos a activar el middleware para este router
+      - "traefik.http.routers.frontend-http.middlewares=https-redirect"
+
+      # --- Router HTTPS (el principal) ---
+      - "traefik.http.routers.frontend-secure.rule=Host(`sensores-lrsr.duckdns.org`)"
+      - "traefik.http.routers.frontend-secure.entrypoints=websecure"
+      - "traefik.http.routers.frontend-secure.tls=true"
+      - "traefik.http.routers.frontend-secure.tls.certresolver=letsencryptresolver"
+      - "traefik.http.services.frontend.loadbalancer.server.port=3000"
+
+volumes:
+  my-db-volume:
+
+networks:
+  mi-app-interna: # Red interna, gestionada por este compose
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.21.0.0/16
+        # NO CAMBIAR ESE RANGO SINO SE MATA EL SSH
+
+  traefik-proxy: # Red externa, gestionada manualmente
+    external: true
