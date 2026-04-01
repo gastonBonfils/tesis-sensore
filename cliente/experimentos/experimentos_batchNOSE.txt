@@ -1,0 +1,68 @@
+Error de conexion en la interfaz eth
+IP cliente: '192.168.2.126'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+-.--.--.--.--.--C--/-=Empezando experimento 3
+Archivo levantado: /lfs/2025-12-29 - 13:04:18
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+-/--/-=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 120 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 67, para un total de 67
+
+Encendido de nuevo
+
+Simulando 120 segundos de nada 
+-C--.--C--.--C--C--.--C--.--C--C--/--/--.--/--/--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/-
+Bloqueando net por 120 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 66, para un total de 133
+
+Encendido de nuevo
+
+Simulando 120 segundos de nada 
+-.--C--C--.--C--.--C--C--.--C--.--C--C--/--/--.--/--/--/--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/-
+===Bloqueo de mediciones para últimos datos
+-.--/-Fin de bloqueo de medicioens, 0 
+
+========
+==Fin del experimento 3
+==Parámetros: 120, 120, 75
+==Datos medidos: 256
+==Datos perdidos: 133
+==Datos enviados: 123
+==Datos guardados SD: 0
+==Tiempo total: 08:02 (mm:ss)
+
+========
+-.--/-=Empezando experimento 4
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 120 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.-

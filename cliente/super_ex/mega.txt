@@ -1,0 +1,5 @@
+-C-=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 300 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en list

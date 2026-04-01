@@ -10,3 +10,4 @@ Libreria_Prueba
 
 #Archivo que contiene codigos con printf para pruebas para no tener que volver a escribirlos
 printf_rapidos
+.mbed
