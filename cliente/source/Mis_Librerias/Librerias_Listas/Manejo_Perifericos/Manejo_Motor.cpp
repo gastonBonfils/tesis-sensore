@@ -39,8 +39,10 @@ void  arrancarSuaveMotor(PwmOut *out,float *pw){
 *   @param pw: Puntero a variable que contiene la salida del pwm entre 0 a 1
 */
 void realimentacionMotor(PwmOut *out,float *ef,float es,float NRPM,float *pw){
+    // printf("Entrando a realimentacionMoton\n");
     float e=(es-(*ef))/3042; //Simplifico de 0 a 1 la velocidad
     *pw=e;   
     out->write(*pw);   
     *ef=NRPM*1.6-2400;
+    // printf("Saliendo de realimentacionMoton\n");
 }

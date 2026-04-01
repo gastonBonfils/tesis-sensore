@@ -1,0 +1,874 @@
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$--INICIO--
+IP cliente: '192.168.2.126'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 101
+
+Bloqueando net por 10 segundos
+-.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 5, para un total de 5
+
+Encendido de nuevo
+
+Simulando 5 segundos de nada 
+-C--.--/--.--/--.--/-
+===Bloqueo de mediciones para últimos datos
+listaysdvacias 1
+Haciendo tiempo para los ultimos datos
+-.--/--.--/--.--/-
+========
+=Fin del experimento 101
+=Parámetros: 5, 10, 5
+=Datos medidos: 11
+=Datos perdidos: 5
+=Datos enviados: 6
+=Datos guardados SD: 0
+=Datos finales: 0
+
+========
+Reiniciando lista
+-.--/--.--/--.--/-=Empezando experimento 102
+
+Bloqueando net por 50 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.-Pasando 11 datos del stack a archivo...
+-G--G--G--G--G--.--G--G--G--G--G--G--G-Se guardaron 12 datos
+-.--.--.--.--.--.--.--.--.--.--.-Pasando 11 datos del stack a archivo...
+-G--G--G--G--G--G--.--G--G--G--G--G--G-Se guardaron 12 datos
+-.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 2, para un total de 2
+
+Encendido de nuevo
+
+Simulando 5 segundos de nada 
+-.--C--C--.--C--.--C-
+Bloqueando net por 50 segundos
+-.--.--.--.--.--.--.--.-Pasando 11 datos del stack a archivo...
+-G--G--G--G--G--G--.--G--G--G--G--G--G-Se guardaron 12 datos
+-.--.--.--.---INICIO--
+IP cliente: '192.168.2.126'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 101
+
+Bloqueando net por 10 segundos
+-.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 5, para un total de 5
+
+Encendido de nuevo
+
+Simulando 5 segundos de nada 
+-.--C--/-Archivo levantado: /lfs/2025-12-29 - 12:05:41
+-S--/--S--/--S--/--.--S--/--S--/--S--/--S--/--S--/--S--.--/--S--/--S--/--S-
+===Bloqueo de mediciones para últimos datos
+-/-listaysdvacias 0
+Borrando el archivo buffer /lfs/2025-12-29 - 12:05:41 
+Tiempo en recorrer un archivo: 4956 ms
+-/-Archivo levantado: /lfs/2025-12-29 - 12:05:15
+listaysdvacias 0
+-.-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-S-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-S-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$listaysdvacias 0
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-S-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-S-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$listaysdvacias 0
+-S-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-S-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-S-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$listaysdvacias 0
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-S-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-S-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$listaysdvacias 0
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-S-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-S-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$listaysdvacias 0
+-S-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$Borrando el archivo buffer /lfs/2025-12-29 - 12:05:15 
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$Tiempo en recorrer un archivo: 6271 ms
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$listaysdvacias 1
+Archivo levantado: /lfs/2025-12-29 - 12:04:52
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-S-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-/-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$-S-$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$Haciendo tiempo para los ultimos datos
+-/--S--/--S--/--S--/--S--/--S--.--/--S--/--S--/--S--/--S--/--S--/-Borrando el archivo buffer /lfs/2025-12-29 - 12:04:52 
+Tiempo en recorrer un archivo: 4965 ms
+-.--/--/-
+========
+=Fin del experimento 101
+=Parámetros: 5, 10, 5
+=Datos medidos: 11
+=Datos perdidos: 5
+=Datos enviados: 42
+=Datos guardados SD: 0
+=Datos finales: 0
+
+========
+=Reiniciando lista
+=Lista reinicidada 
+-.--/--.--/--.--/-=Empezando experimento 102
+
+Bloqueando net por 50 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.---INICIO--
+IP cliente: '192.168.2.126'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 101
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+-C-
+Bloqueando net por 10 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.-Pasando 6 datos del stack a archivo...
+-G-
+Simulando apagon 
+Vaciando lista
+Se guardaron 1 datos
+Se borraron 5, para un total de 5
+
+Encendido de nuevo
+
+Simulando 5 segundos de nada 
+-.--C--/-Archivo levantado: /lfs/2025-12-29 - 12:07:39
+-S--/-Borrando el archivo buffer /lfs/2025-12-29 - 12:07:39 
+Tiempo en recorrer un archivo: 893 ms
+-.--/--.--/-
+===Bloqueo de mediciones para últimos datos
+listaysdvacias 1
+Haciendo tiempo para los ultimos datos
+-.--/--.--/--.--/-
+========
+=Fin del experimento 101
+=Parámetros: 5, 10, 5
+=Datos medidos: 12
+=Datos perdidos: 5
+=Datos enviados: 7
+=Datos guardados SD: 1
+=Datos finales: 0
+
+========
+=Reiniciando lista
+=Lista reinicidada 
+-.--/--.--/--.--/-=Empezando experimento 102
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+
+Bloqueando net por 50 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.-Pasando 11 datos del stack a archivo...
+-G--G--G--G--.--G--G--G--G--G--G--G--G-Se guardaron 12 datos
+-.--.--.--.--.--.--.--.--.--.--.-Pasando 11 datos del stack a archivo...
+-G--G--G--G--G--G--G--G--G--.--G--G--G-Se guardaron 12 datos
+-.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 3, para un total de 3
+
+Encendido de nuevo
+
+Simulando 5 segundos de nada 
+-.--C--/-Archivo levantado: /lfs/2025-12-29 - 12:08:46
+-S--/--S--/--S--/--.--S--/--S--/--S--/--S--/--S--/--S--.--/--S--/--S--/--S-
+Bloqueando net por 50 segundos
+-/-Borrando el archivo buffer /lfs/2025-12-29 - 12:08:46 
+Tiempo en recorrer un archivo: 4777 ms
+ -- Error al mandar dato: -3004 -- 2 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.-Pasando 11 datos del stack a archivo...
+-G--G--G--G--G--G--G--G--.--G--G--G--G-Se guardaron 12 datos
+-.--.--.--.--.--.--.--.--.--.--.-Pasando 11 datos del stack a archivo...
+-G--G--G--G--G--G--.--G--G--G--G--G--G-Se guardaron 12 datos
+-.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 5, para un total de 8
+
+Encendido de nuevo
+
+Simulando 5 segundos de nada 
+-C--.--C--.--C--C--/-Archivo levantado: /lfs/2025-12-29 - 12:09:39
+-.--/--S--/--S-
+===Bloqueo de mediciones para últimos datos
+-/-listaysdvacias 0
+-S--/--S--/--S--/-listaysdvacias 0
+-.--S--/--S--/--S--/--S-listaysdvacias 0
+-/--S--/--S--/--S--/-listaysdvacias 0
+Borrando el archivo buffer /lfs/2025-12-29 - 12:09:39 
+Tiempo en recorrer un archivo: 4554 ms
+-/-Archivo levantado: /lfs/2025-12-29 - 12:09:16
+-/-listaysdvacias 1
+-S--/--S--/--S--/-Haciendo tiempo para los ultimos datos
+-S--/--S--/--S--/--S--/--S--/--S--/--S--/--S--/--S--/-Borrando el archivo buffer /lfs/2025-12-29 - 12:09:16 
+Tiempo en recorrer un archivo: 4509 ms
+Archivo levantado: /lfs/2025-12-29 - 12:08:24
+-S--/--S--/--S--/--S--/--S-
+========
+=Fin del experimento 102
+=Parámetros: 5, 50, 10
+=Datos medidos: 64
+=Datos perdidos: 8
+-/-=Datos enviados: 48
+=Datos guardados SD: 48
+-S-=Datos finales: 0
+
+========
+=Reiniciando lista
+=Lista reinicidada 
+-S--/--S--/--S--/--S--/--S--/--S--/-Borrando el archivo buffer /lfs/2025-12-29 - 12:08:24 
+Tiempo en recorrer un archivo: 4331 ms
+--INICIO--
+IP cliente: '192.168.2.126'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 101
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+-C-=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 10 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.-Pasando 6 datos del stack a archivo...
+-G-
+Simulando apagon 
+Vaciando lista
+Se guardaron 1 datos
+Se borraron 5, para un total de 5
+
+Encendido de nuevo
+
+Simulando 5 segundos de nada 
+-.--C--/-Archivo levantado: /lfs/2025-12-29 - 12:12:14
+-S--/-Borrando el archivo buffer /lfs/2025-12-29 - 12:12:14 
+Tiempo en recorrer un archivo: 909 ms
+-.--/--.--/-
+===Bloqueo de mediciones para últimos datos
+listaysdvacias 1
+Haciendo tiempo para los ultimos datos
+-.--/--.--/--.--/-
+========
+=Fin del experimento 101
+=Parámetros: 5, 10, 5
+=Datos medidos: 12
+=Datos perdidos: 5
+=Datos enviados: 7
+=Datos guardados SD: 1
+=Datos finales: 0
+
+========
+-.--/-=Empezando experimento 102
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 5 segundos
+
+Simulando apagon 
+Vaciando lista
+*Se borraron 0, para un total de 0
+*
+Encendido de nuevo
+
+Simulando 8 segundos de nada 
+
+Bloqueando net por 5 segundos
+
+Simulando apagon 
+Vaciando lista
+Se borraron 0, para un total de 0
+*
+Encendido de nuevo
+
+Simulando 8 segundos de nada 
+
+===Bloqueo de mediciones para últimos datos
+listaysdvacias 1
+Haciendo tiempo para los ultimos datos
+
+========
+=Fin del experimento 102
+=Parámetros: 8, 5, 10
+=Datos medidos: 0
+=Datos perdidos: 0
+=Datos enviados: 0
+=Datos guardados SD: 0
+=Datos finales: 0
+
+========
+--INICIO--
+IP cliente: '192.168.2.126'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 101
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+-C-=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 10 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.-Pasando 6 datos del stack a archivo...
+-G-
+Simulando apagon 
+Vaciando lista
+Se guardaron 1 datos
+Se borraron 5, para un total de 5
+
+Encendido de nuevo
+
+Simulando 5 segundos de nada 
+-.--C--/-Archivo levantado: /lfs/2025-12-29 - 12:15:26
+-S--/-Borrando el archivo buffer /lfs/2025-12-29 - 12:15:26 
+Tiempo en recorrer un archivo: 910 ms
+-.--/--.--/-
+===Bloqueo de mediciones para últimos datos
+-.--/---INICIO--
+IP cliente: '192.168.2.126'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 101
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+-C-=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 10 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.-Pasando 6 datos del stack a archivo...
+
+Simulando apagon 
+-G-Vaciando lista
+Se guardaron 1 datos
+Se borraron 5, para un total de 5
+
+Encendido de nuevo
+
+Simulando 5 segundos de nada 
+-.--C--/-Archivo levantado: /lfs/2025-12-29 - 12:18:07
+-S--/-Borrando el archivo buffer /lfs/2025-12-29 - 12:18:07 
+Tiempo en recorrer un archivo: 915 ms
+-.--/--.--/-
+===Bloqueo de mediciones para últimos datos
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+-.--/-listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+listaysdvacias 0 y archivosPendientes 0
+--INICIO--
+--INICIO--
+IP cliente: '192.168.2.126'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 101
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+-C-=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 10 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.-Pasando 6 datos del stack a archivo...
+-G-
+Simulando apagon 
+Vaciando lista
+Se guardaron 1 datos
+Se borraron 5, para un total de 5
+
+Encendido de nuevo
+
+Simulando 5 segundos de nada 
+-.--C--/-Archivo levantado: /lfs/2025-12-29 - 12:19:35
+-S--/-Borrando el archivo buffer /lfs/2025-12-29 - 12:19:35 
+Tiempo en recorrer un archivo: 906 ms
+-.--/--.--/-
+===Bloqueo de mediciones para últimos datos
+Fin de bloqueo de medicioens, 0 
+Haciendo tiempo para los ultimos datos
+-.--/--.--/--.--/-
+========
+=Fin del experimento 101
+=Parámetros: 5, 10, 5
+=Datos medidos: 12
+=Datos perdidos: 5
+=Datos enviados: 7
+=Datos guardados SD: 1
+=Datos finales: 0
+
+========
+-.--/-=Empezando experimento 102
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 5 segundos
+
+Simulando apagon 
+Vaciando lista
+*Se borraron 0, para un total de 0
+*
+Encendido de nuevo
+
+Simulando 8 segundos de nada 
+
+Bloqueando net por 5 segundos
+--INICIO--
+IP cliente: '192.168.2.126'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 101
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+-C-=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 10 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.-Pasando 6 datos del stack a archivo...
+-G-
+Simulando apagon 
+Vaciando lista
+Se guardaron 1 datos
+Se borraron 5, para un total de 5
+
+Encendido de nuevo
+
+Simulando 5 segundos de nada 
+-.--C--/-Archivo levantado: /lfs/2025-12-29 - 12:21:03
+-S--/-Borrando el archivo buffer /lfs/2025-12-29 - 12:21:03 
+Tiempo en recorrer un archivo: 894 ms
+-.--/--.--/-
+===Bloqueo de mediciones para últimos datos
+Fin de bloqueo de medicioens, 1 
+Haciendo tiempo para los ultimos datos
+-.--/-
+========
+=Fin del experimento 101
+=Parámetros: 5, 10, 5
+=Datos medidos: 10
+=Datos perdidos: 5
+=Datos enviados: 5
+=Datos guardados SD: 1
+=Datos finales: 0
+
+========
+=Empezando experimento 102
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 5 segundos
+
+Simulando apagon 
+Vaciando lista
+*Se borraron 0, para un total de 0
+*
+Encendido de nuevo
+
+Simulando 8 segundos de nada 
+
+Bloqueando net por 5 segundos
+
+Simulando apagon 
+Vaciando lista
+Se borraron 0, para un total de 0
+*
+Encendido de nuevo
+
+Simulando 8 segundos de nada 
+
+===Bloqueo de mediciones para últimos datos
+Fin de bloqueo de medicioens, 1 
+Haciendo tiempo para los ultimos datos
+
+========
+=Fin del experimento 102
+=Parámetros: 8, 5, 10
+=Datos medidos: 0
+=Datos perdidos: 0
+=Datos enviados: 0
+=Datos guardados SD: 0
+=Datos finales: 0
+
+========
+--INICIO--
+IP cliente: '192.168.2.126'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 101
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+-C-=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 2 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+--INICIO--
+IP cliente: '192.168.2.126'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 101
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+-C-=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 2 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.-
+Simulando apagon 
+Vaciando lista
+Se borraron 2, para un total de 2
+
+Encendido de nuevo
+
+Simulando 3 segundos de nada 
+-C--.--/-
+===Bloqueo de mediciones para últimos datos
+-.-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1-/-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1Fin de bloqueo de medicioens, 1 
+$ 0, 1Haciendo tiempo para los ultimos datos
+$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1
+========
+$ 0, 1=Fin del experimento 101
+$ 0, 1=Parámetros: 3, 2, 1
+$ 0, 1=Datos medidos: 4
+$ 0, 1=Datos perdidos: 2
+$ 0, 1=Datos enviados: 2
+$ 0, 1=Datos guardados SD: 0
+$ 0, 1=Datos finales: 0
+$ 0, 1
+========
+$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1=Empezando experimento 102
+$ 0, 1Borrando microSD...
+$ 0, 1Erasing the block device... $ 0, 1$ 0, 1OK
+$ 0, 1Erasing the block device... $ 0, 1$ 0, 1OK
+$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1=Reiniciando lista
+$ 0, 1=Lista reinicidada 
+
+Bloqueando net por 5 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.-
+Simulando apagon 
+Vaciando lista
+Se borraron 2, para un total de 2
+
+Encendido de nuevo
+
+Simulando 8 segundos de nada 
+--INICIO--
+IP cliente: '192.168.2.126'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 101
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+-C-=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 2 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.-
+Simulando apagon 
+Vaciando lista
+Se borraron 2, para un total de 2
+
+Encendido de nuevo
+
+Simulando 3 segundos de nada 
+-C--.--/-
+===Bloqueo de mediciones para últimos datos
+-.-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1-/-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1Fin de bloqueo de medicioens, 1 
+$ 0, 1Haciendo tiempo para los ultimos datos
+$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1
+========
+$ 0, 1=Fin del experimento 101
+$ 0, 1=Parámetros: 3, 2, 1
+$ 0, 1=Datos medidos: 4
+$ 0, 1=Datos perdidos: 2
+$ 0, 1=Datos enviados: 2
+$ 0, 1=Datos guardados SD: 0
+$ 0, 1=Datos finales: 0
+$ 0, 1
+========
+$ 0, 1-.--/--.--/-=Empezando experimento 102
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 5 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.-
+Simulando apagon 
+Vaciando lista
+*Se borraron 3, para un total de 3
+*
+Encendido de nuevo
+
+Simulando 8 segundos de nada 
+-.--C--/--.--/--.--/--.--/--.--/-
+Bloqueando net por 5 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.-
+Simulando apagon 
+Vaciando lista
+Se borraron 2, para un total de 5
+
+Encendido de nuevo
+
+Simulando 8 segundos de nada 
+-C--.--/--.--/--.--/--.--/--.--/-
+===Bloqueo de mediciones para últimos datos
+Fin de bloqueo de medicioens, 1 
+Haciendo tiempo para los ultimos datos
+-.-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1-/-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1
+========
+$ 0, 1=Fin del experimento 102
+$ 0, 1=Parámetros: 8, 5, 10
+$ 0, 1=Datos medidos: 16
+$ 0, 1=Datos perdidos: 5
+$ 0, 1=Datos enviados: 11
+$ 0, 1=Datos guardados SD: 0
+$ 0, 1=Datos finales: 0
+$ 0, 1
+========
+$ 0, 1-.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/---INICIO--
+IP cliente: '192.168.2.126'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 101
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+-C-=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 2 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+
+Simulando apagon 
+-.-Vaciando lista
+Se borraron 2, para un total de 2
+$ 1, 0
+Encendido de nuevo
+
+Simulando 3 segundos de nada 
+-C--.--/-
+===Bloqueo de mediciones para últimos datos
+-.-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1-/-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1Fin de bloqueo de medicioens, 1 
+$ 0, 1Haciendo tiempo para los ultimos datos
+$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1
+========
+$ 0, 1=Fin del experimento 101
+$ 0, 1=Parámetros: 3, 2, 1
+$ 0, 1=Datos medidos: 4
+$ 0, 1=Datos perdidos: 2
+$ 0, 1=Datos enviados: 2
+$ 0, 1=Datos guardados SD: 0
+$ 0, 1=Datos finales: 0
+$ 0, 1
+========
+$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1=Empezando experimento 102
+$ 0, 1Borrando microSD...
+$ 0, 1Erasing the block device... $ 0, 1$ 0, 1OK
+$ 0, 1Erasing the block device... $ 0, 1$ 0, 1OK
+$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1=Reiniciando lista
+$ 0, 1=Lista reinicidada 
+
+Bloqueando net por 5 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.-
+Simulando apagon 
+Vaciando lista
+Se borraron 2, para un total de 2
+
+Encendido de nuevo
+
+Simulando 8 segundos de nada 
+-.--C--/--.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-C--.--C--.--C--C--.-
+Bloqueando net por 5 segundos
+-C--.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 7, para un total de 9
+
+Encendido de nuevo
+
+Simulando 8 segundos de nada 
+-C--.--C--C--.--C--.--C--C--.--C-
+===Bloqueo de mediciones para últimos datos
+-.-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1-C-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1-/-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1-/-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1-/-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1-/-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1-/-$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1Fin de bloqueo de medicioens, 1 
+$ 0, 1Haciendo tiempo para los ultimos datos
+$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1
+========
+$ 0, 1=Fin del experimento 102
+$ 0, 1=Parámetros: 8, 5, 10
+$ 0, 1=Datos medidos: 15
+$ 0, 1=Datos perdidos: 9
+$ 0, 1=Datos enviados: 6
+$ 0, 1=Datos guardados SD: 0
+$ 0, 1=Datos finales: 0
+$ 0, 1
+========
+$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1$ 0, 1

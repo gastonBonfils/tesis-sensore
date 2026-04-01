@@ -1,0 +1,115 @@
+--INICIO--
+IP cliente: '192.168.2.126'
+Probando con ntp.inti.gob.ar 
+se configuró la hora, breakeando
+
+Initializing the block device... OK
+
+Initializing the block device... OK
+
+Montando el filesystem...OK
+
+Montando el filesystem...OK
+statusSD = 0
+Iniciando hilo de experimentos
+iniciando hilo
+=Empezando experimento 1
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+-C-=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 120 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-Pasando 51 datos del stack a archivo...
+-G--G--G--G--.--G--G--G--G--G--G--G--G--G--G--.--G--G--G--G--G--G--G--G--G--G--.--G--G--G--G--G--G--G--G--G--G--.--G--G--G--G--G--G--G--G--G--G--.--G--G--G--G--G--G--G--G--G--G--.--G--G--G-Se guardaron 57 datos
+-.--.--.--.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 8, para un total de 8
+
+Encendido de nuevo
+
+Simulando 120 segundos de nada 
+-.--C--/-Archivo levantado: /lfs/2025-12-29 - 12:30:37
+-.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--S--.--/--S--/--S--/--.--S--/--S--/--S--.--/--S--/--S--/--.--S--/--S--/--S--/--.--S--/--S--/--S--/--.--S--/--S--/--S--/--S--.--/--S--/--S--/--S--/--S--.--/--S--/--S--/--S--/--S--/--.--S--/--S--/--S--/--S--/--S--.--/--S--/--/--S--/--S--/--S--/--S--.--/--S--/--/-Borrando el archivo buffer /lfs/2025-12-29 - 12:30:37 
+Tiempo en recorrer un archivo: 45097 ms
+-/--/--/--.--/--/--/--/--/--/--.--/--/--/--/--/--/--/--.--/--/--/--/--/--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/-
+Bloqueando net por 120 segundos
+-.- -- Error al mandar dato: -3004 -- 1 datos pendientes en lista--
+-.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.--.-Pasando 51 datos del stack a archivo...
+-G--G--G--G--G--.--G--G--G--G--G--G--G--G--G--G--.--G--G--G--G--G--G--G--G--G--G--.--G--G--G--G--G--G--G--G--G--G--.--G--G--G--G--G--G--G--G--G--G--.--G--G--G--G--G--G--G--G--G--G--.--G--G-Se guardaron 57 datos
+-.--.--.--.--.--.--.--.-
+Simulando apagon 
+Vaciando lista
+Se borraron 8, para un total de 16
+
+Encendido de nuevo
+
+Simulando 120 segundos de nada 
+-C-Archivo levantado: /lfs/2025-12-29 - 12:34:39
+-.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--.--S--/--S--/--S--.--/--S--/--S--/--.--S--/--S--/--.--S--/--S--/--S--/--.--S--/--S--/--S--.--/--S--/--S--/--S--.--/--S--/--S--/--S--/--.--S--/--S--/--S--/--S--.--/--S--/--S--/--S--/--S--/--.--S--/--S--/--S--/--S--/--S--.--/--/--S--/--S--/--S--/--S--.--/--S--/--/--S--/--S--/-Borrando el archivo buffer /lfs/2025-12-29 - 12:34:39 
+Tiempo en recorrer un archivo: 44746 ms
+-/--.--/--/--/--/--/--/--/--.--/--/--/--/--/--/--.--/--/--/--/--/--/--.--/--/--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.--/--.-
+===Bloqueo de mediciones para últimos datos
+-/-Fin de bloqueo de medicioens, 1 
+
+========
+=Fin del experimento 1
+=Parámetros: 120, 120, 50
+=Datos medidos: 248
+=Datos perdidos: 16
+=Datos enviados: 232
+=Datos guardados SD: 114
+=Datos finales: 0
+-.-
+========
+-/-=Empezando experimento 2
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 120 segundos
+
+Simulando apagon 
+Vaciando lista
+*Se borraron 0, para un total de 0
+*
+Encendido de nuevo
+
+Simulando 120 segundos de nada 
+
+Bloqueando net por 120 segundos
+
+Simulando apagon 
+Vaciando lista
+Se borraron 0, para un total de 0
+
+Encendido de nuevo
+
+Simulando 120 segundos de nada 
+
+===Bloqueo de mediciones para últimos datos
+Fin de bloqueo de medicioens, 1 
+
+========
+=Fin del experimento 2
+=Parámetros: 120, 120, 100
+=Datos medidos: 0
+=Datos perdidos: 0
+=Datos enviados: 0
+=Datos guardados SD: 0
+=Datos finales: 0
+
+========
+=Empezando experimento 3
+Borrando microSD...
+Erasing the block device... OK
+Erasing the block device... OK
+=Reiniciando lista
+=Lista reinicidada 
+
+Bloqueando net por 120 segundos
